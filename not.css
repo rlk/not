@@ -1,0 +1,16 @@
+[contenteditable] {
+  outline: 1px solid transparent;
+}
+
+[contenteditable]:hover {
+  outline: 1px solid gray;
+}
+
+[contenteditable]:focus {
+  outline: 1px solid red;
+}
+
+p {
+  margin: 4px;
+  padding: 4px;
+}
