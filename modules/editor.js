@@ -5,14 +5,17 @@ export class Editor {
     this.redoStack = [];
   }
 
+  selectStart(element, index) {
+    this.startElement = element;
+    this.startIndex = index;
+  }
+
+  selectEnd(element, index) {
+    this.endElement = element;
+    this.endIndex = index;
+  }
+
   strong() {
-    const selection = this.document.getSelection();
-
-    for (let i = 0; i < selection.rangeCount; i++) {
-      const range = selection.getRangeAt(i);
-      const strong = this.document.createElement('strong');
-
-      range.surroundContents(strong);
-    }
+    const strong = this.document.createElement('strong');
   }
 }

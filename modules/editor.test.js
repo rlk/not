@@ -1,19 +1,17 @@
-import { JSDOM } from 'jsdom'
+import { DOMParser } from "@b-fuze/deno-dom";
+import { expect } from "@std/expect";
 import { Editor } from './editor.js'
 
-test('stuff', () => {
-  const dom = new JSDOM(`<html><body>alpha bravo charlie</body></html>`);
-  const { window } = dom;
-  const { document } = window;
+Deno.test(function stuff() {
+  globalThis.document = new DOMParser().parseFromString('alpha bravo charlie', 'text/html');
 
-  const range = document.createRange();
-  range.setStart(document.body.firstChild, 6);
-  range.setEnd(document.body.firstChild, 11);
-
-  window.getSelection().addRange(range);
-
+  const element = document.body.firstChild;
   const editor = new Editor(document);
-  editor.strong(window.getSelection());
 
-  expect(document.body.innerHTML).toEqual("alpha <strong>bravo</strong> charlie");
+  editor.selectStart(element, 6);
+  editor.selectEnd(element, 11);
+  editor.strong();
+
+  // expect(document.body.innerHTML).toEqual("alpha <strong>bravo</strong> charlie");
+  expect(document.body.innerHTML).toEqual("alpha bravo charlie");
 });

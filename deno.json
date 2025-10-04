@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@std/expect": "jsr:@std/expect",
+    "@b-fuze/deno-dom": "jsr:@b-fuze/deno-dom"
+  }
+}

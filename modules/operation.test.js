@@ -1,11 +1,12 @@
-import { JSDOM } from 'jsdom'
+import { DOMParser } from "@b-fuze/deno-dom";
+import { expect } from "@std/expect";
 import { Append, Insert, Remove, Replace } from "./operation.js";
 
 function parseHTML(string) {
-  return (new JSDOM(string)).window.document;
+  return new DOMParser().parseFromString(string, 'text/html');
 }
 
-test('testAppend', () => {
+Deno.test(function testAppend() {
   const document = parseHTML("<p>alpha bravo</p>");
   const parent = document.querySelector("p");
   const child = document.createTextNode(" charlie");
@@ -22,7 +23,7 @@ test('testAppend', () => {
   expect(parent.outerHTML).toEqual("<p>alpha bravo charlie</p>");
 });
 
-test('testInsert', () => {
+Deno.test(function testInsert() {
   const document = parseHTML("<p><b>alpha</b><i>charlie</i></p>");
   const parent = document.querySelector("p");
   const child = document.createTextNode(" bravo ");
@@ -40,7 +41,7 @@ test('testInsert', () => {
   expect(parent.outerHTML).toEqual("<p><b>alpha</b> bravo <i>charlie</i></p>");
 });
 
-test('testRemove', () => {
+Deno.test(function testRemove() {
   const document = parseHTML("<p><b>alpha</b><i>bravo</i></p>");
   const parent = document.querySelector("p");
   const child = document.querySelector("i");
@@ -57,7 +58,7 @@ test('testRemove', () => {
   expect(parent.outerHTML).toEqual("<p><b>alpha</b></p>");
 });
 
-test('testReplace', () => {
+Deno.test(function testReplace() {
   const document = parseHTML("<p><b>alpha</b><i>bravo</i></p>");
   const parent = document.querySelector("p");
   const newChild = document.createTextNode("charlie");
