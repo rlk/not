@@ -1,7 +1,7 @@
 import { beforeAll, describe, it } from "jsr:@std/testing/bdd";
 import { DOMParser, Element, Node } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Editor } from "./editor.js";
+import { Editor, nodeToString } from "./editor.js";
 import { Command } from "./operation.js";
 
 Deno.test(function stuff() {
@@ -20,22 +20,6 @@ Deno.test(function stuff() {
   // expect(document.body.innerHTML).toEqual("alpha <strong>bravo</strong> charlie");
   expect(document.body.innerHTML).toEqual("alpha bravo charlie");
 });
-
-function nodeToString(node, indent = "") {
-  let string = `${indent}${node.nodeType || "?"} ${node.nodeName || "?"}`;
-  if (node.nodeValue) {
-    string += ` [${node.nodeValue}]`;
-  }
-  if (node.childNodes && node.childNodes.length > 0) {
-    const children = Array.from(node.childNodes).map((child) =>
-      nodeToString(child, indent + "  ")
-    );
-    string += ` {\n${children.join("")}${indent}}\n`;
-  } else {
-    string += "\n";
-  }
-  return string;
-}
 
 describe("editor split", () => {
   let editor;
@@ -56,7 +40,7 @@ describe("editor split", () => {
     editor.split(command, root, node, 6);
   });
 
-  it("do produces the correct change", () => {
+  it("do produces the correct result", () => {
     command.do();
 
     const got = document.body.firstChild;

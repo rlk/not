@@ -61,3 +61,8 @@ export class Editor {
     }
   }
 }
+
+export function nodeToString(n, i = "") {
+  return `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
+    Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+}
