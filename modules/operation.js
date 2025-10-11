@@ -1,8 +1,25 @@
 import { nodeToString } from "./editor.js";
 
-export class Command {
+export class Operation {
   constructor() {
+  }
+
+  log(tag) {
+    const strings = Object.entries(this.loggables()).map(([key, value]) =>
+      `  ${key}:\n${nodeToString(value, "    ")}`
+    );
+    console.log(`${tag}\n${strings.join("")}`);
+  }
+}
+
+export class Command extends Operation{
+  constructor() {
+    super();
     this.operations = [];
+  }
+
+  loggables() {
+    return {};
   }
 
   add(operation) {
@@ -10,11 +27,15 @@ export class Command {
   }
 
   do() {
+    super.log("DO Command");
     this.operations.forEach((operation) => operation.do());
+    super.log("DONE Command");
   }
 
   undo() {
+    super.log("UNDO Command");
     this.operations.toReversed().forEach((operation) => operation.undo());
+    super.log("UNDONE Command");
   }
 
   append(parent, child) {
@@ -31,18 +52,6 @@ export class Command {
 
   replace(parent, newChild, oldChild) {
     this.add(new Replace(parent, newChild, oldChild));
-  }
-}
-
-export class Operation {
-  constructor() {
-  }
-
-  log(tag) {
-    const strings = Object.entries(this.loggables()).map(([key, value]) =>
-      `  ${key}:\n${nodeToString(value, "    ")}`
-    );
-    console.log(`${tag}\n${strings.join("")}`);
   }
 }
 

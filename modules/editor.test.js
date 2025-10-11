@@ -8,12 +8,21 @@ const parser = new DOMParser();
 
 const splitTestCases = [
   {
-    desc: "of flat text node",
+    desc: "of root text node",
     html: "alpha bravo charlie",
     want: "alpha bravo charlie",
     test: () => document.body.childNodes.length === 2,
     root: () => document.body,
     node: () => document.body.firstChild,
+    index: 9,
+  },
+  {
+    desc: "of root element",
+    html: "<b>alpha bravo charlie</b>",
+    want: "<b>alpha bra</b><b>vo charlie</b>",
+    test: () => document.body.childNodes.length === 2,
+    root: () => document.body,
+    node: () => document.body.firstChild.firstChild,
     index: 9,
   },
   {
@@ -137,4 +146,53 @@ describe("editor split", () => {
       }
     });
   });
+});
+
+const surroundTestCases = [
+  {
+    desc: "spanning two text nodes",
+    html: "alpha <b>bravo</b><i>charlie</i> delta",
+    want: "alpha <b>bra</b><u><b>vo</b><i>char</i></u><i>lie</i> delta",
+    root: () => document.body,
+    leftNode: () => document.querySelector('b').firstChild,
+    leftIndex: 3,
+    rightNode: () => document.querySelector('i').firstChild,
+    rightIndex: 4,
+  },
+];
+
+describe("editor surround", () => {
+  surroundTestCases.forEach(
+    (
+      { desc, html, want, root, leftNode, leftIndex, rightNode, rightIndex },
+    ) => {
+      describe(desc, () => {
+        let editor;
+        let command;
+
+        beforeAll(() => {
+          globalThis.document = parser.parseFromString(html, "text/html");
+          editor = new Editor(document);
+          command = new Command();
+
+          editor.surround(command, root(), leftNode(), leftIndex, rightNode(), rightIndex);
+        });
+
+        it(`makes the expected change ${desc}`, () => {
+          command.do();
+          expect(document.body.innerHTML).toEqual(want);
+        });
+
+        it(`reverts the change ${desc}`, () => {
+          command.undo();
+          expect(document.body.innerHTML).toEqual(html);
+        });
+
+        it(`repeats the expected change ${desc}`, () => {
+          command.do();
+          expect(document.body.innerHTML).toEqual(want);
+        });
+      });
+    },
+  );
 });

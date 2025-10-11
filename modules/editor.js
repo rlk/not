@@ -1,3 +1,5 @@
+import { Command } from "./operation.js";
+
 export class Editor {
   constructor(document) {
     this.document = document;
@@ -74,15 +76,19 @@ export class Editor {
   }
 
   splitFinal(command, parent, child, pair) {
+    let last = null;
     if (pair?.left) {
       command.insert(parent, pair.left, child);
+      last = pair.left;
     }
     if (pair?.right) {
       command.insert(parent, pair.right, child);
+      last = pair.right;
     }
     if (pair?.left || pair?.right) {
       command.remove(parent, child);
     }
+    return last;
   }
 
   split(command, root, node, index) {
@@ -102,7 +108,35 @@ export class Editor {
       node = node.parentNode;
     }
 
-    this.splitFinal(command, node, last, pair);
+    return this.splitFinal(command, node, last, pair);
+  }
+
+  surround(command, root, leftNode, leftIndex, rightNode, rightIndex) {
+    const leftCommand = new Command();
+    const leftChild = this.split(leftCommand, root, leftNode, leftIndex);
+
+    leftCommand.do();
+    console.log(`XXX leftCommand:\n${nodeToString(document.body)}`);
+
+    const rightCommand = new Command();
+    const rightChild = this.split(rightCommand, root, rightNode, rightIndex);
+
+    rightCommand.do();
+    console.log(`XXX rightCommand:\n${nodeToString(document.body)}`);
+
+    command.add(leftCommand);
+    command.add(rightCommand);
+
+    const node = document.createElement('u');
+
+    for (let child = leftChild; child != rightChild; child = child.nextSibling) {
+      command.remove(root, child);
+      command.append(node, child);
+    }
+    command.insert(root, node, rightChild);
+
+    rightCommand.undo();
+    leftCommand.undo();
   }
 }
 
