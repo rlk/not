@@ -1,5 +1,3 @@
-import { Append, Insert, Remove } from "./operation.js";
-
 export class Editor {
   constructor(document) {
     this.document = document;

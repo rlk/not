@@ -17,7 +17,7 @@ const splitTestCases = [
     index: 9,
   },
   {
-    desc: "of text node in an element",
+    desc: "of text node in 1 element",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha bravo charlie</b>",
     test: () => document.querySelector("b").childNodes.length === 2,
@@ -26,7 +26,7 @@ const splitTestCases = [
     index: 9,
   },
   {
-    desc: "of text node in two elements",
+    desc: "of text node in 2 elements",
     html: "<b>alpha <i>bravo</i> charlie</b>",
     want: "<b>alpha <i>bra</i><i>vo</i> charlie</b>",
     root: () => document.querySelector("b"),
@@ -34,7 +34,7 @@ const splitTestCases = [
     index: 3,
   },
   {
-    desc: "of text node in three elements",
+    desc: "of text node in 3 elements",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
     root: () => document.querySelector("b"),

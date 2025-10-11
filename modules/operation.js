@@ -32,18 +32,17 @@ export class Command {
   replace(parent, newChild, oldChild) {
     this.add(new Replace(parent, newChild, oldChild));
   }
-
-  toString(indent = "") {
-    return this.operations.map((op) => op.toString("  ")).join("");
-  }
 }
 
 export class Operation {
   constructor() {
   }
 
-  log(tag, parent, child) {
-    console.log(`${tag} ${this.name()}\n  parent:\n${nodeToString(parent, '    ')}  child:\n${nodeToString(child, '    ')}`);
+  log(tag) {
+    const strings = Object.entries(this.loggables()).map(([key, value]) =>
+      `  ${key}:\n${nodeToString(value, "    ")}`
+    );
+    console.log(`${tag}\n${strings.join("")}`);
   }
 }
 
@@ -54,20 +53,23 @@ export class Append extends Operation {
     this.child = child;
   }
 
+  loggables() {
+    return {
+      parent: this.parent,
+      child: this.child,
+    };
+  }
+
   do() {
-    super.log('DO', this.parent, this.child);
+    super.log("DO Append");
     this.parent.appendChild(this.child);
-    super.log('DONE', this.parent, this.child);
+    super.log("DONE Append");
   }
 
   undo() {
-    super.log('UNDO', this.parent, this.child);
+    super.log("UNDO Append");
     this.parent.removeChild(this.child);
-    super.log('UNDONE', this.parent, this.child);
-  }
-
-  name() {
-    return `Append`
+    super.log("UNDONE Append");
   }
 }
 
@@ -79,20 +81,24 @@ export class Insert extends Operation {
     this.sibling = sibling;
   }
 
+  loggables() {
+    return {
+      parent: this.parent,
+      child: this.child,
+      sibling: this.sibling,
+    };
+  }
+
   do() {
-    super.log('DO', this.parent, this.child);
+    super.log("DO Insert");
     this.parent.insertBefore(this.child, this.sibling);
-    super.log('DONE', this.parent, this.child);
+    super.log("DONE Insert");
   }
 
   undo() {
-    super.log('UNDO', this.parent, this.child);
+    super.log("UNDO Insert");
     this.parent.removeChild(this.child);
-    super.log('UNDONE', this.parent, this.child);
-  }
-
-  name() {
-    return `Insert`
+    super.log("UNDONE Insert");
   }
 }
 
@@ -104,21 +110,25 @@ export class Remove extends Operation {
     this.sibling = null;
   }
 
+  loggables() {
+    return {
+      parent: this.parent,
+      child: this.child,
+      sibling: this.sibling,
+    };
+  }
+
   do() {
-    super.log('DO', this.parent, this.child);
+    super.log("DO Remove");
     this.sibling = this.child.nextSibling;
     this.parent.removeChild(this.child);
-    super.log('DONE', this.parent, this.child);
+    super.log("DONE Remove");
   }
 
   undo() {
-    super.log('UNDO', this.parent, this.child);
+    super.log("UNDO Remove");
     this.parent.insertBefore(this.child, this.sibling);
-    super.log('UNDONE', this.parent, this.child);
-  }
-
-  name() {
-    return `Remove`
+    super.log("UNDONE Remove");
   }
 }
 
@@ -130,19 +140,23 @@ export class Replace extends Operation {
     this.oldChild = oldChild;
   }
 
+  loggables() {
+    return {
+      parent: this.parent,
+      newChild: this.newChild,
+      oldChild: this.oldChild,
+    };
+  }
+
   do() {
-    super.log('DO', this.parent, this.newChild);
+    super.log("DO Replace");
     this.parent.replaceChild(this.newChild, this.oldChild);
-    super.log('DONE', this.parent, this.newChild);
+    super.log("DONE Replace");
   }
 
   undo() {
-    super.log('UNDO', this.parent, this.newChild);
+    super.log("UNDO Replace");
     this.parent.replaceChild(this.oldChild, this.newChild);
-    super.log('UNDONE', this.parent, this.newChild);
-  }
-
-  name() {
-    return `Replace`
+    super.log("UNDONE Replace");
   }
 }
