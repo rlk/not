@@ -8,16 +8,25 @@ const parser = new DOMParser();
 
 const splitTestCases = [
   {
-    desc: "with a text node",
+    desc: "of flat text node",
+    html: "alpha bravo charlie",
+    want: "alpha bravo charlie",
+    test: () => document.body.childNodes.length === 2,
+    root: () => document.body,
+    node: () => document.body.firstChild,
+    index: 9,
+  },
+  {
+    desc: "of text node in an element",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha bravo charlie</b>",
-    test: () => document.querySelector("b").childNodes.length == 2,
+    test: () => document.querySelector("b").childNodes.length === 2,
     root: () => document.querySelector("b"),
     node: () => document.querySelector("b").firstChild,
     index: 9,
   },
   {
-    desc: "with one element",
+    desc: "of text node in two elements",
     html: "<b>alpha <i>bravo</i> charlie</b>",
     want: "<b>alpha <i>bra</i><i>vo</i> charlie</b>",
     root: () => document.querySelector("b"),
@@ -25,7 +34,7 @@ const splitTestCases = [
     index: 3,
   },
   {
-    desc: "with two elements",
+    desc: "of text node in three elements",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
     root: () => document.querySelector("b"),
@@ -49,6 +58,14 @@ const splitTestCases = [
     index: 7,
   },
   {
+    desc: "with point between elements",
+    html: "<b>alpha <i>bravo <br><br> charlie</i> delta</b>",
+    want: "<b>alpha <i>bravo <br></i><i><br> charlie</i> delta</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("i"),
+    index: 2,
+  },
+  {
     desc: "with point at start of element",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
@@ -65,12 +82,22 @@ const splitTestCases = [
     index: 1,
   },
   {
-    desc: "with point between elements",
-    html: "<b>alpha <i>bravo <br><br> charlie</i> delta</b>",
-    want: "<b>alpha <i>bravo <br></i><i><br> charlie</i> delta</b>",
-    root: () => document.querySelector("b"),
-    node: () => document.querySelector("i"),
-    index: 2,
+    desc: "with point at start of document",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    test: () => document.body.firstChild.childNodes.length === 3,
+    root: () => document.body,
+    node: () => document.body.firstChild,
+    index: 0,
+  },
+  {
+    desc: "with point at end of document",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    test: () => document.body.firstChild.childNodes.length === 3,
+    root: () => document.body,
+    node: () => document.body.firstChild,
+    index: 3,
   },
 ];
 

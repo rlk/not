@@ -76,26 +76,32 @@ export class Editor {
   }
 
   splitFinal(command, parent, child, pair) {
-    command.insert(parent, pair.left, child);
-    command.insert(parent, pair.right, child);
-    command.remove(parent, child);
+    if (pair?.left) {
+      command.insert(parent, pair.left, child);
+    }
+    if (pair?.right) {
+      command.insert(parent, pair.right, child);
+    }
+    if (pair?.left || pair?.right) {
+      command.remove(parent, child);
+    }
   }
 
   split(command, root, node, index) {
-    let last = node
+    let last;
     let pair;
 
     if (node.nodeType === 3) {
       pair = this.splitTextNode(command, node, index);
-      index = Array.from(node.parentNode.childNodes).indexOf(node);
+      index = indexOf(node);
+      last = node;
       node = node.parentNode;
     }
     while (node !== root) {
-      const next = this.splitElement(command, node, index, pair);
-      index = Array.from(node.parentNode.childNodes).indexOf(node);
+      pair = this.splitElement(command, node, index, pair);
+      index = indexOf(node);
       last = node;
       node = node.parentNode;
-      pair = next;
     }
 
     this.splitFinal(command, node, last, pair);
@@ -107,4 +113,8 @@ export function nodeToString(n, i = "") {
     ? `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``)
     : "";
+}
+
+export function indexOf(node) {
+  return Array.from(node.parentNode.childNodes).indexOf(node);
 }
