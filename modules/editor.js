@@ -35,6 +35,8 @@ export class Editor {
       node.textContent.substring(index),
     );
 
+    // TODO: can we skip this, just return left and right, and build directly
+    // without having to remove again?
     command.insert(node.parentNode, left, node);
     command.insert(node.parentNode, right, node);
     command.remove(node.parentNode, node);

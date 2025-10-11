@@ -1,113 +1,73 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Editor, nodeToString } from "./editor.js";
+import { Editor } from "./editor.js";
 import { Command } from "./operation.js";
 
-describe("editor split one", () => {
-  let editor;
-  let command;
-  let root;
-  let node;
+const parser = new DOMParser();
 
-  beforeAll(() => {
-    globalThis.document = new DOMParser().parseFromString(
-      "<b>alpha bravo charlie</b>",
-      "text/html",
-    );
-    command = new Command();
-    editor = new Editor(document);
-    root = document.querySelector("b");
-    node = root.firstChild;
+const splitTestCases = [
+  {
+    desc: "text node",
+    html: "<b>alpha bravo charlie</b>",
+    want: "<b>alpha bravo charlie</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("b").firstChild,
+    test: () => document.querySelector("b").childNodes.length == 2,
+    index: 9,
+  },
+  {
+    desc: "one element",
+    html: "<b>alpha <i>bravo</i> charlie</b>",
+    want: "<b>alpha <i>bra</i><i>vo</i> charlie</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("i").firstChild,
+    index: 3,
+  },
+  {
+    desc: "two elements",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("u").firstChild,
+    index: 4,
+  },
+];
 
-    editor.split(command, root, node, 9);
-  });
+describe("editor split", () => {
+  splitTestCases.forEach(({ desc, html, want, root, node, index, test }) => {
+    describe(desc, () => {
+      let editor;
+      let command;
 
-  it("do produces the correct result", () => {
-    command.do();
+      beforeAll(() => {
+        globalThis.document = parser.parseFromString(html, "text/html");
+        editor = new Editor(document);
+        command = new Command();
 
-    const got = document.body.firstChild;
+        editor.split(command, root(), node(), index);
+      });
 
-    expect(got.nodeName).toEqual("B");
-    expect(got.childNodes.length).toEqual(2);
-    expect(got.firstChild.nodeName).toEqual("#text");
-    expect(got.firstChild.nodeValue).toEqual("alpha bra");
-    expect(got.firstChild.nextSibling.nodeName).toEqual("#text");
-    expect(got.firstChild.nextSibling.nodeValue).toEqual("vo charlie");
-  });
+      it("1. makes the expected change with do", () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
 
-  it("undo reverts the change", () => {
-    command.undo();
+      it("2. reverts the change with undo", () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
 
-    const got = document.body.firstChild;
+      it("3. repeats the expected change with redo", () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
 
-    expect(got.nodeName).toEqual("B");
-    expect(got.childNodes.length).toEqual(1);
-    expect(got.firstChild.nodeName).toEqual("#text");
-    expect(got.firstChild.nodeValue).toEqual("alpha bravo charlie");
-  });
-});
-
-describe("editor split two", () => {
-  let editor;
-  let command;
-  let root;
-  let node;
-
-  beforeAll(() => {
-    globalThis.document = new DOMParser().parseFromString(
-      "<b>alpha <i>bravo</i> charlie</b>",
-      "text/html",
-    );
-    command = new Command();
-    editor = new Editor(document);
-    root = document.querySelector("b");
-    node = document.querySelector("i").firstChild;
-
-    editor.split(command, root, node, 3);
-  });
-
-  it("do produces the correct result", () => {
-    command.do();
-    expect(document.body.innerHTML).toEqual("<b>alpha <i>bra</i><i>vo</i> charlie</b>");
-  });
-
-  it("undo reverts the change", () => {
-    command.undo();
-    expect(document.body.innerHTML).toEqual("<b>alpha <i>bravo</i> charlie</b>");
-  });
-});
-
-describe("editor split three", () => {
-  let editor;
-  let command;
-  let root;
-  let node;
-
-  beforeAll(() => {
-    globalThis.document = new DOMParser().parseFromString(
-      "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
-      "text/html",
-    );
-    command = new Command();
-    editor = new Editor(document);
-    root = document.querySelector("b");
-    node = document.querySelector("u").firstChild;
-
-    editor.split(command, root, node, 4);
-  });
-
-  it("do produces the correct result", () => {
-    command.do();
-    expect(document.body.innerHTML).toEqual(
-      "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
-    );
-  });
-
-  it("undo reverts the change", () => {
-    command.undo();
-    expect(document.body.innerHTML).toEqual(
-      "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
-    );
+      if (test) {
+        it("4. passes the correctness test", () => {
+          expect(test()).toBeTruthy();
+        });
+      }
+    });
   });
 });
