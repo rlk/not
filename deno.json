@@ -1,6 +1,7 @@
 {
   "imports": {
+    "@b-fuze/deno-dom": "jsr:@b-fuze/deno-dom",
     "@std/expect": "jsr:@std/expect",
-    "@b-fuze/deno-dom": "jsr:@b-fuze/deno-dom"
+    "@std/testing/bdd": "jsr:@std/testing/bdd"
   }
 }

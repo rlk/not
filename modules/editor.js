@@ -1,4 +1,4 @@
-import { Append, Command, Insert, Remove, Replace } from "./operation.js";
+import { Append, Insert, Remove } from "./operation.js";
 
 export class Editor {
   constructor(document) {
@@ -18,19 +18,15 @@ export class Editor {
   }
 
   strong() {
-    const strong = this.document.createElement("strong");
   }
 
-  // If the index is at the start, returns the node's index.
-  // If the index is at the end, returns the next sibling's index.
-  // Otherwise, splits the node and returns right child's index.
   splitTextNode(command, node, index) {
-    if (index == 0) {
-      return Array.from(node.parentNode.childNodes).indexOf(node);
-    }
-    if (index == node.textContent.length) {
-      return Array.from(node.parentNode.childNodes).indexOf(node.nextSibling);
-    }
+    // if (index == 0) {
+    //   return { left: undefined, right: node };
+    // }
+    // if (index == node.textContent.length) {
+    //   return { left: node, right: undefined };
+    // }
 
     const left = this.document.createTextNode(
       node.textContent.substring(0, index),
@@ -43,21 +39,55 @@ export class Editor {
     command.add(new Insert(node.parentNode, right, node));
     command.add(new Remove(node.parentNode, node));
 
-    return Array.from(node.parentNode.childNodes).indexOf(node);
+    return { left: left, right: right };
   }
 
-  splitElement(command, node, index) {
-    return index;
+  splitElement(command, node, index, pair) {
+    // if (index == 0) {
+    //   return { left: undefined, right: node };
+    // }
+    // if (index == node.textContent.length) {
+    //   return { left: node, right: undefined };
+    // }
+
+    const left = this.document.createElement(node.nodeName);
+    const right = this.document.createElement(node.nodeName);
+
+    command.add(new Remove(node, pair.left));
+    command.add(new Remove(node, pair.right));
+
+    for (let i = 0; i < index; i++) {
+      const child = node.childNodes[i];
+      command.add(new Remove(node, child));
+      command.add(new Append(left, child));
+    }
+
+    command.add(new Append(left, pair.left));
+    command.add(new Append(right, pair.right));
+
+    for (let i = index + 1; i < node.childNodes.length; i++) {
+      const child = node.childNodes[i];
+      command.add(new Remove(node, child));
+      command.add(new Append(right, child));
+    }
+
+    command.add(new Insert(node.parentNode, left, node));
+    command.add(new Insert(node.parentNode, right, node));
+    command.add(new Remove(node.parentNode, node));
+
+    return { left: left, right: right };
   }
 
-  // Assumes that node is a Text object.
-  // Assumes that root is an Element object and an ancestor of node.
   split(command, root, node, index) {
-    index = this.splitTextNode(command, node, index);
+    let pair = this.splitTextNode(command, node, index);
+    index = Array.from(node.parentNode.childNodes).indexOf(node);
+    node = node.parentNode;
 
     while (node !== root) {
-      index = this.splitElement(command, node, index);
+      const next = this.splitElement(command, node, index, pair);
+      index = Array.from(node.parentNode.childNodes).indexOf(node);
       node = node.parentNode;
+      pair = next;
     }
   }
 }

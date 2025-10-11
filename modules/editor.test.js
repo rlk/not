@@ -1,27 +1,10 @@
-import { beforeAll, describe, it } from "jsr:@std/testing/bdd";
-import { DOMParser, Element, Node } from "@b-fuze/deno-dom";
+import { beforeAll, describe, it } from "@std/testing/bdd";
+import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Editor, nodeToString } from "./editor.js";
 import { Command } from "./operation.js";
 
-Deno.test(function stuff() {
-  globalThis.document = new DOMParser().parseFromString(
-    "alpha bravo charlie",
-    "text/html",
-  );
-
-  const element = document.body.firstChild;
-  const editor = new Editor(document);
-
-  editor.selectStart(element, 6);
-  editor.selectEnd(element, 11);
-  editor.strong();
-
-  // expect(document.body.innerHTML).toEqual("alpha <strong>bravo</strong> charlie");
-  expect(document.body.innerHTML).toEqual("alpha bravo charlie");
-});
-
-describe("editor split", () => {
+describe("editor split one", () => {
   let editor;
   let command;
   let root;
@@ -34,35 +17,97 @@ describe("editor split", () => {
     );
     command = new Command();
     editor = new Editor(document);
-    root = document.body.firstChild;
-    node = document.body.firstChild.firstChild;
+    root = document.querySelector("b");
+    node = root.firstChild;
 
-    editor.split(command, root, node, 6);
+    editor.split(command, root, node, 9);
   });
 
   it("do produces the correct result", () => {
     command.do();
 
     const got = document.body.firstChild;
-    console.log(nodeToString(got));
 
     expect(got.nodeName).toEqual("B");
     expect(got.childNodes.length).toEqual(2);
     expect(got.firstChild.nodeName).toEqual("#text");
-    expect(got.firstChild.nodeValue).toEqual("alpha ");
+    expect(got.firstChild.nodeValue).toEqual("alpha bra");
     expect(got.firstChild.nextSibling.nodeName).toEqual("#text");
-    expect(got.firstChild.nextSibling.nodeValue).toEqual("bravo charlie");
+    expect(got.firstChild.nextSibling.nodeValue).toEqual("vo charlie");
   });
 
   it("undo reverts the change", () => {
     command.undo();
 
     const got = document.body.firstChild;
-    console.log(nodeToString(got));
 
     expect(got.nodeName).toEqual("B");
     expect(got.childNodes.length).toEqual(1);
     expect(got.firstChild.nodeName).toEqual("#text");
     expect(got.firstChild.nodeValue).toEqual("alpha bravo charlie");
+  });
+});
+
+describe("editor split two", () => {
+  let editor;
+  let command;
+  let root;
+  let node;
+
+  beforeAll(() => {
+    globalThis.document = new DOMParser().parseFromString(
+      "<b>alpha <i>bravo</i> charlie</b>",
+      "text/html",
+    );
+    command = new Command();
+    editor = new Editor(document);
+    root = document.querySelector("b");
+    node = document.querySelector("i").firstChild;
+
+    editor.split(command, root, node, 3);
+  });
+
+  it("do produces the correct result", () => {
+    command.do();
+    expect(document.body.innerHTML).toEqual("<b>alpha <i>bra</i><i>vo</i> charlie</b>");
+  });
+
+  it("undo reverts the change", () => {
+    command.undo();
+    expect(document.body.innerHTML).toEqual("<b>alpha <i>bravo</i> charlie</b>");
+  });
+});
+
+describe("editor split three", () => {
+  let editor;
+  let command;
+  let root;
+  let node;
+
+  beforeAll(() => {
+    globalThis.document = new DOMParser().parseFromString(
+      "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+      "text/html",
+    );
+    command = new Command();
+    editor = new Editor(document);
+    root = document.querySelector("b");
+    node = document.querySelector("u").firstChild;
+
+    editor.split(command, root, node, 4);
+  });
+
+  it("do produces the correct result", () => {
+    command.do();
+    expect(document.body.innerHTML).toEqual(
+      "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
+    );
+  });
+
+  it("undo reverts the change", () => {
+    command.undo();
+    expect(document.body.innerHTML).toEqual(
+      "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    );
   });
 });
