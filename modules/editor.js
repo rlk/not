@@ -40,32 +40,32 @@ export class Editor {
   }
 
   splitElement(command, node, index, pair) {
+    const skip = pair ? 1 : 0;
+
     const leftNodes = Array.from(node.childNodes).slice(0, index);
-    const rightNodes = Array.from(node.childNodes).slice(index + 1);
+    const rightNodes = Array.from(node.childNodes).slice(index + skip);
 
     let left;
     let right;
 
-    if (pair.left || leftNodes.length > 0) {
+    if (pair?.left || leftNodes.length > 0) {
       left = this.document.createElement(node.nodeName);
 
       leftNodes.map((child) => {
         command.remove(node, child);
         command.append(left, child);
       });
-
-      if (pair.left) {
+      if (pair?.left) {
         command.append(left, pair.left);
       }
     }
 
-    if (pair.right || rightNodes.length > 0) {
+    if (pair?.right || rightNodes.length > 0) {
       right = this.document.createElement(node.nodeName);
 
-      if (pair.right) {
+      if (pair?.right) {
         command.append(right, pair.right);
       }
-
       rightNodes.map((child) => {
         command.remove(node, child);
         command.append(right, child);
@@ -82,11 +82,14 @@ export class Editor {
   }
 
   split(command, root, node, index) {
-    let pair = this.splitTextNode(command, node, index);
-    let last = node;
-    index = Array.from(node.parentNode.childNodes).indexOf(node);
-    node = node.parentNode;
+    let last = node
+    let pair;
 
+    if (node.nodeType === 3) {
+      pair = this.splitTextNode(command, node, index);
+      index = Array.from(node.parentNode.childNodes).indexOf(node);
+      node = node.parentNode;
+    }
     while (node !== root) {
       const next = this.splitElement(command, node, index, pair);
       index = Array.from(node.parentNode.childNodes).indexOf(node);

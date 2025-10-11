@@ -33,7 +33,7 @@ const splitTestCases = [
     index: 4,
   },
   {
-    desc: "with point at start of leaf",
+    desc: "with point at start of text node",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
     root: () => document.querySelector("b"),
@@ -41,12 +41,36 @@ const splitTestCases = [
     index: 0,
   },
   {
-    desc: "with point at end of leaf",
+    desc: "with point at end of text node",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>charlie</u></i><i> delta</i> echo</b>",
     root: () => document.querySelector("b"),
     node: () => document.querySelector("u").firstChild,
     index: 7,
+  },
+  {
+    desc: "with point at start of element",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("u"),
+    index: 0,
+  },
+  {
+    desc: "with point at end of element",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo <u>charlie</u></i><i> delta</i> echo</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("u"),
+    index: 1,
+  },
+  {
+    desc: "with point between elements",
+    html: "<b>alpha <i>bravo <br><br> charlie</i> delta</b>",
+    want: "<b>alpha <i>bravo <br></i><i><br> charlie</i> delta</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("i"),
+    index: 2,
   },
 ];
 
