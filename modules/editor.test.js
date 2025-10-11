@@ -8,16 +8,16 @@ const parser = new DOMParser();
 
 const splitTestCases = [
   {
-    desc: "text node",
+    desc: "with a text node",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha bravo charlie</b>",
+    test: () => document.querySelector("b").childNodes.length == 2,
     root: () => document.querySelector("b"),
     node: () => document.querySelector("b").firstChild,
-    test: () => document.querySelector("b").childNodes.length == 2,
     index: 9,
   },
   {
-    desc: "one element",
+    desc: "with one element",
     html: "<b>alpha <i>bravo</i> charlie</b>",
     want: "<b>alpha <i>bra</i><i>vo</i> charlie</b>",
     root: () => document.querySelector("b"),
@@ -25,17 +25,33 @@ const splitTestCases = [
     index: 3,
   },
   {
-    desc: "two elements",
+    desc: "with two elements",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
     root: () => document.querySelector("b"),
     node: () => document.querySelector("u").firstChild,
     index: 4,
   },
+  {
+    desc: "with point at start of leaf",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("u").firstChild,
+    index: 0,
+  },
+  {
+    desc: "with point at end of leaf",
+    html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
+    want: "<b>alpha <i>bravo <u>charlie</u></i><i> delta</i> echo</b>",
+    root: () => document.querySelector("b"),
+    node: () => document.querySelector("u").firstChild,
+    index: 7,
+  },
 ];
 
 describe("editor split", () => {
-  splitTestCases.forEach(({ desc, html, want, root, node, index, test }) => {
+  splitTestCases.forEach(({ desc, html, want, test, root, node, index }) => {
     describe(desc, () => {
       let editor;
       let command;
@@ -48,23 +64,23 @@ describe("editor split", () => {
         editor.split(command, root(), node(), index);
       });
 
-      it("1. makes the expected change with do", () => {
+      it(`makes the expected change ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it("2. reverts the change with undo", () => {
+      it(`reverts the change ${desc}`, () => {
         command.undo();
         expect(document.body.innerHTML).toEqual(html);
       });
 
-      it("3. repeats the expected change with redo", () => {
+      it(`repeats the expected change ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
       });
 
       if (test) {
-        it("4. passes the correctness test", () => {
+        it(`passes the correctness test ${desc} `, () => {
           expect(test()).toBeTruthy();
         });
       }

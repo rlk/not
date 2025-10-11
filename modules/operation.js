@@ -43,7 +43,7 @@ export class Operation {
   }
 
   log(tag, parent, child) {
-    // console.log(`${tag} ${this.name()}\n  parent:\n${nodeToString(parent, '    ')}  child:\n${nodeToString(child, '    ')}`);
+    console.log(`${tag} ${this.name()}\n  parent:\n${nodeToString(parent, '    ')}  child:\n${nodeToString(child, '    ')}`);
   }
 }
 

@@ -21,78 +21,87 @@ export class Editor {
   }
 
   splitTextNode(command, node, index) {
-    // if (index == 0) {
-    //   return { left: undefined, right: node };
-    // }
-    // if (index == node.textContent.length) {
-    //   return { left: node, right: undefined };
-    // }
+    if (index == 0) {
+      command.remove(node.parentNode, node);
+      return { left: undefined, right: node };
+    }
+    if (index == node.textContent.length) {
+      command.remove(node.parentNode, node);
+      return { left: node, right: undefined };
+    }
+    return {
+      left: this.document.createTextNode(
+        node.textContent.substring(0, index),
+      ),
+      right: this.document.createTextNode(
+        node.textContent.substring(index),
+      ),
+    };
+  }
 
-    const left = this.document.createTextNode(
-      node.textContent.substring(0, index),
-    );
-    const right = this.document.createTextNode(
-      node.textContent.substring(index),
-    );
+  splitElement(command, node, index, pair) {
+    const leftNodes = Array.from(node.childNodes).slice(0, index);
+    const rightNodes = Array.from(node.childNodes).slice(index + 1);
 
-    // TODO: can we skip this, just return left and right, and build directly
-    // without having to remove again?
-    command.insert(node.parentNode, left, node);
-    command.insert(node.parentNode, right, node);
-    command.remove(node.parentNode, node);
+    let left;
+    let right;
+
+    if (pair.left || leftNodes.length > 0) {
+      left = this.document.createElement(node.nodeName);
+
+      leftNodes.map((child) => {
+        command.remove(node, child);
+        command.append(left, child);
+      });
+
+      if (pair.left) {
+        command.append(left, pair.left);
+      }
+    }
+
+    if (pair.right || rightNodes.length > 0) {
+      right = this.document.createElement(node.nodeName);
+
+      if (pair.right) {
+        command.append(right, pair.right);
+      }
+
+      rightNodes.map((child) => {
+        command.remove(node, child);
+        command.append(right, child);
+      });
+    }
 
     return { left: left, right: right };
   }
 
-  splitElement(command, node, index, pair) {
-    // if (index == 0) {
-    //   return { left: undefined, right: node };
-    // }
-    // if (index == node.textContent.length) {
-    //   return { left: node, right: undefined };
-    // }
-
-    const left = this.document.createElement(node.nodeName);
-    const right = this.document.createElement(node.nodeName);
-
-    Array.from(node.childNodes).slice(0, index).map((child) => {
-      command.remove(node, child);
-      command.append(left, child);
-    });
-
-    command.remove(node, pair.left);
-    command.append(left, pair.left);
-
-    command.remove(node, pair.right);
-    command.append(right, pair.right);
-
-    Array.from(node.childNodes).slice(index + 1).map((child) => {
-      command.remove(node, child);
-      command.append(right, child);
-    });
-
-    command.insert(node.parentNode, left, node);
-    command.insert(node.parentNode, right, node);
-    command.remove(node.parentNode, node);
-
-    return { left: left, right: right };
+  splitFinal(command, parent, child, pair) {
+    command.insert(parent, pair.left, child);
+    command.insert(parent, pair.right, child);
+    command.remove(parent, child);
   }
 
   split(command, root, node, index) {
     let pair = this.splitTextNode(command, node, index);
+    let last = node;
     index = Array.from(node.parentNode.childNodes).indexOf(node);
     node = node.parentNode;
 
     while (node !== root) {
       const next = this.splitElement(command, node, index, pair);
       index = Array.from(node.parentNode.childNodes).indexOf(node);
+      last = node;
       node = node.parentNode;
       pair = next;
     }
+
+    this.splitFinal(command, node, last, pair);
   }
 }
 
 export function nodeToString(n, i = "") {
-  return `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
-    Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+  return n
+    ? `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
+      Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``)
+    : "";
 }
