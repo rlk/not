@@ -17,6 +17,22 @@ export class Command {
     this.operations.toReversed().forEach((operation) => operation.undo());
   }
 
+  append(parent, child) {
+    this.add(new Append(parent, child));
+  }
+
+  insert(parent, child, sibling) {
+    this.add(new Insert(parent, child, sibling));
+  }
+
+  remove(parent, child) {
+    this.add(new Remove(parent, child));
+  }
+
+  replace(parent, newChild, oldChild) {
+    this.add(new Replace(parent, newChild, oldChild));
+  }
+
   toString(indent = "") {
     return this.operations.map((op) => op.toString("  ")).join("");
   }

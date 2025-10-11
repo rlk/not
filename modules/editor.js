@@ -35,9 +35,9 @@ export class Editor {
       node.textContent.substring(index),
     );
 
-    command.add(new Insert(node.parentNode, left, node));
-    command.add(new Insert(node.parentNode, right, node));
-    command.add(new Remove(node.parentNode, node));
+    command.insert(node.parentNode, left, node);
+    command.insert(node.parentNode, right, node);
+    command.remove(node.parentNode, node);
 
     return { left: left, right: right };
   }
@@ -53,27 +53,25 @@ export class Editor {
     const left = this.document.createElement(node.nodeName);
     const right = this.document.createElement(node.nodeName);
 
-    command.add(new Remove(node, pair.left));
-    command.add(new Remove(node, pair.right));
+    Array.from(node.childNodes).slice(0, index).map((child) => {
+      command.remove(node, child);
+      command.append(left, child);
+    });
 
-    for (let i = 0; i < index; i++) {
-      const child = node.childNodes[i];
-      command.add(new Remove(node, child));
-      command.add(new Append(left, child));
-    }
+    command.remove(node, pair.left);
+    command.append(left, pair.left);
 
-    command.add(new Append(left, pair.left));
-    command.add(new Append(right, pair.right));
+    command.remove(node, pair.right);
+    command.append(right, pair.right);
 
-    for (let i = index + 1; i < node.childNodes.length; i++) {
-      const child = node.childNodes[i];
-      command.add(new Remove(node, child));
-      command.add(new Append(right, child));
-    }
+    Array.from(node.childNodes).slice(index + 1).map((child) => {
+      command.remove(node, child);
+      command.append(right, child);
+    });
 
-    command.add(new Insert(node.parentNode, left, node));
-    command.add(new Insert(node.parentNode, right, node));
-    command.add(new Remove(node.parentNode, node));
+    command.insert(node.parentNode, left, node);
+    command.insert(node.parentNode, right, node);
+    command.remove(node.parentNode, node);
 
     return { left: left, right: right };
   }
