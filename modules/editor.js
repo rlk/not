@@ -1,5 +1,3 @@
-import { Command } from "./operation.js";
-
 export class Editor {
   constructor(document) {
     this.document = document;
@@ -92,25 +90,56 @@ export class Editor {
     return point;
   }
 
-  surround(command, base, leftPoint, rightPoint) {
+  surroundInElementNode(command, base, leftPoint, rightPoint) {
     leftPoint = this.split(command, base, leftPoint);
     rightPoint = this.split(command, base, rightPoint);
 
-    // console.log(`left: ${nodeToString(leftPoint.node)} ${leftPoint.index}`);
-    // console.log(`right: ${nodeToString(rightPoint.node)} ${rightPoint.index}`);
-
-    const sibling = base.childNodes[rightPoint.index];
+    const sibling = base.childNodes[rightPoint.index] ?? null;
     const children = Array.from(base.childNodes).slice(
       leftPoint.index,
       rightPoint.index,
     );
 
     const node = document.createElement("u");
+    command.insert(base, node, sibling);
+
     children.map((child) => {
       command.remove(base, child);
       command.append(node, child);
     });
-    command.insert(base, node, sibling);
+  }
+
+  surroundInTextNode(command, base, leftPoint, rightPoint) {
+    const parent = base.parentNode;
+
+    const a = base.textContent.substring(0, leftPoint.index);
+    const b = base.textContent.substring(leftPoint.index, rightPoint.index);
+    const c = base.textContent.substring(rightPoint.index);
+
+    if (a !== "") {
+      command.insert(parent, document.createTextNode(a), base);
+    }
+    if (b !== "") {
+      const outer = document.createElement("u");
+      const inner = document.createTextNode(b);
+      command.insert(parent, outer, base);
+      command.append(outer, inner)
+    }
+    if (c !== "") {
+      command.insert(parent, document.createTextNode(c), base);
+    }
+    command.remove(parent, base);
+  }
+
+  surround(command, base, leftPoint, rightPoint) {
+    switch (base.nodeType) {
+      case 1:
+        this.surroundInElementNode(command, base, leftPoint, rightPoint);
+        break;
+      case 3:
+        this.surroundInTextNode(command, base, leftPoint, rightPoint);
+        break;
+    }
   }
 }
 
