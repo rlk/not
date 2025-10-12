@@ -4,15 +4,33 @@ export class Operation {
   constructor() {
   }
 
-  log(tag) {
-    const strings = Object.entries(this.loggables()).map(([key, value]) =>
-      `  ${key}:\n${nodeToString(value, "    ")}`
+  log(label) {
+    console.log(
+      `${label}:\n` +
+        Object.entries(this.loggables()).map(([key, value]) =>
+          `  ${key}:\n${nodeToString(value, "    ")}`
+        ).join(""),
     );
-    console.log(`${tag}\n${strings.join("")}`);
+  }
+
+  do(label, func) {
+    this.log("DO " + label);
+    func();
+    if (typeof document !== "undefined") {
+      console.log(nodeToString(document.body));
+    }
+  }
+
+  undo(label, func) {
+    this.log("UNDO " + label);
+    func();
+    if (typeof document !== "undefined") {
+      console.log(nodeToString(document.body));
+    }
   }
 }
 
-export class Command extends Operation{
+export class Command extends Operation {
   constructor() {
     super();
     this.operations = [];
@@ -24,18 +42,19 @@ export class Command extends Operation{
 
   add(operation) {
     this.operations.push(operation);
+    operation.do();
   }
 
   do() {
-    super.log("DO Command");
-    this.operations.forEach((operation) => operation.do());
-    super.log("DONE Command");
+    super.do("Command", () => {
+      this.operations.forEach((operation) => operation.do());
+    });
   }
 
   undo() {
-    super.log("UNDO Command");
-    this.operations.toReversed().forEach((operation) => operation.undo());
-    super.log("UNDONE Command");
+    super.undo("Command", () => {
+      this.operations.toReversed().forEach((operation) => operation.undo());
+    });
   }
 
   append(parent, child) {
@@ -70,15 +89,15 @@ export class Append extends Operation {
   }
 
   do() {
-    super.log("DO Append");
-    this.parent.appendChild(this.child);
-    super.log("DONE Append");
+    super.do("Append", () => {
+      this.parent.appendChild(this.child);
+    });
   }
 
   undo() {
-    super.log("UNDO Append");
-    this.parent.removeChild(this.child);
-    super.log("UNDONE Append");
+    super.undo("Append", () => {
+      this.parent.removeChild(this.child);
+    });
   }
 }
 
@@ -99,15 +118,15 @@ export class Insert extends Operation {
   }
 
   do() {
-    super.log("DO Insert");
-    this.parent.insertBefore(this.child, this.sibling);
-    super.log("DONE Insert");
+    super.do("Insert", () => {
+      this.parent.insertBefore(this.child, this.sibling);
+    });
   }
 
   undo() {
-    super.log("UNDO Insert");
-    this.parent.removeChild(this.child);
-    super.log("UNDONE Insert");
+    super.undo("Insert", () => {
+      this.parent.removeChild(this.child);
+    });
   }
 }
 
@@ -128,16 +147,16 @@ export class Remove extends Operation {
   }
 
   do() {
-    super.log("DO Remove");
-    this.sibling = this.child.nextSibling;
-    this.parent.removeChild(this.child);
-    super.log("DONE Remove");
+    super.do("Remove", () => {
+      this.sibling = this.child.nextSibling;
+      this.parent.removeChild(this.child);
+    });
   }
 
   undo() {
-    super.log("UNDO Remove");
-    this.parent.insertBefore(this.child, this.sibling);
-    super.log("UNDONE Remove");
+    super.undo("Remove", () => {
+      this.parent.insertBefore(this.child, this.sibling);
+    });
   }
 }
 
@@ -158,14 +177,14 @@ export class Replace extends Operation {
   }
 
   do() {
-    super.log("DO Replace");
-    this.parent.replaceChild(this.newChild, this.oldChild);
-    super.log("DONE Replace");
+    super.do("Replace", () => {
+      this.parent.replaceChild(this.newChild, this.oldChild);
+    });
   }
 
   undo() {
-    super.log("UNDO Replace");
-    this.parent.replaceChild(this.oldChild, this.newChild);
-    super.log("UNDONE Replace");
+    super.undo("Replace", () => {
+      this.parent.replaceChild(this.oldChild, this.newChild);
+    });
   }
 }

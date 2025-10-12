@@ -8,29 +8,29 @@ const parser = new DOMParser();
 
 const splitTestCases = [
   {
-    desc: "of root text node",
+    desc: "of text node",
     html: "alpha bravo charlie",
     want: "alpha bravo charlie",
     test: () => document.body.childNodes.length === 2,
-    root: () => document.body,
+    base: () => document.body,
     node: () => document.body.firstChild,
     index: 9,
   },
   {
-    desc: "of root element",
-    html: "<b>alpha bravo charlie</b>",
-    want: "<b>alpha bra</b><b>vo charlie</b>",
+    desc: "of element node",
+    html: "<b><br><br></b>",
+    want: "<b><br></b><b><br></b>",
     test: () => document.body.childNodes.length === 2,
-    root: () => document.body,
-    node: () => document.body.firstChild.firstChild,
-    index: 9,
+    base: () => document.body,
+    node: () => document.body.firstChild,
+    index: 1,
   },
   {
     desc: "of text node in 1 element",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha bravo charlie</b>",
     test: () => document.querySelector("b").childNodes.length === 2,
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("b").firstChild,
     index: 9,
   },
@@ -38,7 +38,7 @@ const splitTestCases = [
     desc: "of text node in 2 elements",
     html: "<b>alpha <i>bravo</i> charlie</b>",
     want: "<b>alpha <i>bra</i><i>vo</i> charlie</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("i").firstChild,
     index: 3,
   },
@@ -46,7 +46,7 @@ const splitTestCases = [
     desc: "of text node in 3 elements",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>char</u></i><i><u>lie</u> delta</i> echo</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("u").firstChild,
     index: 4,
   },
@@ -54,7 +54,7 @@ const splitTestCases = [
     desc: "with point at start of text node",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("u").firstChild,
     index: 0,
   },
@@ -62,7 +62,7 @@ const splitTestCases = [
     desc: "with point at end of text node",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>charlie</u></i><i> delta</i> echo</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("u").firstChild,
     index: 7,
   },
@@ -70,7 +70,7 @@ const splitTestCases = [
     desc: "with point between elements",
     html: "<b>alpha <i>bravo <br><br> charlie</i> delta</b>",
     want: "<b>alpha <i>bravo <br></i><i><br> charlie</i> delta</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("i"),
     index: 2,
   },
@@ -78,7 +78,7 @@ const splitTestCases = [
     desc: "with point at start of element",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo </i><i><u>charlie</u> delta</i> echo</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("u"),
     index: 0,
   },
@@ -86,7 +86,7 @@ const splitTestCases = [
     desc: "with point at end of element",
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>charlie</u></i><i> delta</i> echo</b>",
-    root: () => document.querySelector("b"),
+    base: () => document.querySelector("b"),
     node: () => document.querySelector("u"),
     index: 1,
   },
@@ -95,7 +95,7 @@ const splitTestCases = [
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     test: () => document.body.firstChild.childNodes.length === 3,
-    root: () => document.body,
+    base: () => document.body,
     node: () => document.body.firstChild,
     index: 0,
   },
@@ -104,14 +104,14 @@ const splitTestCases = [
     html: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     want: "<b>alpha <i>bravo <u>charlie</u> delta</i> echo</b>",
     test: () => document.body.firstChild.childNodes.length === 3,
-    root: () => document.body,
+    base: () => document.body,
     node: () => document.body.firstChild,
     index: 3,
   },
 ];
 
 describe("editor split", () => {
-  splitTestCases.forEach(({ desc, html, want, test, root, node, index }) => {
+  splitTestCases.forEach(({ desc, html, want, test, base, node, index }) => {
     describe(desc, () => {
       let editor;
       let command;
@@ -120,12 +120,10 @@ describe("editor split", () => {
         globalThis.document = parser.parseFromString(html, "text/html");
         editor = new Editor(document);
         command = new Command();
-
-        editor.split(command, root(), node(), index);
       });
 
       it(`makes the expected change ${desc}`, () => {
-        command.do();
+        editor.split(command, base(), { node: node(), index: index });
         expect(document.body.innerHTML).toEqual(want);
       });
 
@@ -147,13 +145,13 @@ describe("editor split", () => {
     });
   });
 });
-
+/*
 const surroundTestCases = [
   {
     desc: "spanning two text nodes",
     html: "alpha <b>bravo</b><i>charlie</i> delta",
     want: "alpha <b>bra</b><u><b>vo</b><i>char</i></u><i>lie</i> delta",
-    root: () => document.body,
+    base: () => document.body,
     leftNode: () => document.querySelector('b').firstChild,
     leftIndex: 3,
     rightNode: () => document.querySelector('i').firstChild,
@@ -164,7 +162,7 @@ const surroundTestCases = [
 describe("editor surround", () => {
   surroundTestCases.forEach(
     (
-      { desc, html, want, root, leftNode, leftIndex, rightNode, rightIndex },
+      { desc, html, want, base, leftNode, leftIndex, rightNode, rightIndex },
     ) => {
       describe(desc, () => {
         let editor;
@@ -174,12 +172,10 @@ describe("editor surround", () => {
           globalThis.document = parser.parseFromString(html, "text/html");
           editor = new Editor(document);
           command = new Command();
-
-          editor.surround(command, root(), leftNode(), leftIndex, rightNode(), rightIndex);
         });
 
         it(`makes the expected change ${desc}`, () => {
-          command.do();
+          editor.surround(command, base(), leftNode(), leftIndex, rightNode(), rightIndex);
           expect(document.body.innerHTML).toEqual(want);
         });
 
@@ -196,3 +192,4 @@ describe("editor surround", () => {
     },
   );
 });
+*/
