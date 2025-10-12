@@ -145,7 +145,7 @@ describe("editor split", () => {
     });
   });
 });
-/*
+
 const surroundTestCases = [
   {
     desc: "spanning two text nodes",
@@ -175,7 +175,10 @@ describe("editor surround", () => {
         });
 
         it(`makes the expected change ${desc}`, () => {
-          editor.surround(command, base(), leftNode(), leftIndex, rightNode(), rightIndex);
+          const leftPoint = { node: leftNode(), index: leftIndex };
+          const rightPoint = { node: rightNode(), index: rightIndex };
+
+          editor.surround(command, base(), leftPoint, rightPoint);
           expect(document.body.innerHTML).toEqual(want);
         });
 
@@ -192,4 +195,3 @@ describe("editor surround", () => {
     },
   );
 });
-*/
