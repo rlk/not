@@ -9,23 +9,23 @@ function splitElementNode(document, command, { node, index }) {
     return { node: parent, index: parentIndex + 1 };
   }
 
-  const left = document.createElement(node.nodeName);
-  const right = document.createElement(node.nodeName);
+  const before = document.createElement(node.nodeName);
+  const after = document.createElement(node.nodeName);
 
-  const leftNodes = Array.from(node.childNodes).slice(0, index);
-  const rightNodes = Array.from(node.childNodes).slice(index);
+  const beforeNodes = Array.from(node.childNodes).slice(0, index);
+  const afterNodes = Array.from(node.childNodes).slice(index);
 
-  leftNodes.map((child) => {
+  beforeNodes.map((child) => {
     command.remove(node, child);
-    command.append(left, child);
+    command.append(before, child);
   });
-  rightNodes.map((child) => {
+  afterNodes.map((child) => {
     command.remove(node, child);
-    command.append(right, child);
+    command.append(after, child);
   });
 
-  command.insert(parent, left, node);
-  command.insert(parent, right, node);
+  command.insert(parent, before, node);
+  command.insert(parent, after, node);
   command.remove(parent, node);
 
   return { node: parent, index: parentIndex + 1 };
@@ -70,14 +70,14 @@ export function split(document, command, base, point) {
   return point;
 }
 
-function surroundInElementNode(document, command, base, left, right) {
-  left = split(document, command, base, left);
-  right = split(document, command, base, right);
+function surroundInElementNode(document, command, base, start, end) {
+  start = split(document, command, base, start);
+  end = split(document, command, base, end);
 
-  const sibling = base.childNodes[right.index] ?? null;
+  const sibling = base.childNodes[end.index] ?? null;
   const children = Array.from(base.childNodes).slice(
-    left.index,
-    right.index,
+    start.index,
+    end.index,
   );
 
   const node = document.createElement("u");
@@ -89,12 +89,12 @@ function surroundInElementNode(document, command, base, left, right) {
   });
 }
 
-function surroundInTextNode(document, command, base, left, right) {
+function surroundInTextNode(document, command, base, start, end) {
   const parent = base.parentNode;
 
-  const a = base.textContent.substring(0, left.index);
-  const b = base.textContent.substring(left.index, right.index);
-  const c = base.textContent.substring(right.index);
+  const a = base.textContent.substring(0, start.index);
+  const b = base.textContent.substring(start.index, end.index);
+  const c = base.textContent.substring(end.index);
 
   if (a !== "") {
     command.insert(parent, document.createTextNode(a), base);
@@ -111,13 +111,13 @@ function surroundInTextNode(document, command, base, left, right) {
   command.remove(parent, base);
 }
 
-export function surround(document, command, base, left, right) {
+export function surround(document, command, base, start, end) {
   switch (base.nodeType) {
     case 1:
-      surroundInElementNode(document, command, base, left, right);
+      surroundInElementNode(document, command, base, start, end);
       break;
     case 3:
-      surroundInTextNode(document, command, base, left, right);
+      surroundInTextNode(document, command, base, start, end);
       break;
   }
 }

@@ -150,104 +150,83 @@ const surroundTestCases = [
     html: "alpha bravo charlie",
     want: "<u>alpha</u> bravo charlie",
     base: () => document.body.firstChild,
-    leftNode: () => document.body.firstChild,
-    leftIndex: 0,
-    rightNode: () => document.body.firstChild,
-    rightIndex: 5,
+    start: () => ({ node: document.body.firstChild, index: 0 }),
+    end: () => ({ node: document.body.firstChild, index: 5 }),
   },
   {
     desc: "within 1 text node in middle",
     html: "alpha bravo charlie",
     want: "alpha <u>bravo</u> charlie",
     base: () => document.body.firstChild,
-    leftNode: () => document.body.firstChild,
-    leftIndex: 6,
-    rightNode: () => document.body.firstChild,
-    rightIndex: 11,
+    start: () => ({ node: document.body.firstChild, index: 6 }),
+    end: () => ({ node: document.body.firstChild, index: 11 }),
   },
   {
     desc: "within 1 text node at end",
     html: "alpha bravo charlie",
     want: "alpha bravo <u>charlie</u>",
     base: () => document.body.firstChild,
-    leftNode: () => document.body.firstChild,
-    leftIndex: 12,
-    rightNode: () => document.body.firstChild,
-    rightIndex: 19,
+    start: () => ({ node: document.body.firstChild, index: 12 }),
+    end: () => ({ node: document.body.firstChild, index: 19 }),
   },
   {
     desc: "within 1 element node at start",
     html: "<br><img><br>",
     want: "<u><br></u><img><br>",
     base: () => document.body,
-    leftNode: () => document.body,
-    leftIndex: 0,
-    rightNode: () => document.body,
-    rightIndex: 1,
+    start: () => ({ node: document.body, index: 0 }),
+    end: () => ({ node: document.body, index: 1 }),
   },
   {
     desc: "within 1 element node in middle",
     html: "<br><img><br>",
     want: "<br><u><img></u><br>",
     base: () => document.body,
-    leftNode: () => document.body,
-    leftIndex: 1,
-    rightNode: () => document.body,
-    rightIndex: 2,
+    start: () => ({ node: document.body, index: 1 }),
+    end: () => ({ node: document.body, index: 2 }),
   },
   {
     desc: "within 1 element node at end",
     html: "<br><img><br>",
     want: "<br><img><u><br></u>",
     base: () => document.body,
-    leftNode: () => document.body,
-    leftIndex: 2,
-    rightNode: () => document.body,
-    rightIndex: 3,
+    start: () => ({ node: document.body, index: 2 }),
+    end: () => ({ node: document.body, index: 3 }),
   },
   {
     desc: "across 2 text nodes",
     html: "alpha <b>bravo</b><i>charlie</i> delta",
     want: "alpha <b>bra</b><u><b>vo</b><i>char</i></u><i>lie</i> delta",
     base: () => document.body,
-    leftNode: () => document.querySelector('b').firstChild,
-    leftIndex: 3,
-    rightNode: () => document.querySelector('i').firstChild,
-    rightIndex: 4,
+    start: () => ({ node: document.querySelector("b").firstChild, index: 3 }),
+    end: () => ({ node: document.querySelector("i").firstChild, index: 4 }),
   },
 ];
 
 describe("editor surround", () => {
-  surroundTestCases.forEach(
-    (
-      { desc, html, want, base, leftNode, leftIndex, rightNode, rightIndex },
-    ) => {
-      describe(desc, () => {
-        let command;
+  surroundTestCases.forEach(({ desc, html, want, base, start, end }) => {
+    describe(desc, () => {
+      let command;
 
-        beforeAll(() => {
-          globalThis.document = parser.parseFromString(html, "text/html");
-          command = new Command();
-        });
-
-        it(`makes the expected change ${desc}`, () => {
-          const leftPoint = { node: leftNode(), index: leftIndex };
-          const rightPoint = { node: rightNode(), index: rightIndex };
-
-          surround(document, command, base(), leftPoint, rightPoint);
-          expect(document.body.innerHTML).toEqual(want);
-        });
-
-        it(`reverts the change ${desc}`, () => {
-          command.undo();
-          expect(document.body.innerHTML).toEqual(html);
-        });
-
-        it(`repeats the expected change ${desc}`, () => {
-          command.do();
-          expect(document.body.innerHTML).toEqual(want);
-        });
+      beforeAll(() => {
+        globalThis.document = parser.parseFromString(html, "text/html");
+        command = new Command();
       });
-    },
-  );
+
+      it(`makes the expected change ${desc}`, () => {
+        surround(document, command, base(), start(), end());
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`reverts the change ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats the expected change ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+    });
+  });
 });
