@@ -1,4 +1,4 @@
-import { nodeToString } from "./editor.js";
+import { nodeToString } from "./document.js";
 
 export class Operation {
   constructor() {
