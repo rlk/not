@@ -1,4 +1,80 @@
-function splitElementNode(document, command, { node, index }) {
+// Return a compact string representation of the given DOM node tree.
+export function nodeToString(n, i = "") {
+  return !n
+    ? `${i}${n}\n`
+    : `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
+      Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+}
+
+// Divide the given node and move some of it children into the new instance.
+function divide(command, document, node, childNodes) {
+  const next = document.createElement(node.name);
+  command.insert(node.parentNode, next, node);
+  childNodes.map((child) => {
+    command.remove(node, child);
+    command.append(next, child);
+  });
+}
+
+function trisectElementNode(document, command, { start, end }) {
+  const node = start.node;
+  const parent = node.parentNode;
+  const parentIndex = Array.from(parent.childNodes).indexOf(node);
+
+  const a = Array.from(node.ChildNodes).slice(0, start.index);
+  const b = Array.from(node.childNodes).slice(start.index, end.index);
+  const c = Array.from(node.childNodes).slice(end.index);
+
+  if (a.length > 0) {
+    divide(command, document, node, a);
+  }
+  if (b.length > 0) {
+    divide(command, document, node, b);
+  }
+  if (b.length > 0) {
+    divide(command, document, node, c);
+  }
+  command.remove(parent, node);
+
+  const startIndex = parentIndex + (a.length > 0 ? 1 : 0);
+  const endIndex = startIndex + (b.length > 0 ? 1 : 0);
+
+  return {
+    start: { node: parent, index: startIndex },
+    end: { node: parent, index: endIndex },
+  };
+}
+
+function trisectTextNode(document, command, { start, end }) {
+  const node = start.node;
+  const parent = node.parentNode;
+  const parentIndex = Array.from(parent.childNodes).indexOf(node);
+
+  const a = node.textContent.substring(0, start.index);
+  const b = node.textContent.substring(start.index, end.index);
+  const c = node.textContent.substring(end.index);
+
+  if (a.length > 0) {
+    command.insert(parent, document.createTextNode(a), node);
+  }
+  if (b.length > 0) {
+    command.insert(parent, document.createTextNode(b), node);
+  }
+  if (c.length > 0) {
+    command.insert(parent, document.createTextNode(c), node);
+  }
+  command.remove(parent, node);
+
+  const startIndex = parentIndex + (a.length > 0 ? 1 : 0);
+  const endIndex = startIndex + (b.length > 0 ? 1 : 0);
+
+  return {
+    start: { node: parent, index: startIndex },
+    end: { node: parent, index: endIndex },
+  };
+}
+
+function bisectElementNode(document, command, { node, index }) {
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
 
@@ -31,7 +107,7 @@ function splitElementNode(document, command, { node, index }) {
   return { node: parent, index: parentIndex + 1 };
 }
 
-function splitTextNode(document, command, { node, index }) {
+function bisectTextNode(document, command, { node, index }) {
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
 
@@ -56,75 +132,65 @@ function splitTextNode(document, command, { node, index }) {
   return { node: parent, index: parentIndex + 1 };
 }
 
-export function split(document, command, base, point) {
-  while (point.node != base) {
-    switch (point.node.nodeType) {
-      case 1:
-        point = splitElementNode(document, command, point);
-        break;
-      case 3:
-        point = splitTextNode(document, command, point);
-        break;
-    }
+function trisect(document, command, range) {
+  if (range.start.node.nodeType == 1) {
+    return trisectElementNode(document, command, range);
+  }
+  if (range.start.node.nodeType == 3) {
+    return trisectTextNode(document, command, range);
+  }
+  return range;
+}
+
+function bisect(document, command, point) {
+  if (point.node.nodeType === 1) {
+    return bisectElementNode(document, command, point);
+  }
+  if (point.node.nodeType === 3) {
+    return bisectTextNode(document, command, point);
   }
   return point;
 }
 
-function surroundInElementNode(document, command, base, start, end, name) {
-  start = split(document, command, base, start);
-  end = split(document, command, base, end);
-
-  const sibling = base.childNodes[end.index] ?? null;
-  const children = Array.from(base.childNodes).slice(
-    start.index,
-    end.index,
-  );
-
-  const node = document.createElement(name);
-  command.insert(base, node, sibling);
-
-  children.map((child) => {
-    command.remove(base, child);
-    command.append(node, child);
-  });
+function isolate(document, command, base, range) {
+  while (range.start.node !== base || range.end.node !== base) {
+    if (range.start.node === range.end.node) {
+      range = trisect(document, command, range);
+    } else {
+      if (range.start !== base) {
+        range.start = bisect(document, command, range.start);
+      }
+      if (range.end !== base) {
+        range.end = bisect(document, command, range.end);
+      }
+    }
+  }
+  return range;
 }
 
-function surroundInTextNode(document, command, base, start, end, name) {
-  const parent = base.parentNode;
+export function enclose(document, command, base, range, name) {
+  range = isolate(document, command, base, range);
 
-  const a = base.textContent.substring(0, start.index);
-  const b = base.textContent.substring(start.index, end.index);
-  const c = base.textContent.substring(end.index);
+  console.log(`start ${range.start.index} ${nodeToString(range.start.node)}`);
+  console.log(`end ${range.end.index} ${nodeToString(range.end.node)}`);
 
-  if (a !== "") {
-    command.insert(parent, document.createTextNode(a), base);
-  }
-  if (b !== "") {
-    const outer = document.createElement(name);
-    const inner = document.createTextNode(b);
-    command.insert(parent, outer, base);
-    command.append(outer, inner);
-  }
-  if (c !== "") {
-    command.insert(parent, document.createTextNode(c), base);
-  }
-  command.remove(parent, base);
-}
+  if (range.start.node === range.end.node) {
+    const node = range.start.node;
+    const sibling = node.childNodes[range.end.index] ?? null;
+    const children = Array.from(node.childNodes).slice(
+      range.start.index,
+      range.end.index,
+    );
+    const next = document.createElement(name);
 
-export function surround(document, command, base, start, end, name) {
-  switch (base.nodeType) {
-    case 1:
-      surroundInElementNode(document, command, base, start, end, name);
-      break;
-    case 3:
-      surroundInTextNode(document, command, base, start, end, name);
-      break;
+    command.insert(node, next, sibling);
+    children.map((child) => {
+      command.remove(node, child);
+      command.append(next, child);
+    });
   }
 }
 
-export function nodeToString(n, i = "") {
-  return !n
-    ? `${i}${n}\n`
-    : `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
-      Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+export function release(document, command, base, range, name) {
+  range = isolate(document, command, base, range);
 }
