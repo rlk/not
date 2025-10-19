@@ -1,5 +1,11 @@
 import { expect } from "@std/expect";
 
+export const exportForTesting = {
+  collapse,
+  enclose,
+  release,
+}
+
 export function nodeToString(n, i = "") {
   return !n
     ? `${i}${n}\n`
@@ -43,7 +49,7 @@ function purge(document, command, node, name) {
 }
 
 // Collapses all redundant nodes in the tree rooted at `node`.
-export function collapse(command, node) {
+function collapse(command, node) {
 
   // Collapse before recursion to reveal potential child list redundancies.
   while (node.nodeName === node.nextSibling?.nodeName) {
@@ -258,7 +264,7 @@ function isolate(document, command, base, range) {
 }
 
 // Isolates the given range and wraps it in a `name` element.
-export function enclose(document, command, base, { start, end }, name) {
+function enclose(document, command, base, { start, end }, name) {
   const range = isolate(document, command, base, { start, end });
   expect(range.start.node).toBe(range.end.node);
 
@@ -281,7 +287,7 @@ export function enclose(document, command, base, { start, end }, name) {
 }
 
 // Isolates the given range and purges it of all `name` elements.
-export function release(document, command, base, range, name) {
+function release(document, command, base, range, name) {
   range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
 

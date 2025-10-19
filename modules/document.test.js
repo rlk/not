@@ -1,8 +1,10 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { collapse, enclose, release } from "./document.js";
+import { exportForTesting  } from "./document.js";
 import { Command } from "./operation.js";
+
+const { collapse, enclose, release } = exportForTesting
 
 const parser = new DOMParser();
 
