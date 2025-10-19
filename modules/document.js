@@ -1,3 +1,5 @@
+import { expect } from "@std/expect";
+
 // Return a compact string representation of the given DOM node tree.
 export function nodeToString(n, i = "") {
   return !n
@@ -8,7 +10,7 @@ export function nodeToString(n, i = "") {
 
 // Divide the given node and move some of it children into the new instance.
 function divide(command, document, node, childNodes) {
-  const next = document.createElement(node.name);
+  const next = document.createElement(node.nodeName);
   command.insert(node.parentNode, next, node);
   childNodes.map((child) => {
     command.remove(node, child);
@@ -21,7 +23,7 @@ function trisectElementNode(document, command, { start, end }) {
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
 
-  const a = Array.from(node.ChildNodes).slice(0, start.index);
+  const a = Array.from(node.childNodes).slice(0, start.index);
   const b = Array.from(node.childNodes).slice(start.index, end.index);
   const c = Array.from(node.childNodes).slice(end.index);
 
@@ -168,29 +170,52 @@ function isolate(document, command, base, range) {
   return range;
 }
 
-export function enclose(document, command, base, range, name) {
-  range = isolate(document, command, base, range);
-
-  console.log(`start ${range.start.index} ${nodeToString(range.start.node)}`);
-  console.log(`end ${range.end.index} ${nodeToString(range.end.node)}`);
-
-  if (range.start.node === range.end.node) {
-    const node = range.start.node;
-    const sibling = node.childNodes[range.end.index] ?? null;
-    const children = Array.from(node.childNodes).slice(
-      range.start.index,
-      range.end.index,
-    );
-    const next = document.createElement(name);
-
-    command.insert(node, next, sibling);
-    children.map((child) => {
+function purge(document, command, node, name) {
+  console.log(nodeToString(document.body));
+  Array.from(node.childNodes).map((child) => {
+    purge(document, command, child, name);
+  });
+  if (node.nodeType === 1 && node.nodeName === name) {
+    const parent = node.parentNode;
+    const sibling = node.nextSibling;
+    Array.from(node.childNodes).map((child) => {
       command.remove(node, child);
-      command.append(next, child);
+      command.insert(parent, child, sibling);
     });
+    command.remove(parent, node);
   }
+}
+
+// Refactor this once `release` is ironed out.
+export function enclose(document, command, base, { start, end }, name) {
+  const range = isolate(document, command, base, { start, end });
+  expect(range.start.node).toBe(range.end.node);
+
+  const node = range.start.node;
+  const sibling = node.childNodes[range.end.index] ?? null;
+  const children = Array.from(node.childNodes).slice(
+    range.start.index,
+    range.end.index,
+  );
+  const next = document.createElement(name);
+
+  command.insert(node, next, sibling);
+  children.map((child) => {
+    command.remove(node, child);
+    command.append(next, child);
+  });
 }
 
 export function release(document, command, base, range, name) {
   range = isolate(document, command, base, range);
+  expect(range.start.node).toBe(range.end.node);
+
+  const children = Array.from(range.start.node.childNodes).slice(
+    range.start.index,
+    range.end.index,
+  );
+
+  children.map((child) => {
+    purge(document, command, child, name);
+  });
 }
