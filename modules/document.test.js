@@ -11,7 +11,7 @@ const encloseTestCases = [
     desc: "within 1 text node at start",
     html: "alpha bravo charlie",
     want: "<u>alpha</u> bravo charlie",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 0 },
@@ -22,7 +22,7 @@ const encloseTestCases = [
     desc: "within 1 text node in middle",
     html: "alpha bravo charlie",
     want: "alpha <u>bravo</u> charlie",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 6 },
@@ -33,7 +33,7 @@ const encloseTestCases = [
     desc: "within 1 text node at end",
     html: "alpha bravo charlie",
     want: "alpha bravo <u>charlie</u>",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 12 },
@@ -44,7 +44,7 @@ const encloseTestCases = [
     desc: "within 1 element node at start",
     html: "<br><img><br>",
     want: "<u><br></u><img><br>",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 0 },
@@ -55,7 +55,7 @@ const encloseTestCases = [
     desc: "within 1 element node in middle",
     html: "<br><img><br>",
     want: "<br><u><img></u><br>",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 1 },
@@ -66,7 +66,7 @@ const encloseTestCases = [
     desc: "within 1 element node at end",
     html: "<br><img><br>",
     want: "<br><img><u><br></u>",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 2 },
@@ -77,7 +77,7 @@ const encloseTestCases = [
     desc: "across 2 text nodes",
     html: "alpha <b>bravo</b><i>charlie</i> delta",
     want: "alpha <b>bra</b><u><b>vo</b><i>char</i></u><i>lie</i> delta",
-    name: "u",
+    name: "U",
     base: () => document.body,
     range: () => ({
       start: { node: document.querySelector("b").firstChild, index: 3 },
@@ -116,7 +116,40 @@ describe("document enclose", () => {
 
 const releaseTestCases = [
   {
-    desc: "within element node at start",
+    desc: "unstyle with inside range",
+    html: "alpha <b>bravo</b> charlie",
+    want: "alpha bravo charlie",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("b").firstChild, index: 0 },
+      end: { node: document.querySelector("b").firstChild, index: 5 },
+    }),
+  },
+  {
+    desc: "unstyle with outside range",
+    html: "alpha <b>bravo</b> charlie",
+    want: "alpha bravo charlie",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.body.childNodes[0], index: 6 },
+      end: { node: document.body.childNodes[2], index: 0 },
+    }),
+  },
+  {
+    desc: "unstyle with parent range",
+    html: "alpha <b>bravo</b> charlie",
+    want: "alpha bravo charlie",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.body, index: 1 },
+      end: { node: document.body, index: 2 },
+    }),
+  },
+  {
+    desc: "unstyle a styling element at start",
     html: "<b>alpha bravo charlie</b>",
     want: "alpha <b>bravo charlie</b>",
     name: "B",
@@ -127,7 +160,7 @@ const releaseTestCases = [
     }),
   },
   {
-    desc: "within element node in middle",
+    desc: "unstyle a styling element in middle",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha</b> bravo <b>charlie</b>",
     name: "B",
@@ -138,7 +171,7 @@ const releaseTestCases = [
     }),
   },
   {
-    desc: "within element node at end",
+    desc: "unstyle a styling element at end",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha bravo</b> charlie",
     name: "B",
@@ -149,7 +182,7 @@ const releaseTestCases = [
     }),
   },
   {
-    desc: "spanning the start of a styling element",
+    desc: "unstyle spanning the start of a styling element",
     html: "alpha <b>bravo charlie</b>",
     want: "alpha bravo <b>charlie</b>",
     name: "B",
@@ -160,7 +193,7 @@ const releaseTestCases = [
     }),
   },
   {
-    desc: "spanning the end of a styling element",
+    desc: "unstyle spanning the end of a styling element",
     html: "<b>alpha bravo</b> charlie",
     want: "<b>alpha</b> bravo charlie",
     name: "B",
@@ -168,6 +201,28 @@ const releaseTestCases = [
     range: () => ({
       start: { node: document.querySelector("b").firstChild, index: 5 },
       end: { node: document.body.firstChild.nextSibling, index: 8 },
+    }),
+  },
+  {
+    desc: "unstyle an outer nested styling",
+    html: "<b><i>alpha bravo</i></b> <b><u>charlie delta</u></b>",
+    want: "<b><i>alpha </i></b><i>bravo</i> <u>charlie</u><b><u> delta</u></b>",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("i").firstChild, index: 6 },
+      end: { node: document.querySelector("u").firstChild, index: 7 },
+    }),
+  },
+  {
+    desc: "unstyle an inner nested styling",
+    html: "<i><b>alpha bravo</b></i> <u><b>charlie delta</b></u>",
+    want: "<i><b>alpha </b></i><i>bravo</i> <u>charlie</u><u><b> delta</b></u>",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("i b").firstChild, index: 6 },
+      end: { node: document.querySelector("u b").firstChild, index: 7 },
     }),
   },
 ];
