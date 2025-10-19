@@ -148,6 +148,28 @@ const releaseTestCases = [
       end: { node: document.querySelector("b").firstChild, index: 19 },
     }),
   },
+  {
+    desc: "spanning the start of a styling element",
+    html: "alpha <b>bravo charlie</b>",
+    want: "alpha bravo <b>charlie</b>",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.body.firstChild, index: 0 },
+      end: { node: document.querySelector("b").firstChild, index: 6 },
+    }),
+  },
+  {
+    desc: "spanning the end of a styling element",
+    html: "<b>alpha bravo</b> charlie",
+    want: "<b>alpha</b> bravo charlie",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("b").firstChild, index: 5 },
+      end: { node: document.body.firstChild.nextSibling, index: 8 },
+    }),
+  },
 ];
 
 describe("document release", () => {

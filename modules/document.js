@@ -8,6 +8,14 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
+export function pointToString(point) {
+  return `[${point.index}]\n${nodeToString(point.node, "  ")}`;
+}
+
+export function rangeToString(range) {
+  return `start${pointToString(range.start)}end${pointToString(range.end)}`;
+}
+
 // Divide the given node and move some of it children into the new instance.
 function divide(command, document, node, childNodes) {
   const next = document.createElement(node.nodeName);
@@ -159,10 +167,10 @@ function isolate(document, command, base, range) {
     if (range.start.node === range.end.node) {
       range = trisect(document, command, range);
     } else {
-      if (range.start !== base) {
+      if (range.start.node !== base) {
         range.start = bisect(document, command, range.start);
       }
-      if (range.end !== base) {
+      if (range.end.node !== base) {
         range.end = bisect(document, command, range.end);
       }
     }
@@ -171,7 +179,6 @@ function isolate(document, command, base, range) {
 }
 
 function purge(document, command, node, name) {
-  console.log(nodeToString(document.body));
   Array.from(node.childNodes).map((child) => {
     purge(document, command, child, name);
   });
