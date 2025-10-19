@@ -1,6 +1,5 @@
 import { expect } from "@std/expect";
 
-// Return a compact string representation of the given DOM node tree.
 export function nodeToString(n, i = "") {
   return !n
     ? `${i}${n}\n`
@@ -16,7 +15,7 @@ export function rangeToString(range) {
   return `start${pointToString(range.start)}end${pointToString(range.end)}`;
 }
 
-// Divide the given node and move some of it children into the new instance.
+// Divides `node` into two and moves some of it children into the new instance.
 function divide(command, document, node, childNodes) {
   const next = document.createElement(node.nodeName);
   command.insert(node.parentNode, next, node);
@@ -26,7 +25,31 @@ function divide(command, document, node, childNodes) {
   });
 }
 
+// Eliminates all `name` nodes in the tree rooted at `node` by replacing
+// each node with its children. `name` is a nodeName like 'B' or '#text'.
+function purge(document, command, node, name) {
+  Array.from(node.childNodes).map((child) => {
+    purge(document, command, child, name);
+  });
+  if (node.nodeName === name) {
+    const parent = node.parentNode;
+    const sibling = node.nextSibling;
+    Array.from(node.childNodes).map((child) => {
+      command.remove(node, child);
+      command.insert(parent, child, sibling);
+    });
+    command.remove(parent, node);
+  }
+}
+
+// Splits a single element node at both the start and end of a range within it,
+// replacing it with as many as three new element nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, { start, end }) {
+  expect(start.node).toBe(end.node);
+  expect(start.node.nodeType).toBe(1);
+
   const node = start.node;
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
@@ -55,7 +78,14 @@ function trisectElementNode(document, command, { start, end }) {
   };
 }
 
+// Splits a single text node at both the start and end of a range within it,
+// replacing it with as many as three new text nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function trisectTextNode(document, command, { start, end }) {
+  expect(start.node).toBe(end.node);
+  expect(start.node.nodeType).toBe(3);
+
   const node = start.node;
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
@@ -84,6 +114,10 @@ function trisectTextNode(document, command, { start, end }) {
   };
 }
 
+// Splits a single element node at the given point, replacing it with as many as
+// two new element nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function bisectElementNode(document, command, { node, index }) {
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
@@ -117,6 +151,10 @@ function bisectElementNode(document, command, { node, index }) {
   return { node: parent, index: parentIndex + 1 };
 }
 
+// Splits a single text node at the given point, replacing it with as many as
+// two new text nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function bisectTextNode(document, command, { node, index }) {
   const parent = node.parentNode;
   const parentIndex = Array.from(parent.childNodes).indexOf(node);
@@ -142,6 +180,10 @@ function bisectTextNode(document, command, { node, index }) {
   return { node: parent, index: parentIndex + 1 };
 }
 
+// Splits a single node at both the start and end of a range within it,
+// replacing it with as many as three new nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
   if (range.start.node.nodeType == 1) {
     return trisectElementNode(document, command, range);
@@ -152,6 +194,10 @@ function trisect(document, command, range) {
   return range;
 }
 
+// Splits a single node at the given point, replacing it with as many as two
+// new nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
 function bisect(document, command, point) {
   if (point.node.nodeType === 1) {
     return bisectElementNode(document, command, point);
@@ -162,6 +208,15 @@ function bisect(document, command, point) {
   return point;
 }
 
+// Splits a node tree at both the start and end of a range, iterating from the
+// leaves of each end point of the range up to the base node, which is assumed
+// to fully contain the range.
+//
+// The resulting tree is semantically identical, but contains an isolated
+// subtree suitable for further editing (styling, duplication, deletion, etc).
+//
+// Returns the range containing the isolated middle of the resulting tree.
+// Both end points of this range will be defined in the base node.
 function isolate(document, command, base, range) {
   while (range.start.node !== base || range.end.node !== base) {
     if (range.start.node === range.end.node) {
@@ -178,32 +233,18 @@ function isolate(document, command, base, range) {
   return range;
 }
 
-function purge(document, command, node, name) {
-  Array.from(node.childNodes).map((child) => {
-    purge(document, command, child, name);
-  });
-  if (node.nodeType === 1 && node.nodeName === name) {
-    const parent = node.parentNode;
-    const sibling = node.nextSibling;
-    Array.from(node.childNodes).map((child) => {
-      command.remove(node, child);
-      command.insert(parent, child, sibling);
-    });
-    command.remove(parent, node);
-  }
-}
-
-// Refactor this once `release` is ironed out.
+// Isolates the given range and wraps it in a `name` element.
 export function enclose(document, command, base, { start, end }, name) {
   const range = isolate(document, command, base, { start, end });
   expect(range.start.node).toBe(range.end.node);
 
-  const node = range.start.node;
-  const sibling = node.childNodes[range.end.index] ?? null;
-  const children = Array.from(node.childNodes).slice(
+  const sibling = range.end.node.childNodes[range.end.index] ?? null;
+  const children = Array.from(range.start.node.childNodes).slice(
     range.start.index,
     range.end.index,
   );
+
+  const node = range.start.node;
   const next = document.createElement(name);
 
   command.insert(node, next, sibling);
@@ -213,6 +254,7 @@ export function enclose(document, command, base, { start, end }, name) {
   });
 }
 
+// Isolates the given range and purges it of all `name` elements.
 export function release(document, command, base, range, name) {
   range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
