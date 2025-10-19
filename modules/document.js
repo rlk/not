@@ -99,12 +99,12 @@ function trisectElementNode(document, command, { start, end }) {
   }
   command.remove(parent, node);
 
-  const startIndex = parentIndex + (a.length > 0 ? 1 : 0);
-  const endIndex = startIndex + (b.length > 0 ? 1 : 0);
+  const da = a.length > 0 ? 1 : 0;
+  const db = b.length > 0 ? 1 : 0;
 
   return {
-    start: { node: parent, index: startIndex },
-    end: { node: parent, index: endIndex },
+    start: { node: parent, index: parentIndex + da },
+    end: { node: parent, index: parentIndex + da + db },
   };
 }
 
@@ -135,12 +135,12 @@ function trisectTextNode(document, command, { start, end }) {
   }
   command.remove(parent, node);
 
-  const startIndex = parentIndex + (a.length > 0 ? 1 : 0);
-  const endIndex = startIndex + (b.length > 0 ? 1 : 0);
+  const da = a.length > 0 ? 1 : 0;
+  const db = b.length > 0 ? 1 : 0;
 
   return {
-    start: { node: parent, index: startIndex },
-    end: { node: parent, index: endIndex },
+    start: { node: parent, index: parentIndex + da },
+    end: { node: parent, index: parentIndex + da + db },
   };
 }
 
@@ -196,15 +196,15 @@ function bisectTextNode(document, command, { node, index }) {
     return { node: parent, index: parentIndex + 1 };
   }
 
-  const left = document.createTextNode(
+  const before = document.createTextNode(
     node.textContent.substring(0, index),
   );
-  const right = document.createTextNode(
+  const after = document.createTextNode(
     node.textContent.substring(index),
   );
 
-  command.insert(parent, left, node);
-  command.insert(parent, right, node);
+  command.insert(parent, before, node);
+  command.insert(parent, after, node);
   command.remove(parent, node);
 
   return { node: parent, index: parentIndex + 1 };
@@ -246,7 +246,7 @@ function bisect(document, command, point) {
 // subtree suitable for further editing (styling, duplication, deletion, etc).
 //
 // Returns the range containing the isolated middle of the resulting tree.
-// Both end points of this range will be defined in the base node.
+// Both end points of this range are at the base node.
 function isolate(document, command, base, range) {
   while (range.start.node !== base || range.end.node !== base) {
     if (range.start.node === range.end.node) {
@@ -264,8 +264,8 @@ function isolate(document, command, base, range) {
 }
 
 // Isolates the given range and wraps it in a `name` element.
-function enclose(document, command, base, { start, end }, name) {
-  const range = isolate(document, command, base, { start, end });
+function enclose(document, command, base, range, name) {
+  range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
 
   const sibling = range.end.node.childNodes[range.end.index] ?? null;
