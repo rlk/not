@@ -1,77 +1,89 @@
+import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Append, Insert, Remove, Replace } from "./operation.js";
+import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
 
-function parseHTML(string) {
-  return new DOMParser().parseFromString(string, 'text/html');
-}
+const parser = new DOMParser();
 
-Deno.test(function testAppend() {
-  const document = parseHTML("<p>alpha bravo</p>");
-  const parent = document.querySelector("p");
-  const child = document.createTextNode(" charlie");
+const operationTestCases = [
+  {
+    desc: "Append",
+    html: "<p>JAN FEB</p>",
+    want: "<p>JAN FEB MAR</p>",
+    make: () =>
+      new Append(
+        document.querySelector("p"),
+        document.createTextNode(" MAR"),
+      ),
+  },
+  {
+    desc: "Insert",
+    html: "<p><b>JAN</b><i>MAR</i></p>",
+    want: "<p><b>JAN</b> FEB <i>MAR</i></p>",
+    make: () =>
+      new Insert(
+        document.querySelector("p"),
+        document.createTextNode(" FEB "),
+        document.querySelector("i"),
+      ),
+  },
+  {
+    desc: "Remove",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b></p>",
+    make: () =>
+      new Remove(
+        document.querySelector("p"),
+        document.querySelector("i"),
+      ),
+  },
+  {
+    desc: "Replace",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b>MAR</p>",
+    make: () =>
+      new Replace(
+        document.querySelector("p"),
+        document.createTextNode("MAR"),
+        document.querySelector("i"),
+      ),
+  },
+  {
+    desc: "Assign",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b><i>MAR</i></p>",
+    make: () =>
+      new Assign(
+        document.querySelector("i").firstChild,
+        "MAR",
+      ),
+  },
+];
 
-  const operation = new Append(parent, child);
+describe("operation", () => {
+  operationTestCases.forEach(({ desc, html, want, make }) => {
+    describe(desc, () => {
+      let operation;
 
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p>alpha bravo charlie</p>");
+      beforeAll(() => {
+        globalThis.document = parser.parseFromString(html, "text/html");
+        operation = make();
+      });
 
-  operation.undo();
-  expect(parent.outerHTML).toEqual("<p>alpha bravo</p>");
+      it(`makes the expected change ${desc}`, () => {
+        operation.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
 
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p>alpha bravo charlie</p>");
-});
+      it(`reverts the change ${desc}`, () => {
+        operation.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
 
-Deno.test(function testInsert() {
-  const document = parseHTML("<p><b>alpha</b><i>charlie</i></p>");
-  const parent = document.querySelector("p");
-  const child = document.createTextNode(" bravo ");
-  const sibling = document.querySelector("i");
-
-  const operation = new Insert(parent, child, sibling);
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b> bravo <i>charlie</i></p>");
-
-  operation.undo();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b><i>charlie</i></p>");
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b> bravo <i>charlie</i></p>");
-});
-
-Deno.test(function testRemove() {
-  const document = parseHTML("<p><b>alpha</b><i>bravo</i></p>");
-  const parent = document.querySelector("p");
-  const child = document.querySelector("i");
-
-  const operation = new Remove(parent, child);
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b></p>");
-
-  operation.undo();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b><i>bravo</i></p>");
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b></p>");
-});
-
-Deno.test(function testReplace() {
-  const document = parseHTML("<p><b>alpha</b><i>bravo</i></p>");
-  const parent = document.querySelector("p");
-  const newChild = document.createTextNode("charlie");
-  const oldChild = document.querySelector("i");
-
-  const operation = new Replace(parent, newChild, oldChild);
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b>charlie</p>");
-
-  operation.undo();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b><i>bravo</i></p>");
-
-  operation.do();
-  expect(parent.outerHTML).toEqual("<p><b>alpha</b>charlie</p>");
+      it(`repeats the expected change ${desc}`, () => {
+        operation.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+    });
+  });
 });
