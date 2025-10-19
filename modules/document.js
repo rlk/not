@@ -42,6 +42,30 @@ function purge(document, command, node, name) {
   }
 }
 
+// Collapses all redundant nodes in the tree rooted at `node`.
+export function collapse(command, node) {
+
+  // Collapse before recursion to reveal potential child list redundancies.
+  while (node.nodeName === node.nextSibling?.nodeName) {
+    const next = node.nextSibling;
+    if (node.nodeType === 1) {
+      Array.from(next.childNodes).map((child) => {
+        command.remove(next, child);
+        command.append(node, child);
+      });
+    }
+    if (node.nodeType === 3) {
+      command.assign(node, node.nodeValue + next.nodeValue);
+    }
+    command.remove(next.parentNode, next);
+  }
+
+  // Loop instead of map to allow sibling list changes during recursion.
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    collapse(command, child);
+  }
+}
+
 // Splits a single element node at both the start and end of a range within it,
 // replacing it with as many as three new element nodes.
 //
@@ -252,6 +276,8 @@ export function enclose(document, command, base, { start, end }, name) {
     command.remove(node, child);
     command.append(next, child);
   });
+
+  collapse(command, base);
 }
 
 // Isolates the given range and purges it of all `name` elements.
@@ -267,4 +293,6 @@ export function release(document, command, base, range, name) {
   children.map((child) => {
     purge(document, command, child, name);
   });
+
+  collapse(command, base);
 }

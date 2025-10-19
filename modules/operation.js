@@ -72,6 +72,10 @@ export class Command extends Operation {
   replace(parent, newChild, oldChild) {
     this.add(new Replace(parent, newChild, oldChild));
   }
+
+  assign(node, newValue, oldValue) {
+    this.add(new Assign(node, newValue, oldValue));
+  }
 }
 
 export class Append extends Operation {
@@ -185,6 +189,33 @@ export class Replace extends Operation {
   undo() {
     super.undo("Replace", () => {
       this.parent.replaceChild(this.oldChild, this.newChild);
+    });
+  }
+}
+
+export class Assign extends Operation {
+  constructor(node, value) {
+    super();
+    this.node = node;
+    this.newValue = value;
+    this.oldValue = node.nodeValue;
+  }
+
+  loggables() {
+    return {
+      node: this.node
+    };
+  }
+
+  do() {
+    super.do("Assign", () => {
+      this.node.nodeValue = this.newValue;
+    });
+  }
+
+  undo() {
+    super.undo("Assign", () => {
+      this.node.nodeValue = this.oldValue;
     });
   }
 }

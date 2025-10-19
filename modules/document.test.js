@@ -1,7 +1,7 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { enclose, release } from "./document.js";
+import { collapse, enclose, release } from "./document.js";
 import { Command } from "./operation.js";
 
 const parser = new DOMParser();
@@ -217,7 +217,7 @@ const releaseTestCases = [
   {
     desc: "unstyle an inner nested styling",
     html: "<i><b>JAN FEB</b></i> <u><b>MAR APR</b></u>",
-    want: "<i><b>JAN </b></i><i>FEB</i> <u>MAR</u><u><b> APR</b></u>",
+    want: "<i><b>JAN </b>FEB</i> <u>MAR<b> APR</b></u>",
     name: "B",
     base: () => document.body,
     range: () => ({
@@ -250,6 +250,83 @@ describe("document release", () => {
       it(`repeats the expected change ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
+      });
+    });
+  });
+});
+
+const collapseTestCases = [
+  {
+    desc: "with redundancy at start",
+    html: "<b>JAN </b><b>FEB</b> MAR",
+    want: "<b>JAN FEB</b> MAR",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+  {
+    desc: "with redundancy in middle",
+    html: "JAN <b>FEB</b><b> MAR</b> APR",
+    want: "JAN <b>FEB MAR</b> APR",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+  {
+    desc: "with redundancy at end",
+    html: "JAN <b>FEB</b><b> MAR</b>",
+    want: "JAN <b>FEB MAR</b>",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+  {
+    desc: "with 2 redundancies",
+    html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
+    want: "JAN <b>FEB MAR APR</b> MAY",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+  {
+    desc: "with empty before",
+    html: "JAN <b></b><b>FEB</b> MAR",
+    want: "JAN <b>FEB</b> MAR",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+  {
+    desc: "with empty after",
+    html: "JAN <b>FEB</b><b></b> MAR",
+    want: "JAN <b>FEB</b> MAR",
+    node: () => document.body,
+    test: () => document.querySelector("b").childNodes.length == 1
+  },
+];
+
+describe("document collapse", () => {
+  collapseTestCases.forEach(({ desc, html, want, node, test }) => {
+    describe(desc, () => {
+      let command;
+
+      beforeAll(() => {
+        globalThis.document = parser.parseFromString(html, "text/html");
+        command = new Command();
+      });
+
+      it(`makes the expected change ${desc}`, () => {
+        collapse(command, node());
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`reverts the change ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats the expected change ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`passes the correctness test ${desc}`, () => {
+        expect(test()).toBeTruthy();
       });
     });
   });
