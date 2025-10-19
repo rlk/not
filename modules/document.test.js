@@ -116,6 +116,17 @@ describe("document enclose", () => {
 
 const releaseTestCases = [
   {
+    desc: "within element node at start",
+    html: "<b>alpha bravo charlie</b>",
+    want: "alpha <b>bravo charlie</b>",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("b").firstChild, index: 0 },
+      end: { node: document.querySelector("b").firstChild, index: 6 },
+    }),
+  },
+  {
     desc: "within element node in middle",
     html: "<b>alpha bravo charlie</b>",
     want: "<b>alpha</b> bravo <b>charlie</b>",
@@ -124,6 +135,17 @@ const releaseTestCases = [
     range: () => ({
       start: { node: document.querySelector("b").firstChild, index: 5 },
       end: { node: document.querySelector("b").firstChild, index: 12 },
+    }),
+  },
+  {
+    desc: "within element node at end",
+    html: "<b>alpha bravo charlie</b>",
+    want: "<b>alpha bravo</b> charlie",
+    name: "B",
+    base: () => document.body,
+    range: () => ({
+      start: { node: document.querySelector("b").firstChild, index: 11 },
+      end: { node: document.querySelector("b").firstChild, index: 19 },
     }),
   },
 ];

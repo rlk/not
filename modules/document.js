@@ -33,7 +33,7 @@ function trisectElementNode(document, command, { start, end }) {
   if (b.length > 0) {
     divide(command, document, node, b);
   }
-  if (b.length > 0) {
+  if (c.length > 0) {
     divide(command, document, node, c);
   }
   command.remove(parent, node);
