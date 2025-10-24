@@ -14,7 +14,6 @@ const encloseTestCases = [
     html: "JAN FEB MAR",
     want: "<u>JAN</u> FEB MAR",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 0 },
       end: { node: document.body.firstChild, index: 3 },
@@ -25,7 +24,6 @@ const encloseTestCases = [
     html: "JAN FEB MAR",
     want: "JAN <u>FEB</u> MAR",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 4 },
       end: { node: document.body.firstChild, index: 7 },
@@ -36,7 +34,6 @@ const encloseTestCases = [
     html: "JAN FEB MAR",
     want: "JAN FEB <u>MAR</u>",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body.firstChild, index: 8 },
       end: { node: document.body.firstChild, index: 11 },
@@ -47,7 +44,6 @@ const encloseTestCases = [
     html: "<br><img><br>",
     want: "<u><br></u><img><br>",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 0 },
       end: { node: document.body, index: 1 },
@@ -58,7 +54,6 @@ const encloseTestCases = [
     html: "<br><img><br>",
     want: "<br><u><img></u><br>",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 1 },
       end: { node: document.body, index: 2 },
@@ -69,7 +64,6 @@ const encloseTestCases = [
     html: "<br><img><br>",
     want: "<br><img><u><br></u>",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.body, index: 2 },
       end: { node: document.body, index: 3 },
@@ -80,7 +74,6 @@ const encloseTestCases = [
     html: "JAN <b>FEB</b><i>MAR</i> APR",
     want: "JAN <b>F</b><u><b>EB</b><i>MA</i></u><i>R</i> APR",
     name: "U",
-    base: () => document.body,
     range: () => ({
       start: { node: document.querySelector("b").firstChild, index: 1 },
       end: { node: document.querySelector("i").firstChild, index: 2 },
@@ -89,7 +82,7 @@ const encloseTestCases = [
 ];
 
 describe("document enclose", () => {
-  encloseTestCases.forEach(({ desc, html, want, base, range, name }) => {
+  encloseTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let command;
 
@@ -99,7 +92,7 @@ describe("document enclose", () => {
       });
 
       it(`makes the expected change ${desc}`, () => {
-        enclose(document, command, base(), range(), name);
+        enclose(document, command, range(), name);
         expect(document.body.innerHTML).toEqual(want);
       });
 

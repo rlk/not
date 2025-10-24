@@ -5,28 +5,28 @@ export class Operation {
   }
 
   log(label) {
-    console.log(
-      `${label}:\n` +
-        Object.entries(this.loggables()).map(([key, value]) =>
-          `  ${key}:\n${nodeToString(value, "    ")}`
-        ).join(""),
-    );
+    // console.log(
+    //   `${label}:\n` +
+    //     Object.entries(this.loggables()).map(([key, value]) =>
+    //       `  ${key}:\n${nodeToString(value, "    ")}`
+    //     ).join(""),
+    // );
   }
 
   do(label, func) {
     this.log("DO " + label);
     func();
-    if (typeof document !== "undefined") {
-      console.log(nodeToString(document.body));
-    }
+    // if (typeof document !== "undefined") {
+    //   console.log(nodeToString(document.body));
+    // }
   }
 
   undo(label, func) {
     this.log("UNDO " + label);
     func();
-    if (typeof document !== "undefined") {
-      console.log(nodeToString(document.body));
-    }
+    // if (typeof document !== "undefined") {
+    //   console.log(nodeToString(document.body));
+    // }
   }
 }
 

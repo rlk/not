@@ -1,4 +1,4 @@
-import { enclose } from "./document.js";
+import { enclose, pointToString } from "./document.js";
 import { Command } from "./operation.js";
 
 export class Editor {
@@ -8,9 +8,9 @@ export class Editor {
     this.redoStack = [];
   }
 
-  strong(base, range) {
+  strong(range) {
     const command = new Command();
-    enclose(this.document, command, base, range, 'strong');
+    enclose(this.document, command, range, "strong");
     this.undoStack.push(command);
   }
 
@@ -20,7 +20,7 @@ export class Editor {
     this.redoStack.push(command);
   }
 
-  redo () {
+  redo() {
     const command = this.redoStack.pop();
     command.do();
     this.undoStack.push(command);

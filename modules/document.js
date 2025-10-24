@@ -1,6 +1,6 @@
 import { expect } from "@std/expect";
 
-export const exportForTesting = { collapse };
+export const exportForTesting = { collapse, findCommonAncestor };
 
 export function nodeToString(n, i = "") {
   return !n
@@ -15,6 +15,33 @@ export function pointToString(point) {
 
 export function rangeToString(range) {
   return `start${pointToString(range.start)}end${pointToString(range.end)}`;
+}
+
+// Returns a list containing the anscestors of `node`, highest first.
+function getAncestors(node) {
+  return node ? getAncestors(node.parentNode).concat([ node ]) : [];
+}
+
+// Returns the lowest common ancestor of `aNode` and `bNode`, or `undefined`.
+function findCommonAncestor(aNode, bNode) {
+  const a = getAncestors(aNode);
+  const b = getAncestors(bNode);
+  let ancestor;
+  while (a.length > 0 && b.length > 0 && a[0] === b[0]) {
+    ancestor = a.shift();
+    ancestor = b.shift();
+  }
+  return ancestor;
+}
+
+// Returns the lowest common element ancestor of `aNode` and `bNode`.
+function findCommonElementAncestor(aNode, bNode) {
+  const ancestor = findCommonAncestor(aNode, bNode);
+  if (ancestor?.nodeType === 3) {
+    return ancestor.parentNode;
+  } else {
+    return ancestor;
+  }
 }
 
 // Divides `node` into two and moves some of it children into the new instance.
@@ -258,7 +285,9 @@ function isolate(document, command, base, range) {
 }
 
 // Isolates the given range and wraps it in a `name` element.
-export function enclose(document, command, base, range, name) {
+export function enclose(document, command, range, name) {
+  const base = findCommonElementAncestor(range.start.node, range.end.node);
+
   range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
 

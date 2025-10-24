@@ -10,27 +10,25 @@ const editorTestCases = [
     desc: "to strong",
     html: "<p>JAN FEB MAR</p>",
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
-    base: () => document.querySelector("p"),
-    range: () => ({
-      start: { node: document.querySelector("p").firstChild, index: 4 },
-      end: { node: document.querySelector("p").firstChild, index: 7 },
-    }),
-    func: (editor, base, range) => editor.strong(base, range),
+    start: (doc) => ({ node: doc.querySelector("p").firstChild, index: 4 }),
+    end: (doc) => ({ node: doc.querySelector("p").firstChild, index: 7 }),
+    func: (editor, range) => editor.strong(range),
   },
 ];
 
 describe("editor", () => {
-  editorTestCases.forEach(({ desc, html, want, base, range, func }) => {
+  editorTestCases.forEach(({ desc, html, want, start, end, func }) => {
     describe(desc, () => {
+      let document;
       let editor;
 
       beforeAll(() => {
-        globalThis.document = parser.parseFromString(html, "text/html");
+        document = parser.parseFromString(html, "text/html");
         editor = new Editor(document);
       });
 
       it(`makes the expected change ${desc}`, () => {
-        func(editor, base(), range());
+        func(editor, { start: start(document), end: end(document) });
         expect(document.body.innerHTML).toEqual(want);
       });
 
