@@ -1,10 +1,6 @@
 import { expect } from "@std/expect";
 
-export const exportForTesting = {
-  collapse,
-  enclose,
-  release,
-}
+export const exportForTesting = { collapse };
 
 export function nodeToString(n, i = "") {
   return !n
@@ -50,8 +46,6 @@ function purge(document, command, node, name) {
 
 // Collapses all redundant nodes in the tree rooted at `node`.
 function collapse(command, node) {
-
-  // Collapse before recursion to reveal potential child list redundancies.
   while (node.nodeName === node.nextSibling?.nodeName) {
     const next = node.nextSibling;
     if (node.nodeType === 1) {
@@ -99,12 +93,12 @@ function trisectElementNode(document, command, { start, end }) {
   }
   command.remove(parent, node);
 
-  const da = a.length > 0 ? 1 : 0;
-  const db = b.length > 0 ? 1 : 0;
+  const aSkip = a.length > 0 ? 1 : 0;
+  const bSkip = b.length > 0 ? 1 : 0;
 
   return {
-    start: { node: parent, index: parentIndex + da },
-    end: { node: parent, index: parentIndex + da + db },
+    start: { node: parent, index: parentIndex + aSkip },
+    end: { node: parent, index: parentIndex + aSkip + bSkip },
   };
 }
 
@@ -135,12 +129,12 @@ function trisectTextNode(document, command, { start, end }) {
   }
   command.remove(parent, node);
 
-  const da = a.length > 0 ? 1 : 0;
-  const db = b.length > 0 ? 1 : 0;
+  const aSkip = a.length > 0 ? 1 : 0;
+  const bSkip = b.length > 0 ? 1 : 0;
 
   return {
-    start: { node: parent, index: parentIndex + da },
-    end: { node: parent, index: parentIndex + da + db },
+    start: { node: parent, index: parentIndex + aSkip },
+    end: { node: parent, index: parentIndex + aSkip + bSkip },
   };
 }
 
@@ -264,7 +258,7 @@ function isolate(document, command, base, range) {
 }
 
 // Isolates the given range and wraps it in a `name` element.
-function enclose(document, command, base, range, name) {
+export function enclose(document, command, base, range, name) {
   range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
 
@@ -287,7 +281,7 @@ function enclose(document, command, base, range, name) {
 }
 
 // Isolates the given range and purges it of all `name` elements.
-function release(document, command, base, range, name) {
+export function release(document, command, base, range, name) {
   range = isolate(document, command, base, range);
   expect(range.start.node).toBe(range.end.node);
 

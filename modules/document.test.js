@@ -1,10 +1,10 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { exportForTesting  } from "./document.js";
+import { enclose, exportForTesting, release } from "./document.js";
 import { Command } from "./operation.js";
 
-const { collapse, enclose, release } = exportForTesting
+const { collapse } = exportForTesting;
 
 const parser = new DOMParser();
 
@@ -263,42 +263,42 @@ const collapseTestCases = [
     html: "<b>JAN </b><b>FEB</b> MAR",
     want: "<b>JAN FEB</b> MAR",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
   {
     desc: "with redundancy in middle",
     html: "JAN <b>FEB</b><b> MAR</b> APR",
     want: "JAN <b>FEB MAR</b> APR",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
   {
     desc: "with redundancy at end",
     html: "JAN <b>FEB</b><b> MAR</b>",
     want: "JAN <b>FEB MAR</b>",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
   {
     desc: "with 2 redundancies",
     html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
     want: "JAN <b>FEB MAR APR</b> MAY",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
   {
     desc: "with empty before",
     html: "JAN <b></b><b>FEB</b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
   {
     desc: "with empty after",
     html: "JAN <b>FEB</b><b></b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: () => document.body,
-    test: () => document.querySelector("b").childNodes.length == 1
+    test: () => document.querySelector("b").childNodes.length == 1,
   },
 ];
 

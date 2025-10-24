@@ -1,3 +1,6 @@
+import { enclose } from "./document.js";
+import { Command } from "./operation.js";
+
 export class Editor {
   constructor(document) {
     this.document = document;
@@ -5,16 +8,21 @@ export class Editor {
     this.redoStack = [];
   }
 
-  selectStart(node, index) {
-    this.startNode = node;
-    this.startIndex = index;
+  strong(base, range) {
+    const command = new Command();
+    enclose(this.document, command, base, range, 'strong');
+    this.undoStack.push(command);
   }
 
-  selectEnd(node, index) {
-    this.endNode = node;
-    this.endIndex = index;
+  undo() {
+    const command = this.undoStack.pop();
+    command.undo();
+    this.redoStack.push(command);
   }
 
-  strong() {
+  redo () {
+    const command = this.redoStack.pop();
+    command.do();
+    this.undoStack.push(command);
   }
 }
