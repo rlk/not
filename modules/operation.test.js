@@ -70,17 +70,17 @@ describe("operation", () => {
         operation = make();
       });
 
-      it(`makes the expected change ${desc}`, () => {
+      it(`works ${desc}`, () => {
         operation.do();
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it(`reverts the change ${desc}`, () => {
+      it(`reverts ${desc}`, () => {
         operation.undo();
         expect(document.body.innerHTML).toEqual(html);
       });
 
-      it(`repeats the expected change ${desc}`, () => {
+      it(`repeats ${desc}`, () => {
         operation.do();
         expect(document.body.innerHTML).toEqual(want);
       });

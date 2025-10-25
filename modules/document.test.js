@@ -91,17 +91,17 @@ describe("document enclose", () => {
         command = new Command();
       });
 
-      it(`makes the expected change ${desc}`, () => {
+      it(`works ${desc}`, () => {
         enclose(document, command, range(), name);
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it(`reverts the change ${desc}`, () => {
+      it(`reverts ${desc}`, () => {
         command.undo();
         expect(document.body.innerHTML).toEqual(html);
       });
 
-      it(`repeats the expected change ${desc}`, () => {
+      it(`repeats ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
       });
@@ -232,17 +232,17 @@ describe("document release", () => {
         command = new Command();
       });
 
-      it(`makes the expected change ${desc}`, () => {
+      it(`works ${desc}`, () => {
         release(document, command, base(), range(), name);
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it(`reverts the change ${desc}`, () => {
+      it(`reverts ${desc}`, () => {
         command.undo();
         expect(document.body.innerHTML).toEqual(html);
       });
 
-      it(`repeats the expected change ${desc}`, () => {
+      it(`repeats ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
       });
@@ -305,22 +305,22 @@ describe("document collapse", () => {
         command = new Command();
       });
 
-      it(`makes the expected change ${desc}`, () => {
+      it(`works ${desc}`, () => {
         collapse(command, node());
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it(`reverts the change ${desc}`, () => {
+      it(`reverts ${desc}`, () => {
         command.undo();
         expect(document.body.innerHTML).toEqual(html);
       });
 
-      it(`repeats the expected change ${desc}`, () => {
+      it(`repeats ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
       });
 
-      it(`passes the correctness test ${desc}`, () => {
+      it(`passes ${desc}`, () => {
         expect(test()).toBeTruthy();
       });
     });
