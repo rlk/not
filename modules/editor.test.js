@@ -7,7 +7,7 @@ const parser = new DOMParser();
 
 const editorTestCases = [
   {
-    desc: "to strong",
+    desc: "make strong",
     html: "<p>JAN FEB MAR</p>",
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
     action: (document, editor) =>
@@ -16,20 +16,31 @@ const editorTestCases = [
         { node: document.querySelector("p").firstChild, index: 7 },
       ]),
   },
-  // {
-  //   desc: "adding strong to left",
-  //   html: "<p>JAN <strong>FEB</strong> MAR</p>",
-  //   want: "<p><strong>JAN FEB</strong> MAR</p>",
-  //   action: (document, editor) =>
-  //     editor.strong([
-  //       { node: document.querySelector("p").firstChild, index: 0 },
-  //       { node: document.querySelector("strong").firstChild, index: 2 },
-  //     ]),
-  // },
+  {
+    desc: "add strong to the left",
+    html: "<p>JAN <strong>FEB</strong> MAR</p>",
+    want: "<p><strong>JAN FEB</strong> MAR</p>",
+    action: (document, editor) =>
+      editor.strong([
+        { node: document.querySelector("p").firstChild, index: 0 },
+        { node: document.querySelector("strong").firstChild, index: 2 },
+      ]),
+  },
+  {
+    desc: "add strong to the right",
+    html: "<p>JAN <strong>FEB</strong> MAR</p>",
+    want: "<p>JAN <strong>FEB MAR</strong></p>",
+    action: (document, editor) =>
+      editor.strong([
+        { node: document.querySelector("strong").firstChild, index: 2 },
+        { node: document.querySelector("p"), index: 3 },
+        // { node: document.querySelector("p").childNodes[2].firstChild, index: 3 },
+      ]),
+  },
 ];
 
 describe("editor", () => {
-  editorTestCases.forEach(({ desc, html, want, one, two, action }) => {
+  editorTestCases.forEach(({ desc, html, want, action }) => {
     describe(desc, () => {
       let document;
       let editor;

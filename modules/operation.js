@@ -1,32 +1,33 @@
 import { nodeToString } from "./document.js";
 
 export class Operation {
-  constructor() {
+  constructor(document) {
+  this.document = document;
   }
 
   log(label) {
-    // console.log(
-    //   `${label}:\n` +
-    //     Object.entries(this.loggables()).map(([key, value]) =>
-    //       `  ${key}:\n${nodeToString(value, "    ")}`
-    //     ).join(""),
-    // );
+    console.log(
+      `${label}:\n` +
+        Object.entries(this.loggables()).map(([key, value]) =>
+          `  ${key}:\n${nodeToString(value, "    ")}`
+        ).join(""),
+    );
   }
 
   do(label, func) {
     this.log("DO " + label);
     func();
-    // if (typeof document !== "undefined") {
-    //   console.log(nodeToString(document.body));
-    // }
+    if (this.document) {
+      console.log(nodeToString(this.document.documentElement));
+    }
   }
 
   undo(label, func) {
     this.log("UNDO " + label);
     func();
-    // if (typeof document !== "undefined") {
-    //   console.log(nodeToString(document.body));
-    // }
+    if (this.document) {
+      console.log(nodeToString(this.document.documentElement));
+    }
   }
 }
 
@@ -80,7 +81,7 @@ export class Command extends Operation {
 
 export class Append extends Operation {
   constructor(parent, child) {
-    super();
+    super(parent.ownerDocument);
     this.parent = parent;
     this.child = child;
   }
@@ -107,7 +108,7 @@ export class Append extends Operation {
 
 export class Insert extends Operation {
   constructor(parent, child, sibling) {
-    super();
+    super(parent.ownerDocument);
     this.parent = parent;
     this.child = child;
     this.sibling = sibling;
@@ -136,7 +137,7 @@ export class Insert extends Operation {
 
 export class Remove extends Operation {
   constructor(parent, child) {
-    super();
+    super(parent.ownerDocument);
     this.parent = parent;
     this.child = child;
     this.sibling = null;
@@ -166,7 +167,7 @@ export class Remove extends Operation {
 
 export class Replace extends Operation {
   constructor(parent, newChild, oldChild) {
-    super();
+    super(parent.ownerDocument);
     this.parent = parent;
     this.newChild = newChild;
     this.oldChild = oldChild;
@@ -195,7 +196,7 @@ export class Replace extends Operation {
 
 export class Assign extends Operation {
   constructor(node, value) {
-    super();
+    super(node.ownerDocument);
     this.node = node;
     this.newValue = value;
     this.oldValue = node.nodeValue;

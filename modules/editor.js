@@ -10,7 +10,7 @@ export class Editor {
 
   strong(range) {
     const command = new Command();
-    enclose(this.document, command, range, "strong");
+    enclose(this.document, command, range, "STRONG");
     this.undoStack.push(command);
   }
 
