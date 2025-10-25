@@ -10,6 +10,16 @@ const parser = new DOMParser();
 
 const encloseTestCases = [
   {
+    desc: "with an empty range",
+    html: "JAN FEB MAR",
+    want: "JAN FEB MAR",
+    name: "U",
+    range: (document) => [
+      { node: document.body.firstChild, index: 3 },
+      { node: document.body.firstChild, index: 3 },
+    ],
+  },
+  {
     desc: "within 1 text node at start",
     html: "JAN FEB MAR",
     want: "<u>JAN</u> FEB MAR",
@@ -111,6 +121,16 @@ describe("document enclose", () => {
 });
 
 const releaseTestCases = [
+  {
+    desc: "with an empty range",
+    html: "JAN <b>FEB</b> MAR",
+    want: "JAN <b>FEB</b> MAR",
+    name: "B",
+    range: (document) => [
+      { node: document.querySelector("b").firstChild, index: 2 },
+      { node: document.querySelector("b").firstChild, index: 2 },
+    ],
+  },
   {
     desc: "with an inner range",
     html: "JAN <b>FEB</b> MAR",

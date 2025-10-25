@@ -303,21 +303,22 @@ export function enclose(document, command, [start, end], name) {
   [start, end] = isolate(document, command, base, [start, end]);
   expect(start.node).toBe(end.node);
 
-  const sibling = end.node.childNodes[end.index] ?? null;
-  const children = Array.from(start.node.childNodes).slice(
-    start.index,
-    end.index,
-  );
+  if (start.index < end.index) {
+    const sibling = end.node.childNodes[end.index] ?? null;
+    const children = Array.from(start.node.childNodes).slice(
+      start.index,
+      end.index,
+    );
 
-  const node = start.node;
-  const next = document.createElement(name);
+    const node = start.node;
+    const next = document.createElement(name);
 
-  command.insert(node, next, sibling);
-  children.map((child) => {
-    command.remove(node, child);
-    command.append(next, child);
-  });
-
+    command.insert(node, next, sibling);
+    children.map((child) => {
+      command.remove(node, child);
+      command.append(next, child);
+    });
+  }
   collapse(command, start.node);
 }
 
@@ -334,14 +335,14 @@ export function release(document, command, [start, end], name) {
   [start, end] = isolate(document, command, base, [start, end]);
   expect(start.node).toBe(end.node);
 
-  const children = Array.from(start.node.childNodes).slice(
-    start.index,
-    end.index,
-  );
-
-  children.map((child) => {
-    purge(document, command, child, name);
-  });
-
+  if (start.index < end.index) {
+    const children = Array.from(start.node.childNodes).slice(
+      start.index,
+      end.index,
+    );
+    children.map((child) => {
+      purge(document, command, child, name);
+    });
+  }
   collapse(command, start.node);
 }
