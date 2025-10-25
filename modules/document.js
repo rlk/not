@@ -5,11 +5,11 @@ export const exportForTesting = { collapse, findCommonAncestor };
 export function nodeToString(n, i = "") {
   return !n
     ? `${i}${n}\n`
-    : `${i}${n.nodeType} ${n.nodeName} [${n.nodeValue || ""}]\n` +
+    : `${i}${n.nodeName} ${n.nodeValue ? `"${n.nodeValue}"` : ""}\n` +
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-export function pointToString({ index, node }) {
+export function pointToString({ node, index }) {
   return `[${index}]\n${nodeToString(node, "  ")}`;
 }
 
