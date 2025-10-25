@@ -10,7 +10,7 @@ const operationTestCases = [
     desc: "Append",
     html: "<p>JAN FEB</p>",
     want: "<p>JAN FEB MAR</p>",
-    make: () =>
+    make: (document) =>
       new Append(
         document.querySelector("p"),
         document.createTextNode(" MAR"),
@@ -20,7 +20,7 @@ const operationTestCases = [
     desc: "Insert",
     html: "<p><b>JAN</b><i>MAR</i></p>",
     want: "<p><b>JAN</b> FEB <i>MAR</i></p>",
-    make: () =>
+    make: (document) =>
       new Insert(
         document.querySelector("p"),
         document.createTextNode(" FEB "),
@@ -31,7 +31,7 @@ const operationTestCases = [
     desc: "Remove",
     html: "<p><b>JAN</b><i>FEB</i></p>",
     want: "<p><b>JAN</b></p>",
-    make: () =>
+    make: (document) =>
       new Remove(
         document.querySelector("p"),
         document.querySelector("i"),
@@ -41,7 +41,7 @@ const operationTestCases = [
     desc: "Replace",
     html: "<p><b>JAN</b><i>FEB</i></p>",
     want: "<p><b>JAN</b>MAR</p>",
-    make: () =>
+    make: (document) =>
       new Replace(
         document.querySelector("p"),
         document.createTextNode("MAR"),
@@ -52,7 +52,7 @@ const operationTestCases = [
     desc: "Assign",
     html: "<p><b>JAN</b><i>FEB</i></p>",
     want: "<p><b>JAN</b><i>MAR</i></p>",
-    make: () =>
+    make: (document) =>
       new Assign(
         document.querySelector("i").firstChild,
         "MAR",
@@ -63,11 +63,12 @@ const operationTestCases = [
 describe("operation", () => {
   operationTestCases.forEach(({ desc, html, want, make }) => {
     describe(desc, () => {
+      let document;
       let operation;
 
       beforeAll(() => {
-        globalThis.document = parser.parseFromString(html, "text/html");
-        operation = make();
+        document = parser.parseFromString(html, "text/html");
+        operation = make(document);
       });
 
       it(`works ${desc}`, () => {
