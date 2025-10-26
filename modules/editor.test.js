@@ -12,8 +12,8 @@ const editorTestCases = [
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
     action: (document, editor) =>
       editor.strong([
-        { node: document.querySelector("p").firstChild, index: 4 },
-        { node: document.querySelector("p").firstChild, index: 7 },
+        { container: document.querySelector("p").firstChild, reference: 4 },
+        { container: document.querySelector("p").firstChild, reference: 7 },
       ]),
   },
 ];

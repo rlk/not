@@ -9,11 +9,7 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-export function oldPointToString({ node, index }) {
-  return `[${index}]\n${str(node, "  ")}`;
-}
-
-export function newPointToString({ container, reference }) {
+export function pointToString({ container, reference }) {
   return `container\n${str(container, "  ")}reference\n${str(reference, "  ")}`;
 }
 
@@ -29,11 +25,8 @@ export function str(o, i = "") {
     if (Object.hasOwn(o, "nodeType")) {
       return nodeToString(o, i);
     }
-    if (Object.hasOwn(o, "node") && Object.hasOwn(o, "index")) {
-      return oldPointToString(o, i);
-    }
     if (Object.hasOwn(o, "container") && Object.hasOwn(o, "reference")) {
-      return newPointToString(o, i);
+      return pointToString(o);
     }
   }
   return o;
@@ -214,18 +207,20 @@ function bisectElementNode(document, command, { container, reference }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectTextNode(document, command, [start, end]) {
-  expect(start.node).toBe(end.node);
-  expect(start.node.nodeType).toBe(3);
-  expect(typeof start.index).toBe("number");
-  expect(typeof end.index).toBe("number");
+  expect(typeof start.container).toBe("object");
+  expect(typeof start.reference).toBe("number");
+  expect(typeof end.container).toBe("object");
+  expect(typeof end.reference).toBe("number");
+  expect(start.container).toBe(end.container);
+  expect(start.container.nodeType).toBe(3);
 
-  const node = start.node;
-  const parent = node.parentNode;
-  const sibling = node.nextSibling;
+  const container = start.container;
+  const parent = container.parentNode;
+  const sibling = container.nextSibling;
 
-  const a = node.textContent.substring(0, start.index);
-  const b = node.textContent.substring(start.index, end.index);
-  const c = node.textContent.substring(end.index);
+  const a = container.textContent.substring(0, start.reference);
+  const b = container.textContent.substring(start.reference, end.reference);
+  const c = container.textContent.substring(end.reference);
 
   let aNode;
   let bNode;
@@ -233,17 +228,17 @@ function trisectTextNode(document, command, [start, end]) {
 
   if (a.length > 0) {
     aNode = document.createTextNode(a);
-    command.insert(parent, aNode, node);
+    command.insert(parent, aNode, container);
   }
   if (b.length > 0) {
     bNode = document.createTextNode(b);
-    command.insert(parent, bNode, node);
+    command.insert(parent, bNode, container);
   }
   if (c.length > 0) {
     cNode = document.createTextNode(c);
-    command.insert(parent, cNode, node);
+    command.insert(parent, cNode, container);
   }
-  command.remove(parent, node);
+  command.remove(parent, container);
 
   return [
     { container: parent, reference: bNode || cNode || sibling },
@@ -255,29 +250,29 @@ function trisectTextNode(document, command, [start, end]) {
 // two new text nodes.
 //
 // Returns the range containing the resulting nodes relative their parent.
-function bisectTextNode(document, command, { node, index }) {
-  expect(node.nodeType).toBe(3);
-  expect(typeof index).toBe("number");
+function bisectTextNode(document, command, { container, reference }) {
+  expect(container.nodeType).toBe(3);
+  expect(typeof reference).toBe("number");
 
-  const parent = node.parentNode;
+  const parent = container.parentNode;
 
-  if (index === 0) {
-    return { container: parent, reference: node };
+  if (reference === 0) {
+    return { container: parent, reference: container };
   }
-  if (index === node.textContent.length) {
-    return { container: parent, reference: node.nextSibling };
+  if (reference === container.textContent.length) {
+    return { container: parent, reference: container.nextSibling };
   }
 
   const before = document.createTextNode(
-    node.textContent.substring(0, index),
+    container.textContent.substring(0, reference),
   );
   const after = document.createTextNode(
-    node.textContent.substring(index),
+    container.textContent.substring(reference),
   );
 
-  command.insert(parent, before, node);
-  command.insert(parent, after, node);
-  command.remove(parent, node);
+  command.insert(parent, before, container);
+  command.insert(parent, after, container);
+  command.remove(parent, container);
 
   return { container: parent, reference: after };
 }
@@ -388,17 +383,15 @@ export function _release(document, command, [start, end], name) {
 }
 
 function adaptPoint(point) {
-  return point.node.nodeType === 1
-    ? {
-      container: point.node,
-      reference: point.node.childNodes[point.index] ?? null,
+  if (point.container.nodeType === 1) {
+    if (typeof point.reference === "number") {
+      return {
+        container: point.container,
+        reference: point.container.childNodes[point.reference] ?? null,
+      }
     }
-    : {
-      container: point.node,
-      reference: point.index,
-      node: point.node,
-      index: point.index,
-    };
+  }
+  return point;
 }
 
 export function enclose(document, command, [start, end], name) {

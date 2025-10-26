@@ -15,8 +15,8 @@ const encloseTestCases = [
     want: "JAN FEB MAR",
     name: "U",
     range: (document) => [
-      { node: document.body.firstChild, index: 3 },
-      { node: document.body.firstChild, index: 3 },
+      { container: document.body.firstChild, reference: 3 },
+      { container: document.body.firstChild, reference: 3 },
     ],
   },
   {
@@ -25,8 +25,8 @@ const encloseTestCases = [
     want: "<u>JAN</u> FEB MAR",
     name: "U",
     range: (document) => [
-      { node: document.body.firstChild, index: 0 },
-      { node: document.body.firstChild, index: 3 },
+      { container: document.body.firstChild, reference: 0 },
+      { container: document.body.firstChild, reference: 3 },
     ],
   },
   {
@@ -35,8 +35,8 @@ const encloseTestCases = [
     want: "JAN <u>FEB</u> MAR",
     name: "U",
     range: (document) => [
-      { node: document.body.firstChild, index: 4 },
-      { node: document.body.firstChild, index: 7 },
+      { container: document.body.firstChild, reference: 4 },
+      { container: document.body.firstChild, reference: 7 },
     ],
   },
   {
@@ -45,8 +45,8 @@ const encloseTestCases = [
     want: "JAN FEB <u>MAR</u>",
     name: "U",
     range: (document) => [
-      { node: document.body.firstChild, index: 8 },
-      { node: document.body.firstChild, index: 11 },
+      { container: document.body.firstChild, reference: 8 },
+      { container: document.body.firstChild, reference: 11 },
     ],
   },
   {
@@ -55,8 +55,8 @@ const encloseTestCases = [
     want: "<u><br></u><img><br>",
     name: "U",
     range: (document) => [
-      { node: document.body, index: 0 },
-      { node: document.body, index: 1 },
+      { container: document.body, reference: 0 },
+      { container: document.body, reference: 1 },
     ],
   },
   {
@@ -65,8 +65,8 @@ const encloseTestCases = [
     want: "<br><u><img></u><br>",
     name: "U",
     range: (document) => [
-      { node: document.body, index: 1 },
-      { node: document.body, index: 2 },
+      { container: document.body, reference: 1 },
+      { container: document.body, reference: 2 },
     ],
   },
   {
@@ -75,8 +75,8 @@ const encloseTestCases = [
     want: "<br><img><u><br></u>",
     name: "U",
     range: (document) => [
-      { node: document.body, index: 2 },
-      { node: document.body, index: 3 },
+      { container: document.body, reference: 2 },
+      { container: document.body, reference: 3 },
     ],
   },
   {
@@ -85,8 +85,8 @@ const encloseTestCases = [
     want: "JAN <b>F</b><u><b>EB</b><i>MA</i></u><i>R</i> APR",
     name: "U",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 1 },
-      { node: document.querySelector("i").firstChild, index: 2 },
+      { container: document.querySelector("b").firstChild, reference: 1 },
+      { container: document.querySelector("i").firstChild, reference: 2 },
     ],
   },
   {
@@ -95,8 +95,8 @@ const encloseTestCases = [
     want: "<p><b>JAN FEB</b> MAR</p>",
     name: "B",
     range: (document) => [
-        { node: document.querySelector("p").childNodes[0], index: 0 },
-        { node: document.querySelector("b").firstChild, index: 2 },
+        { container: document.querySelector("p").childNodes[0], reference: 0 },
+        { container: document.querySelector("b").firstChild, reference: 2 },
     ],
   },
   {
@@ -105,8 +105,8 @@ const encloseTestCases = [
     want: "<p>JAN <b>FEB MAR</b></p>",
     name: "B",
     range: (document) => [
-        { node: document.querySelector("b").firstChild, index: 2 },
-        { node: document.querySelector("p").childNodes[2], index: 4 },
+        { container: document.querySelector("b").firstChild, reference: 2 },
+        { container: document.querySelector("p").childNodes[2], reference: 4 },
     ],
   },
 ];
@@ -147,8 +147,8 @@ const releaseTestCases = [
     want: "JAN <b>FEB</b> MAR",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 2 },
-      { node: document.querySelector("b").firstChild, index: 2 },
+      { container: document.querySelector("b").firstChild, reference: 2 },
+      { container: document.querySelector("b").firstChild, reference: 2 },
     ],
   },
   {
@@ -157,8 +157,8 @@ const releaseTestCases = [
     want: "JAN FEB MAR",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 0 },
-      { node: document.querySelector("b").firstChild, index: 3 },
+      { container: document.querySelector("b").firstChild, reference: 0 },
+      { container: document.querySelector("b").firstChild, reference: 3 },
     ],
   },
   {
@@ -167,8 +167,8 @@ const releaseTestCases = [
     want: "JAN FEB MAR",
     name: "B",
     range: (document) => [
-      { node: document.body.childNodes[0], index: 4 },
-      { node: document.body.childNodes[2], index: 0 },
+      { container: document.body.childNodes[0], reference: 4 },
+      { container: document.body.childNodes[2], reference: 0 },
     ],
   },
   {
@@ -177,8 +177,8 @@ const releaseTestCases = [
     want: "JAN FEB MAR",
     name: "B",
     range: (document) => [
-      { node: document.body, index: 1 },
-      { node: document.body, index: 2 },
+      { container: document.body, reference: 1 },
+      { container: document.body, reference: 2 },
     ],
   },
   {
@@ -187,8 +187,8 @@ const releaseTestCases = [
     want: "JAN <b>FEB MAR</b>",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 0 },
-      { node: document.querySelector("b").firstChild, index: 4 },
+      { container: document.querySelector("b").firstChild, reference: 0 },
+      { container: document.querySelector("b").firstChild, reference: 4 },
     ],
   },
   {
@@ -197,8 +197,8 @@ const releaseTestCases = [
     want: "<b>JAN</b> FEB <b>MAR</b>",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 3 },
-      { node: document.querySelector("b").firstChild, index: 8 },
+      { container: document.querySelector("b").firstChild, reference: 3 },
+      { container: document.querySelector("b").firstChild, reference: 8 },
     ],
   },
   {
@@ -207,8 +207,8 @@ const releaseTestCases = [
     want: "<b>JAN FEB</b> MAR",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 7 },
-      { node: document.querySelector("b").firstChild, index: 11 },
+      { container: document.querySelector("b").firstChild, reference: 7 },
+      { container: document.querySelector("b").firstChild, reference: 11 },
     ],
   },
   {
@@ -217,8 +217,8 @@ const releaseTestCases = [
     want: "JAN FEB <b>MAR</b>",
     name: "B",
     range: (document) => [
-      { node: document.body.firstChild, index: 0 },
-      { node: document.querySelector("b").firstChild, index: 4 },
+      { container: document.body.firstChild, reference: 0 },
+      { container: document.querySelector("b").firstChild, reference: 4 },
     ],
   },
   {
@@ -227,8 +227,8 @@ const releaseTestCases = [
     want: "<b>JAN</b> FEB MAR",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("b").firstChild, index: 3 },
-      { node: document.body.firstChild.nextSibling, index: 4 },
+      { container: document.querySelector("b").firstChild, reference: 3 },
+      { container: document.body.firstChild.nextSibling, reference: 4 },
     ],
   },
   {
@@ -237,8 +237,8 @@ const releaseTestCases = [
     want: "<b><i>JAN </i></b><i>FEB</i> <u>MAR</u><b><u> APR</u></b>",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("i").firstChild, index: 4 },
-      { node: document.querySelector("u").firstChild, index: 3 },
+      { container: document.querySelector("i").firstChild, reference: 4 },
+      { container: document.querySelector("u").firstChild, reference: 3 },
     ],
   },
   {
@@ -247,8 +247,8 @@ const releaseTestCases = [
     want: "<i><b>JAN </b>FEB</i> <u>MAR<b> APR</b></u>",
     name: "B",
     range: (document) => [
-      { node: document.querySelector("i b").firstChild, index: 4 },
-      { node: document.querySelector("u b").firstChild, index: 3 },
+      { container: document.querySelector("i b").firstChild, reference: 4 },
+      { container: document.querySelector("u b").firstChild, reference: 3 },
     ],
   },
 ];
