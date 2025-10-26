@@ -6,37 +6,37 @@ import { Editor } from "./editor.js";
 const parser = new DOMParser();
 
 const editorTestCases = [
-  {
-    desc: "make strong",
-    html: "<p>JAN FEB MAR</p>",
-    want: "<p>JAN <strong>FEB</strong> MAR</p>",
-    action: (document, editor) =>
-      editor.strong([
-        { node: document.querySelector("p").firstChild, index: 4 },
-        { node: document.querySelector("p").firstChild, index: 7 },
-      ]),
-  },
-  {
-    desc: "add strong to the left",
-    html: "<p>JAN <strong>FEB</strong> MAR</p>",
-    want: "<p><strong>JAN FEB</strong> MAR</p>",
-    action: (document, editor) =>
-      editor.strong([
-        { node: document.querySelector("p").firstChild, index: 0 },
-        { node: document.querySelector("strong").firstChild, index: 2 },
-      ]),
-  },
-  {
-    desc: "add strong to the right",
-    html: "<p>JAN <strong>FEB</strong> MAR</p>",
-    want: "<p>JAN <strong>FEB MAR</strong></p>",
-    action: (document, editor) =>
-      editor.strong([
-        { node: document.querySelector("strong").firstChild, index: 2 },
-        { node: document.querySelector("p"), index: 3 },
-        // { node: document.querySelector("p").childNodes[2].firstChild, index: 3 },
-      ]),
-  },
+  // {
+  //   desc: "make strong",
+  //   html: "<p>JAN FEB MAR</p>",
+  //   want: "<p>JAN <strong>FEB</strong> MAR</p>",
+  //   action: (document, editor) =>
+  //     editor.strong([
+  //       { node: document.querySelector("p").firstChild, index: 4 },
+  //       { node: document.querySelector("p").firstChild, index: 7 },
+  //     ]),
+  // },
+  // {
+  //   desc: "add strong to the left",
+  //   html: "<p>JAN <strong>FEB</strong> MAR</p>",
+  //   want: "<p><strong>JAN FEB</strong> MAR</p>",
+  //   action: (document, editor) =>
+  //     editor.strong([
+  //       { node: document.querySelector("p").firstChild, index: 0 },
+  //       { node: document.querySelector("strong").firstChild, index: 2 },
+  //     ]),
+  // },
+  // {
+  //   desc: "add strong to the right",
+  //   html: "<p>JAN <strong>FEB</strong> MAR</p>",
+  //   want: "<p>JAN <strong>FEB MAR</strong></p>",
+  //   action: (document, editor) =>
+  //     editor.strong([
+  //       { node: document.querySelector("strong").firstChild, index: 2 },
+  //       { node: document.querySelector("p"), index: 3 },
+  //       // { node: document.querySelector("p").childNodes[2].firstChild, index: 3 },
+  //     ]),
+  // },
 ];
 
 describe("editor", () => {

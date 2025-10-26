@@ -9,12 +9,43 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-export function pointToString({ node, index }) {
-  return `[${index}]\n${nodeToString(node, "  ")}`;
+export function oldPointToString({ node, index }) {
+  return `[${index}]\n${str(node, "  ")}`;
+}
+
+export function newPointToString({ container, reference }) {
+  return `container\n${str(container, "  ")}reference\n${str(reference, "  ")}`;
 }
 
 export function rangeToString([start, end]) {
-  return `start${pointToString(start)}end${pointToString(end)}`;
+  return `start:${str(start)}end:${str(end)}`;
+}
+
+export function str(o, i = "") {
+  if (o) {
+    if (Array.isArray(o)) {
+      return rangeToString(o, i);
+    }
+    if (Object.hasOwn(o, "nodeType")) {
+      return nodeToString(o, i);
+    }
+    if (Object.hasOwn(o, "node") && Object.hasOwn(o, "index")) {
+      return oldPointToString(o, i);
+    }
+    if (Object.hasOwn(o, "container") && Object.hasOwn(o, "reference")) {
+      return newPointToString(o, i);
+    }
+  }
+  return o;
+}
+
+// Generates a sibling iteration starting at `first` and ending before `last`.
+function* siblings(first, last) {
+  let current = first;
+  while (current && current !== last) {
+    yield current;
+    current = current.nextSibling;
+  }
 }
 
 // Returns a list containing the anscestors of `node`, highest first.
@@ -44,22 +75,25 @@ function findCommonElementAncestor(aNode, bNode) {
   }
 }
 
-function findNamedElementAncestor(node, name) {
+// Return the container of the lowest ancestor with `name`, or `undefined`.
+function findNamedAncestorContainer(node, name) {
   if (node.nodeType === 1) {
-    return node.closest(name);
+    const closest = node.closest(name);
+    return closest?.parentNode;
   } else {
-    return node.parentNode.closest(name);
+    return findNamedAncestorContainer(node.parentNode, name);
   }
 }
 
-// Divides `node` into two and moves some of it children into the new instance.
-function divide(command, document, node, childNodes) {
+// Clones `node` and moves some of the children into it.
+function divideElement(command, document, node, childNodes) {
   const next = document.createElement(node.nodeName);
   command.insert(node.parentNode, next, node);
   childNodes.map((child) => {
     command.remove(node, child);
     command.append(next, child);
   });
+  return next;
 }
 
 // Eliminates all `name` nodes in the tree rooted at `node` by replacing
@@ -106,35 +140,73 @@ function collapse(command, node) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, [start, end]) {
-  expect(start.node).toBe(end.node);
-  expect(start.node.nodeType).toBe(1);
+  expect(start.container).toBe(end.container);
+  expect(start.container).toHaveProperty('nodeType');
+  expect(start.reference).toHaveProperty('nodeType');
+  expect(start.container.nodeType).toBe(1);
 
-  const node = start.node;
-  const parent = node.parentNode;
-  const parentIndex = Array.from(parent.childNodes).indexOf(node);
+  const container = start.container;
+  const parent = container.parentNode;
+  const sibling = container.nextSibling;
 
-  const a = Array.from(node.childNodes).slice(0, start.index);
-  const b = Array.from(node.childNodes).slice(start.index, end.index);
-  const c = Array.from(node.childNodes).slice(end.index);
+  const a = Array.from(siblings(container.firstChild, start.reference));
+  const b = Array.from(siblings(start.reference, end.reference));
+  const c = Array.from(siblings(end.reference, null));
+
+  let _Node;
+  let bNode;
+  let cNode;
 
   if (a.length > 0) {
-    divide(command, document, node, a);
+    _Node = divideElement(command, document, container, a);
   }
   if (b.length > 0) {
-    divide(command, document, node, b);
+    bNode = divideElement(command, document, container, b);
   }
   if (c.length > 0) {
-    divide(command, document, node, c);
+    cNode = divideElement(command, document, container, c);
   }
-  command.remove(parent, node);
-
-  const aSkip = a.length > 0 ? 1 : 0;
-  const bSkip = b.length > 0 ? 1 : 0;
+  command.remove(parent, container);
 
   return [
-    { node: parent, index: parentIndex + aSkip },
-    { node: parent, index: parentIndex + aSkip + bSkip },
+    { container: parent, reference: bNode || cNode || sibling },
+    { container: parent, reference: cNode || sibling },
   ];
+}
+
+// Splits a single element node at the given point, replacing it with as many as
+// two new element nodes.
+//
+// Returns the range containing the resulting nodes relative their parent.
+function bisectElementNode(document, command, { container, reference }) {
+  expect(container).toHaveProperty('nodeType');
+  expect(reference).toHaveProperty('nodeType');
+  expect(container.nodeType).toBe(1);
+
+  const parent = container.parentNode;
+
+  if (reference === container.firstChild) {
+    return { container: parent, reference: container };
+  }
+  if (reference === null) {
+    return { container: parent, reference: container.nextSibling };
+  }
+
+  const a = Array.from(siblings(container.firstChild, reference));
+  const b = Array.from(siblings(reference, null));
+
+  let _Node;
+  let bNode;
+
+  if (a.length > 0) {
+    _Node = divideElement(command, document, container, a);
+  }
+  if (b.length > 0) {
+    bNode = divideElement(command, document, container, b);
+  }
+  command.remove(parent, container);
+
+  return { container: parent, reference: bNode };
 }
 
 // Splits a single text node at both the start and end of a range within it,
@@ -144,70 +216,39 @@ function trisectElementNode(document, command, [start, end]) {
 function trisectTextNode(document, command, [start, end]) {
   expect(start.node).toBe(end.node);
   expect(start.node.nodeType).toBe(3);
+  expect(typeof start.index).toBe("number");
+  expect(typeof end.index).toBe("number");
 
   const node = start.node;
   const parent = node.parentNode;
-  const parentIndex = Array.from(parent.childNodes).indexOf(node);
+  const sibling = node.nextSibling;
 
   const a = node.textContent.substring(0, start.index);
   const b = node.textContent.substring(start.index, end.index);
   const c = node.textContent.substring(end.index);
 
+  let aNode;
+  let bNode;
+  let cNode;
+
   if (a.length > 0) {
-    command.insert(parent, document.createTextNode(a), node);
+    aNode = document.createTextNode(a);
+    command.insert(parent, aNode, node);
   }
   if (b.length > 0) {
-    command.insert(parent, document.createTextNode(b), node);
+    bNode = document.createTextNode(b);
+    command.insert(parent, bNode, node);
   }
   if (c.length > 0) {
-    command.insert(parent, document.createTextNode(c), node);
+    cNode = document.createTextNode(c);
+    command.insert(parent, cNode, node);
   }
   command.remove(parent, node);
-
-  const aSkip = a.length > 0 ? 1 : 0;
-  const bSkip = b.length > 0 ? 1 : 0;
 
   return [
-    { node: parent, index: parentIndex + aSkip },
-    { node: parent, index: parentIndex + aSkip + bSkip },
+    { container: parent, reference: bNode || cNode || sibling },
+    { container: parent, reference: cNode || sibling },
   ];
-}
-
-// Splits a single element node at the given point, replacing it with as many as
-// two new element nodes.
-//
-// Returns the range containing the resulting nodes relative their parent.
-function bisectElementNode(document, command, { node, index }) {
-  const parent = node.parentNode;
-  const parentIndex = Array.from(parent.childNodes).indexOf(node);
-
-  if (index == 0) {
-    return { node: parent, index: parentIndex };
-  }
-  if (index == node.childNodes.length) {
-    return { node: parent, index: parentIndex + 1 };
-  }
-
-  const before = document.createElement(node.nodeName);
-  const after = document.createElement(node.nodeName);
-
-  const beforeNodes = Array.from(node.childNodes).slice(0, index);
-  const afterNodes = Array.from(node.childNodes).slice(index);
-
-  beforeNodes.map((child) => {
-    command.remove(node, child);
-    command.append(before, child);
-  });
-  afterNodes.map((child) => {
-    command.remove(node, child);
-    command.append(after, child);
-  });
-
-  command.insert(parent, before, node);
-  command.insert(parent, after, node);
-  command.remove(parent, node);
-
-  return { node: parent, index: parentIndex + 1 };
 }
 
 // Splits a single text node at the given point, replacing it with as many as
@@ -215,14 +256,16 @@ function bisectElementNode(document, command, { node, index }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function bisectTextNode(document, command, { node, index }) {
-  const parent = node.parentNode;
-  const parentIndex = Array.from(parent.childNodes).indexOf(node);
+  expect(node.nodeType).toBe(3);
+  expect(typeof index).toBe("number");
 
-  if (index == 0) {
-    return { node: parent, index: parentIndex };
+  const parent = node.parentNode;
+
+  if (index === 0) {
+    return { container: parent, reference: node };
   }
-  if (index == node.textContent.length) {
-    return { node: parent, index: parentIndex + 1 };
+  if (index === node.textContent.length) {
+    return { container: parent, reference: node.nextSibling };
   }
 
   const before = document.createTextNode(
@@ -236,7 +279,7 @@ function bisectTextNode(document, command, { node, index }) {
   command.insert(parent, after, node);
   command.remove(parent, node);
 
-  return { node: parent, index: parentIndex + 1 };
+  return { container: parent, reference: after };
 }
 
 // Splits a single node at both the start and end of a range within it,
@@ -244,10 +287,10 @@ function bisectTextNode(document, command, { node, index }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
-  if (range[0].node.nodeType == 1) {
+  if (range[0].container.nodeType == 1) {
     return trisectElementNode(document, command, range);
   }
-  if (range[0].node.nodeType == 3) {
+  if (range[0].container.nodeType == 3) {
     return trisectTextNode(document, command, range);
   }
   return range;
@@ -258,10 +301,10 @@ function trisect(document, command, range) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function bisect(document, command, point) {
-  if (point.node.nodeType === 1) {
+  if (point.container.nodeType === 1) {
     return bisectElementNode(document, command, point);
   }
-  if (point.node.nodeType === 3) {
+  if (point.container.nodeType === 3) {
     return bisectTextNode(document, command, point);
   }
   return point;
@@ -281,14 +324,14 @@ function bisect(document, command, point) {
 // Returns the range containing the isolated middle of the resulting tree.
 // Both end points of this range are at the base node.
 function isolate(document, command, base, [start, end]) {
-  while (start.node !== base || end.node !== base) {
-    if (start.node === end.node) {
+  while (start.container !== base || end.container !== base) {
+    if (start.container === end.container) {
       [start, end] = trisect(document, command, [start, end]);
     } else {
-      if (start.node !== base) {
+      if (start.container !== base) {
         start = bisect(document, command, start);
       }
-      if (end.node !== base) {
+      if (end.container !== base) {
         end = bisect(document, command, end);
       }
     }
@@ -298,52 +341,67 @@ function isolate(document, command, base, [start, end]) {
 
 // Isolates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
-export function enclose(document, command, [start, end], name) {
-  const base = findCommonElementAncestor(start.node, end.node);
+function _enclose(document, command, [start, end], name) {
+  const base = findCommonElementAncestor(start.container, end.container);
 
   [start, end] = isolate(document, command, base, [start, end]);
-  expect(start.node).toBe(end.node);
+  expect(start.container).toBe(end.container);
 
-  if (start.index < end.index) {
-    const sibling = end.node.childNodes[end.index] ?? null;
-    const children = Array.from(start.node.childNodes).slice(
-      start.index,
-      end.index,
-    );
+  if (start.reference !== end.reference) {
+    const parent = start.container;
+    const children = Array.from(siblings(start.reference, end.reference));
+    const enclosure = document.createElement(name);
 
-    const node = start.node;
-    const next = document.createElement(name);
-
-    command.insert(node, next, sibling);
+    command.insert(parent, enclosure, end.reference);
     children.map((child) => {
-      command.remove(node, child);
-      command.append(next, child);
+      command.remove(parent, child);
+      command.append(enclosure, child);
     });
   }
-  collapse(command, start.node);
+  collapse(command, start.container);
 }
 
 // Isolates the given range and purges it of all `name` elements.
 //
 // If either end point lives within a `name` element, then be sure that the
 // isolation base contains it. Otherwise, take each end point at face value.
-export function release(document, command, [start, end], name) {
+export function _release(document, command, [start, end], name) {
   const base = findCommonElementAncestor(
-    findNamedElementAncestor(start.node, name)?.parentNode || start.node,
-    findNamedElementAncestor(end.node, name)?.parentNode || end.node,
+    findNamedAncestorContainer(start.container, name) || start.container,
+    findNamedAncestorContainer(end.container, name) || end.container,
   );
 
   [start, end] = isolate(document, command, base, [start, end]);
-  expect(start.node).toBe(end.node);
+  expect(start.container).toBe(end.container);
 
-  if (start.index < end.index) {
-    const children = Array.from(start.node.childNodes).slice(
-      start.index,
-      end.index,
-    );
+  if (start.reference !== end.reference) {
+    const children = Array.from(siblings(start.reference, end.reference));
+
     children.map((child) => {
       purge(document, command, child, name);
     });
   }
-  collapse(command, start.node);
+  collapse(command, start.container);
+}
+
+function adaptPoint(point) {
+  return point.node.nodeType === 1
+    ? {
+      container: point.node,
+      reference: point.node.childNodes[point.index] ?? null,
+    }
+    : {
+      container: point.node,
+      reference: point.index,
+      node: point.node,
+      index: point.index,
+    };
+}
+
+export function enclose(document, command, [start, end], name) {
+  _enclose(document, command, [adaptPoint(start), adaptPoint(end)], name);
+}
+
+export function release(document, command, [start, end], name) {
+  _release(document, command, [adaptPoint(start), adaptPoint(end)], name);
 }
