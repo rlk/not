@@ -106,9 +106,18 @@ function purge(document, command, node, name) {
   }
 }
 
+function collapsable(node) {
+  return node.nodeName === node.nextSibling?.nodeName && !(node.nodeName in {
+    "BR": true,
+    "HR": true,
+    "IMG": true,
+    "P": true,
+  });
+}
+
 // Collapses all redundant nodes in the tree rooted at `node`.
 function collapse(command, node) {
-  while (node.nodeName === node.nextSibling?.nodeName) {
+  while (collapsable(node)) {
     const next = node.nextSibling;
     if (node.nodeType === 1) {
       Array.from(next.childNodes).map((child) => {
@@ -134,8 +143,8 @@ function collapse(command, node) {
 // Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, [start, end]) {
   expect(start.container).toBe(end.container);
-  expect(start.container).toHaveProperty('nodeType');
-  expect(start.reference).toHaveProperty('nodeType');
+  expect(start.container).toHaveProperty("nodeType");
+  expect(start.reference).toHaveProperty("nodeType");
   expect(start.container.nodeType).toBe(1);
 
   const container = start.container;
@@ -172,8 +181,8 @@ function trisectElementNode(document, command, [start, end]) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function bisectElementNode(document, command, { container, reference }) {
-  expect(container).toHaveProperty('nodeType');
-  expect(reference).toHaveProperty('nodeType');
+  expect(container).toHaveProperty("nodeType");
+  expect(reference).toHaveProperty("nodeType");
   expect(container.nodeType).toBe(1);
 
   const parent = container.parentNode;
@@ -336,7 +345,7 @@ function isolate(document, command, base, [start, end]) {
 
 // Isolates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
-function _enclose(document, command, [start, end], name) {
+export function enclose(document, command, [start, end], name) {
   const base = findCommonElementAncestor(start.container, end.container);
 
   [start, end] = isolate(document, command, base, [start, end]);
@@ -363,7 +372,7 @@ function _enclose(document, command, [start, end], name) {
 //
 // If either end point lives within a `name` element, then be sure that the
 // isolation base contains it. Otherwise, take each end point at face value.
-export function _release(document, command, [start, end], name) {
+export function release(document, command, [start, end], name) {
   const base = findCommonElementAncestor(
     findNamedAncestorContainer(start.container, name) || start.container,
     findNamedAncestorContainer(end.container, name) || end.container,
@@ -380,24 +389,4 @@ export function _release(document, command, [start, end], name) {
     });
   }
   collapse(command, start.container);
-}
-
-function adaptPoint(point) {
-  if (point.container.nodeType === 1) {
-    if (typeof point.reference === "number") {
-      return {
-        container: point.container,
-        reference: point.container.childNodes[point.reference] ?? null,
-      }
-    }
-  }
-  return point;
-}
-
-export function enclose(document, command, [start, end], name) {
-  _enclose(document, command, [adaptPoint(start), adaptPoint(end)], name);
-}
-
-export function release(document, command, [start, end], name) {
-  _release(document, command, [adaptPoint(start), adaptPoint(end)], name);
 }

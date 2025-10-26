@@ -51,32 +51,32 @@ const encloseTestCases = [
   },
   {
     desc: "within 1 element node at start",
-    html: "<br><img><br>",
-    want: "<u><br></u><img><br>",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<u><br><br></u><img><img><hr><hr>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: 0 },
-      { container: document.body, reference: 1 },
+      { container: document.body, reference: document.querySelector('br') },
+      { container: document.body, reference: document.querySelector('img') },
     ],
   },
   {
     desc: "within 1 element node in middle",
-    html: "<br><img><br>",
-    want: "<br><u><img></u><br>",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><u><img><img></u><hr><hr>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: 1 },
-      { container: document.body, reference: 2 },
+      { container: document.body, reference: document.querySelector('img') },
+      { container: document.body, reference: document.querySelector('hr') },
     ],
   },
   {
     desc: "within 1 element node at end",
-    html: "<br><img><br>",
-    want: "<br><img><u><br></u>",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><img><img><u><hr><hr></u>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: 2 },
-      { container: document.body, reference: 3 },
+      { container: document.body, reference: document.querySelector('hr') },
+      { container: document.body, reference: null },
     ],
   },
   {
@@ -177,8 +177,8 @@ const releaseTestCases = [
     want: "JAN FEB MAR",
     name: "B",
     range: (document) => [
-      { container: document.body, reference: 1 },
-      { container: document.body, reference: 2 },
+      { container: document.body, reference: document.body.childNodes[1] },
+      { container: document.body, reference: document.body.childNodes[2] },
     ],
   },
   {
