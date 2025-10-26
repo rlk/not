@@ -89,6 +89,26 @@ const encloseTestCases = [
       { node: document.querySelector("i").firstChild, index: 2 },
     ],
   },
+  {
+    desc: "expand to the left",
+    html: "<p>JAN <b>FEB</b> MAR</p>",
+    want: "<p><b>JAN FEB</b> MAR</p>",
+    name: "B",
+    range: (document) => [
+        { node: document.querySelector("p").childNodes[0], index: 0 },
+        { node: document.querySelector("b").firstChild, index: 2 },
+    ],
+  },
+  {
+    desc: "expand to the right",
+    html: "<p>JAN <b>FEB</b> MAR</p>",
+    want: "<p>JAN <b>FEB MAR</b></p>",
+    name: "B",
+    range: (document) => [
+        { node: document.querySelector("b").firstChild, index: 2 },
+        { node: document.querySelector("p").childNodes[2], index: 4 },
+    ],
+  },
 ];
 
 describe("document enclose", () => {

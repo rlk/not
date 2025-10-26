@@ -357,6 +357,9 @@ function _enclose(document, command, [start, end], name) {
       command.remove(parent, child);
       command.append(enclosure, child);
     });
+    children.map((child) => {
+      purge(document, command, child, name);
+    });
   }
   collapse(command, start.container);
 }
