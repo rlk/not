@@ -41,12 +41,12 @@ function* siblings(first, last) {
   }
 }
 
-// Returns a list containing the anscestors of `node`, highest first.
+// Returns a list of the anscestors of `node`, highest first, including `node`.
 function getAncestors(node) {
   return node ? getAncestors(node.parentNode).concat([node]) : [];
 }
 
-// Returns the lowest common ancestor of `aNode` and `bNode`, or `undefined`.
+// Returns the lowest common ancestor of two nodes, or `undefined`.
 function findCommonAncestor(aNode, bNode) {
   const a = getAncestors(aNode);
   const b = getAncestors(bNode);
@@ -58,7 +58,7 @@ function findCommonAncestor(aNode, bNode) {
   return ancestor;
 }
 
-// Returns the lowest common element ancestor of `aNode` and `bNode`.
+// Returns the lowest common element ancestor of two nodes, or `undefined`.
 function findCommonElementAncestor(aNode, bNode) {
   const ancestor = findCommonAncestor(aNode, bNode);
   if (ancestor?.nodeType === 3) {
@@ -78,7 +78,7 @@ function findNamedAncestorContainer(node, name) {
   }
 }
 
-// Clones `node` and moves some of the children into it.
+// Clones `node` and moves some of the children of `node` into the new instance.
 function divideElement(command, document, node, childNodes) {
   const next = document.createElement(node.nodeName);
   command.insert(node.parentNode, next, node);
@@ -106,6 +106,7 @@ function purge(document, command, node, name) {
   }
 }
 
+// Returns true if `node` should be collapsed with its next sibling.
 function collapsable(node) {
   return node.nodeName === node.nextSibling?.nodeName && !(node.nodeName in {
     "BR": true,
@@ -143,9 +144,9 @@ function collapse(command, node) {
 // Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, [start, end]) {
   expect(start.container).toBe(end.container);
-  expect(start.container).toHaveProperty("nodeType");
-  expect(start.reference).toHaveProperty("nodeType");
   expect(start.container.nodeType).toBe(1);
+  expect(typeof start.reference).toBe("object");
+  expect(typeof end.reference).toBe("object");
 
   const container = start.container;
   const parent = container.parentNode;
@@ -181,9 +182,8 @@ function trisectElementNode(document, command, [start, end]) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function bisectElementNode(document, command, { container, reference }) {
-  expect(container).toHaveProperty("nodeType");
-  expect(reference).toHaveProperty("nodeType");
   expect(container.nodeType).toBe(1);
+  expect(typeof reference).toBe("object");
 
   const parent = container.parentNode;
 
@@ -216,12 +216,10 @@ function bisectElementNode(document, command, { container, reference }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectTextNode(document, command, [start, end]) {
-  expect(typeof start.container).toBe("object");
-  expect(typeof start.reference).toBe("number");
-  expect(typeof end.container).toBe("object");
-  expect(typeof end.reference).toBe("number");
   expect(start.container).toBe(end.container);
   expect(start.container.nodeType).toBe(3);
+  expect(typeof start.reference).toBe("number");
+  expect(typeof end.reference).toBe("number");
 
   const container = start.container;
   const parent = container.parentNode;
