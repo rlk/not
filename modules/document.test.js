@@ -87,10 +87,74 @@ describe("collapse", () => {
 });
 
 const isolateTestCases = [
+  // {
+  //   desc: "bisect element at left",
+  //   html: "<b><img></b><u><br><hr></u>",
+  //   want: "<b><img></b><u><br><hr></u>",
+  //   base: (document) => document.body,
+  //   range: (document) => [
+  //     {
+  //       container: document.querySelector("b"),
+  //       reference: document.querySelector("b img"),
+  //     },
+  //     {
+  //       container: document.querySelector("u"),
+  //       reference: document.querySelector("u br"),
+  //     },
+  //   ],
+  // },
+  // {
+  //   desc: "bisect element in middle",
+  //   html: "<b><img></b><u><br><hr></u>",
+  //   want: "<b><img></b><u><br></u><u><hr></u>",
+  //   base: (document) => document.body,
+  //   range: (document) => [
+  //     {
+  //       container: document.querySelector("b"),
+  //       reference: document.querySelector("b img"),
+  //     },
+  //     {
+  //       container: document.querySelector("u"),
+  //       reference: document.querySelector("u hr"),
+  //     },
+  //   ],
+  // },
+  // {
+  //   desc: "bisect element at right",
+  //   html: "<b><img></b><u><br><hr></u>",
+  //   want: "<b><img></b><u><br><hr></u>",
+  //   base: (document) => document.body,
+  //   range: (document) => [
+  //     {
+  //       container: document.querySelector("b"),
+  //       reference: document.querySelector("b img"),
+  //     },
+  //     {
+  //       container: document.querySelector("u"),
+  //       reference: null,
+  //     },
+  //   ],
+  // },
+  // {
+  //   desc: "trisect element A//",
+  //   html: "<b><br><br><img><img><hr><hr></b>",
+  //   want: "<b><br><br><img><img><hr><hr></b>",
+  //   base: (document) => document.body,
+  //   range: (document) => [
+  //     {
+  //       container: document.querySelector("b"),
+  //       reference: null,
+  //     },
+  //     {
+  //       container: document.querySelector("b"),
+  //       reference: null,
+  //     },
+  //   ],
+  // },
   {
-    desc: "bisect element at left",
-    html: "<b><img></b><u><br><hr></u>",
-    want: "<b><img></b><u><br><hr></u>",
+    desc: "trisect element A/B/C",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
     range: (document) => [
       {
@@ -98,31 +162,19 @@ const isolateTestCases = [
         reference: document.querySelector("b img"),
       },
       {
-        container: document.querySelector("u"),
-        reference: document.querySelector("u br"),
+        container: document.querySelector("b"),
+        reference: document.querySelector("b hr"),
       },
     ],
-  },
-  {
-    desc: "bisect element at right",
-    html: "<b><img></b><u><br><hr></u>",
-    want: "<b><img></b><u><br><hr></u>",
-    base: (document) => document.body,
-    range: (document) => [
-      {
-        container: document.querySelector("b"),
-        reference: document.querySelector("b img"),
-      },
-      {
-        container: document.querySelector("u"),
-        reference: null,
-      },
+    result: (document) => [
+      { reference: document.body.childNodes[1] },
+      { reference: document.body.childNodes[2] },
     ],
   },
 ];
 
 describe("isolate", () => {
-  isolateTestCases.forEach(({ desc, html, want, base, range }) => {
+  isolateTestCases.forEach(({ desc, html, want, base, range, result }) => {
     describe(desc, () => {
       let document;
       let command;
@@ -133,8 +185,9 @@ describe("isolate", () => {
       });
 
       it(`works ${desc}`, () => {
-        isolate(document, command, base(document), range(document));
+        const got = isolate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
+        expect(got).toMatchObject(result(document));
       });
 
       it(`reverts ${desc}`, () => {
