@@ -4,9 +4,151 @@ import { expect } from "@std/expect";
 import { enclose, exportForTesting, release } from "./document.js";
 import { Command } from "./operation.js";
 
-const { collapse } = exportForTesting;
+const { collapse, isolate } = exportForTesting;
 
 const parser = new DOMParser();
+
+const collapseTestCases = [
+  {
+    desc: "with redundancy at start",
+    html: "<b>JAN </b><b>FEB</b> MAR",
+    want: "<b>JAN FEB</b> MAR",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+  {
+    desc: "with redundancy in middle",
+    html: "JAN <b>FEB</b><b> MAR</b> APR",
+    want: "JAN <b>FEB MAR</b> APR",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+  {
+    desc: "with redundancy at end",
+    html: "JAN <b>FEB</b><b> MAR</b>",
+    want: "JAN <b>FEB MAR</b>",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+  {
+    desc: "with 2 redundancies",
+    html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
+    want: "JAN <b>FEB MAR APR</b> MAY",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+  {
+    desc: "with empty before",
+    html: "JAN <b></b><b>FEB</b> MAR",
+    want: "JAN <b>FEB</b> MAR",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+  {
+    desc: "with empty after",
+    html: "JAN <b>FEB</b><b></b> MAR",
+    want: "JAN <b>FEB</b> MAR",
+    node: (document) => document.body,
+    test: (document) => document.querySelector("b").childNodes.length == 1,
+  },
+];
+
+describe("collapse", () => {
+  collapseTestCases.forEach(({ desc, html, want, node, test }) => {
+    describe(desc, () => {
+      let document;
+      let command;
+
+      beforeAll(() => {
+        document = parser.parseFromString(html, "text/html");
+        command = new Command();
+      });
+
+      it(`works ${desc}`, () => {
+        collapse(command, node(document));
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`reverts ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`passes ${desc}`, () => {
+        expect(test(document)).toBeTruthy();
+      });
+    });
+  });
+});
+
+const isolateTestCases = [
+  {
+    desc: "bisect element at left",
+    html: "<b><img></b><u><br><hr></u>",
+    want: "<b><img></b><u><br><hr></u>",
+    base: (document) => document.body,
+    range: (document) => [
+      {
+        container: document.querySelector("b"),
+        reference: document.querySelector("b img"),
+      },
+      {
+        container: document.querySelector("u"),
+        reference: document.querySelector("u br"),
+      },
+    ],
+  },
+  {
+    desc: "bisect element at right",
+    html: "<b><img></b><u><br><hr></u>",
+    want: "<b><img></b><u><br><hr></u>",
+    base: (document) => document.body,
+    range: (document) => [
+      {
+        container: document.querySelector("b"),
+        reference: document.querySelector("b img"),
+      },
+      {
+        container: document.querySelector("u"),
+        reference: null,
+      },
+    ],
+  },
+];
+
+describe("isolate", () => {
+  isolateTestCases.forEach(({ desc, html, want, base, range }) => {
+    describe(desc, () => {
+      let document;
+      let command;
+
+      beforeAll(() => {
+        document = parser.parseFromString(html, "text/html");
+        command = new Command();
+      });
+
+      it(`works ${desc}`, () => {
+        isolate(document, command, base(document), range(document));
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`reverts ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+    });
+  });
+});
 
 const encloseTestCases = [
   {
@@ -55,8 +197,8 @@ const encloseTestCases = [
     want: "<u><br><br></u><img><img><hr><hr>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: document.querySelector('br') },
-      { container: document.body, reference: document.querySelector('img') },
+      { container: document.body, reference: document.querySelector("br") },
+      { container: document.body, reference: document.querySelector("img") },
     ],
   },
   {
@@ -65,8 +207,8 @@ const encloseTestCases = [
     want: "<br><br><u><img><img></u><hr><hr>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: document.querySelector('img') },
-      { container: document.body, reference: document.querySelector('hr') },
+      { container: document.body, reference: document.querySelector("img") },
+      { container: document.body, reference: document.querySelector("hr") },
     ],
   },
   {
@@ -75,7 +217,7 @@ const encloseTestCases = [
     want: "<br><br><img><img><u><hr><hr></u>",
     name: "U",
     range: (document) => [
-      { container: document.body, reference: document.querySelector('hr') },
+      { container: document.body, reference: document.querySelector("hr") },
       { container: document.body, reference: null },
     ],
   },
@@ -95,8 +237,8 @@ const encloseTestCases = [
     want: "<p><b>JAN FEB</b> MAR</p>",
     name: "B",
     range: (document) => [
-        { container: document.querySelector("p").childNodes[0], reference: 0 },
-        { container: document.querySelector("b").firstChild, reference: 2 },
+      { container: document.querySelector("p").childNodes[0], reference: 0 },
+      { container: document.querySelector("b").firstChild, reference: 2 },
     ],
   },
   {
@@ -105,13 +247,13 @@ const encloseTestCases = [
     want: "<p>JAN <b>FEB MAR</b></p>",
     name: "B",
     range: (document) => [
-        { container: document.querySelector("b").firstChild, reference: 2 },
-        { container: document.querySelector("p").childNodes[2], reference: 4 },
+      { container: document.querySelector("b").firstChild, reference: 2 },
+      { container: document.querySelector("p").childNodes[2], reference: 4 },
     ],
   },
 ];
 
-describe("document enclose", () => {
+describe("enclose", () => {
   encloseTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;
@@ -253,7 +395,7 @@ const releaseTestCases = [
   },
 ];
 
-describe("document release", () => {
+describe("release", () => {
   releaseTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;
@@ -277,84 +419,6 @@ describe("document release", () => {
       it(`repeats ${desc}`, () => {
         command.do();
         expect(document.body.innerHTML).toEqual(want);
-      });
-    });
-  });
-});
-
-const collapseTestCases = [
-  {
-    desc: "with redundancy at start",
-    html: "<b>JAN </b><b>FEB</b> MAR",
-    want: "<b>JAN FEB</b> MAR",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-  {
-    desc: "with redundancy in middle",
-    html: "JAN <b>FEB</b><b> MAR</b> APR",
-    want: "JAN <b>FEB MAR</b> APR",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-  {
-    desc: "with redundancy at end",
-    html: "JAN <b>FEB</b><b> MAR</b>",
-    want: "JAN <b>FEB MAR</b>",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-  {
-    desc: "with 2 redundancies",
-    html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
-    want: "JAN <b>FEB MAR APR</b> MAY",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-  {
-    desc: "with empty before",
-    html: "JAN <b></b><b>FEB</b> MAR",
-    want: "JAN <b>FEB</b> MAR",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-  {
-    desc: "with empty after",
-    html: "JAN <b>FEB</b><b></b> MAR",
-    want: "JAN <b>FEB</b> MAR",
-    node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
-  },
-];
-
-describe("document collapse", () => {
-  collapseTestCases.forEach(({ desc, html, want, node, test }) => {
-    describe(desc, () => {
-      let document;
-      let command;
-
-      beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
-        command = new Command();
-      });
-
-      it(`works ${desc}`, () => {
-        collapse(command, node(document));
-        expect(document.body.innerHTML).toEqual(want);
-      });
-
-      it(`reverts ${desc}`, () => {
-        command.undo();
-        expect(document.body.innerHTML).toEqual(html);
-      });
-
-      it(`repeats ${desc}`, () => {
-        command.do();
-        expect(document.body.innerHTML).toEqual(want);
-      });
-
-      it(`passes ${desc}`, () => {
-        expect(test(document)).toBeTruthy();
       });
     });
   });

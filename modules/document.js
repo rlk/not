@@ -1,6 +1,6 @@
 import { expect } from "@std/expect";
 
-export const exportForTesting = { collapse, findCommonAncestor };
+export const exportForTesting = { collapse, isolate };
 
 export function nodeToString(n, i = "") {
   return !n
