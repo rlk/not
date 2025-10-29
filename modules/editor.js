@@ -1,7 +1,7 @@
-import { enclose } from "./document.js";
+import { capture } from "./document.js";
 import { Command } from "./operation.js";
 
-export class Editor {
+export default class Editor {
   constructor(document) {
     this.document = document;
     this.undoStack = [];
@@ -10,7 +10,7 @@ export class Editor {
 
   strong(range) {
     const command = new Command();
-    enclose(this.document, command, range, "STRONG");
+    capture(this.document, command, range, "STRONG");
     this.undoStack.push(command);
   }
 

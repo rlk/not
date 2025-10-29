@@ -1,7 +1,9 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Editor } from "./editor.js";
+import Editor from "./editor.js";
+import Range from "./range.js";
+import Point from "./point.js";
 
 const parser = new DOMParser();
 
@@ -11,10 +13,10 @@ const editorTestCases = [
     html: "<p>JAN FEB MAR</p>",
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
     action: (document, editor) =>
-      editor.strong([
-        { container: document.querySelector("p").firstChild, reference: 4 },
-        { container: document.querySelector("p").firstChild, reference: 7 },
-      ]),
+      editor.strong(Range.from(
+        Point.fromTextIndex(document, "p", 4),
+        Point.fromTextIndex(document, "p", 7),
+      )),
   },
 ];
 
