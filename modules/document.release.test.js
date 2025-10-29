@@ -3,8 +3,8 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { release } from "./document.js";
 import { Command } from "./operation.js";
-import Range from "./range.js";
-import Point from "./point.js";
+import { Range } from "./range.js";
+import { Point } from "./point.js";
 
 const parser = new DOMParser();
 

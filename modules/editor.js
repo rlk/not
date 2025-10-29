@@ -1,7 +1,7 @@
 import { capture } from "./document.js";
 import { Command } from "./operation.js";
 
-export default class Editor {
+export class Editor {
   constructor(document) {
     this.document = document;
     this.undoStack = [];

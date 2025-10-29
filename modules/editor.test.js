@@ -1,9 +1,9 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import Editor from "./editor.js";
-import Range from "./range.js";
-import Point from "./point.js";
+import { Editor } from "./editor.js";
+import { Range } from "./range.js";
+import { Point } from "./point.js";
 
 const parser = new DOMParser();
 

@@ -1,14 +1,20 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { exportForTesting } from "./document.js";
+import { DOMParser } from "@b-fuze/deno-dom";
+
 import { Command } from "./operation.js";
-import Range from "./range.js";
-import Point from "./point.js";
+import { exportForTesting } from "./document.js";
+import { Range, toEqualRange } from "./range.js";
+import { Point, toEqualPoint } from "./point.js";
 
 const { isolate } = exportForTesting;
 
 const parser = new DOMParser();
+
+expect.extend({
+  toEqualRange,
+  toEqualPoint,
+});
 
 const isolateTestCases = [
   {
@@ -107,7 +113,7 @@ describe("document.isolate", () => {
       it(`works ${desc}`, () => {
         const got = isolate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
-        expect(got.toString()).toBe(value(document).toString());
+        expect(got).toEqualRange(value(document));
       });
 
       it(`reverts ${desc}`, () => {

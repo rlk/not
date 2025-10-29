@@ -1,6 +1,6 @@
 import { expect } from "@std/expect";
-import Range from "./range.js";
-import Point from "./point.js";
+import { Range } from "./range.js";
+import { Point } from "./point.js";
 
 export const exportForTesting = { collapse, isolate };
 

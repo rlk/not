@@ -1,7 +1,7 @@
 import { nodeToString } from "./document.js";
 import { expect } from "@std/expect";
 
-export default class Point {
+export class Point {
   constructor(container, reference) {
     expect(container.nodeType === 1).toEqual(typeof reference === "object");
     expect(container.nodeType === 3).toEqual(typeof reference === "number");
@@ -35,10 +35,31 @@ export default class Point {
     );
   }
 
-  toString() {
-    const str = nodeToString(this.container, "  ");
+  toString(i = "") {
+    const str = this.container.outerHTML;
     return (this.container.nodeType !== 1)
-      ? `container:\n${str}reference:\n${reference}`
-      : `container:\n${str}reference:\n${nodeToString(this.reference, "  ")}`;
+      ? `${i}container: ${str}\n${i}reference: ${this.reference}\n`
+      : `${i}container: ${str}\n${i}reference: ${this.reference?.outerHTML}\n`;
+  }
+
+  equals(that) {
+    return this.container === that.container &&
+      this.reference === that.reference;
+  }
+}
+
+export function toEqualPoint(context, want) {
+  const a = context.value.toString("  ");
+  const b = want.toString("  ");
+  if (context.value.equals(want)) {
+    return {
+      message: () => `Expected\n${a}not to equal\n${b}`,
+      pass: true,
+    };
+  } else {
+    return {
+      message: () => `Expected\n${a}to equal\n${b}`,
+      pass: false,
+    };
   }
 }
