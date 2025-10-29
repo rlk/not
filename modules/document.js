@@ -365,7 +365,7 @@ function isolate(document, command, base, [start, end]) {
 
 // Isolates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
-export function enclose(document, command, [start, end], name) {
+export function capture(document, command, [start, end], name) {
   const base = findCommonElementAncestor(start.container, end.container);
 
   [start, end] = isolate(document, command, base, [start, end]);

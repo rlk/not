@@ -2,7 +2,7 @@ import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import {
-  enclose,
+  capture,
   exportForTesting,
   release,
   str,
@@ -195,7 +195,7 @@ describe("isolate", () => {
   });
 });
 
-const encloseTestCases = [
+const captureTestCases = [
   {
     desc: "with an empty range",
     html: "JAN FEB MAR",
@@ -298,8 +298,8 @@ const encloseTestCases = [
   },
 ];
 
-describe("enclose", () => {
-  encloseTestCases.forEach(({ desc, html, want, range, name }) => {
+describe("capture", () => {
+  captureTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;
       let command;
@@ -310,7 +310,7 @@ describe("enclose", () => {
       });
 
       it(`works ${desc}`, () => {
-        enclose(document, command, range(document), name);
+        capture(document, command, range(document), name);
         expect(document.body.innerHTML).toEqual(want);
       });
 
