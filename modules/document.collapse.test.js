@@ -1,12 +1,10 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { capture, exportForTesting, release } from "./document.js";
+import { exportForTesting } from "./document.js";
 import { Command } from "./operation.js";
-import Range from "./range.js";
-import Point from "./point.js";
 
-const { collapse, isolate } = exportForTesting;
+const { collapse } = exportForTesting;
 
 const parser = new DOMParser();
 
@@ -55,7 +53,7 @@ const collapseTestCases = [
   },
 ];
 
-describe("collapse", () => {
+describe("document.collapse", () => {
   collapseTestCases.forEach(({ desc, html, want, node, test }) => {
     describe(desc, () => {
       let document;

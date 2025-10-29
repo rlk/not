@@ -132,7 +132,7 @@ const releaseTestCases = [
   },
 ];
 
-describe("release", () => {
+describe("document.release", () => {
   releaseTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;

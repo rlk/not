@@ -121,7 +121,7 @@ const captureTestCases = [
   },
 ];
 
-describe("capture", () => {
+describe("document.capture", () => {
   captureTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;

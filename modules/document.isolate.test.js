@@ -93,7 +93,7 @@ const isolateTestCases = [
   },
 ];
 
-describe("isolate", () => {
+describe("document.isolate", () => {
   isolateTestCases.forEach(({ desc, html, want, base, range, value }) => {
     describe(desc, () => {
       let document;
