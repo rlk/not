@@ -1,7 +1,13 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { enclose, exportForTesting, release } from "./document.js";
+import {
+  enclose,
+  exportForTesting,
+  release,
+  str,
+  withPointQueries,
+} from "./document.js";
 import { Command } from "./operation.js";
 
 const { collapse, isolate } = exportForTesting;
@@ -87,107 +93,93 @@ describe("collapse", () => {
 });
 
 const isolateTestCases = [
-  // {
-  //   desc: "bisect element at left",
-  //   html: "<b><img></b><u><br><hr></u>",
-  //   want: "<b><img></b><u><br><hr></u>",
-  //   base: (document) => document.body,
-  //   range: (document) => [
-  //     {
-  //       container: document.querySelector("b"),
-  //       reference: document.querySelector("b img"),
-  //     },
-  //     {
-  //       container: document.querySelector("u"),
-  //       reference: document.querySelector("u br"),
-  //     },
-  //   ],
-  // },
-  // {
-  //   desc: "bisect element in middle",
-  //   html: "<b><img></b><u><br><hr></u>",
-  //   want: "<b><img></b><u><br></u><u><hr></u>",
-  //   base: (document) => document.body,
-  //   range: (document) => [
-  //     {
-  //       container: document.querySelector("b"),
-  //       reference: document.querySelector("b img"),
-  //     },
-  //     {
-  //       container: document.querySelector("u"),
-  //       reference: document.querySelector("u hr"),
-  //     },
-  //   ],
-  // },
-  // {
-  //   desc: "bisect element at right",
-  //   html: "<b><img></b><u><br><hr></u>",
-  //   want: "<b><img></b><u><br><hr></u>",
-  //   base: (document) => document.body,
-  //   range: (document) => [
-  //     {
-  //       container: document.querySelector("b"),
-  //       reference: document.querySelector("b img"),
-  //     },
-  //     {
-  //       container: document.querySelector("u"),
-  //       reference: null,
-  //     },
-  //   ],
-  // },
-  // {
-  //   desc: "trisect element A//",
-  //   html: "<b><br><br><img><img><hr><hr></b>",
-  //   want: "<b><br><br><img><img><hr><hr></b>",
-  //   base: (document) => document.body,
-  //   range: (document) => [
-  //     {
-  //       container: document.querySelector("b"),
-  //       reference: null,
-  //     },
-  //     {
-  //       container: document.querySelector("b"),
-  //       reference: null,
-  //     },
-  //   ],
-  // },
+  {
+    desc: "bisect element at left",
+    html: "<b><img></b><u><br><hr></u>",
+    want: "<b><img></b><u><br><hr></u>",
+    base: (document) => document.body,
+    range: (document) => [
+      document.queryElementPoint("b", "b img"),
+      document.queryElementPoint("u", "u br"),
+    ],
+    match: (document) => [
+      document.queryElementPoint("body", 0),
+      document.queryElementPoint("body", 1),
+    ],
+  },
+  {
+    desc: "bisect element in middle",
+    html: "<b><img></b><u><br><hr></u>",
+    want: "<b><img></b><u><br></u><u><hr></u>",
+    base: (document) => document.body,
+    range: (document) => [
+      document.queryElementPoint("b", "b img"),
+      document.queryElementPoint("u", "u hr"),
+    ],
+    match: (document) => [
+      document.queryElementPoint("body", 0),
+      document.queryElementPoint("body", 2),
+    ],
+  },
+  {
+    desc: "bisect element at right",
+    html: "<b><img></b><u><br><hr></u>",
+    want: "<b><img></b><u><br><hr></u>",
+    base: (document) => document.body,
+    range: (document) => [
+      document.queryElementPoint("b", "b img"),
+      document.queryElementPoint("u", null),
+    ],
+    match: (document) => [
+      document.queryElementPoint("body", 0),
+      document.queryElementPoint("body", null),
+    ],
+  },
+  {
+    desc: "trisect element A//",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br><img><img><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) => [
+      document.queryElementPoint("b", null),
+      document.queryElementPoint("b", null),
+    ],
+    match: (document) => [
+      document.queryElementPoint("body", null),
+      document.queryElementPoint("body", null),
+    ],
+  },
   {
     desc: "trisect element A/B/C",
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
     range: (document) => [
-      {
-        container: document.querySelector("b"),
-        reference: document.querySelector("b img"),
-      },
-      {
-        container: document.querySelector("b"),
-        reference: document.querySelector("b hr"),
-      },
+      document.queryElementPoint("b", "b img"),
+      document.queryElementPoint("b", "b hr"),
     ],
-    result: (document) => [
-      { reference: document.body.childNodes[1] },
-      { reference: document.body.childNodes[2] },
+    match: (document) => [
+      document.queryElementPoint("body", 1),
+      document.queryElementPoint("body", 2),
     ],
   },
 ];
 
 describe("isolate", () => {
-  isolateTestCases.forEach(({ desc, html, want, base, range, result }) => {
+  isolateTestCases.forEach(({ desc, html, want, base, range, match }) => {
     describe(desc, () => {
       let document;
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = withPointQueries(parser.parseFromString(html, "text/html"));
         command = new Command();
       });
 
       it(`works ${desc}`, () => {
         const got = isolate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
-        expect(got).toMatchObject(result(document));
+        expect(str(got)).toBe(str(match(document)));
       });
 
       it(`reverts ${desc}`, () => {

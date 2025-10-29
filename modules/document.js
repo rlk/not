@@ -32,6 +32,28 @@ export function str(o, i = "") {
   return o;
 }
 
+export function withPointQueries(document) {
+  document.queryElementPoint = function (container, reference) {
+    return {
+      container: typeof container == "string"
+        ? document.querySelector(container)
+        : container,
+      reference: typeof reference == "string"
+        ? document.querySelector(reference)
+        : typeof reference == "number"
+        ? document.querySelector(container).childNodes[reference]
+        : reference,
+    };
+  };
+  document.queryTextPoint = function (containerSelector, offset) {
+    return {
+      container: document.querySelector(containerSelector).firstChild,
+      reference: offset,
+    };
+  };
+  return document;
+}
+
 // Generates a sibling iteration starting at `first` and ending before `last`.
 function* siblings(first, last) {
   let current = first;
