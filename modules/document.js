@@ -151,15 +151,15 @@ function trisectElementNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.from(
-    Point.at(parent, bNode || cNode || sibling ),
-    Point.at(parent, cNode || sibling ),
+    Point.at(parent, bNode || cNode || sibling),
+    Point.at(parent, cNode || sibling),
   );
 }
 
 // Splits a single element node at the given point, replacing it with as many as
 // two new element nodes.
 //
-// Returns the range containing the resulting nodes relative their parent.
+// Returns the point of the split relative the parent.
 function bisectElementNode(document, command, { container, reference }) {
   expect(container.nodeType).toBe(1);
   expect(typeof reference).toBe("object");
@@ -235,7 +235,7 @@ function trisectTextNode(document, command, { start, end }) {
 // Splits a single text node at the given point, replacing it with as many as
 // two new text nodes.
 //
-// Returns the range containing the resulting nodes relative their parent.
+// Returns the point of the split relative the parent.
 function bisectTextNode(document, command, { container, reference }) {
   expect(container.nodeType).toBe(3);
   expect(typeof reference).toBe("number");
@@ -280,7 +280,7 @@ function trisect(document, command, range) {
 // Splits a single node at the given point, replacing it with as many as two
 // new nodes.
 //
-// Returns the range containing the resulting nodes relative their parent.
+// Returns the point of the split relative the parent.
 function bisect(document, command, point) {
   if (point.container.nodeType === 1) {
     return bisectElementNode(document, command, point);
@@ -302,8 +302,8 @@ function bisect(document, command, point) {
 // The resulting tree is semantically identical, but contains an isolated
 // subtree suitable for further editing (styling, duplication, deletion, etc).
 //
-// Returns the range containing the isolated middle of the resulting tree.
-// Both end points of this range are at the base node.
+// Returns the range covering the isolated middle of the resulting tree.
+// The base node is container of both end points of this range.
 function isolate(document, command, base, range) {
   while (range.start.container !== base || range.end.container !== base) {
     if (range.start.container === range.end.container) {
@@ -323,17 +323,20 @@ function isolate(document, command, base, range) {
 // Isolates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
 export function capture(document, command, range, name) {
-  const base = findCommonElementAncestor(range.start.container, range.end.container);
+  const base = findCommonElementAncestor(
+    range.start.container,
+    range.end.container,
+  );
 
-  range = isolate(document, command, base, range);
-  expect(range.start.container).toBe(range.end.container);
+  const { start, end } = isolate(document, command, base, range);
+  expect(start.container).toBe(end.container);
 
-  if (range.start.reference !== range.end.reference) {
-    const parent = range.start.container;
-    const children = Array.from(siblings(range.start.reference, range.end.reference));
+  if (start.reference !== end.reference) {
+    const parent = start.container;
+    const children = Array.from(siblings(start.reference, end.reference));
     const enclosure = document.createElement(name);
 
-    command.insert(parent, enclosure, range.end.reference);
+    command.insert(parent, enclosure, end.reference);
     children.map((child) => {
       command.remove(parent, child);
       command.append(enclosure, child);
@@ -342,7 +345,7 @@ export function capture(document, command, range, name) {
       purge(document, command, child, name);
     });
   }
-  collapse(command, range.start.container);
+  collapse(command, start.container);
 }
 
 // Isolates the given range and purges it of all `name` elements.
@@ -351,19 +354,20 @@ export function capture(document, command, range, name) {
 // isolation base contains it. Otherwise, take each end point at face value.
 export function release(document, command, range, name) {
   const base = findCommonElementAncestor(
-    findNamedAncestorContainer(range.start.container, name) || range.start.container,
-    findNamedAncestorContainer(range.end.container, name) || range.end.container,
+    findNamedAncestorContainer(range.start.container, name) ||
+      range.start.container,
+    findNamedAncestorContainer(range.end.container, name) ||
+      range.end.container,
   );
 
-  range = isolate(document, command, base, range);
-  expect(range.start.container).toBe(range.end.container);
+  const { start, end } = isolate(document, command, base, range);
+  expect(start.container).toBe(end.container);
 
-  if (range.start.reference !== range.end.reference) {
-    const children = Array.from(siblings(range.start.reference, range.end.reference));
-
+  if (start.reference !== end.reference) {
+    const children = Array.from(siblings(start.reference, end.reference));
     children.map((child) => {
       purge(document, command, child, name);
     });
   }
-  collapse(command, range.start.container);
+  collapse(command, start.container);
 }
