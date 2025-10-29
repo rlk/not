@@ -1,35 +1,44 @@
+import { nodeToString } from "./document.js";
+import { expect } from "@std/expect";
+
 export default class Point {
   constructor(container, reference) {
+    expect(container.nodeType === 1).toEqual(typeof reference === "object");
+    expect(container.nodeType === 3).toEqual(typeof reference === "number");
+
     this.container = container;
     this.reference = reference;
   }
 
-  static from(container, reference) {
+  static at(container, reference) {
     return new Point(container, reference);
   }
 
-  static fromElementQuery(document, containerSelector, referenceSelector) {
-    return new Point(
+  static fromQuery(document, containerSelector, referenceSelector) {
+    return Point.at(
       document.querySelector(containerSelector),
       document.querySelector(referenceSelector),
     );
   }
 
-  static fromElementIndex(document, containerSelector, index) {
-    return new Point(
+  static fromQueryIndex(document, containerSelector, index) {
+    return Point.at(
       document.querySelector(containerSelector),
       document.querySelector(containerSelector).childNodes.item(index),
     );
   }
 
-  static fromTextIndex(document, parentSelector, index) {
-    return new Point(document.querySelector(parentSelector).firstChild, index);
+  static fromQueryIndexOffset(document, containerSelector, index, offset) {
+    return Point.at(
+      document.querySelector(containerSelector).childNodes.item(index),
+      offset,
+    );
   }
 
-  doString() {
-    const container = nodeToString(this.container, "  ");
+  toString() {
+    const str = nodeToString(this.container, "  ");
     return (this.container.nodeType !== 1)
-      ? `container:${container}reference:${reference}`
-      : `container:${container}reference:${nodeToString(this.container, "  ")}`;
+      ? `container:\n${str}reference:\n${reference}`
+      : `container:\n${str}reference:\n${nodeToString(this.reference, "  ")}`;
   }
 }

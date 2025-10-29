@@ -14,8 +14,8 @@ const editorTestCases = [
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
     action: (document, editor) =>
       editor.strong(Range.from(
-        Point.fromTextIndex(document, "p", 4),
-        Point.fromTextIndex(document, "p", 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
       )),
   },
 ];

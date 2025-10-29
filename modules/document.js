@@ -11,29 +11,6 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-export function pointToString({ container, reference }) {
-  return `container\n${str(container, "  ")}reference\n${str(reference, "  ")}`;
-}
-
-export function rangeToString({ start, end }) {
-  return `start:${str(start)}end:${str(end)}`;
-}
-
-export function str(o, i = "") {
-  if (o) {
-    if (Array.isArray(o)) {
-      return rangeToString(o, i);
-    }
-    if (Object.hasOwn(o, "nodeType")) {
-      return nodeToString(o, i);
-    }
-    if (Object.hasOwn(o, "container") && Object.hasOwn(o, "reference")) {
-      return pointToString(o);
-    }
-  }
-  return o;
-}
-
 // Generates a sibling iteration starting at `first` and ending before `last`.
 function* siblings(first, last) {
   let current = first;
@@ -174,8 +151,8 @@ function trisectElementNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.from(
-    Point.from(parent, bNode || cNode || sibling ),
-    Point.from(parent, cNode || sibling ),
+    Point.at(parent, bNode || cNode || sibling ),
+    Point.at(parent, cNode || sibling ),
   );
 }
 
@@ -190,10 +167,10 @@ function bisectElementNode(document, command, { container, reference }) {
   const parent = container.parentNode;
 
   if (reference === container.firstChild) {
-    return { container: parent, reference: container };
+    return Point.at(parent, container);
   }
   if (reference === null) {
-    return { container: parent, reference: container.nextSibling };
+    return Point.at(parent, container.nextSibling);
   }
 
   const a = Array.from(siblings(container.firstChild, reference));
@@ -210,7 +187,7 @@ function bisectElementNode(document, command, { container, reference }) {
   }
   command.remove(parent, container);
 
-  return Point.from(parent, bNode);
+  return Point.at(parent, bNode);
 }
 
 // Splits a single text node at both the start and end of a range within it,
@@ -250,8 +227,8 @@ function trisectTextNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.from(
-    Point.from(parent, bNode || cNode || sibling),
-    Point.from(parent, cNode || sibling),
+    Point.at(parent, bNode || cNode || sibling),
+    Point.at(parent, cNode || sibling),
   );
 }
 
@@ -266,10 +243,10 @@ function bisectTextNode(document, command, { container, reference }) {
   const parent = container.parentNode;
 
   if (reference === 0) {
-    return { container: parent, reference: container };
+    return Point.at(parent, container);
   }
   if (reference === container.textContent.length) {
-    return { container: parent, reference: container.nextSibling };
+    return Point.at(parent, container.nextSibling);
   }
 
   const before = document.createTextNode(
@@ -283,7 +260,7 @@ function bisectTextNode(document, command, { container, reference }) {
   command.insert(parent, after, container);
   command.remove(parent, container);
 
-  return Point.from(parent, after);
+  return Point.at(parent, after);
 }
 
 // Splits a single node at both the start and end of a range within it,
@@ -297,7 +274,7 @@ function trisect(document, command, range) {
   if (range.start.container.nodeType == 3) {
     return trisectTextNode(document, command, range);
   }
-  return Range.from(start, end);
+  return range;
 }
 
 // Splits a single node at the given point, replacing it with as many as two
