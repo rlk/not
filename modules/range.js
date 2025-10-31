@@ -1,3 +1,4 @@
+// A Range over the DOM consists of `start` and `end` Points.
 export class Range {
   constructor(start, end) {
     this.start = start;
@@ -9,8 +10,9 @@ export class Range {
   }
 
   toString(i = "") {
-    return `${i}start:\n${this.start.toString(i + "  ")}` +
-    `${i}end:\n${this.end.toString(i + "  ")}`;
+    const s = this.start.toString(i + "  ");
+    const e = this.end.toString(i + "  ");
+    return `${i}start:\n${s}${i}end:\n${e}`;
   }
 
   equals(that) {
@@ -18,18 +20,13 @@ export class Range {
   }
 }
 
+// Custom matcher for use with Deno expect.extend.
 export function toEqualRange(context, want) {
   const a = context.value.toString("  ");
   const b = want.toString("  ");
   if (context.value.equals(want)) {
-    return {
-      message: () => `Expected\n${a}not to equal\n${b}`,
-      pass: true,
-    };
+    return { message: () => `Expected\n${a}not to equal\n${b}`, pass: true };
   } else {
-    return {
-      message: () => `Expected\n${a}to equal\n${b}`,
-      pass: false,
-    };
+    return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };
   }
 }

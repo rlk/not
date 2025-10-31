@@ -1,6 +1,13 @@
-import { nodeToString } from "./document.js";
 import { expect } from "@std/expect";
 
+// A Point in the DOM consists of
+//
+// - a `container` node, the immediate parent node of the point
+// - a `reference` node, the next sibling of the point
+//
+// If the Point falls at the end of the child list, then `reference` is `null`.
+// If `container` is a Text Node, then `reference` is an offset in its string.
+//
 export class Point {
   constructor(container, reference) {
     expect(container.nodeType === 1).toEqual(typeof reference === "object");
@@ -10,10 +17,12 @@ export class Point {
     this.reference = reference;
   }
 
+  // Creates a Point with directly supplied `container` and `reference` nodes.
   static at(container, reference) {
     return new Point(container, reference);
   }
 
+  // Creates a Point with CSS selectors for `container` and `reference`.
   static fromQuery(document, containerSelector, referenceSelector) {
     return Point.at(
       document.querySelector(containerSelector),
@@ -21,6 +30,7 @@ export class Point {
     );
   }
 
+  // Creates a point with `reference` given by a child index into `container`.
   static fromQueryIndex(document, containerSelector, index) {
     return Point.at(
       document.querySelector(containerSelector),
@@ -28,6 +38,8 @@ export class Point {
     );
   }
 
+  // Creates a point with `container` given by selector and child index, and
+  // with `reference` given by offset. This may be a Point within a Text Node.
   static fromQueryIndexOffset(document, containerSelector, index, offset) {
     return Point.at(
       document.querySelector(containerSelector).childNodes.item(index),
@@ -36,10 +48,10 @@ export class Point {
   }
 
   toString(i = "") {
-    const str = this.container.outerHTML;
+    const c = this.container.outerHTML;
     return (this.container.nodeType !== 1)
-      ? `${i}container: ${str}\n${i}reference: ${this.reference}\n`
-      : `${i}container: ${str}\n${i}reference: ${this.reference?.outerHTML}\n`;
+      ? `${i}container: ${c}\n${i}reference: ${this.reference}\n`
+      : `${i}container: ${c}\n${i}reference: ${this.reference?.outerHTML}\n`;
   }
 
   equals(that) {
@@ -48,18 +60,13 @@ export class Point {
   }
 }
 
+// Custom matcher for use with Deno expect.extend.
 export function toEqualPoint(context, want) {
   const a = context.value.toString("  ");
   const b = want.toString("  ");
   if (context.value.equals(want)) {
-    return {
-      message: () => `Expected\n${a}not to equal\n${b}`,
-      pass: true,
-    };
+    return { message: () => `Expected\n${a}not to equal\n${b}`, pass: true };
   } else {
-    return {
-      message: () => `Expected\n${a}to equal\n${b}`,
-      pass: false,
-    };
+    return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };
   }
 }

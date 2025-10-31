@@ -66,7 +66,71 @@ const isolateTestCases = [
       ),
   },
   {
-    desc: "trisect element A//",
+    desc: "trisect element A [ B ] C",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "b", "b img"),
+        Point.fromQuery(document, "b", "b hr"),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect element A [ B ] _",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br></b><b><img><img><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "b", "b img"),
+        Point.fromQuery(document, "b", null),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect element _ [ B ] C",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br><img><img></b><b><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "b", "b br"),
+        Point.fromQuery(document, "b", "b hr"),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 0),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect element _ [ B ] _",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br><img><img><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "b", "b br"),
+        Point.fromQuery(document, "b", null),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 0),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect element A [ _ ] _",
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br><img><img><hr><hr></b>",
     base: (document) => document.body,
@@ -77,12 +141,28 @@ const isolateTestCases = [
       ),
     value: (document) =>
       Range.from(
-        Point.fromQuery(document, "body", null),
-        Point.fromQuery(document, "body", null),
+        Point.fromQueryIndex(document, "body", 2),
+        Point.fromQueryIndex(document, "body", 2),
       ),
   },
   {
-    desc: "trisect element A/B/C",
+    desc: "trisect element A [ _ ] C",
+    html: "<b><br><br><img><img><hr><hr></b>",
+    want: "<b><br><br></b><b><img><img><hr><hr></b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "b", "b img"),
+        Point.fromQuery(document, "b", "b img"),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect element _ [ _ ] C",
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
