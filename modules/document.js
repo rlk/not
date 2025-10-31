@@ -156,40 +156,6 @@ function trisectElementNode(document, command, { start, end }) {
   );
 }
 
-// Splits a single element node at the given point, replacing it with as many as
-// two new element nodes.
-//
-// Returns the point of the split relative the parent.
-function bisectElementNode(document, command, { container, reference }) {
-  expect(container.nodeType).toBe(1);
-  expect(typeof reference).toBe("object");
-
-  const parent = container.parentNode;
-
-  if (reference === container.firstChild) {
-    return Point.at(parent, container);
-  }
-  if (reference === null) {
-    return Point.at(parent, container.nextSibling);
-  }
-
-  const a = Array.from(siblings(container.firstChild, reference));
-  const b = Array.from(siblings(reference, null));
-
-  let _Node;
-  let bNode;
-
-  if (a.length > 0) {
-    _Node = divideElement(command, document, container, a);
-  }
-  if (b.length > 0) {
-    bNode = divideElement(command, document, container, b);
-  }
-  command.remove(parent, container);
-
-  return Point.at(parent, bNode);
-}
-
 // Splits a single text node at both the start and end of a range within it,
 // replacing it with as many as three new text nodes.
 //
@@ -232,37 +198,6 @@ function trisectTextNode(document, command, { start, end }) {
   );
 }
 
-// Splits a single text node at the given point, replacing it with as many as
-// two new text nodes.
-//
-// Returns the point of the split relative the parent.
-function bisectTextNode(document, command, { container, reference }) {
-  expect(container.nodeType).toBe(3);
-  expect(typeof reference).toBe("number");
-
-  const parent = container.parentNode;
-
-  if (reference === 0) {
-    return Point.at(parent, container);
-  }
-  if (reference === container.textContent.length) {
-    return Point.at(parent, container.nextSibling);
-  }
-
-  const before = document.createTextNode(
-    container.textContent.substring(0, reference),
-  );
-  const after = document.createTextNode(
-    container.textContent.substring(reference),
-  );
-
-  command.insert(parent, before, container);
-  command.insert(parent, after, container);
-  command.remove(parent, container);
-
-  return Point.at(parent, after);
-}
-
 // Splits a single node at both the start and end of a range within it,
 // replacing it with as many as three new nodes.
 //
@@ -274,20 +209,6 @@ function trisect(document, command, range) {
     return trisectElementNode(document, command, range);
   } else {
     return trisectTextNode(document, command, range);
-  }
-}
-
-// Splits a single node at the given point, replacing it with as many as two
-// new nodes.
-//
-// Returns the point of the split relative the parent.
-function bisect(document, command, point) {
-  expect([1, 3].includes(point.container.nodeType));
-
-  if (point.container.nodeType === 1) {
-    return bisectElementNode(document, command, point);
-  } else {
-    return bisectTextNode(document, command, point);
   }
 }
 
@@ -310,10 +231,10 @@ function isolate(document, command, base, range) {
       range = trisect(document, command, range);
     } else {
       if (range.start.container !== base) {
-        range.start = bisect(document, command, range.start);
+        range.start = trisect(document, command, Range.at(range.start)).start;
       }
       if (range.end.container !== base) {
-        range.end = bisect(document, command, range.end);
+        range.end = trisect(document, command, Range.at(range.end)).end;
       }
     }
   }

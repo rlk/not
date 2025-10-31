@@ -9,6 +9,10 @@ export class Range {
     return new Range(start, end);
   }
 
+  static at(point) {
+    return new Range(point, point);
+  }
+
   toString(i = "") {
     const s = this.start.toString(i + "  ");
     const e = this.end.toString(i + "  ");

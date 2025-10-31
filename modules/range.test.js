@@ -29,6 +29,11 @@ describe("Range", () => {
     expect(Range.from(a, b).end).toBe(b);
   });
 
+  it("at creates a Range", () => {
+    expect(Range.at(a).start).toBe(a);
+    expect(Range.at(a).end).toBe(a);
+  });
+
   it("toString", () => {
     const got = Range.from(a, b).toString();
     expect(got).toContain('start:');
