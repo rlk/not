@@ -268,13 +268,13 @@ function bisectTextNode(document, command, { container, reference }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
-  if (range.start.container.nodeType == 1) {
+  expect([1, 3].includes(range.start.container.nodeType));
+
+  if (range.start.container.nodeType === 1) {
     return trisectElementNode(document, command, range);
-  }
-  if (range.start.container.nodeType == 3) {
+  } else {
     return trisectTextNode(document, command, range);
   }
-  return range;
 }
 
 // Splits a single node at the given point, replacing it with as many as two
@@ -282,13 +282,13 @@ function trisect(document, command, range) {
 //
 // Returns the point of the split relative the parent.
 function bisect(document, command, point) {
+  expect([1, 3].includes(point.container.nodeType));
+
   if (point.container.nodeType === 1) {
     return bisectElementNode(document, command, point);
-  }
-  if (point.container.nodeType === 3) {
+  } else {
     return bisectTextNode(document, command, point);
   }
-  return point;
 }
 
 // Splits a node tree at both the start and end of a range, iterating from the

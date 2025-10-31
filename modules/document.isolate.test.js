@@ -177,6 +177,166 @@ const isolateTestCases = [
         Point.fromQueryIndex(document, "body", 2),
       ),
   },
+  {
+    desc: "bisect text at left",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN FEB</b><b> MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 0),
+        Point.fromQueryIndexOffset(document, "b", 0, 7),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 0),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "bisect text in middle",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 7),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "bisect text at right",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 11),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect text A [ B ] C",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 7),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect text A [ B ] _",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 11),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
+  {
+    desc: "trisect text _ [ B ] C",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN FEB</b><b> MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 0),
+        Point.fromQueryIndexOffset(document, "b", 0, 7),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 0),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect text _ [ B ] _",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN FEB MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 0),
+        Point.fromQueryIndexOffset(document, "b", 0, 11),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 0),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect text A [ _ ] _",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN FEB MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 11),
+        Point.fromQueryIndexOffset(document, "b", 0, 11),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect text A [ _ ] C",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 1),
+      ),
+  },
+  {
+    desc: "trisect text _ [ _ ] C",
+    html: "<b>JAN FEB MAR</b>",
+    want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
+    base: (document) => document.body,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 4),
+        Point.fromQueryIndexOffset(document, "b", 0, 7),
+      ),
+    value: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "body", 1),
+        Point.fromQueryIndex(document, "body", 2),
+      ),
+  },
 ];
 
 describe("document.isolate", () => {
@@ -190,7 +350,7 @@ describe("document.isolate", () => {
         command = new Command();
       });
 
-      it(`works ${desc}`, () => {
+      it(`performs ${desc}`, () => {
         const got = isolate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
         expect(got).toEqualRange(value(document));
