@@ -1,0 +1,82 @@
+import { beforeAll, describe, it } from "@std/testing/bdd";
+import { DOMParser } from "@b-fuze/deno-dom";
+import { expect } from "@std/expect";
+import { Point, toEqualPoint } from "./point.js";
+
+const parser = new DOMParser();
+
+expect.extend({
+  toEqualPoint,
+});
+
+describe("Point", () => {
+  const html = "<b><i>JAN</i><u>FEB</u></b>";
+  let document;
+  let b;
+  let i;
+  let u;
+  let jan;
+  let feb;
+
+  beforeAll(() => {
+    document = parser.parseFromString(html, "text/html");
+    b = document.querySelector("b");
+    i = document.querySelector("i");
+    u = document.querySelector("u");
+    jan = i.firstChild;
+    feb = u.firstChild;
+  });
+
+  it("at creates a Point", () => {
+    expect(Point.at(b, i).container).toBe(b);
+    expect(Point.at(b, i).reference).toBe(i);
+  });
+
+  it("fromQuery creates a Point", () => {
+    expect(Point.fromQuery(document, "b", "i")).toEqual(Point.at(b, i));
+    expect(Point.fromQuery(document, "b", "u")).toEqual(Point.at(b, u));
+  });
+
+  it("fromQueryIndex creates a Point", () => {
+    expect(Point.fromQueryIndex(document, "b", 0)).toEqual(Point.at(b, i));
+    expect(Point.fromQueryIndex(document, "b", 1)).toEqual(Point.at(b, u));
+  });
+
+  it("fromQueryIndexOffset creates a Point", () => {
+    expect(Point.fromQueryIndexOffset(document, "i", 0, 12))
+      .toEqual(Point.at(jan, 12));
+    expect(Point.fromQueryIndexOffset(document, "u", 0, 34))
+      .toEqual(Point.at(feb, 34));
+  });
+
+  it("toString handles text node", () => {
+    expect(Point.at(jan, 123).toString()).toContain(`container: JAN`);
+    expect(Point.at(jan, 123).toString()).toContain(`reference: 123`);
+  });
+
+  it("toString handles element node", () => {
+    expect(Point.at(b, i).toString()).toContain(`container: ${html}`);
+    expect(Point.at(b, i).toString()).toContain(`reference: <i>JAN</i>`);
+  });
+
+  it("toEqualPoint matches point", () => {
+    expect(Point.at(b, i)).toEqualPoint(Point.at(b, i));
+  });
+
+  it("toEqualPoint matches not point", () => {
+    expect(Point.at(b, i)).not.toEqualPoint(Point.at(b, u));
+    expect(Point.at(b, i)).not.toEqualPoint(Point.at(u, i));
+  });
+
+  it("toEqualPoint reports no match", () => {
+    const got = toEqualPoint({value: Point.at(b, i)}, Point.at(b, i));
+    expect(got.message()).toContain('not to equal');
+    expect(got.pass).toBe(true);
+  });
+
+  it("toEqualPoint reports match", () => {
+    const got = toEqualPoint({value: Point.at(b, i)}, Point.at(b, u));
+    expect(got.message()).toContain('to equal');
+    expect(got.pass).toBe(false);
+  });
+});

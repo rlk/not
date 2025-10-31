@@ -48,7 +48,7 @@ export class Point {
   }
 
   toString(i = "") {
-    const c = this.container.outerHTML;
+    const c = this.container?.outerHTML || this.container.nodeValue;
     return (this.container.nodeType !== 1)
       ? `${i}container: ${c}\n${i}reference: ${this.reference}\n`
       : `${i}container: ${c}\n${i}reference: ${this.reference?.outerHTML}\n`;
