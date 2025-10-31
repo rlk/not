@@ -9,6 +9,26 @@ const parser = new DOMParser();
 
 const editorTestCases = [
   {
+    desc: "make code",
+    html: "<p>JAN FEB MAR</p>",
+    want: "<p>JAN <code>FEB</code> MAR</p>",
+    action: (document, editor) =>
+      editor.code(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      )),
+  },
+  {
+    desc: "make em",
+    html: "<p>JAN FEB MAR</p>",
+    want: "<p>JAN <em>FEB</em> MAR</p>",
+    action: (document, editor) =>
+      editor.em(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      )),
+  },
+  {
     desc: "make strong",
     html: "<p>JAN FEB MAR</p>",
     want: "<p>JAN <strong>FEB</strong> MAR</p>",
@@ -16,6 +36,16 @@ const editorTestCases = [
       editor.strong(Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
+      )),
+  },
+  {
+    desc: "unmake strong",
+    html: "<p><strong>JAN FEB MAR</strong></p>",
+    want: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
+    action: (document, editor) =>
+      editor.strong(Range.from(
+        Point.fromQueryIndexOffset(document, "strong", 0, 3),
+        Point.fromQueryIndexOffset(document, "strong", 0, 8),
       )),
   },
 ];
@@ -31,7 +61,7 @@ describe("editor", () => {
         editor = new Editor(document);
       });
 
-      it(`works ${desc}`, () => {
+      it(`performs ${desc}`, () => {
         action(document, editor);
         expect(document.body.innerHTML).toEqual(want);
       });

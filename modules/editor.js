@@ -1,4 +1,4 @@
-import { capture } from "./document.js";
+import { capture, findNamedAncestor, release } from "./document.js";
 import { Command } from "./operation.js";
 
 export class Editor {
@@ -8,10 +8,26 @@ export class Editor {
     this.redoStack = [];
   }
 
-  strong(range) {
+  style(range, name) {
     const command = new Command();
-    capture(this.document, command, range, "STRONG");
+    if (findNamedAncestor(range.start.container, name)) {
+      release(this.document, command, range, name);
+    } else {
+      capture(this.document, command, range, name);
+    }
     this.undoStack.push(command);
+  }
+
+  code(range) {
+    this.style(range, "CODE");
+  }
+
+  em(range) {
+    this.style(range, "EM");
+  }
+
+  strong(range) {
+    this.style(range, "STRONG");
   }
 
   undo() {

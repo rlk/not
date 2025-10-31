@@ -48,7 +48,7 @@ function findCommonElementAncestor(aNode, bNode) {
 }
 
 // Return the lowest ancestor with `name`, or `undefined`.
-function findNamedAncestor(node, name) {
+export function findNamedAncestor(node, name) {
   if (node.nodeType === 1) {
     return node.closest(name);
   } else {
