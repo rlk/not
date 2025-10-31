@@ -47,13 +47,12 @@ function findCommonElementAncestor(aNode, bNode) {
   }
 }
 
-// Return the container of the lowest ancestor with `name`, or `undefined`.
-function findNamedAncestorContainer(node, name) {
+// Return the lowest ancestor with `name`, or `undefined`.
+function findNamedAncestor(node, name) {
   if (node.nodeType === 1) {
-    const closest = node.closest(name);
-    return closest?.parentNode;
+    return node.closest(name);
   } else {
-    return findNamedAncestorContainer(node.parentNode, name);
+    return node.parentNode.closest(name);
   }
 }
 
@@ -275,9 +274,9 @@ export function capture(document, command, range, name) {
 // isolation base contains it. Otherwise, take each end point at face value.
 export function release(document, command, range, name) {
   const base = findCommonElementAncestor(
-    findNamedAncestorContainer(range.start.container, name) ||
+    findNamedAncestor(range.start.container, name)?.parentNode ||
       range.start.container,
-    findNamedAncestorContainer(range.end.container, name) ||
+    findNamedAncestor(range.end.container, name)?.parentNode ||
       range.end.container,
   );
 
