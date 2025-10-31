@@ -70,7 +70,7 @@ describe("Point", () => {
 
   it("toEqualPoint reports no match", () => {
     const got = toEqualPoint({value: Point.at(b, i)}, Point.at(b, i));
-    expect(got.message()).toContain('not to equal');
+    expect(got.message()).toContain('to not equal');
     expect(got.pass).toBe(true);
   });
 

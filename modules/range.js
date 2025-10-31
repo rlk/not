@@ -25,7 +25,7 @@ export function toEqualRange(context, want) {
   const a = context.value.toString("  ");
   const b = want.toString("  ");
   if (context.value.equals(want)) {
-    return { message: () => `Expected\n${a}not to equal\n${b}`, pass: true };
+    return { message: () => `Expected\n${a}to not equal\n${b}`, pass: true };
   } else {
     return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };
   }
