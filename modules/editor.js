@@ -1,3 +1,4 @@
+import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release } from "./document.js";
 import { Command } from "./operation.js";
 
@@ -6,6 +7,11 @@ export class Editor {
     this.document = document;
     this.undoStack = [];
     this.redoStack = [];
+    this.alert = new Alert();
+  }
+
+  bell() {
+    this.alert.bell();
   }
 
   style(range, name) {
@@ -31,14 +37,22 @@ export class Editor {
   }
 
   undo() {
-    const command = this.undoStack.pop();
-    command.undo();
-    this.redoStack.push(command);
+    if (this.undoStack.length === 0) {
+      this.bell();
+    } else {
+      const command = this.undoStack.pop();
+      command.undo();
+      this.redoStack.push(command);
+    }
   }
 
   redo() {
-    const command = this.redoStack.pop();
-    command.do();
-    this.undoStack.push(command);
+    if (this.redoStack.length === 0) {
+      this.bell();
+    } else {
+      const command = this.redoStack.pop();
+      command.do();
+      this.undoStack.push(command);
+    }
   }
 }

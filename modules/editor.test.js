@@ -1,4 +1,5 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
+import { assertSpyCalls, spy } from "@std/testing/mock";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Editor } from "./editor.js";
@@ -76,5 +77,23 @@ describe("editor", () => {
         expect(document.body.innerHTML).toEqual(want);
       });
     });
+  });
+});
+
+describe("undo", () => {
+  const html = "<p></p>";
+  let document;
+  let editor;
+  let bellSpy;
+
+  beforeAll(() => {
+    document = parser.parseFromString(html, "text/html");
+    editor = new Editor(document);
+    bellSpy = spy(editor, "bell");
+  });
+
+  it("rings the bell", () => {
+    editor.bell();
+    assertSpyCalls(bellSpy, 1);
   });
 });
