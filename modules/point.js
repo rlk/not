@@ -1,5 +1,3 @@
-// import { expect } from "@std/expect";
-
 // A Point in the DOM consists of
 //
 // - a `container` node, the immediate parent node of the point
@@ -10,8 +8,15 @@
 //
 export class Point {
   constructor(container, reference) {
-    // expect(container.nodeType === 1).toEqual(typeof reference === "object");
-    // expect(container.nodeType === 3).toEqual(typeof reference === "number");
+    if (container.nodeType !== 1 && container.nodeType !== 3) {
+      throw new TypeError("Point container must be Element or Text node");
+    }
+    if (container.nodeType === 1 && typeof reference !== "object") {
+      throw new TypeError("Element container must have Element reference");
+    }
+    if (container.nodeType === 3 && typeof reference !== "number") {
+      throw new TypeError("Text container must have number reference");
+    }
 
     this.container = container;
     this.reference = reference;

@@ -32,12 +32,18 @@ describe("Point", () => {
     expect(Point.at(b, i).reference).toBe(i);
   });
 
-  it("fromContainerOffset creates an element node Point", () => {
+  it("at throws", () => {
+    expect(() => Point.at(0, 0)).toThrow(/must be Element or Text node/);
+    expect(() => Point.at(b, 1)).toThrow(/must have Element reference/);
+    expect(() => Point.at(jan, i)).toThrow(/must have number reference/);
+  });
+
+  it("fromContainerOffset creates an element Point", () => {
     expect(Point.fromContainerOffset(b, 0)).toEqual(Point.at(b, i));
     expect(Point.fromContainerOffset(b, 1)).toEqual(Point.at(b, u));
   });
 
-  it("fromContainerOffset creates a text node Point", () => {
+  it("fromContainerOffset creates a text Point", () => {
     expect(Point.fromContainerOffset(jan, 2)).toEqual(Point.at(jan, 2));
   });
 

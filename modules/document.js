@@ -1,4 +1,3 @@
-// import { expect } from "@std/expect";
 import { Range } from "./range.js";
 import { Point } from "./point.js";
 
@@ -121,11 +120,6 @@ function collapse(command, node) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, { start, end }) {
-  // expect(start.container).toBe(end.container);
-  // expect(start.container.nodeType).toBe(1);
-  // expect(typeof start.reference).toBe("object");
-  // expect(typeof end.reference).toBe("object");
-
   const container = start.container;
   const parent = container.parentNode;
   const sibling = container.nextSibling;
@@ -160,11 +154,6 @@ function trisectElementNode(document, command, { start, end }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectTextNode(document, command, { start, end }) {
-  // expect(start.container).toBe(end.container);
-  // expect(start.container.nodeType).toBe(3);
-  // expect(typeof start.reference).toBe("number");
-  // expect(typeof end.reference).toBe("number");
-
   const container = start.container;
   const parent = container.parentNode;
   const sibling = container.nextSibling;
@@ -202,8 +191,6 @@ function trisectTextNode(document, command, { start, end }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
-  // expect([1, 3].includes(range.start.container.nodeType));
-
   if (range.start.container.nodeType === 1) {
     return trisectElementNode(document, command, range);
   } else {
@@ -247,9 +234,7 @@ export function capture(document, command, range, name) {
     range.start.container,
     range.end.container,
   );
-
   const { start, end } = isolate(document, command, base, range);
-  // expect(start.container).toBe(end.container);
 
   if (start.reference !== end.reference) {
     const parent = start.container;
@@ -279,9 +264,7 @@ export function release(document, command, range, name) {
     findNamedAncestor(range.end.container, name)?.parentNode ||
       range.end.container,
   );
-
   const { start, end } = isolate(document, command, base, range);
-  // expect(start.container).toBe(end.container);
 
   if (start.reference !== end.reference) {
     const children = Array.from(siblings(start.reference, end.reference));
