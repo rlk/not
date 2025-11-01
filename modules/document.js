@@ -1,4 +1,4 @@
-import { expect } from "@std/expect";
+// import { expect } from "@std/expect";
 import { Range } from "./range.js";
 import { Point } from "./point.js";
 
@@ -18,6 +18,24 @@ function* siblings(first, last) {
     yield current;
     current = current.nextSibling;
   }
+}
+
+// TODO: move this out of here to be with getRange.
+function getPoint(container, offset) {
+  if (container.nodeType === 1) {
+    return Point.at(container, container.childNodes[offset]);
+  } else {
+    return Point.at(container, offset);
+  }
+}
+
+// TODO: move this out of here because document.getSelection isn't universal.
+export function getRange(document) {
+  const range = document.getSelection().getRangeAt(0);
+  return Range.from(
+    getPoint(range.startContainer, range.startOffset),
+    getPoint(range.endContainer, range.endOffset),
+  );
 }
 
 // Returns a list of the anscestors of `node`, highest first, including `node`.
@@ -121,10 +139,10 @@ function collapse(command, node) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectElementNode(document, command, { start, end }) {
-  expect(start.container).toBe(end.container);
-  expect(start.container.nodeType).toBe(1);
-  expect(typeof start.reference).toBe("object");
-  expect(typeof end.reference).toBe("object");
+  // expect(start.container).toBe(end.container);
+  // expect(start.container.nodeType).toBe(1);
+  // expect(typeof start.reference).toBe("object");
+  // expect(typeof end.reference).toBe("object");
 
   const container = start.container;
   const parent = container.parentNode;
@@ -160,10 +178,10 @@ function trisectElementNode(document, command, { start, end }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisectTextNode(document, command, { start, end }) {
-  expect(start.container).toBe(end.container);
-  expect(start.container.nodeType).toBe(3);
-  expect(typeof start.reference).toBe("number");
-  expect(typeof end.reference).toBe("number");
+  // expect(start.container).toBe(end.container);
+  // expect(start.container.nodeType).toBe(3);
+  // expect(typeof start.reference).toBe("number");
+  // expect(typeof end.reference).toBe("number");
 
   const container = start.container;
   const parent = container.parentNode;
@@ -202,7 +220,7 @@ function trisectTextNode(document, command, { start, end }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
-  expect([1, 3].includes(range.start.container.nodeType));
+  // expect([1, 3].includes(range.start.container.nodeType));
 
   if (range.start.container.nodeType === 1) {
     return trisectElementNode(document, command, range);
@@ -249,7 +267,7 @@ export function capture(document, command, range, name) {
   );
 
   const { start, end } = isolate(document, command, base, range);
-  expect(start.container).toBe(end.container);
+  // expect(start.container).toBe(end.container);
 
   if (start.reference !== end.reference) {
     const parent = start.container;
@@ -281,7 +299,7 @@ export function release(document, command, range, name) {
   );
 
   const { start, end } = isolate(document, command, base, range);
-  expect(start.container).toBe(end.container);
+  // expect(start.container).toBe(end.container);
 
   if (start.reference !== end.reference) {
     const children = Array.from(siblings(start.reference, end.reference));

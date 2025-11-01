@@ -15,18 +15,18 @@ export class Operation {
   }
 
   do(label, func) {
-    this.log("DO " + label);
+    // this.log("DO " + label);
     func();
     if (this.document) {
-      console.log(nodeToString(this.document.documentElement));
+      // console.log(nodeToString(this.document.documentElement));
     }
   }
 
   undo(label, func) {
-    this.log("UNDO " + label);
+    // this.log("UNDO " + label);
     func();
     if (this.document) {
-      console.log(nodeToString(this.document.documentElement));
+      // console.log(nodeToString(this.document.documentElement));
     }
   }
 }
