@@ -80,7 +80,7 @@ describe("editor", () => {
   });
 });
 
-describe("undo", () => {
+describe("editor alert", () => {
   const html = "<p></p>";
   let document;
   let editor;
@@ -92,8 +92,13 @@ describe("undo", () => {
     bellSpy = spy(editor, "bell");
   });
 
-  it("rings the bell", () => {
-    editor.bell();
+  it("beeps on empty undo stack", () => {
+    editor.undo();
     assertSpyCalls(bellSpy, 1);
+  });
+
+  it("beeps on empty redo stack", () => {
+    editor.redo();
+    assertSpyCalls(bellSpy, 2);
   });
 });
