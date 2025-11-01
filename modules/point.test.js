@@ -32,6 +32,15 @@ describe("Point", () => {
     expect(Point.at(b, i).reference).toBe(i);
   });
 
+  it("fromContainerOffset creates an element node Point", () => {
+    expect(Point.fromContainerOffset(b, 0)).toEqual(Point.at(b, i));
+    expect(Point.fromContainerOffset(b, 1)).toEqual(Point.at(b, u));
+  });
+
+  it("fromContainerOffset creates a text node Point", () => {
+    expect(Point.fromContainerOffset(jan, 2)).toEqual(Point.at(jan, 2));
+  });
+
   it("fromQuery creates a Point", () => {
     expect(Point.fromQuery(document, "b", "i")).toEqual(Point.at(b, i));
     expect(Point.fromQuery(document, "b", "u")).toEqual(Point.at(b, u));
