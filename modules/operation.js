@@ -1,33 +1,23 @@
 import { nodeToString } from "./document.js";
 
 export class Operation {
-  constructor(document) {
-  this.document = document;
-  }
+  constructor() {}
 
-  log(label) {
-    console.log(
-      `${label}:\n` +
-        Object.entries(this.loggables()).map(([key, value]) =>
-          `  ${key}:\n${nodeToString(value, "    ")}`
-        ).join(""),
+  log(label, operands) {
+    const ops = Object.entries(operands).map(([k, v]) =>
+      `  ${k}:\n${nodeToString(v, "    ")}`
     );
+    console.log(`${label}:\n${ops.join("")}`);
   }
 
   do(label, func) {
-    // this.log("DO " + label);
+    this.log(`DO ${label}`);
     func();
-    if (this.document) {
-      // console.log(nodeToString(this.document.documentElement));
-    }
   }
 
   undo(label, func) {
-    // this.log("UNDO " + label);
+    this.log(`UNDO ${label}`);
     func();
-    if (this.document) {
-      // console.log(nodeToString(this.document.documentElement));
-    }
   }
 }
 
@@ -37,8 +27,8 @@ export class Command extends Operation {
     this.operations = [];
   }
 
-  loggables() {
-    return {};
+  log(label) {
+    super.log(label, {});
   }
 
   add(operation) {
@@ -86,16 +76,16 @@ export class Command extends Operation {
 
 export class Append extends Operation {
   constructor(parent, child) {
-    super(parent.ownerDocument);
+    super();
     this.parent = parent;
     this.child = child;
   }
 
-  loggables() {
-    return {
+  log(label) {
+    super.log(label, {
       parent: this.parent,
       child: this.child,
-    };
+    });
   }
 
   do() {
@@ -113,18 +103,18 @@ export class Append extends Operation {
 
 export class Insert extends Operation {
   constructor(parent, child, sibling) {
-    super(parent.ownerDocument);
+    super();
     this.parent = parent;
     this.child = child;
     this.sibling = sibling;
   }
 
-  loggables() {
-    return {
+  log(label) {
+    super.log(label, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
-    };
+    });
   }
 
   do() {
@@ -142,18 +132,18 @@ export class Insert extends Operation {
 
 export class Remove extends Operation {
   constructor(parent, child) {
-    super(parent.ownerDocument);
+    super();
     this.parent = parent;
     this.child = child;
     this.sibling = null;
   }
 
-  loggables() {
-    return {
+  log(label) {
+    super.log(label, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
-    };
+    });
   }
 
   do() {
@@ -172,18 +162,18 @@ export class Remove extends Operation {
 
 export class Replace extends Operation {
   constructor(parent, newChild, oldChild) {
-    super(parent.ownerDocument);
+    super();
     this.parent = parent;
     this.newChild = newChild;
     this.oldChild = oldChild;
   }
 
-  loggables() {
-    return {
+  log(label) {
+    super.log(label, {
       parent: this.parent,
       newChild: this.newChild,
       oldChild: this.oldChild,
-    };
+    });
   }
 
   do() {
@@ -201,16 +191,16 @@ export class Replace extends Operation {
 
 export class Assign extends Operation {
   constructor(node, value) {
-    super(node.ownerDocument);
+    super();
     this.node = node;
     this.newValue = value;
     this.oldValue = node.nodeValue;
   }
 
-  loggables() {
-    return {
-      node: this.node
-    };
+  log(label) {
+    super.log(label, {
+      node: this.node,
+    });
   }
 
   do() {
