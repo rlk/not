@@ -20,24 +20,6 @@ function* siblings(first, last) {
   }
 }
 
-// TODO: move this out of here to be with getRange.
-function getPoint(container, offset) {
-  if (container.nodeType === 1) {
-    return Point.at(container, container.childNodes[offset]);
-  } else {
-    return Point.at(container, offset);
-  }
-}
-
-// TODO: move this out of here because document.getSelection isn't universal.
-export function getRange(document) {
-  const range = document.getSelection().getRangeAt(0);
-  return Range.from(
-    getPoint(range.startContainer, range.startOffset),
-    getPoint(range.endContainer, range.endOffset),
-  );
-}
-
 // Returns a list of the anscestors of `node`, highest first, including `node`.
 function getAncestors(node) {
   return node ? getAncestors(node.parentNode).concat([node]) : [];
