@@ -16,7 +16,7 @@ function createTextElement(document, name, text) {
 
 const replaceTestCases = [
   {
-    desc: "with text and a range at the start of a text node",
+    desc: "a range at the start of a text node with text",
     html: "JAN FEB MAR",
     want: "!!! FEB MAR",
     node: (document) => document.createTextNode("!!!"),
@@ -27,7 +27,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range in the middle of a text node",
+    desc: "a range in the middle of a text node with text",
     html: "JAN FEB MAR",
     want: "JAN !!! MAR",
     node: (document) => document.createTextNode("!!!"),
@@ -38,7 +38,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range at the end of a text node",
+    desc: "a range at the end of a text node with text",
     html: "JAN FEB MAR",
     want: "JAN FEB !!!",
     node: (document) => document.createTextNode("!!!"),
@@ -49,7 +49,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range at the start of an element node",
+    desc: "a range at the start of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "!!!<img><img><hr><hr>",
     node: (document) => document.createTextNode("!!!"),
@@ -60,7 +60,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range in the middle of an element node",
+    desc: "a range in the middle of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br>!!!<hr><hr>",
     node: (document) => document.createTextNode("!!!"),
@@ -71,7 +71,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range at the end of an element node",
+    desc: "a range at the end of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><img><img>!!!",
     node: (document) => document.createTextNode("!!!"),
@@ -82,7 +82,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a range across 2 text nodes",
+    desc: "a range across 2 text nodes with text",
     html: "JAN <b>FEB</b><i>MAR</i> APR",
     want: "JAN <b>F</b>!!!<i>R</i> APR",
     node: (document) => document.createTextNode("!!!"),
@@ -93,7 +93,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with text and a point at the start of a text node",
+    desc: "a point at the start of a text node with text",
     html: "JAN FEB MAR",
     want: "!!!JAN FEB MAR",
     node: (document) => document.createTextNode("!!!"),
@@ -101,7 +101,7 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
   },
   {
-    desc: "with text and a point in the middle of a text node",
+    desc: "a point in the middle of a text node with text",
     html: "JAN FEB MAR",
     want: "JAN !!!FEB MAR",
     node: (document) => document.createTextNode("!!!"),
@@ -109,7 +109,7 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
   },
   {
-    desc: "with text and a point at the end of a text node",
+    desc: "a point at the end of a text node with text",
     html: "JAN FEB MAR",
     want: "JAN FEB MAR!!!",
     node: (document) => document.createTextNode("!!!"),
@@ -117,28 +117,28 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
   },
   {
-    desc: "with text and a point at the start of an element node",
+    desc: "a point at the start of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "!!!<br><br><img><img><hr><hr>",
     node: (document) => document.createTextNode("!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
   },
   {
-    desc: "with text and a point in the middle of an element node",
+    desc: "a point in the middle of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br>!!!<img><img><hr><hr>",
     node: (document) => document.createTextNode("!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
   },
   {
-    desc: "with text and a point at the end of an element node",
+    desc: "a point at the end of an element node with text",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><img><img><hr><hr>!!!",
     node: (document) => document.createTextNode("!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", null)),
   },
   {
-    desc: "with an element and a range at the start of a text node",
+    desc: "a range at the start of a text node with an element",
     html: "JAN FEB MAR",
     want: "<u>!!!</u> FEB MAR",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -149,7 +149,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range in the middle of a text node",
+    desc: "a range in the middle of a text node with an element",
     html: "JAN FEB MAR",
     want: "JAN <u>!!!</u> MAR",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -160,7 +160,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range at the end of a text node",
+    desc: "a range at the end of a text node with an element",
     html: "JAN FEB MAR",
     want: "JAN FEB <u>!!!</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -171,7 +171,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range at the start of an element node",
+    desc: "a range at the start of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<u>!!!</u><img><img><hr><hr>",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -182,7 +182,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range in the middle of an element node",
+    desc: "a range in the middle of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><u>!!!</u><hr><hr>",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -193,7 +193,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range at the end of an element node",
+    desc: "a range at the end of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><img><img><u>!!!</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -204,7 +204,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a range across 2 text nodes",
+    desc: "a range across 2 text nodes with an element",
     html: "JAN <b>FEB</b><i>MAR</i> APR",
     want: "JAN <b>F</b><u>!!!</u><i>R</i> APR",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -215,7 +215,7 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "with an element and a point at the start of a text node",
+    desc: "a point at the start of a text node with an element",
     html: "JAN FEB MAR",
     want: "<u>!!!</u>JAN FEB MAR",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -223,7 +223,7 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
   },
   {
-    desc: "with an element and a point in the middle of a text node",
+    desc: "a point in the middle of a text node with an element",
     html: "JAN FEB MAR",
     want: "JAN <u>!!!</u>FEB MAR",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -231,7 +231,7 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
   },
   {
-    desc: "with an element and a point at the end of a text node",
+    desc: "a point at the end of a text node with an element",
     html: "JAN FEB MAR",
     want: "JAN FEB MAR<u>!!!</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
@@ -239,35 +239,35 @@ const replaceTestCases = [
       Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
   },
   {
-    desc: "with an element and a point at the start of an element node",
+    desc: "a point at the start of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<u>!!!</u><br><br><img><img><hr><hr>",
     node: (document) => createTextElement(document, "U", "!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
   },
   {
-    desc: "with an element and a point in the middle of an element node",
+    desc: "a point in the middle of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><u>!!!</u><img><img><hr><hr>",
     node: (document) => createTextElement(document, "U", "!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
   },
   {
-    desc: "with an element and a point at the end of an element node",
+    desc: "a point at the end of an element node with an element",
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><img><img><hr><hr><u>!!!</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", null)),
   },
   {
-    desc: "with an element collapsed at the start of an element node",
+    desc: "causing collapse at the start of an element node",
     html: "<u>JAN FEB</u>",
     want: "<u>!!!JAN FEB</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
     range: (document) => Range.at(Point.fromQuery(document, "body", "u")),
   },
   {
-    desc: "with an element collapsed in the end of an element node",
+    desc: "causing collapse in the end of an element node",
     html: "<u>JAN FEB</u>",
     want: "<u>JAN FEB!!!</u>",
     node: (document) => createTextElement(document, "U", "!!!"),
