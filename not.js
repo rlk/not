@@ -33,7 +33,7 @@ document.addEventListener("beforeinput", (event) => {
     case "insertFromPaste":
     case "insertCompositionText":
     case "insertReplacementText":
-      editor.insert(getCurrentRange(), event.data);
+      setCurrentRange(editor.insert(getCurrentRange(), event.data));
       break;
     case "deleteWordBackward":
     case "deleteWordForward":
@@ -42,7 +42,7 @@ document.addEventListener("beforeinput", (event) => {
     case "deleteByCut":
     case "deleteContentBackward":
     case "deleteContentForward":
-      editor.delete(getCurrentRange());
+      setCurrentRange(editor.delete(getCurrentRange()));
       break;
   }
   event.preventDefault();

@@ -15,15 +15,18 @@ export class Editor {
   }
 
   insert(range, text) {
+    const node = this.document.createTextNode(text);
     const command = new Command();
-    replace(this.document, command, range, this.document.createTextNode(text));
+    const result = replace(this.document, command, range, node);
     this.undoStack.push(command);
+    return result;
   }
 
   delete(range) {
     const command = new Command();
-    replace(this.document, command, range, null);
+    const result = replace(this.document, command, range, null);
     this.undoStack.push(command);
+    return result;
   }
 
   style(range, name) {
