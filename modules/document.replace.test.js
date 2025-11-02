@@ -16,6 +16,96 @@ function createTextElement(document, name, text) {
 
 const replaceTestCases = [
   {
+    desc: "a point at the start of a text node with text",
+    html: "JAN FEB MAR",
+    want: "!!!JAN FEB MAR",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
+  },
+  {
+    desc: "a point in the middle of a text node with text",
+    html: "JAN FEB MAR",
+    want: "JAN !!!FEB MAR",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
+  },
+  {
+    desc: "a point at the end of a text node with text",
+    html: "JAN FEB MAR",
+    want: "JAN FEB MAR!!!",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
+  },
+  {
+    desc: "a point at the start of an element node with text",
+    html: "<br><br><img><img><hr><hr>",
+    want: "!!!<br><br><img><img><hr><hr>",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
+  },
+  {
+    desc: "a point in the middle of an element node with text",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br>!!!<img><img><hr><hr>",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
+  },
+  {
+    desc: "a point at the end of an element node with text",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><img><img><hr><hr>!!!",
+    node: (document) => document.createTextNode("!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", null)),
+  },
+  {
+    desc: "a point at the start of a text node with an element",
+    html: "JAN FEB MAR",
+    want: "<u>!!!</u>JAN FEB MAR",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
+  },
+  {
+    desc: "a point in the middle of a text node with an element",
+    html: "JAN FEB MAR",
+    want: "JAN <u>!!!</u>FEB MAR",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
+  },
+  {
+    desc: "a point at the end of a text node with an element",
+    html: "JAN FEB MAR",
+    want: "JAN FEB MAR<u>!!!</u>",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) =>
+      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
+  },
+  {
+    desc: "a point at the start of an element node with an element",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<u>!!!</u><br><br><img><img><hr><hr>",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
+  },
+  {
+    desc: "a point in the middle of an element node with an element",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><u>!!!</u><img><img><hr><hr>",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
+  },
+  {
+    desc: "a point at the end of an element node with an element",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><img><img><hr><hr><u>!!!</u>",
+    node: (document) => createTextElement(document, "U", "!!!"),
+    range: (document) => Range.at(Point.fromQuery(document, "body", null)),
+  },
+  {
     desc: "a range at the start of a text node with text",
     html: "JAN FEB MAR",
     want: "!!! FEB MAR",
@@ -91,51 +181,6 @@ const replaceTestCases = [
         Point.fromQueryIndexOffset(document, "b", 0, 1),
         Point.fromQueryIndexOffset(document, "i", 0, 2),
       ),
-  },
-  {
-    desc: "a point at the start of a text node with text",
-    html: "JAN FEB MAR",
-    want: "!!!JAN FEB MAR",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
-  },
-  {
-    desc: "a point in the middle of a text node with text",
-    html: "JAN FEB MAR",
-    want: "JAN !!!FEB MAR",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
-  },
-  {
-    desc: "a point at the end of a text node with text",
-    html: "JAN FEB MAR",
-    want: "JAN FEB MAR!!!",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
-  },
-  {
-    desc: "a point at the start of an element node with text",
-    html: "<br><br><img><img><hr><hr>",
-    want: "!!!<br><br><img><img><hr><hr>",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
-  },
-  {
-    desc: "a point in the middle of an element node with text",
-    html: "<br><br><img><img><hr><hr>",
-    want: "<br><br>!!!<img><img><hr><hr>",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
-  },
-  {
-    desc: "a point at the end of an element node with text",
-    html: "<br><br><img><img><hr><hr>",
-    want: "<br><br><img><img><hr><hr>!!!",
-    node: (document) => document.createTextNode("!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", null)),
   },
   {
     desc: "a range at the start of a text node with an element",
@@ -215,49 +260,81 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "a point at the start of a text node with an element",
+    desc: "a range at the start of a text node with nothing",
     html: "JAN FEB MAR",
-    want: "<u>!!!</u>JAN FEB MAR",
-    node: (document) => createTextElement(document, "U", "!!!"),
+    want: " FEB MAR",
+    node: (_) => null,
     range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 0)),
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 0),
+        Point.fromQueryIndexOffset(document, "body", 0, 3),
+      ),
   },
   {
-    desc: "a point in the middle of a text node with an element",
+    desc: "a range in the middle of a text node with nothing",
     html: "JAN FEB MAR",
-    want: "JAN <u>!!!</u>FEB MAR",
-    node: (document) => createTextElement(document, "U", "!!!"),
+    want: "JAN  MAR",
+    node: (_) => null,
     range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 4)),
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 4),
+        Point.fromQueryIndexOffset(document, "body", 0, 7),
+      ),
   },
   {
-    desc: "a point at the end of a text node with an element",
+    desc: "a range at the end of a text node with nothing",
     html: "JAN FEB MAR",
-    want: "JAN FEB MAR<u>!!!</u>",
-    node: (document) => createTextElement(document, "U", "!!!"),
+    want: "JAN FEB ",
+    node: (_) => null,
     range: (document) =>
-      Range.at(Point.fromQueryIndexOffset(document, "body", 0, 11)),
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 8),
+        Point.fromQueryIndexOffset(document, "body", 0, 11),
+      ),
   },
   {
-    desc: "a point at the start of an element node with an element",
+    desc: "a range at the start of an element node with nothing",
     html: "<br><br><img><img><hr><hr>",
-    want: "<u>!!!</u><br><br><img><img><hr><hr>",
-    node: (document) => createTextElement(document, "U", "!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", "br")),
+    want: "<img><img><hr><hr>",
+    node: (_) => null,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "br"),
+        Point.fromQuery(document, "body", "img"),
+      ),
   },
   {
-    desc: "a point in the middle of an element node with an element",
+    desc: "a range in the middle of an element node with nothing",
     html: "<br><br><img><img><hr><hr>",
-    want: "<br><br><u>!!!</u><img><img><hr><hr>",
-    node: (document) => createTextElement(document, "U", "!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", "img")),
+    want: "<br><br><hr><hr>",
+    node: (_) => null,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "img"),
+        Point.fromQuery(document, "body", "hr"),
+      ),
   },
   {
-    desc: "a point at the end of an element node with an element",
+    desc: "a range at the end of an element node with nothing",
     html: "<br><br><img><img><hr><hr>",
-    want: "<br><br><img><img><hr><hr><u>!!!</u>",
-    node: (document) => createTextElement(document, "U", "!!!"),
-    range: (document) => Range.at(Point.fromQuery(document, "body", null)),
+    want: "<br><br><img><img>",
+    node: (_) => null,
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "hr"),
+        Point.fromQuery(document, "body", null),
+      ),
+  },
+  {
+    desc: "a range across 2 text nodes with nothing",
+    html: "JAN <b>FEB</b><i>MAR</i> APR",
+    want: "JAN <b>F</b><i>R</i> APR",
+    node: (_) => null,
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 1),
+        Point.fromQueryIndexOffset(document, "i", 0, 2),
+      ),
   },
   {
     desc: "causing collapse at the start of an element node",
@@ -286,7 +363,7 @@ describe("document.replace", () => {
         command = new Command();
       });
 
-      it(`performs ${desc}`, () => {
+      it(`replaces ${desc}`, () => {
         replace(document, command, range(document), node(document));
         expect(document.body.innerHTML).toEqual(want);
       });

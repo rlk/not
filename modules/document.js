@@ -240,7 +240,9 @@ export function replace(document, command, range, node) {
   const parent = start.container;
   const children = Array.from(siblings(start.reference, end.reference));
 
-  command.insert(parent, node, end.reference);
+  if (node) {
+    command.insert(parent, node, end.reference);
+  }
   children.map((child) => {
     command.remove(parent, child);
   });
