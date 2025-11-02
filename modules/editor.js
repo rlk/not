@@ -1,5 +1,5 @@
 import { Alert } from "./alert.js";
-import { capture, findNamedAncestor, release } from "./document.js";
+import { capture, findNamedAncestor, replace, release } from "./document.js";
 import { Assign, Command } from "./operation.js";
 
 export class Editor {
@@ -12,6 +12,18 @@ export class Editor {
 
   bell() {
     this.alert.bell();
+  }
+
+  insert(range, text) {
+    const command = new Command();
+    replace(this.document, command, range, this.document.createTextNode(text));
+    this.undoStack.push(command);
+  }
+
+  delete(range) {
+    const command = new Command();
+    replace(this.document, command, range, null);
+    this.undoStack.push(command);
   }
 
   style(range, name) {
