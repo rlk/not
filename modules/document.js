@@ -237,15 +237,13 @@ export function replace(document, command, range, node) {
   );
   const { start, end } = isolate(document, command, base, range);
 
-  if (start.reference !== end.reference) {
-    const parent = start.container;
-    const children = Array.from(siblings(start.reference, end.reference));
+  const parent = start.container;
+  const children = Array.from(siblings(start.reference, end.reference));
 
-    command.insert(parent, node, end.reference);
-    children.map((child) => {
-      command.remove(parent, child);
-    });
-  }
+  command.insert(parent, node, end.reference);
+  children.map((child) => {
+    command.remove(parent, child);
+  });
   collapse(command, start.container);
 }
 
