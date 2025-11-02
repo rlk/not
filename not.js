@@ -11,22 +11,30 @@ function currentRange() {
 }
 
 const editor = new Editor(document);
-const editable = document.querySelector("#editable");
 
-editable.addEventListener("keydown", event => {
+document.addEventListener("input", (event) => {
+  console.log(event);
+});
+
+document.addEventListener("keydown", (event) => {
+  console.log(event);
   if (event.metaKey) {
     if (event.key == "b") {
       editor.strong(currentRange());
+      event.preventDefault();
     }
     if (event.key == "i") {
       editor.em(currentRange());
+      event.preventDefault();
     }
+
     if (event.key == "z") {
       if (event.shiftKey) {
         editor.redo();
       } else {
         editor.undo();
       }
+      event.preventDefault();
     }
   }
 });
