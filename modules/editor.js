@@ -14,12 +14,6 @@ export class Editor {
     this.alert.bell();
   }
 
-  input(node, newValue, oldValue) {
-    const command = new Assign(node, newValue, oldValue);
-    this.undoStack.push(command);
-    command.log("Assign");
-  }
-
   style(range, name) {
     const command = new Command();
     if (findNamedAncestor(range.start.container, name)) {

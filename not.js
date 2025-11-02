@@ -12,20 +12,12 @@ function currentRange() {
 
 const editor = new Editor(document);
 
-let beforeInputValue;
-
 document.addEventListener("beforeinput", (event) => {
-  console.log("beforeinput: ", event.srcElement.firstChild.nodeValue);
-  beforeInputValue = event.srcElement.firstChild.nodeValue;
+  console.log("beforeinput: ", event);
 });
 
 document.addEventListener("input", (event) => {
-  console.log("input: ", event.srcElement.firstChild.nodeValue);
-  editor.input(
-    event.srcElement.firstChild,
-    event.srcElement.firstChild.nodeValue,
-    beforeInputValue,
-  );
+  console.log("input: ", event);
 });
 
 document.addEventListener("keydown", (event) => {

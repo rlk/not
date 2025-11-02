@@ -227,6 +227,28 @@ function isolate(document, command, base, range) {
   return range;
 }
 
+// Replaces the contents of `range` with `node`.
+// Assumes `node` is not already part of the DOM.
+// If `node` is `null` then replace is effectively delete.
+export function replace(document, command, range, node) {
+  const base = findCommonElementAncestor(
+    range.start.container,
+    range.end.container,
+  );
+  const { start, end } = isolate(document, command, base, range);
+
+  if (start.reference !== end.reference) {
+    const parent = start.container;
+    const children = Array.from(siblings(start.reference, end.reference));
+
+    command.insert(parent, node, end.reference);
+    children.map((child) => {
+      command.remove(parent, child);
+    });
+  }
+  collapse(command, start.container);
+}
+
 // Isolates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
 export function capture(document, command, range, name) {
