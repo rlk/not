@@ -190,17 +190,20 @@ export class Replace extends Operation {
 }
 
 export class Assign extends Operation {
-  constructor(node, value) {
+  constructor(node, newValue, oldValue) {
     super();
     this.node = node;
-    this.newValue = value;
-    this.oldValue = node.nodeValue;
+    this.newValue = newValue;
+    this.oldValue = oldValue || node.nodeValue;
   }
 
   log(label) {
-    super.log(label, {
-      node: this.node,
-    });
+    console.log(
+      `${label}:\n` +
+        `  node:\n${nodeToString(this.node, "    ")}` +
+        `  old: "${this.oldValue}"\n` +
+        `  new: "${this.newValue}"`,
+    );
   }
 
   do() {

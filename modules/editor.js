@@ -1,6 +1,6 @@
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release } from "./document.js";
-import { Command } from "./operation.js";
+import { Assign, Command } from "./operation.js";
 
 export class Editor {
   constructor(document) {
@@ -12,6 +12,12 @@ export class Editor {
 
   bell() {
     this.alert.bell();
+  }
+
+  input(node, newValue, oldValue) {
+    const command = new Assign(node, newValue, oldValue);
+    this.undoStack.push(command);
+    command.log("Assign");
   }
 
   style(range, name) {
