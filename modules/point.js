@@ -62,6 +62,22 @@ export class Point {
     );
   }
 
+  toContainer() {
+    return this.container;
+  }
+
+  toOffset() {
+    if (this.container.nodeType === 1) {
+      if (this.reference) {
+        return Array.from(this.container.childNodes).indexOf(this.reference);
+      } else {
+        return this.container.childNodes.length;
+      }
+    } else {
+      return this.reference;
+    }
+  }
+
   toString(i = "") {
     const c = this.container?.outerHTML || this.container.nodeValue;
     return (this.container.nodeType !== 1)

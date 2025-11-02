@@ -28,24 +28,26 @@ export class Editor {
 
   style(range, name) {
     const command = new Command();
+    let result;
     if (findNamedAncestor(range.start.container, name)) {
-      release(this.document, command, range, name);
+      result = release(this.document, command, range, name);
     } else {
-      capture(this.document, command, range, name);
+      result = capture(this.document, command, range, name);
     }
     this.undoStack.push(command);
+    return result;
   }
 
   code(range) {
-    this.style(range, "CODE");
+    return this.style(range, "CODE");
   }
 
   em(range) {
-    this.style(range, "EM");
+    return this.style(range, "EM");
   }
 
   strong(range) {
-    this.style(range, "STRONG");
+    return this.style(range, "STRONG");
   }
 
   undo() {

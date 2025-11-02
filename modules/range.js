@@ -13,10 +13,26 @@ export class Range {
     return new Range(point, point);
   }
 
+  isEmpty() {
+    return this.start.container === this.end.container &&
+      this.start.reference === this.end.reference;
+  }
+
   toString(i = "") {
     const s = this.start.toString(i + "  ");
     const e = this.end.toString(i + "  ");
     return `${i}start:\n${s}${i}end:\n${e}`;
+  }
+
+  *generator() {
+    if (this.start.container !== this.end.container) {
+      throw new Error("Range end point containers do not match");
+    }
+    let current = this.start.reference;
+    while (current && current !== this.end.reference) {
+      yield current;
+      current = current.nextSibling;
+    }
   }
 
   equals(that) {

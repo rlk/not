@@ -256,14 +256,16 @@ export function capture(document, command, range, name) {
     range.start.container,
     range.end.container,
   );
-  const { start, end } = isolate(document, command, base, range);
+  const result = isolate(document, command, base, range);
+  const prev = result.start.reference.previousSibling;
+  const next = result.end.reference;
 
-  if (start.reference !== end.reference) {
-    const parent = start.container;
-    const children = Array.from(siblings(start.reference, end.reference));
+  if (!result.isEmpty()) {
+    const parent = result.start.container;
+    const children = Array.from(result.generator());
     const enclosure = document.createElement(name);
 
-    command.insert(parent, enclosure, end.reference);
+    command.insert(parent, enclosure, result.end.reference);
     children.map((child) => {
       command.remove(parent, child);
       command.append(enclosure, child);
@@ -271,8 +273,15 @@ export function capture(document, command, range, name) {
     children.map((child) => {
       purge(document, command, child, name);
     });
+    collapse(command, result.start.container);
+
+    return Range.from(
+      Point.at(base, prev?.nextSibling || base.firstChild),
+      Point.at(base, next),
+    );
   }
-  collapse(command, start.container);
+  collapse(command, result.start.container);
+  return range;
 }
 
 // Isolates the given range and purges it of all `name` elements.
@@ -286,13 +295,22 @@ export function release(document, command, range, name) {
     findNamedAncestor(range.end.container, name)?.parentNode ||
       range.end.container,
   );
-  const { start, end } = isolate(document, command, base, range);
+  const result = isolate(document, command, base, range);
+  const prev = result.start.reference.previousSibling;
+  const next = result.end.reference;
 
-  if (start.reference !== end.reference) {
-    const children = Array.from(siblings(start.reference, end.reference));
+  if (!result.isEmpty()) {
+    const children = Array.from(result.generator());
     children.map((child) => {
       purge(document, command, child, name);
     });
+    collapse(command, result.start.container);
+
+    return Range.from(
+      Point.at(base, prev?.nextSibling || base.firstChild),
+      Point.at(base, next),
+    );
   }
-  collapse(command, start.container);
+  collapse(command, result.start.container);
+  return range;
 }
