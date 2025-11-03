@@ -1,7 +1,7 @@
 import { Range } from "./range.js";
 import { Point } from "./point.js";
 
-export const exportForTesting = { collapse, isolate };
+export const exportForTesting = { coalesce, collapse, isolate };
 
 export function nodeToString(n, i = "") {
   return !n
@@ -83,9 +83,9 @@ function purge(document, command, node, name) {
   }
 }
 
-// Returns true if `node` should be collapsed with its next sibling.
-function collapsable(node) {
-  return node.nodeName === node.nextSibling?.nodeName && !(node.nodeName in {
+// Returns true if `a` and `b` may be coalesced.
+function similar(a, b) {
+  return a?.nodeName === b?.nodeName && !(a?.nodeName in {
     "BR": true,
     "HR": true,
     "IMG": true,
@@ -93,9 +93,46 @@ function collapsable(node) {
   });
 }
 
+// Coalesces any similar nodes, among `node`, its next siblings, and children.
+function coalesce(command, node, range) {
+  while (similar(node, node.nextSibling)) {
+    const next = node.nextSibling;
+    if (node.nodeType === 1) {
+      if (range.start.container === next) {
+        range.start.container = node;
+      }
+      if (range.end.container === next) {
+        range.end.container = node;
+      }
+      Array.from(next.childNodes).map((child) => {
+        command.remove(next, child);
+        command.append(node, child);
+      });
+    }
+    if (node.nodeType === 3) {
+      if (range.start.container === next) {
+        range.start.container = node;
+        range.start.reference += node.nodeValue.length;
+      }
+      if (range.end.container === next) {
+        range.end.container = node;
+        range.end.reference += node.nodeValue.length;
+      }
+      command.assign(node, node.nodeValue + next.nodeValue);
+    }
+    command.remove(next.parentNode, next);
+  }
+
+  // Loop instead of map to allow sibling list changes during recursion.
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    range = coalesce(command, child, range);
+  }
+  return range
+}
+
 // Collapses all redundant nodes in the tree rooted at `node`.
 function collapse(command, node) {
-  while (collapsable(node)) {
+  while (similar(node, node.nextSibling)) {
     const next = node.nextSibling;
     if (node.nodeType === 1) {
       Array.from(next.childNodes).map((child) => {

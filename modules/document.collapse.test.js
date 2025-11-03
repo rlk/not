@@ -3,10 +3,17 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { exportForTesting } from "./document.js";
 import { Command } from "./operation.js";
+import { Range, toEqualRange } from "./range.js";
+import { Point, toEqualPoint } from "./point.js";
 
-const { collapse } = exportForTesting;
+const { coalesce, collapse } = exportForTesting;
 
 const parser = new DOMParser();
+
+expect.extend({
+  toEqualRange,
+  toEqualPoint,
+});
 
 const collapseTestCases = [
   {
@@ -81,6 +88,67 @@ describe("document.collapse", () => {
 
       it(`passes ${desc}`, () => {
         expect(test(document)).toBeTruthy();
+      });
+    });
+  });
+});
+
+const coalesceTestCases = [
+  {
+    desc: "with range begin in a removed text node",
+    html: "JAN <b>FEB </b><b>MAR </b>APR",
+    want: "JAN <b>FEB MAR </b>APR",
+    node: (document) => document.body,
+    range: (document) => Range.from(
+      Point.fromQueryIndexOffset(document, "b + b", 0, 1),
+      Point.fromQuery(document, "body", null),
+    ),
+    result: (document) => Range.from(
+      Point.fromQueryIndexOffset(document, "b", 0, 5),
+      Point.fromQuery(document, "body", null),
+    ),
+  },
+  {
+    desc: "with range end in a removed text node",
+    html: "JAN <b>FEB </b><b>MAR </b>APR",
+    want: "JAN <b>FEB MAR </b>APR",
+    node: (document) => document.body,
+    range: (document) => Range.from(
+      Point.fromQueryIndex(document, "body", 0),
+      Point.fromQueryIndexOffset(document, "b + b", 0, 1),
+    ),
+    result: (document) => Range.from(
+      Point.fromQueryIndex(document, "body", 0),
+      Point.fromQueryIndexOffset(document, "b", 0, 5),
+    ),
+  },
+];
+
+describe("document.coalesce", () => {
+  coalesceTestCases.forEach(({ desc, html, want, node, range, result }) => {
+    describe(desc, () => {
+      let document;
+      let command;
+
+      beforeAll(() => {
+        document = parser.parseFromString(html, "text/html");
+        command = new Command();
+      });
+
+      it(`works ${desc}`, () => {
+        const select = coalesce(command, node(document), range(document));
+        expect(document.body.innerHTML).toEqual(want);
+        expect(select).toEqualRange(result(document));
+      });
+
+      it(`reverts ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
       });
     });
   });
