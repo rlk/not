@@ -74,6 +74,11 @@ describe("Point", () => {
     expect(Point.at(b, i).toString()).toContain(`reference: <i>JAN</i>`);
   });
 
+  it("toString handles a last element node", () => {
+    expect(Point.at(b, i).toString()).toContain(`container: ${html}`);
+    expect(Point.at(b, null).toString()).toContain(`reference: null`);
+  });
+
   it("toEqualPoint matches point", () => {
     expect(Point.at(b, i)).toEqualPoint(Point.at(b, i));
   });

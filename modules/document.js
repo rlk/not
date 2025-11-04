@@ -165,9 +165,9 @@ function trisectElementNode(document, command, { start, end }) {
   const b = Array.from(siblings(start.reference, end.reference));
   const c = Array.from(siblings(end.reference, null));
 
-  let _Node;
-  let bNode;
-  let cNode;
+  let _Node = null;
+  let bNode = null;
+  let cNode = null;
 
   if (a.length > 0) {
     _Node = divideElement(command, document, container, a);
@@ -199,9 +199,9 @@ function trisectTextNode(document, command, { start, end }) {
   const b = container.textContent.substring(start.reference, end.reference);
   const c = container.textContent.substring(end.reference);
 
-  let aNode;
-  let bNode;
-  let cNode;
+  let aNode = null;
+  let bNode = null;
+  let cNode = null;
 
   if (a.length > 0) {
     aNode = document.createTextNode(a);
@@ -217,10 +217,11 @@ function trisectTextNode(document, command, { start, end }) {
   }
   command.remove(parent, container);
 
-  return Range.from(
+  const range = Range.from(
     Point.at(parent, bNode || cNode || sibling),
     Point.at(parent, cNode || sibling),
   );
+  return range;
 }
 
 // Splits a single node at both the start and end of a range within it,
@@ -273,6 +274,8 @@ export function replace(document, command, range, node) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
+  const prev = result.start.reference?.previousSibling || result.start.lastChild;
+  const next = result.end.reference;
   const parent = result.start.container;
   const children = Array.from(result.generator());
 
@@ -282,10 +285,12 @@ export function replace(document, command, range, node) {
   children.map((child) => {
     command.remove(parent, child);
   });
-  collapse(command, parent);
 
-  // TODO: the collapse is breaking this range.
-  return Range.at(result.end);
+  const selection = Range.from(
+    Point.at(base, prev?.nextSibling || base.firstChild),
+    Point.at(base, next),
+  );
+  return coalesce(command, parent, selection);
 }
 
 // Isolates the given range and wraps it in a `name` element.
@@ -296,7 +301,7 @@ export function capture(document, command, range, name) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference.previousSibling;
+  const prev = result.start.reference?.previousSibling || result.start.lastChild;
   const next = result.end.reference;
 
   if (!result.isEmpty()) {
@@ -313,12 +318,12 @@ export function capture(document, command, range, name) {
       purge(document, command, child, name);
     });
   }
-  collapse(command, result.start.container);
 
-  return result.isEmpty() ? range : Range.from(
+  const selection = Range.from(
     Point.at(base, prev?.nextSibling || base.firstChild),
     Point.at(base, next),
   );
+  return coalesce(command, result.start.container, selection);
 }
 
 // Isolates the given range and purges it of all `name` elements.
@@ -334,17 +339,17 @@ export function release(document, command, range, name) {
   );
 
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference.previousSibling;
+  const prev = result.start.reference?.previousSibling || result.start.lastChild;
   const next = result.end.reference;
 
   const children = Array.from(result.generator());
   children.map((child) => {
     purge(document, command, child, name);
   });
-  collapse(command, result.start.container);
 
-  return result.isEmpty() ? range : Range.from(
+  const selection = Range.from(
     Point.at(base, prev?.nextSibling || base.firstChild),
     Point.at(base, next),
   );
+  return coalesce(command, result.start.container, selection);
 }

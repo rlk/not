@@ -79,10 +79,10 @@ export class Point {
   }
 
   toString(i = "") {
-    const c = this.container?.outerHTML || this.container.nodeValue;
-    return (this.container.nodeType !== 1)
-      ? `${i}container: ${c}\n${i}reference: ${this.reference}\n`
-      : `${i}container: ${c}\n${i}reference: ${this.reference?.outerHTML}\n`;
+    const s = (x) => x?.outerHTML || x?.nodeValue || x;
+    const c = s(this.container);
+    const r = s(this.reference);
+    return `${i}container: ${c}\n${i}reference: ${r}\n`
   }
 
   equals(that) {
