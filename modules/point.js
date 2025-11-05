@@ -27,6 +27,36 @@ export class Point {
     return new Point(container, reference);
   }
 
+  // Creates a Point from the given values, pushed down to the leaf.
+  //
+  // - If the point is at the left of a node,
+  //   then return the point at the left of its first child.
+  // - If the point is at the right of a node,
+  //   then return the point at the right of its last child.
+  // - If the point is in a leaf, then return that, since that's the goal.
+  //
+  static atLeaf(container, reference) {
+    if (container.nodeType === 1 && container.hasChildNodes()) {
+      if (reference) {
+        if (reference.nodeType === 1) {
+          return Point.atLeaf(reference, reference.firstChild);
+        } else {
+          return Point.atLeaf(reference, 0);
+        }
+      } else {
+        if (container.lastChild.nodeType === 1) {
+          return Point.atLeaf(container.lastChild, null);
+        } else {
+          return Point.atLeaf(
+            container.lastChild,
+            container.lastChild.nodeValue.length,
+          );
+        }
+      }
+    }
+    return new Point(container, reference);
+  }
+
   // Creates a point from a `container` node and `offset` within it. Uses the
   // node type to interpret offset, as in a Web API Range.
   static fromContainerOffset(container, offset) {
@@ -82,7 +112,7 @@ export class Point {
     const s = (x) => x?.outerHTML || x?.nodeValue || x;
     const c = s(this.container);
     const r = s(this.reference);
-    return `${i}container: ${c}\n${i}reference: ${r}\n`
+    return `${i}container: ${c}\n${i}reference: ${r}\n`;
   }
 
   equals(that) {

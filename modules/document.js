@@ -83,30 +83,6 @@ function purge(document, command, node, name) {
   }
 }
 
-function trickle(point) {
-  if (point.container.nodeType === 1 && point.container.hasChildNodes()) {
-    if (point.reference) {
-      if (point.reference.nodeType === 1) {
-        return trickle(Point.at(point.reference, point.reference.firstChild));
-      } else {
-        return trickle(Point.at(point.reference, 0));
-      }
-    } else {
-      if (point.container.lastChild.nodeType === 1) {
-        return trickle(Point.at(point.container.lastChild, null));
-      } else {
-        return trickle(
-          Point.at(
-            point.container.lastChild,
-            point.container.lastChild.nodeValue.length,
-          ),
-        );
-      }
-    }
-  }
-  return point;
-}
-
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
   return a?.nodeName === b?.nodeName && !(a?.nodeName in {
@@ -311,8 +287,8 @@ export function replace(document, command, range, node) {
   });
 
   const selection = Range.from(
-    trickle(Point.at(base, prev?.nextSibling || base.firstChild)),
-    trickle(Point.at(base, next)),
+    Point.atLeaf(base, prev?.nextSibling || base.firstChild),
+    Point.atLeaf(base, next),
   );
   return coalesce(command, parent, selection);
 }
@@ -365,7 +341,7 @@ export function release(document, command, range, name) {
 
   const result = isolate(document, command, base, range);
   const prev = result.start.reference?.previousSibling ||
-    result.start.container.lastChild;
+    result.start.container.lastChild; // TODO: add a Point prev (and next) method?
   const next = result.end.reference;
 
   const children = Array.from(result.generator());
