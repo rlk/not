@@ -84,11 +84,24 @@ function purge(document, command, node, name) {
 }
 
 function trickle(point) {
-  if (point.container.nodeType === 1 && point.reference) {
-    if (point.reference.nodeType === 1) {
-      return Point.at(point.reference, point.reference.firstChild);
+  if (point.container.nodeType === 1 && point.container.hasChildNodes()) {
+    if (point.reference) {
+      if (point.reference.nodeType === 1) {
+        return trickle(Point.at(point.reference, point.reference.firstChild));
+      } else {
+        return trickle(Point.at(point.reference, 0));
+      }
     } else {
-      return Point.at(point.reference, 0);
+      if (point.container.lastChild.nodeType === 1) {
+        return trickle(Point.at(point.container.lastChild, null));
+      } else {
+        return trickle(
+          Point.at(
+            point.container.lastChild,
+            point.container.lastChild.nodeValue.length,
+          ),
+        );
+      }
     }
   }
   return point;
@@ -138,7 +151,7 @@ function coalesce(command, node, range) {
   for (let child = node.firstChild; child; child = child.nextSibling) {
     range = coalesce(command, child, range);
   }
-  return range
+  return range;
 }
 
 // Collapses all redundant nodes in the tree rooted at `node`.
@@ -284,7 +297,8 @@ export function replace(document, command, range, node) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling || result.start.lastChild;
+  const prev = result.start.reference?.previousSibling ||
+    result.start.container.lastChild;
   const next = result.end.reference;
   const parent = result.start.container;
   const children = Array.from(result.generator());
@@ -311,7 +325,8 @@ export function capture(document, command, range, name) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling || result.start.lastChild;
+  const prev = result.start.reference?.previousSibling ||
+    result.start.container.lastChild;
   const next = result.end.reference;
 
   if (!result.isEmpty()) {
@@ -349,7 +364,8 @@ export function release(document, command, range, name) {
   );
 
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling || result.start.lastChild;
+  const prev = result.start.reference?.previousSibling ||
+    result.start.container.lastChild;
   const next = result.end.reference;
 
   const children = Array.from(result.generator());

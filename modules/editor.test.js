@@ -76,7 +76,22 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "insert",
+    desc: "insert in the middle of a text node",
+    assumeHTML: "<p>FEB MAR</p>",
+    expectHTML: "<p>JAN FEB MAR</p>",
+    edit: (document, editor) =>
+      editor.insert(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+      ), "JAN "),
+    result: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+      ),
+  },
+  {
+    desc: "insert in the middle of a text node",
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (document, editor) =>
@@ -88,6 +103,21 @@ const editorTestCases = [
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 8),
+      ),
+  },
+  {
+    desc: "insert at the end of a text node",
+    assumeHTML: "<p>JAN FEB</p>",
+    expectHTML: "<p>JAN FEB MAR</p>",
+    edit: (document, editor) =>
+      editor.insert(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      ), " MAR"),
+    result: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 11),
       ),
   },
 ];
