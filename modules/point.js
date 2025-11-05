@@ -29,10 +29,10 @@ export class Point {
 
   // Creates a Point from the given values, pushed down to the leaf.
   //
-  // - If the point is at the left of a node,
-  //   then return the point at the left of its first child.
-  // - If the point is at the right of a node,
-  //   then return the point at the right of its last child.
+  // - If the `reference` is at the left of a node,
+  //   then return the point at the left of the first child of `container`.
+  // - If the `reference` is at the right of a node,
+  //   then return the point at the right of the last child of `container`.
   // - If the point is in a leaf, then return that, since that's the goal.
   //
   static atLeaf(container, reference) {

@@ -38,6 +38,30 @@ describe("Point", () => {
     expect(() => Point.at(jan, i)).toThrow(/must have number reference/);
   });
 
+  it("atLeaf goes left", () => {
+    expect(Point.atLeaf(i, jan)).toEqualPoint(Point.at(jan, 0));
+  });
+
+  it("atLeaf goes nowhere", () => {
+    expect(Point.atLeaf(jan, 1)).toEqualPoint(Point.at(jan, 1));
+  });
+
+  it("atLeaf goes right", () => {
+    expect(Point.atLeaf(i, null)).toEqualPoint(Point.at(jan, 3));
+  });
+
+  it("atLeaf traverses left", () => {
+    expect(Point.atLeaf(b, i)).toEqualPoint(Point.at(jan, 0));
+  });
+
+  it("atLeaf traverses middle", () => {
+    expect(Point.atLeaf(b, u)).toEqualPoint(Point.at(feb, 0));
+  });
+
+  it("atLeaf traverses right", () => {
+    expect(Point.atLeaf(b, null)).toEqualPoint(Point.at(feb, 3));
+  });
+
   it("fromContainerOffset creates an element Point", () => {
     expect(Point.fromContainerOffset(b, 0)).toEqual(Point.at(b, i));
     expect(Point.fromContainerOffset(b, 1)).toEqual(Point.at(b, u));
