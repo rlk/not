@@ -83,6 +83,17 @@ function purge(document, command, node, name) {
   }
 }
 
+function trickle(point) {
+  if (point.container.nodeType === 1 && point.reference) {
+    if (point.reference.nodeType === 1) {
+      return Point.at(point.reference, point.reference.firstChild);
+    } else {
+      return Point.at(point.reference, 0);
+    }
+  }
+  return point;
+}
+
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
   return a?.nodeName === b?.nodeName && !(a?.nodeName in {
@@ -217,11 +228,10 @@ function trisectTextNode(document, command, { start, end }) {
   }
   command.remove(parent, container);
 
-  const range = Range.from(
+  return Range.from(
     Point.at(parent, bNode || cNode || sibling),
     Point.at(parent, cNode || sibling),
   );
-  return range;
 }
 
 // Splits a single node at both the start and end of a range within it,
@@ -287,8 +297,8 @@ export function replace(document, command, range, node) {
   });
 
   const selection = Range.from(
-    Point.at(base, prev?.nextSibling || base.firstChild),
-    Point.at(base, next),
+    trickle(Point.at(base, prev?.nextSibling || base.firstChild)),
+    trickle(Point.at(base, next)),
   );
   return coalesce(command, parent, selection);
 }

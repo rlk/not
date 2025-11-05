@@ -194,9 +194,9 @@ describe("document.coalesce", () => {
       });
 
       it(`works ${desc}`, () => {
-        const select = coalesce(command, node(document), range(document));
+        const got = coalesce(command, node(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
-        expect(select).toEqualRange(result(document));
+        expect(got).toEqualRange(result(document));
       });
 
       it(`reverts ${desc}`, () => {
