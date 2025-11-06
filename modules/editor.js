@@ -20,6 +20,7 @@ export class Editor {
     const command = new Command(range);
     const result = replace(this.document, command, range, node);
     this.undoStack.push(command.withAfterRange(result));
+    this.redoStack = [];
     return result;
   }
 
@@ -27,6 +28,7 @@ export class Editor {
     const command = new Command();
     const result = replace(this.document, command, range, null);
     this.undoStack.push(command);
+    this.redoStack = [];
     return result;
   }
 
@@ -39,6 +41,7 @@ export class Editor {
       result = capture(this.document, command, range, name);
     }
     this.undoStack.push(command.withAfterRange(result));
+    this.redoStack = [];
     return result;
   }
 

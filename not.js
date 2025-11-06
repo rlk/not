@@ -9,10 +9,24 @@ function getRangeFromRange({ start, end }) {
   return range;
 }
 
+function getRangeFromPoint({ _, end }) {
+  const range = document.createRange();
+  range.setStart(end.toContainer(), end.toOffset());
+  range.setEnd(end.toContainer(), end.toOffset());
+  return range;
+}
+
 function setCurrentRange(range) {
   if (range) {
     document.getSelection().removeAllRanges();
     document.getSelection().addRange(getRangeFromRange(range));
+  }
+}
+
+function setCurrentPoint(range) {
+  if (range) {
+    document.getSelection().removeAllRanges();
+    document.getSelection().addRange(getRangeFromPoint(range));
   }
 }
 
@@ -34,7 +48,7 @@ document.addEventListener("beforeinput", (event) => {
     case "insertFromPaste":
     case "insertCompositionText":
     case "insertReplacementText":
-      setCurrentRange(editor.insert(getCurrentRange(), event.data));
+      setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
     case "deleteWordBackward":
     case "deleteWordForward":
