@@ -1,30 +1,10 @@
 import { nodeToString } from "./document.js";
+import { Range } from "./range.js";
 
-export class Operation {
-  constructor() {}
-
-  log(label, operands) {
-    const ops = Object.entries(operands).map(([k, v]) =>
-      `  ${k}:\n${nodeToString(v, "    ")}`
-    );
-    console.log(`${label}:\n${ops.join("")}`);
-  }
-
-  do(label, func) {
-    this.log(`DO ${label}`);
-    func();
-  }
-
-  undo(label, func) {
-    this.log(`UNDO ${label}`);
-    func();
-  }
-}
-
-export class Command extends Operation {
-  constructor() {
-    super();
+export class Command {
+  constructor(range) {
     this.operations = [];
+    this.beforeRange = Range.copyOf(range);
   }
 
   log(label) {
@@ -37,15 +17,13 @@ export class Command extends Operation {
   }
 
   do() {
-    super.do("Command", () => {
-      this.operations.forEach((operation) => operation.do());
-    });
+    this.operations.forEach((operation) => operation.do());
+    return this.afterRange;
   }
 
   undo() {
-    super.undo("Command", () => {
-      this.operations.toReversed().forEach((operation) => operation.undo());
-    });
+    this.operations.toReversed().forEach((operation) => operation.undo());
+    return this.beforeRange;
   }
 
   append(parent, child) {
@@ -71,6 +49,32 @@ export class Command extends Operation {
   assign(node, newValue, oldValue) {
     this.add(new Assign(node, newValue, oldValue));
     return this;
+  }
+
+  withAfterRange(range) {
+    this.afterRange = Range.copyOf(range);
+    return this;
+  }
+}
+
+export class Operation {
+  constructor() {}
+
+  log(label, operands) {
+    const ops = Object.entries(operands).map(([k, v]) =>
+      `  ${k}:\n${nodeToString(v, "    ")}`
+    );
+    console.log(`${label}:\n${ops.join("")}`);
+  }
+
+  do(label, func) {
+    this.log(`DO ${label}`);
+    func();
+  }
+
+  undo(label, func) {
+    this.log(`UNDO ${label}`);
+    func();
   }
 }
 

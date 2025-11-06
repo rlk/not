@@ -1,8 +1,18 @@
+import { Point } from "./point.js";
+
 // A Range over the DOM consists of `start` and `end` Points.
 export class Range {
   constructor(start, end) {
     this.start = start;
     this.end = end;
+  }
+
+  static copyOf(range) {
+    if (range) {
+      return new Range(Point.copyOf(range.start), Point.copyOf(range.end));
+    } else {
+      return range;
+    }
   }
 
   static from(start, end) {

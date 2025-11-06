@@ -17,9 +17,9 @@ export class Editor {
 
   insert(range, text) {
     const node = this.document.createTextNode(text);
-    const command = new Command();
+    const command = new Command(range);
     const result = replace(this.document, command, range, node);
-    this.undoStack.push(command);
+    this.undoStack.push(command.withAfterRange(result));
     return result;
   }
 
@@ -31,14 +31,14 @@ export class Editor {
   }
 
   style(range, name) {
-    const command = new Command();
+    const command = new Command(range);
     let result;
     if (findNamedAncestor(range.start.container, name)) {
       result = release(this.document, command, range, name);
     } else {
       result = capture(this.document, command, range, name);
     }
-    this.undoStack.push(command);
+    this.undoStack.push(command.withAfterRange(result));
     return result;
   }
 
@@ -55,22 +55,24 @@ export class Editor {
   }
 
   undo() {
-    if (this.undoStack.length === 0) {
-      this.bell();
-    } else {
+    if (this.undoStack.length > 0) {
       const command = this.undoStack.pop();
-      command.undo();
+      const result = command.undo();
       this.redoStack.push(command);
+      return result;
+    } else {
+      this.bell();
     }
   }
 
   redo() {
-    if (this.redoStack.length === 0) {
-      this.bell();
-    } else {
+    if (this.redoStack.length > 0) {
       const command = this.redoStack.pop();
-      command.do();
+      const result = command.do();
       this.undoStack.push(command);
+      return result;
+    } else {
+      this.bell();
     }
   }
 }

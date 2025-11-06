@@ -22,6 +22,14 @@ export class Point {
     this.reference = reference;
   }
 
+  static copyOf(point) {
+    if (point) {
+      return new Point(point.container, point.reference);
+    } else {
+      return point;
+    }
+  }
+
   // Creates a Point with directly supplied `container` and `reference` nodes.
   static at(container, reference) {
     return new Point(container, reference);
@@ -29,10 +37,8 @@ export class Point {
 
   // Creates a Point from the given values, pushed down to the leaf.
   //
-  // - If the `reference` is at the left of a node,
-  //   then return the point at the left of the first child of `container`.
-  // - If the `reference` is at the right of a node,
-  //   then return the point at the right of the last child of `container`.
+  // - If `reference` is an element, then move the point into that element.
+  // - If `reference` is a text node, then move the point into its value.
   // - If the point is in a leaf, then return that, since that's the goal.
   //
   static atLeaf(container, reference) {

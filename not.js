@@ -10,9 +10,10 @@ function getRangeFromRange({ start, end }) {
 }
 
 function setCurrentRange(range) {
-  console.log(range);
-  document.getSelection().removeAllRanges();
-  document.getSelection().addRange(getRangeFromRange(range));
+  if (range) {
+    document.getSelection().removeAllRanges();
+    document.getSelection().addRange(getRangeFromRange(range));
+  }
 }
 
 function getCurrentRange() {
@@ -62,9 +63,9 @@ document.addEventListener("keydown", (event) => {
 
     if (event.key === "z") {
       if (event.shiftKey) {
-        editor.redo();
+        setCurrentRange(editor.redo());
       } else {
-        editor.undo();
+        setCurrentRange(editor.undo());
       }
       event.preventDefault();
     }
