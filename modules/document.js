@@ -1,7 +1,7 @@
 import { Range } from "./range.js";
 import { Point } from "./point.js";
 
-export const exportForTesting = { coalesce, collapse, isolate };
+export const exportForTesting = { coalesce, isolate };
 
 export function nodeToString(n, i = "") {
   return !n
@@ -130,28 +130,6 @@ function coalesce(command, node, range) {
     range = coalesce(command, child, range);
   }
   return range;
-}
-
-// Collapses all redundant nodes in the tree rooted at `node`.
-function collapse(command, node) {
-  while (similar(node, node.nextSibling)) {
-    const next = node.nextSibling;
-    if (node.nodeType === 1) {
-      Array.from(next.childNodes).map((child) => {
-        command.remove(next, child);
-        command.append(node, child);
-      });
-    }
-    if (node.nodeType === 3) {
-      command.assign(node, node.nodeValue + next.nodeValue);
-    }
-    command.remove(next.parentNode, next);
-  }
-
-  // Loop instead of map to allow sibling list changes during recursion.
-  for (let child = node.firstChild; child; child = child.nextSibling) {
-    collapse(command, child);
-  }
 }
 
 // Splits a single element node at both the start and end of a range within it,

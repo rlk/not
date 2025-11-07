@@ -34,6 +34,10 @@ export class Range {
       this.start.reference === this.end.reference;
   }
 
+  equals(that) {
+    return this.start.equals(that.start) && this.end.equals(that.end);
+  }
+
   toString(i = "") {
     const s = this.start.toString(i + "  ");
     const e = this.end.toString(i + "  ");
@@ -49,10 +53,6 @@ export class Range {
       yield current;
       current = current.nextSibling;
     }
-  }
-
-  equals(that) {
-    return this.start.equals(that.start) && this.end.equals(that.end);
   }
 }
 

@@ -120,16 +120,16 @@ export class Point {
     }
   }
 
+  equals(that) {
+    return this.container === that.container &&
+      this.reference === that.reference;
+  }
+
   toString(i = "") {
     const s = (x) => x?.outerHTML || x?.nodeValue || x;
     const c = s(this.container);
     const r = s(this.reference);
     return `${i}container: ${c}\n${i}reference: ${r}\n`;
-  }
-
-  equals(that) {
-    return this.container === that.container &&
-      this.reference === that.reference;
   }
 }
 
