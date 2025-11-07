@@ -88,6 +88,28 @@ describe("Point", () => {
       .toEqual(Point.at(feb, 34));
   });
 
+  it("withContainer changes the container", () => {
+    expect(Point.at(b, i).withContainer(u)).toEqual(Point.at(u, i));
+  });
+
+  it("withReference changes the reference", () => {
+    expect(Point.at(b, i).withReference(u)).toEqual(Point.at(b, u));
+  });
+
+  it("toContainer returns the container", () => {
+    expect(Point.at(b, i).toContainer()).toEqual(b);
+  });
+
+  it("toOffset returns the offset", () => {
+    expect(Point.at(b, i).toOffset()).toEqual(0);
+    expect(Point.at(b, u).toOffset()).toEqual(1);
+
+    expect(Point.at(b, null).toOffset()).toEqual(2);
+
+    expect(Point.at(jan, 0).toOffset()).toEqual(0);
+    expect(Point.at(jan, 1).toOffset()).toEqual(1);
+  });
+
   it("toString handles text node", () => {
     expect(Point.at(jan, 123).toString()).toContain(`container: JAN`);
     expect(Point.at(jan, 123).toString()).toContain(`reference: 123`);
