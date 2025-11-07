@@ -3,6 +3,7 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Point } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
+import { nodeToString } from "./document.js";
 
 const parser = new DOMParser();
 
@@ -36,10 +37,23 @@ describe("Range", () => {
 
   it("toString", () => {
     const got = Range.from(a, b).toString();
-    expect(got).toContain('start:');
+    expect(got).toContain("start:");
     expect(got).toContain(a.toString("  "));
-    expect(got).toContain('end:');
+    expect(got).toContain("end:");
     expect(got).toContain(b.toString("  "));
+  });
+
+  it("generator generates", () => {
+    const got = Array.from(Range.from(a, c).generator());
+    expect(got.length).toBe(2);
+    expect(got[0].innerHTML).toBe("JAN");
+    expect(got[1].innerHTML).toBe("FEB");
+  });
+
+  it("generator throws", () => {
+    expect(() => Array.from(Range.from(document.body, a).generator())).toThrow(
+      /containers do not match/,
+    );
   });
 
   it("toEqualRange matches range", () => {
@@ -53,14 +67,14 @@ describe("Range", () => {
   });
 
   it("toEqualRange reports no match", () => {
-    const got = toEqualRange({value: Range.from(a, b)}, Range.from(a, b));
-    expect(got.message()).toContain('to not equal');
+    const got = toEqualRange({ value: Range.from(a, b) }, Range.from(a, b));
+    expect(got.message()).toContain("to not equal");
     expect(got.pass).toBe(true);
   });
 
   it("toEqualRange reports match", () => {
-    const got = toEqualRange({value: Range.from(a, b)}, Range.from(a, c));
-    expect(got.message()).toContain('to equal');
+    const got = toEqualRange({ value: Range.from(a, b) }, Range.from(a, c));
+    expect(got.message()).toContain("to equal");
     expect(got.pass).toBe(false);
   });
 });
