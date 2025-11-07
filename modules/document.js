@@ -175,9 +175,9 @@ function trisectTextNode(document, command, { start, end }) {
   const parent = container.parentNode;
   const sibling = container.nextSibling;
 
-  const a = container.textContent.substring(0, start.reference);
-  const b = container.textContent.substring(start.reference, end.reference);
-  const c = container.textContent.substring(end.reference);
+  const a = container.nodeValue.substring(0, start.reference);
+  const b = container.nodeValue.substring(start.reference, end.reference);
+  const c = container.nodeValue.substring(end.reference);
 
   let aNode = null;
   let bNode = null;
@@ -249,9 +249,30 @@ function isolate(document, command, base, range) {
 }
 
 // Replaces the contents of `range` with `node`.
+// Assumes `range` and `node` are both flat Text nodes
+function replaceTextNode(command, range, node) {
+  const text = range.start.container.nodeValue;
+  const cut = range.end.reference - range.start.reference;
+
+  const a = text.substring(0, range.start.reference);
+  const b = node?.nodeValue || "";
+  const c = text.substring(range.end.reference);
+
+  command.assign(range.start.container, a + b + c, text);
+  return Range.from(
+    range.start,
+    range.end.withReference(range.end.reference - cut + b.length),
+  );
+}
+
+// Replaces the contents of `range` with `node`.
 // Assumes `node` is not already part of the DOM.
 // If `node` is `null` then replace is effectively delete.
 export function replace(document, command, range, node) {
+  if (range.isInText() && (node === null || node.nodeType === 3)) {
+    return replaceTextNode(command, range, node);
+  }
+
   const base = findCommonElementAncestor(
     range.start.container,
     range.end.container,

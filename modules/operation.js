@@ -63,12 +63,12 @@ export class Operation {
   }
 
   do(_label, func) {
-    // console.log(this.toString(`DO ${_label}`));
+    console.log(this.toString(`DO ${_label}`));
     func();
   }
 
   undo(_label, func) {
-    // console.log(this.toString(`UNDO ${_label}`));
+    console.log(this.toString(`UNDO ${_label}`));
     func();
   }
 }

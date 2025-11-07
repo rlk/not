@@ -34,6 +34,11 @@ export class Range {
       this.start.reference === this.end.reference;
   }
 
+  isInText() {
+    return this.start.container === this.end.container &&
+      this.start.isInText() && this.end.isInText();
+  }
+
   equals(that) {
     return this.start.equals(that.start) && this.end.equals(that.end);
   }

@@ -120,6 +120,10 @@ export class Point {
     }
   }
 
+  isInText() {
+    return this.container.nodeType === 3 && typeof this.reference === "number";
+  }
+
   equals(that) {
     return this.container === that.container &&
       this.reference === that.reference;
