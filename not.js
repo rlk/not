@@ -43,6 +43,7 @@ const editor = new Editor(document);
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
 // grab the text node contents. When it ends, put it back. Then do the insert.
+
 let compositionStartValue;
 let compositionStartRange;
 
@@ -56,19 +57,34 @@ document.addEventListener("compositionend", (event) => {
   setCurrentPoint(editor.insert(compositionStartRange, event.data));
 });
 
+// Drag-and-drop is entirely omitted, as the position of the drop target can't
+// be reliably inferred cross-browser.
+
+document.addEventListener('dragenter', (event) => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'none';
+});
+
+document.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'none';
+});
+
+document.addEventListener('drop', (event) => {
+  event.preventDefault();
+});
+
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
   switch (event.inputType) {
     case "insertCompositionText":
       return;
-    case "insertFromDrop":
     case "insertFromPaste":
     case "insertReplacementText":
     case "insertText":
       setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
     case "deleteByCut":
-    case "deleteByDrag":
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
     case "deleteContentBackward":
