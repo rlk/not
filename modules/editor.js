@@ -1,7 +1,6 @@
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, replace, release } from "./document.js";
-import { Assign, Command } from "./operation.js";
-import { Range } from "./range.js";
+import { Command } from "./operation.js";
 
 export class Editor {
   constructor(document) {
@@ -25,9 +24,9 @@ export class Editor {
   }
 
   delete(range) {
-    const command = new Command();
+    const command = new Command(range);
     const result = replace(this.document, command, range, null);
-    this.undoStack.push(command);
+    this.undoStack.push(command.withAfterRange(result));
     this.redoStack = [];
     return result;
   }

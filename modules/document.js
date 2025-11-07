@@ -273,8 +273,9 @@ export function replace(document, command, range, node) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling ||
-    result.start.container.lastChild;
+  const prev = result.start.reference
+    ? result.start.reference.previousSibling
+    : result.start.container.lastChild;
   const next = result.end.reference;
   const parent = result.start.container;
   const children = Array.from(result.generator());
@@ -287,10 +288,10 @@ export function replace(document, command, range, node) {
   });
 
   const selection = Range.from(
-    Point.atLeaf(base, prev?.nextSibling || base.firstChild),
+    Point.atLeaf(base, prev ? prev.nextSibling : base.firstChild),
     Point.atLeaf(base, next),
   );
-  return coalesce(command, parent, selection);
+  return coalesce(command, result.start.container, selection);
 }
 
 // Isolates the given range and wraps it in a `name` element.
@@ -301,8 +302,9 @@ export function capture(document, command, range, name) {
     range.end.container,
   );
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling ||
-    result.start.container.lastChild;
+  const prev = result.start.reference
+    ? result.start.reference.previousSibling
+    : result.start.container.lastChild;
   const next = result.end.reference;
 
   if (!result.isEmpty()) {
@@ -321,7 +323,7 @@ export function capture(document, command, range, name) {
   }
 
   const selection = Range.from(
-    Point.at(base, prev?.nextSibling || base.firstChild),
+    Point.at(base, prev ? prev.nextSibling : base.firstChild),
     Point.at(base, next),
   );
   return coalesce(command, result.start.container, selection);
@@ -340,8 +342,9 @@ export function release(document, command, range, name) {
   );
 
   const result = isolate(document, command, base, range);
-  const prev = result.start.reference?.previousSibling ||
-    result.start.container.lastChild; // TODO: add a Point prev (and next) method?
+  const prev = result.start.reference
+    ? result.start.reference.previousSibling
+    : result.start.container.lastChild;
   const next = result.end.reference;
 
   const children = Array.from(result.generator());
@@ -350,7 +353,7 @@ export function release(document, command, range, name) {
   });
 
   const selection = Range.from(
-    Point.at(base, prev?.nextSibling || base.firstChild),
+    Point.at(base, prev ? prev.nextSibling : base.firstChild),
     Point.at(base, next),
   );
   return coalesce(command, result.start.container, selection);

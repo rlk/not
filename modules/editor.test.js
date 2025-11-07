@@ -1,11 +1,10 @@
-import { beforeAll, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
+import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
-import { expect } from "@std/expect";
-import { nodeToString } from "./document.js";
 import { Editor } from "./editor.js";
-import { Range, toEqualRange } from "./range.js";
+import { expect } from "@std/expect";
 import { Point, toEqualPoint } from "./point.js";
+import { Range, toEqualRange } from "./range.js";
 
 const parser = new DOMParser();
 
@@ -76,7 +75,7 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "insert in the middle of a text node",
+    desc: "insert at the start of a text node",
     assumeHTML: "<p>FEB MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (document, editor) =>
@@ -118,6 +117,51 @@ const editorTestCases = [
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 11),
+      ),
+  },
+  {
+    desc: "delete from the start of a text node",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>FEB MAR</p>",
+    edit: (document, editor) =>
+      editor.delete(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+      )),
+    result: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+      ),
+  },
+  {
+    desc: "delete from the middle of a text node",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>JAN MAR</p>",
+    edit: (document, editor) =>
+      editor.delete(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 8),
+      )),
+    result: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+      ),
+  },
+  {
+    desc: "delete from the end of a text node",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>JAN FEB</p>",
+    edit: (document, editor) =>
+      editor.delete(Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 11),
+      )),
+    result: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
       ),
   },
 ];

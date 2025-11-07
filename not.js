@@ -42,21 +42,30 @@ const editor = new Editor(document);
 
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
-  console.log("range: ", getCurrentRange());
   switch (event.inputType) {
-    case "insertText":
     case "insertFromPaste":
     case "insertCompositionText":
     case "insertReplacementText":
+    case "insertText":
       setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
-    case "deleteWordBackward":
-    case "deleteWordForward":
-    case "deleteSoftLineBackward":
-    case "deleteSoftLineForward":
     case "deleteByCut":
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
     case "deleteContentBackward":
+      document.getSelection().modify("extend", "backward", "character");
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
     case "deleteContentForward":
+      document.getSelection().modify("extend", "forward", "character");
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
+    case "deleteWordBackward":
+      document.getSelection().modify("extend", "backward", "word");
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
+    case "deleteWordForward":
+      document.getSelection().modify("extend", "forward", "word");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
   }
