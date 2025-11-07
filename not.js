@@ -40,16 +40,32 @@ function getCurrentRange() {
 
 const editor = new Editor(document);
 
+document.addEventListener("compositionstart", (event) => {
+  console.log("compositionstart: ", event);
+});
+
+document.addEventListener("compositionupdate", (event) => {
+  console.log("compositionupdate: ", event);
+});
+
+document.addEventListener("compositionend", (event) => {
+  console.log("compositionend: ", event);
+});
+
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
   switch (event.inputType) {
-    case "insertFromPaste":
     case "insertCompositionText":
+      setCurrentPoint(editor.insert(getCurrentRange(), event.data));
+      return;
+    case "insertFromDrop":
+    case "insertFromPaste":
     case "insertReplacementText":
     case "insertText":
       setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
     case "deleteByCut":
+    case "deleteByDrag":
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
     case "deleteContentBackward":

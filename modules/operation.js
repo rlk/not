@@ -68,12 +68,12 @@ export class Operation {
   }
 
   do(label, func) {
-    this.log(`DO ${label}`);
+    // this.log(`DO ${label}`);
     func();
   }
 
   undo(label, func) {
-    this.log(`UNDO ${label}`);
+    // this.log(`UNDO ${label}`);
     func();
   }
 }
