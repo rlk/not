@@ -1,14 +1,9 @@
 import { nodeToString } from "./document.js";
-import { Range } from "./range.js";
 
 export class Command {
   constructor(range) {
     this.operations = [];
     this.beforeRange = range?.copy();
-  }
-
-  log(label) {
-    super.log(label, {});
   }
 
   add(operation) {
@@ -60,20 +55,20 @@ export class Command {
 export class Operation {
   constructor() {}
 
-  log(label, operands) {
+  toString(label, operands) {
     const ops = Object.entries(operands).map(([k, v]) =>
       `  ${k}:\n${nodeToString(v, "    ")}`
     );
-    console.log(`${label}:\n${ops.join("")}`);
+    return `${label}:\n${ops.join("")}`;
   }
 
-  do(label, func) {
-    // this.log(`DO ${label}`);
+  do(_label, func) {
+    // console.log(this.toString(`DO ${_label}`));
     func();
   }
 
-  undo(label, func) {
-    // this.log(`UNDO ${label}`);
+  undo(_label, func) {
+    // console.log(this.toString(`UNDO ${_label}`));
     func();
   }
 }
@@ -85,8 +80,8 @@ export class Append extends Operation {
     this.child = child;
   }
 
-  log(label) {
-    super.log(label, {
+  toString(label) {
+    return super.toString(label, {
       parent: this.parent,
       child: this.child,
     });
@@ -113,8 +108,8 @@ export class Insert extends Operation {
     this.sibling = sibling;
   }
 
-  log(label) {
-    super.log(label, {
+  toString(label) {
+    return super.toString(label, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
@@ -142,8 +137,8 @@ export class Remove extends Operation {
     this.sibling = null;
   }
 
-  log(label) {
-    super.log(label, {
+  toString(label) {
+    return super.toString(label, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
@@ -172,8 +167,8 @@ export class Replace extends Operation {
     this.oldChild = oldChild;
   }
 
-  log(label) {
-    super.log(label, {
+  toString(label) {
+    return super.toString(label, {
       parent: this.parent,
       newChild: this.newChild,
       oldChild: this.oldChild,
@@ -201,13 +196,11 @@ export class Assign extends Operation {
     this.oldValue = oldValue || node.nodeValue;
   }
 
-  log(label) {
-    console.log(
-      `${label}:\n` +
-        `  node:\n${nodeToString(this.node, "    ")}` +
-        `  old: "${this.oldValue}"\n` +
-        `  new: "${this.newValue}"`,
-    );
+  toString(label) {
+    return `${label}:\n` +
+      `  node:\n${nodeToString(this.node, "    ")}` +
+      `  newValue: "${this.newValue}"\n` +
+      `  oldValue: "${this.oldValue}"`;
   }
 
   do() {

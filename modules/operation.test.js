@@ -22,6 +22,7 @@ const operationTestCases = [
         document.querySelector("p"),
         document.createTextNode(" MAR"),
       ),
+    match: /parent.*JAN FEB.*child.*MAR/s,
   },
   {
     desc: "Insert",
@@ -33,6 +34,7 @@ const operationTestCases = [
         document.createTextNode(" FEB "),
         document.querySelector("i"),
       ),
+    match: /parent.*JAN.*MAR.*child.*FEB.*sibling.*MAR/s,
   },
   {
     desc: "Remove",
@@ -43,6 +45,7 @@ const operationTestCases = [
         document.querySelector("p"),
         document.querySelector("i"),
       ),
+    match: /parent.*JAN.*FEB.*child.*FEB.*sibling.*null/s,
   },
   {
     desc: "Replace",
@@ -54,6 +57,7 @@ const operationTestCases = [
         document.createTextNode("MAR"),
         document.querySelector("i"),
       ),
+    match: /parent.*JAN.*FEB.*newChild.*MAR.*oldChild.*FEB/s,
   },
   {
     desc: "Assign",
@@ -64,11 +68,12 @@ const operationTestCases = [
         document.querySelector("i").firstChild,
         "MAR",
       ),
+    match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
   },
 ];
 
 describe("operation", () => {
-  operationTestCases.forEach(({ desc, html, want, make }) => {
+  operationTestCases.forEach(({ desc, html, want, make, match }) => {
     describe(desc, () => {
       let document;
       let operation;
@@ -77,6 +82,11 @@ describe("operation", () => {
         document = parser.parseFromString(html, "text/html");
         operation = make(document);
       });
+
+      it(`writes to a string ${desc}`, () => {
+        expect(operation.toString('test')).toMatch(match);
+      });
+
 
       it(`performs ${desc}`, () => {
         operation.do();
