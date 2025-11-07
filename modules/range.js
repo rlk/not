@@ -9,28 +9,24 @@ export class Range {
     Object.freeze(this);
   }
 
-  static copyOf(range) {
-    if (range) {
-      return new Range(Point.copyOf(range.start), Point.copyOf(range.end));
-    } else {
-      return range;
-    }
-  }
-
   static from(start, end) {
     return new Range(start, end);
   }
 
   static at(point) {
-    return new Range(point, point);
+    return Range.from(point, point);
+  }
+
+  copy() {
+    return Range.from(this.start.copy(), this.end.copy());
   }
 
   withStart(point) {
-    return new Range(point, this.end);
+    return Range.from(point, this.end);
   }
 
   withEnd(point) {
-    return new Range(this.start, point);
+    return Range.from(this.start, point);
   }
 
   isEmpty() {

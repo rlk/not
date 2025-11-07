@@ -4,7 +4,7 @@ import { Range } from "./range.js";
 export class Command {
   constructor(range) {
     this.operations = [];
-    this.beforeRange = Range.copyOf(range);
+    this.beforeRange = range?.copy();
   }
 
   log(label) {
@@ -52,7 +52,7 @@ export class Command {
   }
 
   withAfterRange(range) {
-    this.afterRange = Range.copyOf(range);
+    this.afterRange = range?.copy();
     return this;
   }
 }

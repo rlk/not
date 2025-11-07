@@ -24,17 +24,13 @@ export class Point {
     Object.freeze(this);
   }
 
-  static copyOf(point) {
-    if (point) {
-      return new Point(point.container, point.reference);
-    } else {
-      return point;
-    }
-  }
-
   // Creates a Point with directly supplied `container` and `reference` nodes.
   static at(container, reference) {
     return new Point(container, reference);
+  }
+
+  copy() {
+    return Point.at(this.container, this.reference);
   }
 
   // Creates a Point from the given values, pushed down to the leaf.
@@ -62,7 +58,7 @@ export class Point {
         }
       }
     }
-    return new Point(container, reference);
+    return Point.at(container, reference);
   }
 
   // Creates a point from a `container` node and `offset` within it. Uses the
