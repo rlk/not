@@ -20,6 +20,8 @@ export class Point {
 
     this.container = container;
     this.reference = reference;
+
+    Object.freeze(this);
   }
 
   static copyOf(point) {
@@ -96,6 +98,14 @@ export class Point {
       document.querySelector(containerSelector).childNodes.item(index),
       offset,
     );
+  }
+
+  withContainer(container) {
+    return Point.at(container, this.reference);
+  }
+
+  withReference(reference) {
+    return Point.at(this.container, reference);
   }
 
   toContainer() {

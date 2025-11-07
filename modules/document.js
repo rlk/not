@@ -99,10 +99,10 @@ function coalesce(command, node, range) {
     const next = node.nextSibling;
     if (node.nodeType === 1) {
       if (range.start.container === next) {
-        range.start.container = node;
+        range = range.withStart(range.start.withContainer(node));
       }
       if (range.end.container === next) {
-        range.end.container = node;
+        range = range.withEnd(range.end.withContainer(node));
       }
       Array.from(next.childNodes).map((child) => {
         command.remove(next, child);
@@ -111,12 +111,14 @@ function coalesce(command, node, range) {
     }
     if (node.nodeType === 3) {
       if (range.start.container === next) {
-        range.start.container = node;
-        range.start.reference += node.nodeValue.length;
+        range = range.withStart(
+          Point.at(node, range.start.reference + node.nodeValue.length),
+        );
       }
       if (range.end.container === next) {
-        range.end.container = node;
-        range.end.reference += node.nodeValue.length;
+        range = range.withEnd(
+          Point.at(node, range.end.reference + node.nodeValue.length),
+        );
       }
       command.assign(node, node.nodeValue + next.nodeValue);
     }
@@ -254,10 +256,14 @@ function isolate(document, command, base, range) {
       range = trisect(document, command, range);
     } else {
       if (range.start.container !== base) {
-        range.start = trisect(document, command, Range.at(range.start)).start;
+        range = range.withStart(
+          trisect(document, command, Range.at(range.start)).start,
+        );
       }
       if (range.end.container !== base) {
-        range.end = trisect(document, command, Range.at(range.end)).end;
+        range = range.withEnd(
+          trisect(document, command, Range.at(range.end)).end,
+        );
       }
     }
   }

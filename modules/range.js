@@ -5,6 +5,8 @@ export class Range {
   constructor(start, end) {
     this.start = start;
     this.end = end;
+
+    Object.freeze(this);
   }
 
   static copyOf(range) {
@@ -21,6 +23,14 @@ export class Range {
 
   static at(point) {
     return new Range(point, point);
+  }
+
+  withStart(point) {
+    return new Range(point, this.end);
+  }
+
+  withEnd(point) {
+    return new Range(this.start, point);
   }
 
   isEmpty() {
