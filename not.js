@@ -40,23 +40,26 @@ function getCurrentRange() {
 
 const editor = new Editor(document);
 
-document.addEventListener("compositionstart", (event) => {
-  console.log("compositionstart: ", event);
-});
+// insertCompositionText is not cancelable, so we can't intercept it and add it
+// to the undo stack. It's going to hit the DOM, so just let it. When it starts,
+// grab the text node contents. When it ends, put it back. Then do the insert.
+let compositionStartValue;
+let compositionStartRange;
 
-document.addEventListener("compositionupdate", (event) => {
-  console.log("compositionupdate: ", event);
+document.addEventListener("compositionstart", (event) => {
+  compositionStartValue = event.target.firstChild.nodeValue;
+  compositionStartRange = getCurrentRange();
 });
 
 document.addEventListener("compositionend", (event) => {
-  console.log("compositionend: ", event);
+  event.target.firstChild.nodeValue = compositionStartValue;
+  setCurrentPoint(editor.insert(compositionStartRange, event.data));
 });
 
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
   switch (event.inputType) {
     case "insertCompositionText":
-      setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       return;
     case "insertFromDrop":
     case "insertFromPaste":
