@@ -252,6 +252,28 @@ function separate(document, command, base, range) {
   return range;
 }
 
+// Modifies the document by separating the given range, capturing its boundary,
+// applying a modifying action, reconstructing the boundary, and coalescing any
+// similar nodes that have resulted.
+//
+// Return the range covering the modification.
+function modify(document, command, range, base, action) {
+  range = separate(document, command, base, range);
+
+  const next = range.end.reference;
+  const prev = range.start.reference
+    ? range.start.reference.previousSibling
+    : range.start.container.lastChild;
+
+  action(range);
+
+  const result = Range.from(
+    Point.at(base, prev ? prev.nextSibling : base.firstChild),
+    Point.at(base, next),
+  );
+  return coalesce(command, range.start.container, result);
+}
+
 // Replaces the contents of `range` with `node`.
 // Assumes `range` and `node` are both flat Text nodes
 function replaceTextNode(command, range, node) {
@@ -276,66 +298,56 @@ export function replace(document, command, range, node) {
   if (range.isInText() && (node === null || node.nodeType === 3)) {
     return replaceTextNode(command, range, node);
   }
+  return modify(
+    document,
+    command,
+    range,
+    findCommonElementAncestor(
+      range.start.container,
+      range.end.container,
+    ),
+    (range) => {
+      const parent = range.start.container;
+      const children = Array.from(range.generator());
 
-  const base = findCommonElementAncestor(
-    range.start.container,
-    range.end.container,
+      if (node) {
+        command.insert(parent, node, range.end.reference);
+      }
+      children.map((child) => {
+        command.remove(parent, child);
+      });
+    },
   );
-  const result = separate(document, command, base, range);
-  const prev = result.start.reference
-    ? result.start.reference.previousSibling
-    : result.start.container.lastChild;
-  const next = result.end.reference;
-  const parent = result.start.container;
-  const children = Array.from(result.generator());
-
-  if (node) {
-    command.insert(parent, node, result.end.reference);
-  }
-  children.map((child) => {
-    command.remove(parent, child);
-  });
-
-  const selection = Range.from(
-    Point.atLeaf(base, prev ? prev.nextSibling : base.firstChild),
-    Point.atLeaf(base, next),
-  );
-  return coalesce(command, result.start.container, selection);
 }
 
 // Separates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
 export function capture(document, command, range, name) {
-  const base = findCommonElementAncestor(
-    range.start.container,
-    range.end.container,
+  return modify(
+    document,
+    command,
+    range,
+    findCommonElementAncestor(
+      range.start.container,
+      range.end.container,
+    ),
+    (range) => {
+      if (!range.isEmpty()) {
+        const parent = range.start.container;
+        const children = Array.from(range.generator());
+        const enclosure = document.createElement(name);
+
+        command.insert(parent, enclosure, range.end.reference);
+        children.map((child) => {
+          command.remove(parent, child);
+          command.append(enclosure, child);
+        });
+        children.map((child) => {
+          purge(document, command, child, name);
+        });
+      }
+    },
   );
-  const result = separate(document, command, base, range);
-  const prev = result.start.reference
-    ? result.start.reference.previousSibling
-    : result.start.container.lastChild;
-  const next = result.end.reference;
-
-  if (!result.isEmpty()) {
-    const parent = result.start.container;
-    const children = Array.from(result.generator());
-    const enclosure = document.createElement(name);
-
-    command.insert(parent, enclosure, result.end.reference);
-    children.map((child) => {
-      command.remove(parent, child);
-      command.append(enclosure, child);
-    });
-    children.map((child) => {
-      purge(document, command, child, name);
-    });
-  }
-
-  const selection = Range.from(
-    Point.at(base, prev ? prev.nextSibling : base.firstChild),
-    Point.at(base, next),
-  );
-  return coalesce(command, result.start.container, selection);
 }
 
 // Separates the given range and purges it of all `name` elements.
@@ -343,27 +355,22 @@ export function capture(document, command, range, name) {
 // If either end point lives within a `name` element, then be sure that the
 // separation base contains it. Otherwise, take each end point at face value.
 export function release(document, command, range, name) {
-  const base = findCommonElementAncestor(
-    findNamedAncestor(range.start.container, name)?.parentNode ||
-      range.start.container,
-    findNamedAncestor(range.end.container, name)?.parentNode ||
-      range.end.container,
+  return modify(
+    document,
+    command,
+    range,
+    findCommonElementAncestor(
+      findNamedAncestor(range.start.container, name)?.parentNode ||
+        range.start.container,
+      findNamedAncestor(range.end.container, name)?.parentNode ||
+        range.end.container,
+    ),
+    (range) => {
+      const children = Array.from(range.generator());
+
+      children.map((child) => {
+        purge(document, command, child, name);
+      });
+    },
   );
-
-  const result = separate(document, command, base, range);
-  const prev = result.start.reference
-    ? result.start.reference.previousSibling
-    : result.start.container.lastChild;
-  const next = result.end.reference;
-
-  const children = Array.from(result.generator());
-  children.map((child) => {
-    purge(document, command, child, name);
-  });
-
-  const selection = Range.from(
-    Point.at(base, prev ? prev.nextSibling : base.firstChild),
-    Point.at(base, next),
-  );
-  return coalesce(command, result.start.container, selection);
 }
