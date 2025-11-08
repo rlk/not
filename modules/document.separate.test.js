@@ -7,7 +7,7 @@ import { exportForTesting } from "./document.js";
 import { Range, toEqualRange } from "./range.js";
 import { Point, toEqualPoint } from "./point.js";
 
-const { isolate } = exportForTesting;
+const { separate } = exportForTesting;
 
 const parser = new DOMParser();
 
@@ -16,7 +16,7 @@ expect.extend({
   toEqualPoint,
 });
 
-const isolateTestCases = [
+const separateTestCases = [
   {
     desc: "bisect element at left",
     html: "<b><img></b><u><br><hr></u>",
@@ -339,8 +339,8 @@ const isolateTestCases = [
   },
 ];
 
-describe("document.isolate", () => {
-  isolateTestCases.forEach(({ desc, html, want, base, range, value }) => {
+describe("document.separate", () => {
+  separateTestCases.forEach(({ desc, html, want, base, range, value }) => {
     describe(desc, () => {
       let document;
       let command;
@@ -351,7 +351,7 @@ describe("document.isolate", () => {
       });
 
       it(`performs ${desc}`, () => {
-        const got = isolate(document, command, base(document), range(document));
+        const got = separate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
         expect(got).toEqualRange(value(document));
       });

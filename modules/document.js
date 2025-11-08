@@ -1,7 +1,7 @@
 import { Range } from "./range.js";
 import { Point } from "./point.js";
 
-export const exportForTesting = { coalesce, isolate };
+export const exportForTesting = { coalesce, separate };
 
 export function nodeToString(n, i = "") {
   return !n
@@ -223,12 +223,12 @@ function trisect(document, command, range) {
 // itself split. This may be a common ancestor of the end points, the parent
 // of an element to be modified, or a combination of these.
 //
-// The resulting tree is semantically identical, but contains an isolated
+// The resulting tree is semantically identical, but contains a separate
 // subtree suitable for further editing (styling, duplication, deletion, etc).
 //
-// Returns the range covering the isolated middle of the resulting tree.
+// Returns the range covering the separated middle of the resulting tree.
 // The base node is container of both end points of this range.
-function isolate(document, command, base, range) {
+function separate(document, command, base, range) {
   while (range.start.container !== base || range.end.container !== base) {
     if (range.start.container === range.end.container) {
       range = trisect(document, command, range);
@@ -277,7 +277,7 @@ export function replace(document, command, range, node) {
     range.start.container,
     range.end.container,
   );
-  const result = isolate(document, command, base, range);
+  const result = separate(document, command, base, range);
   const prev = result.start.reference
     ? result.start.reference.previousSibling
     : result.start.container.lastChild;
@@ -299,14 +299,14 @@ export function replace(document, command, range, node) {
   return coalesce(command, result.start.container, selection);
 }
 
-// Isolates the given range and wraps it in a `name` element.
+// Separates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
 export function capture(document, command, range, name) {
   const base = findCommonElementAncestor(
     range.start.container,
     range.end.container,
   );
-  const result = isolate(document, command, base, range);
+  const result = separate(document, command, base, range);
   const prev = result.start.reference
     ? result.start.reference.previousSibling
     : result.start.container.lastChild;
@@ -334,10 +334,10 @@ export function capture(document, command, range, name) {
   return coalesce(command, result.start.container, selection);
 }
 
-// Isolates the given range and purges it of all `name` elements.
+// Separates the given range and purges it of all `name` elements.
 //
 // If either end point lives within a `name` element, then be sure that the
-// isolation base contains it. Otherwise, take each end point at face value.
+// separation base contains it. Otherwise, take each end point at face value.
 export function release(document, command, range, name) {
   const base = findCommonElementAncestor(
     findNamedAncestor(range.start.container, name)?.parentNode ||
@@ -346,7 +346,7 @@ export function release(document, command, range, name) {
       range.end.container,
   );
 
-  const result = isolate(document, command, base, range);
+  const result = separate(document, command, base, range);
   const prev = result.start.reference
     ? result.start.reference.previousSibling
     : result.start.container.lastChild;
