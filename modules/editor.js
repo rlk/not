@@ -1,6 +1,6 @@
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release, replace } from "./document.js";
-import { Command } from "./operation.js";
+import { Command } from "./command.js";
 
 export class Editor {
   constructor(document) {

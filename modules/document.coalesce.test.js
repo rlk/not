@@ -2,7 +2,7 @@ import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { exportForTesting } from "./document.js";
-import { Command } from "./operation.js";
+import { Command } from "./command.js";
 import { Range, toEqualRange } from "./range.js";
 import { Point, toEqualPoint } from "./point.js";
 
