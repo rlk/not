@@ -29,8 +29,8 @@ const editorTestCases = [
       )),
     result: (document) =>
       Range.from(
-        Point.fromQueryIndex(document, "p", 1),
-        Point.fromQueryIndex(document, "p", 2),
+        Point.fromQueryIndexOffset(document, "code", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
       ),
   },
   {
@@ -44,8 +44,8 @@ const editorTestCases = [
       )),
     result: (document) =>
       Range.from(
-        Point.fromQueryIndex(document, "p", 1),
-        Point.fromQueryIndex(document, "p", 2),
+        Point.fromQueryIndexOffset(document, "em", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
       ),
   },
   {
@@ -59,8 +59,8 @@ const editorTestCases = [
       )),
     result: (document) =>
       Range.from(
-        Point.fromQueryIndex(document, "p", 1),
-        Point.fromQueryIndex(document, "p", 2),
+        Point.fromQueryIndexOffset(document, "strong", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
       ),
   },
   {
@@ -74,8 +74,8 @@ const editorTestCases = [
       )),
     result: (document) =>
       Range.from(
-        Point.fromQueryIndex(document, "p", 1),
-        Point.fromQueryIndex(document, "p", 2),
+        Point.fromQueryIndexOffset(document, "p", 1, 0),
+        Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
       ),
   },
   {

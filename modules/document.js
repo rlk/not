@@ -268,8 +268,8 @@ function modify(document, command, range, base, action) {
   action(range);
 
   const result = Range.from(
-    Point.at(base, prev ? prev.nextSibling : base.firstChild),
-    Point.at(base, next),
+    Point.atLeaf(base, prev ? prev.nextSibling : base.firstChild),
+    Point.atLeaf(base, next),
   );
   return coalesce(command, range.start.container, result);
 }
