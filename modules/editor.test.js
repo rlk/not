@@ -79,10 +79,13 @@ const editorTestCases = [
     assumeHTML: "<p>FEB MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (document, editor) =>
-      editor.insert(Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-      ), "JAN "),
+      editor.insert(
+        Range.from(
+          Point.fromQueryIndexOffset(document, "p", 0, 0),
+          Point.fromQueryIndexOffset(document, "p", 0, 0),
+        ),
+        "JAN ",
+      ),
     result: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
@@ -94,10 +97,13 @@ const editorTestCases = [
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (document, editor) =>
-      editor.insert(Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-      ), "FEB "),
+      editor.insert(
+        Range.from(
+          Point.fromQueryIndexOffset(document, "p", 0, 4),
+          Point.fromQueryIndexOffset(document, "p", 0, 4),
+        ),
+        "FEB ",
+      ),
     result: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
@@ -109,10 +115,13 @@ const editorTestCases = [
     assumeHTML: "<p>JAN FEB</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (document, editor) =>
-      editor.insert(Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ), " MAR"),
+      editor.insert(
+        Range.from(
+          Point.fromQueryIndexOffset(document, "p", 0, 7),
+          Point.fromQueryIndexOffset(document, "p", 0, 7),
+        ),
+        " MAR",
+      ),
     result: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
@@ -194,6 +203,43 @@ describe("editor", () => {
         expect(document.body.innerHTML).toEqual(expectHTML);
       });
     });
+  });
+});
+
+describe("editor merges commands", () => {
+  const html = "<p>JAN FEB</p>";
+  let document;
+  let editor;
+  let text;
+
+  beforeAll(() => {
+    document = parser.parseFromString(html, "text/html");
+    editor = new Editor(document);
+    text = document.body.firstChild.firstChild;
+  });
+
+  it("takes a first insert", () => {
+    editor.insert(Range.at(Point.at(text, 7)), " MAR");
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
+  });
+
+  it("takes a second insert", () => {
+    editor.insert(Range.at(Point.at(text, 11)), " APR");
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
+  });
+
+  it("undoes both at once", () => {
+    const result = editor.undo();
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB</p>");
+    expect(result).toEqualRange(Range.at(Point.at(text, 7)));
+  });
+
+  it("redoes both at once", () => {
+    const result = editor.redo();
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
+    expect(result).toEqualRange(
+      Range.from(Point.at(text, 7), Point.at(text, 15)),
+    );
   });
 });
 

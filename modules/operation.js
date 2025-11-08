@@ -1,4 +1,5 @@
 import { nodeToString } from "./document.js";
+import { Range } from "./range.js";
 
 export class Command {
   constructor(range) {
@@ -49,6 +50,71 @@ export class Command {
   withAfterRange(range) {
     this.afterRange = range?.copy();
     return this;
+  }
+
+  // Two Command objects may be merged if...
+  mergesWith(next) {
+    // They both have exactly one Operation.
+    if (this.operations.length !== 1) {
+      return false;
+    }
+    if (next.operations.length !== 1) {
+      return false;
+    }
+
+    // Both operations modify the same node.
+    if (this.operations[0].node !== next.operations[0].node) {
+      return false;
+    }
+
+    // Both operations change the nodeValues.
+    if (this.operations[0].newValue === undefined) {
+      return false;
+    }
+    if (this.operations[0].oldValue === undefined) {
+      return false;
+    }
+    if (next.operations[0].newValue === undefined) {
+      return false;
+    }
+    if (next.operations[0].oldValue === undefined) {
+      return false;
+    }
+
+    // Their operations are transitive in value.
+    if (this.operations[0].newValue !== next.operations[0].oldValue) {
+      return false;
+    }
+
+    // Their ranges connect.
+    return this.afterRange.end.equals(next.beforeRange.start);
+  }
+
+  mergedWith(next) {
+    const thisOp = this.operations[0];
+    const nextOp = next.operations[0];
+    const command = new Command(this.beforeRange);
+    command.assign(
+      thisOp.node,
+      nextOp.newValue,
+      thisOp.oldValue,
+    );
+    const range = Range.from(
+      this.afterRange.start.withReference(
+        Math.min(
+          this.afterRange.start.reference,
+          next.afterRange.start.reference,
+        ),
+      ),
+      this.afterRange.end.withReference(
+        Math.max(
+          this.afterRange.end.reference,
+          next.afterRange.end.reference,
+        ),
+      ),
+    );
+    command.withAfterRange(range);
+    return command;
   }
 }
 
