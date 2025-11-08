@@ -60,17 +60,17 @@ document.addEventListener("compositionend", (event) => {
 // Drag-and-drop is entirely omitted, as the position of the drop target can't
 // be reliably inferred cross-browser.
 
-document.addEventListener('dragenter', (event) => {
+document.addEventListener("dragenter", (event) => {
   event.preventDefault();
-  event.dataTransfer.dropEffect = 'none';
+  event.dataTransfer.dropEffect = "none";
 });
 
-document.addEventListener('dragover', (event) => {
+document.addEventListener("dragover", (event) => {
   event.preventDefault();
-  event.dataTransfer.dropEffect = 'none';
+  event.dataTransfer.dropEffect = "none";
 });
 
-document.addEventListener('drop', (event) => {
+document.addEventListener("drop", (event) => {
   event.preventDefault();
 });
 
@@ -81,47 +81,60 @@ document.addEventListener('drop', (event) => {
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
   switch (event.inputType) {
-    case "insertCompositionText":
+    case "insertCompositionText": {
       return;
-    case "insertFromPaste":
+    }
+    case "insertFromPaste": {
+      const data = event.dataTransfer?.getData("text") || event.data;
+      setCurrentPoint(editor.insert(getCurrentRange(), data));
+      break;
+    }
     case "insertReplacementText":
-    case "insertText":
+    case "insertText": {
       setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
+    }
     case "deleteByCut":
-    case "deleteContent":
+    case "deleteContent": {
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
-    case "deleteContentBackward":
+    }
+    case "deleteContentBackward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "backward", "character");
       }
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
-    case "deleteContentForward":
+    }
+    case "deleteContentForward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "forward", "character");
       }
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
-    case "deleteWordBackward":
+    }
+    case "deleteWordBackward": {
       document.getSelection().modify("extend", "backward", "word");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
-    case "deleteWordForward":
+    }
+    case "deleteWordForward": {
       document.getSelection().modify("extend", "forward", "word");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
+    }
     case "deleteHardLineBackward":
-    case "deleteSoftLineBackward":
+    case "deleteSoftLineBackward": {
       document.getSelection().modify("extend", "backward", "lineboundary");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
+    }
     case "deleteHardLineForward":
-    case "deleteSoftLineForward":
+    case "deleteSoftLineForward": {
       document.getSelection().modify("extend", "forward", "lineboundary");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
+    }
   }
   event.preventDefault();
 });
