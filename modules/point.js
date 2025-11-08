@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 // A Point in the DOM consists of
 //
 // - a `container` node, the immediate parent node of the point

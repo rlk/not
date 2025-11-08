@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
@@ -64,14 +68,12 @@ describe("document.coalesce", () => {
   coalesceTestCases.forEach(({ desc, html, want, node, test }) => {
     describe(desc, () => {
       let document;
-      let range;
       let command;
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
-        range = Range.at(Point.fromQuery(document, "body", null));
         command = Command.create(
-          range,
+          Range.at(Point.fromQuery(document, "body", null)),
           (command, range) => coalesce(command, node(document), range),
         );
       });

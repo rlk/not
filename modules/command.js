@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
 import { Range } from "./range.js";
 

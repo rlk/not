@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { DOMParser } from "@b-fuze/deno-dom";

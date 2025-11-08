@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { assertSpyCall, spy } from "@std/testing/mock";
 import { Alert } from "./alert.js";

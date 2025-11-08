@@ -1,4 +1,6 @@
-import { Point } from "./point.js";
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
 
 // A Range over the DOM consists of `start` and `end` Points.
 export class Range {

@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 export class Alert {
   constructor(type = "sine", frequency = 880, duration = 0.03) {
     this.type = type;

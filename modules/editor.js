@@ -1,3 +1,7 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release, replace } from "./document.js";
 import { Command } from "./command.js";
