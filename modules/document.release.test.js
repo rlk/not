@@ -140,11 +140,13 @@ describe("document.release", () => {
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
-        command = new Command();
+        command = Command.create(
+          range(document),
+          (command, range) => release(document, command, range, name),
+        );
       });
 
       it(`works ${desc}`, () => {
-        release(document, command, range(document), name);
         expect(document.body.innerHTML).toEqual(want);
       });
 

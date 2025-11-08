@@ -347,13 +347,16 @@ describe("document.separate", () => {
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
-        command = new Command();
+        command = Command.create(
+          range(document),
+          (command, range) =>
+            separate(document, command, base(document), range),
+        );
       });
 
       it(`performs ${desc}`, () => {
-        const got = separate(document, command, base(document), range(document));
         expect(document.body.innerHTML).toEqual(want);
-        expect(got).toEqualRange(value(document));
+        expect(command.afterRange).toEqualRange(value(document));
       });
 
       it(`reverts ${desc}`, () => {

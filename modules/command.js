@@ -2,9 +2,18 @@ import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
 import { Range } from "./range.js";
 
 export class Command {
-  constructor(range) {
+  constructor() {
     this.operations = [];
-    this.beforeRange = range?.copy();
+  }
+
+  static create(before, action) {
+    const command = new Command();
+
+    command.beforeRange = before?.copy();
+    const after = action(command, before);
+    command.afterRange = after?.copy();
+
+    return command;
   }
 
   add(operation) {
@@ -44,11 +53,6 @@ export class Command {
 
   assign(node, newValue, oldValue) {
     this.add(new Assign(node, newValue, oldValue));
-    return this;
-  }
-
-  withAfterRange(range) {
-    this.afterRange = range?.copy();
     return this;
   }
 
@@ -93,13 +97,15 @@ export class Command {
   mergedWith(next) {
     const thisOp = this.operations[0];
     const nextOp = next.operations[0];
-    const command = new Command(this.beforeRange);
+    const command = new Command();
+
+    command.beforeRange = this.beforeRange
     command.assign(
       thisOp.node,
       nextOp.newValue,
       thisOp.oldValue,
     );
-    const range = Range.from(
+    command.afterRange = Range.from(
       this.afterRange.start.withReference(
         Math.min(
           this.afterRange.start.reference,
@@ -113,7 +119,6 @@ export class Command {
         ),
       ),
     );
-    command.withAfterRange(range);
     return command;
   }
 }

@@ -30,30 +30,44 @@ export class Editor {
   }
 
   insert(range, text) {
-    const node = this.document.createTextNode(text);
-    const command = new Command(range);
-    const result = replace(this.document, command, range, node);
-    this.push(command.withAfterRange(result));
-    return result;
+    const node = this.document.createTextNode(text); // TODO: loft
+    const command = Command.create(range, (command, range) =>
+      replace(this.document, command, range, node)
+    );
+    this.push(command);
+    return command.afterRange;
   }
 
   delete(range) {
-    const command = new Command(range);
-    const result = replace(this.document, command, range, null);
-    this.push(command.withAfterRange(result));
-    return result;
+    const command = Command.create(range, (command, range) =>
+      replace(this.document, command, range, null)
+    );
+    this.push(command);
+    return command.afterRange;
+  }
+
+  capture(range, name) {
+    const command = Command.create(range, (command, range) =>
+      capture(this.document, command, range, name)
+    );
+    this.push(command);
+    return command.afterRange;
+  }
+
+  release(range, name) {
+    const command = Command.create(range, (command, range) =>
+      release(this.document, command, range, name)
+    );
+    this.push(command);
+    return command.afterRange;
   }
 
   style(range, name) {
-    const command = new Command(range);
-    let result;
     if (findNamedAncestor(range.start.container, name)) {
-      result = release(this.document, command, range, name);
+      return this.release(range, name);
     } else {
-      result = capture(this.document, command, range, name);
+      return this.capture(range, name);
     }
-    this.push(command.withAfterRange(result));
-    return result;
   }
 
   code(range) {

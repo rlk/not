@@ -360,11 +360,13 @@ describe("document.replace", () => {
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
-        command = new Command();
+        command = Command.create(
+          range(document),
+          (command, range) => replace(document, command, range, node(document)),
+        );
       });
 
       it(`replaces ${desc}`, () => {
-        replace(document, command, range(document), node(document));
         expect(document.body.innerHTML).toEqual(want);
       });
 
