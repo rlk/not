@@ -74,7 +74,7 @@ document.addEventListener('drop', (event) => {
   event.preventDefault();
 });
 
-// Intercept all insert and delete events to create undo / redo operations.
+// Intercept all insert and delete events and add them to the undo stack.
 // All input (except insertCompositionText) is cancelled, so any input type
 // not handled here is effectively disabled.
 
@@ -89,14 +89,19 @@ document.addEventListener("beforeinput", (event) => {
       setCurrentPoint(editor.insert(getCurrentRange(), event.data));
       break;
     case "deleteByCut":
+    case "deleteContent":
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
     case "deleteContentBackward":
-      document.getSelection().modify("extend", "backward", "character");
+      if (document.getSelection().isCollapsed) {
+        document.getSelection().modify("extend", "backward", "character");
+      }
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
     case "deleteContentForward":
-      document.getSelection().modify("extend", "forward", "character");
+      if (document.getSelection().isCollapsed) {
+        document.getSelection().modify("extend", "forward", "character");
+      }
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
     case "deleteWordBackward":
@@ -107,10 +112,12 @@ document.addEventListener("beforeinput", (event) => {
       document.getSelection().modify("extend", "forward", "word");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
+    case "deleteHardLineBackward":
     case "deleteSoftLineBackward":
       document.getSelection().modify("extend", "backward", "lineboundary");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
+    case "deleteHardLineForward":
     case "deleteSoftLineForward":
       document.getSelection().modify("extend", "forward", "lineboundary");
       setCurrentRange(editor.delete(getCurrentRange()));

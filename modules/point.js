@@ -65,7 +65,7 @@ export class Point {
   // node type to interpret offset, as in a Web API Range.
   static fromContainerOffset(container, offset) {
     if (container.nodeType === 1) {
-      return Point.at(container, container.childNodes[offset]);
+      return Point.at(container, container.childNodes[offset] || null);
     } else {
       return Point.at(container, offset);
     }
