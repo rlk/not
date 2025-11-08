@@ -6,6 +6,8 @@ import { Editor } from "./modules/editor.js";
 import { Point } from "./modules/point.js";
 import { Range } from "./modules/range.js";
 
+const editor = new Editor(document);
+
 function getRangeFromRange({ start, end }) {
   const range = document.createRange();
   range.setStart(start.toContainer(), start.toOffset());
@@ -41,8 +43,6 @@ function getCurrentRange() {
     Point.fromContainerOffset(range.endContainer, range.endOffset),
   );
 }
-
-const editor = new Editor(document);
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
@@ -83,7 +83,6 @@ document.addEventListener("drop", (event) => {
 // not handled here is effectively disabled.
 
 document.addEventListener("beforeinput", (event) => {
-  console.log("beforeinput: ", event);
   switch (event.inputType) {
     case "insertCompositionText": {
       return;
@@ -144,7 +143,6 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  console.log("keydown: ", event);
   if (event.metaKey) {
     if (event.key === "b") {
       setCurrentRange(editor.strong(getCurrentRange()));

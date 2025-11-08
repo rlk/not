@@ -60,6 +60,38 @@ export class Command {
     return this;
   }
 
+  // Returns a new command merging `this` with `next`.
+  // Assumes `this.mergesWith(next)` is true.
+  mergedWith(next) {
+    const thisOp = this.operations[0];
+    const nextOp = next.operations[0];
+    const command = new Command();
+
+    command.beforeRange = this.beforeRange;
+    command.operations.push(
+      new Assign(
+        thisOp.node,
+        nextOp.newValue,
+        thisOp.oldValue,
+      ),
+    );
+    command.afterRange = Range.from(
+      this.afterRange.start.withReference(
+        Math.min(
+          this.afterRange.start.reference,
+          next.afterRange.start.reference,
+        ),
+      ),
+      this.afterRange.end.withReference(
+        Math.max(
+          this.afterRange.end.reference,
+          next.afterRange.end.reference,
+        ),
+      ),
+    );
+    return command;
+  }
+
   // Two Command objects may be merged if...
   mergesWith(next) {
     // They both have exactly one Operation.
@@ -79,12 +111,6 @@ export class Command {
     if (this.operations[0].newValue === undefined) {
       return false;
     }
-    if (this.operations[0].oldValue === undefined) {
-      return false;
-    }
-    if (next.operations[0].newValue === undefined) {
-      return false;
-    }
     if (next.operations[0].oldValue === undefined) {
       return false;
     }
@@ -96,33 +122,5 @@ export class Command {
 
     // Their ranges connect.
     return this.afterRange.end.equals(next.beforeRange.start);
-  }
-
-  mergedWith(next) {
-    const thisOp = this.operations[0];
-    const nextOp = next.operations[0];
-    const command = new Command();
-
-    command.beforeRange = this.beforeRange
-    command.assign(
-      thisOp.node,
-      nextOp.newValue,
-      thisOp.oldValue,
-    );
-    command.afterRange = Range.from(
-      this.afterRange.start.withReference(
-        Math.min(
-          this.afterRange.start.reference,
-          next.afterRange.start.reference,
-        ),
-      ),
-      this.afterRange.end.withReference(
-        Math.max(
-          this.afterRange.end.reference,
-          next.afterRange.end.reference,
-        ),
-      ),
-    );
-    return command;
   }
 }
