@@ -74,6 +74,10 @@ document.addEventListener('drop', (event) => {
   event.preventDefault();
 });
 
+// Intercept all insert and delete events to create undo / redo operations.
+// All input (except insertCompositionText) is cancelled, so any input type
+// not handled here is effectively disabled.
+
 document.addEventListener("beforeinput", (event) => {
   console.log("beforeinput: ", event);
   switch (event.inputType) {
@@ -101,6 +105,14 @@ document.addEventListener("beforeinput", (event) => {
       break;
     case "deleteWordForward":
       document.getSelection().modify("extend", "forward", "word");
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
+    case "deleteSoftLineBackward":
+      document.getSelection().modify("extend", "backward", "lineboundary");
+      setCurrentRange(editor.delete(getCurrentRange()));
+      break;
+    case "deleteSoftLineForward":
+      document.getSelection().modify("extend", "forward", "lineboundary");
       setCurrentRange(editor.delete(getCurrentRange()));
       break;
   }
