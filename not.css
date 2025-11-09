@@ -10,7 +10,17 @@
   outline: 1px solid red;
 }
 
+body {
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
 p {
   margin: 4px;
   padding: 4px;
+}
+
+em {
+  background: yellow;
+  font-style: normal;
 }
