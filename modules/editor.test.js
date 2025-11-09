@@ -247,6 +247,43 @@ describe("editor merges commands", () => {
   });
 });
 
+describe("editor doesn't merge commands", () => {
+  const html = "<p>JAN FEB</p>";
+  let document;
+  let editor;
+  let text;
+
+  beforeAll(() => {
+    document = parser.parseFromString(html, "text/html");
+    editor = new Editor(document);
+    text = document.body.firstChild.firstChild;
+  });
+
+  it("takes a first insert", () => {
+    editor.insert(Range.at(Point.at(text, 7)), " MAR");
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
+  });
+
+  it("takes a second insert", () => {
+    editor.insert(Range.at(Point.at(text, 7)), " !!!");
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
+  });
+
+  it("undoes only one", () => {
+    const result = editor.undo();
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
+    expect(result).toEqualRange(Range.at(Point.at(text, 7)));
+  });
+
+  it("redoes both at once", () => {
+    const result = editor.redo();
+    expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
+    expect(result).toEqualRange(
+      Range.from(Point.at(text, 7), Point.at(text, 11)),
+    );
+  });
+});
+
 describe("editor alert", () => {
   const html = "<p></p>";
   let document;

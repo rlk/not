@@ -69,6 +69,7 @@ describe("Point", () => {
   it("fromContainerOffset creates an element Point", () => {
     expect(Point.fromContainerOffset(b, 0)).toEqual(Point.at(b, i));
     expect(Point.fromContainerOffset(b, 1)).toEqual(Point.at(b, u));
+    expect(Point.fromContainerOffset(b, 2)).toEqual(Point.at(b, null));
   });
 
   it("fromContainerOffset creates a text Point", () => {
