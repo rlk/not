@@ -1,13 +1,13 @@
 [contenteditable] {
-  outline: 1px solid transparent;
+  outline: 2px solid transparent;
 }
 
 [contenteditable]:hover {
-  outline: 1px solid gray;
+  outline: 2px solid hsl(212, 100%, 90%);
 }
 
 [contenteditable]:focus {
-  outline: 1px solid red;
+  outline: 2px solid hsl(212, 100%, 62%);
 }
 
 body {
@@ -23,4 +23,14 @@ p {
 em {
   background: yellow;
   font-style: normal;
+}
+
+.point {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: hsl(212, 100%, 62%);
+}
+
+.range {
+  background: hsl(212, 100%, 90%);
 }

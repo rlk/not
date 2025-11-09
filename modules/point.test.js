@@ -6,6 +6,7 @@ import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Point, toEqualPoint } from "./point.js";
+import { nodeToString } from "./document.js";
 
 const parser = new DOMParser();
 
@@ -140,14 +141,53 @@ describe("Point", () => {
   });
 
   it("toEqualPoint reports no match", () => {
-    const got = toEqualPoint({value: Point.at(b, i)}, Point.at(b, i));
-    expect(got.message()).toContain('to not equal');
+    const got = toEqualPoint({ value: Point.at(b, i) }, Point.at(b, i));
+    expect(got.message()).toContain("to not equal");
     expect(got.pass).toBe(true);
   });
 
   it("toEqualPoint reports match", () => {
-    const got = toEqualPoint({value: Point.at(b, i)}, Point.at(b, u));
-    expect(got.message()).toContain('to equal');
+    const got = toEqualPoint({ value: Point.at(b, i) }, Point.at(b, u));
+    expect(got.message()).toContain("to equal");
     expect(got.pass).toBe(false);
+  });
+});
+
+describe("Point.next", () => {
+  let document;
+
+  beforeAll(() => {
+    document = parser.parseFromString(
+      "<A><B><E><H></H></E></B><C></C><D><F></F><G><I></I></G></D></A>",
+      "text/html",
+    );
+  });
+
+  it("traverses 1", () => {
+    const first = Point.fromQuery(document, "body", "A")
+    const points = Array.from(first.traverse());
+    const names = points.map((p) => p.reference.nodeName).join("");
+    expect(names).toBe("ABEHCDFGI");
+  });
+
+  it("traverses 2", () => {
+    const first = Point.fromQuery(document, "A", "B")
+    const points = Array.from(first.traverse());
+    const names = points.map((p) => p.reference.nodeName).join("");
+    expect(names).toBe("BEHCDFGI");
+  });
+
+  it("traverses 3", () => {
+    const first = Point.fromQuery(document, "A", "C")
+    const points = Array.from(first.traverse());
+    const names = points.map((p) => p.reference.nodeName).join("");
+    expect(names).toBe("CDFGI");
+  });
+
+  it("traverses 4", () => {
+    const first = Point.fromQuery(document, "G", "I")
+    const points = Array.from(first.traverse());
+    const names = points.map((p) => p.reference.nodeName).join("");
+    expect(names).toBe("I");
   });
 });

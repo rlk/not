@@ -47,15 +47,15 @@ describe("Range", () => {
     expect(got).toContain(b.toString("  "));
   });
 
-  it("generator generates", () => {
-    const got = Array.from(Range.from(a, c).generator());
+  it("siblings generates", () => {
+    const got = Array.from(Range.from(a, c).siblings());
     expect(got.length).toBe(2);
     expect(got[0].innerHTML).toBe("JAN");
     expect(got[1].innerHTML).toBe("FEB");
   });
 
-  it("generator throws", () => {
-    expect(() => Array.from(Range.from(document.body, a).generator())).toThrow(
+  it("siblings throws", () => {
+    expect(() => Array.from(Range.from(document.body, a).siblings())).toThrow(
       /containers do not match/,
     );
   });

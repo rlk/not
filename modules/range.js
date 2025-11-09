@@ -51,7 +51,7 @@ export class Range {
     return `${i}start:\n${s}${i}end:\n${e}`;
   }
 
-  *generator() {
+  *siblings() {
     if (this.start.container !== this.end.container) {
       throw new Error("Range end point containers do not match");
     }
@@ -60,6 +60,10 @@ export class Range {
       yield current;
       current = current.nextSibling;
     }
+  }
+
+  *traverse() {
+    let point = this.start;
   }
 }
 

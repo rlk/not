@@ -308,7 +308,7 @@ export function replace(document, command, range, node) {
     ),
     (range) => {
       const parent = range.start.container;
-      const children = Array.from(range.generator());
+      const children = Array.from(range.siblings());
 
       if (node) {
         command.insert(parent, node, range.end.reference);
@@ -334,7 +334,7 @@ export function capture(document, command, range, name) {
     (range) => {
       if (!range.isEmpty()) {
         const parent = range.start.container;
-        const children = Array.from(range.generator());
+        const children = Array.from(range.siblings());
         const enclosure = document.createElement(name);
 
         command.insert(parent, enclosure, range.end.reference);
@@ -366,7 +366,7 @@ export function release(document, command, range, name) {
         range.end.container,
     ),
     (range) => {
-      const children = Array.from(range.generator());
+      const children = Array.from(range.siblings());
 
       children.map((child) => {
         purge(document, command, child, name);

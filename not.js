@@ -5,8 +5,10 @@
 import { Editor } from "./modules/editor.js";
 import { Point } from "./modules/point.js";
 import { Range } from "./modules/range.js";
+import { Selection } from "./modules/selection.js";
 
 const editor = new Editor(document);
+const selection = new Selection(document);
 
 function getRangeFromRange({ start, end }) {
   const range = document.createRange();
@@ -43,6 +45,7 @@ function getCurrentRange() {
     Point.fromContainerOffset(range.endContainer, range.endOffset),
   );
 }
+
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
@@ -143,6 +146,7 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  console.log('keydown: ', event);
   if (event.metaKey) {
     if (event.key === "b") {
       setCurrentRange(editor.strong(getCurrentRange()));
@@ -160,6 +164,22 @@ document.addEventListener("keydown", (event) => {
         setCurrentRange(editor.undo());
       }
       event.preventDefault();
+    }
+  } else {
+    if (event.key === "ArrowUp") {
+      selection.up(event.metaKey, event.altKey, event.shiftKey);
+    }
+    if (event.key === "ArrowDown") {
+      selection.down(event.metaKey, event.altKey, event.shiftKey);
+    }
+    if (event.key === "ArrowLeft") {
+      selection.left(event.metaKey, event.altKey, event.shiftKey);
+    }
+    if (event.key === "ArrowRight") {
+      selection.right(event.metaKey, event.altKey, event.shiftKey);
+    }
+    if (event.key === "Escape") {
+     document.getSelection().removeAllRanges();
     }
   }
 });
