@@ -61,10 +61,6 @@ export class Range {
       current = current.nextSibling;
     }
   }
-
-  *traverse() {
-    let point = this.start;
-  }
 }
 
 // Custom matcher for use with Deno expect.extend.

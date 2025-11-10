@@ -2,25 +2,97 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { Point } from "./point.js";
-import { Range } from "./range.js";
-
 export class Selection {
+  // Invariants:
+  // - If point is set then selection is empty.
+  // - If selection is non-empty then point is undefined;
   constructor(document) {
     this.document = document;
-    this.range = Range.at(Point.at(document.body, document.body.firstChild));
+    this.point = undefined;
+    this.selection = [];
   }
 
-  change(range) {
-    // unset the point and range attributes across the current range
-    // update the current range
-    // set the point and range attributes across the current range
+  editables() {
+    return this.document.querySelectorAll("[contenteditable]");
   }
 
-  up(_meta, _alt, _shift) {
+  before(element) {
+    const all = this.editables();
+    const index = Array.from(all).indexOf(element);
+
+    if (index < 0 && all.length > 0) {
+      return all[0];
+    }
+    if (index > 0) {
+      return all[index - 1];
+    }
+    return element;
   }
 
-  down(_meta, _alt, _shift) {
+  after(element) {
+    const all = this.editables();
+    const index = Array.from(all).indexOf(element);
+
+    if (index < 0 && all.length > 0) {
+      return all[0];
+    }
+    if (index < all.length - 1) {
+      return all[index + 1];
+    }
+    return element;
+  }
+
+  change(point, selection) {
+    this.document.querySelectorAll(".point").forEach((node) => {
+      node.classList.remove("point");
+    });
+    this.document.querySelectorAll(".selection").forEach((node) => {
+      node.classList.remove("selection");
+    });
+
+    this.point = point;
+    this.selection = selection;
+
+    if (this.point) {
+      this.point.classList.add("point");
+    }
+    this.selection.forEach((element) => {
+      element.classList.add("selection");
+    });
+  }
+
+  up(_meta, _alt, shift) {
+    const first = this.selection.at(0);
+    if (shift) {
+      if (this.point) {
+        this.change(undefined, [this.before(this.point)]);
+      } else {
+        this.change(undefined, [this.before(first), ...this.selection]);
+      }
+    } else {
+      if (this.point) {
+        this.change(this.before(this.point), []);
+      } else {
+        this.change(first, []);
+      }
+    }
+  }
+
+  down(_meta, _alt, shift) {
+    const last = this.selection.at(-1);
+    if (shift) {
+      if (this.point) {
+        this.change(undefined, [this.point]);
+      } else {
+        this.change(undefined, [... this.selection, this.after(last)]);
+      }
+    } else {
+      if (this.point) {
+        this.change(this.after(this.point), []);
+      } else {
+        this.change(this.after(last), []);
+      }
+    }
   }
 
   left(_meta, _alt, _shift) {

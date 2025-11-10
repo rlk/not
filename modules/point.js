@@ -133,34 +133,6 @@ export class Point {
       this.reference === that.reference;
   }
 
-  next() {
-    if (typeof this.reference === "object") {
-      if (this.reference.hasChildNodes()) {
-        return Point.at(this.reference, this.reference.firstChild);
-      }
-      if (this.reference.nextSibling) {
-        return Point.at(this.container, this.reference.nextSibling);
-      }
-
-      let point = this.copy();
-      while (
-        point.reference.nextSibling === null &&
-        point.container.parentNode.nodeType === 1
-      ) {
-        point = Point.at(point.container.parentNode, point.container);
-      }
-      return Point.at(point.container, point.reference.nextSibling);
-    } else {
-      throw new Error("Cannot advance a Text point.");
-    }
-  }
-
-  *traverse() {
-    for (let point = this.copy(); point.reference; point = point.next()) {
-      yield point;
-    }
-  }
-
   toString(i = "") {
     const s = (x) => x?.outerHTML || x?.nodeValue || x;
     const c = s(this.container);
