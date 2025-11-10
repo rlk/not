@@ -46,7 +46,6 @@ function getCurrentRange() {
   );
 }
 
-
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
 // grab the text node contents. When it ends, put it back. Then do the insert.
@@ -146,7 +145,7 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  console.log('keydown: ', event);
+  console.log("keydown: ", event);
   if (event.metaKey) {
     if (event.key === "b") {
       setCurrentRange(editor.strong(getCurrentRange()));
@@ -179,7 +178,10 @@ document.addEventListener("keydown", (event) => {
       selection.right(event.metaKey, event.altKey, event.shiftKey);
     }
     if (event.key === "Escape") {
-     document.getSelection().removeAllRanges();
+      document.getSelection().removeAllRanges();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
     }
   }
 });

@@ -1,5 +1,6 @@
 [contenteditable] {
   outline: 2px solid transparent;
+  border-top: 3px solid transparent;
 }
 
 [contenteditable]:hover {
@@ -27,7 +28,7 @@ em {
 
 .point {
   border-top-style: solid;
-  border-top-width: 2px;
+  border-top-width: 3px;
   border-top-color: hsl(212, 100%, 62%);
 }
 
