@@ -177,7 +177,11 @@ document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
       selection.right(event.metaKey, event.altKey, event.shiftKey);
     }
+    if (event.key === "Enter") {
+      // selection.toInlineMode();
+    }
     if (event.key === "Escape") {
+      // selection.toBlockMode();
       document.getSelection().removeAllRanges();
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();

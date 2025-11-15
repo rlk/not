@@ -16,7 +16,7 @@ export class Selection {
     return this.document.querySelectorAll("[contenteditable]");
   }
 
-  before(element) {
+  elementBefore(element) {
     const all = this.editables();
     const index = Array.from(all).indexOf(element);
 
@@ -29,7 +29,7 @@ export class Selection {
     return element;
   }
 
-  after(element) {
+  elementAfter(element) {
     const all = this.editables();
     const index = Array.from(all).indexOf(element);
 
@@ -54,6 +54,7 @@ export class Selection {
     this.selection = selection;
 
     if (this.point) {
+      console.log(this.point);
       this.point.classList.add("point");
     }
     this.selection.forEach((element) => {
@@ -65,15 +66,15 @@ export class Selection {
     const first = this.selection.at(0);
     if (shift) {
       if (this.point) {
-        this.change(undefined, [this.before(this.point)]);
+        this.change(undefined, [this.point]);
       } else {
-        this.change(undefined, [this.before(first), ...this.selection]);
+        this.change(undefined, [this.elementBefore(first), ...this.selection]);
       }
     } else {
       if (this.point) {
-        this.change(this.before(this.point), []);
+        this.change(this.elementBefore(this.point), []);
       } else {
-        this.change(first, []);
+        this.change(this.elementBefore(first), []);
       }
     }
   }
@@ -82,15 +83,15 @@ export class Selection {
     const last = this.selection.at(-1);
     if (shift) {
       if (this.point) {
-        this.change(undefined, [this.point]);
+        this.change(undefined, [this.elementAfter(this.point)]);
       } else {
-        this.change(undefined, [... this.selection, this.after(last)]);
+        this.change(undefined, [...this.selection, this.elementAfter(last)]);
       }
     } else {
       if (this.point) {
-        this.change(this.after(this.point), []);
+        this.change(this.elementAfter(this.point), []);
       } else {
-        this.change(this.after(last), []);
+        this.change(last, []);
       }
     }
   }
