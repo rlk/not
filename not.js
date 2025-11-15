@@ -6,9 +6,11 @@ import { Editor } from "./modules/editor.js";
 import { Point } from "./modules/point.js";
 import { Range } from "./modules/range.js";
 import { Selection } from "./modules/selection.js";
+import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
 
 const editor = new Editor(document);
 const selection = new Selection(document);
+const bindings = new Bindings();
 
 function getRangeFromRange({ start, end }) {
   const range = document.createRange();
@@ -144,6 +146,7 @@ document.addEventListener("beforeinput", (event) => {
   event.preventDefault();
 });
 
+/*
 document.addEventListener("keydown", (event) => {
   console.log("keydown: ", event);
   if (event.metaKey) {
@@ -153,6 +156,10 @@ document.addEventListener("keydown", (event) => {
     }
     if (event.key === "i") {
       setCurrentRange(editor.em(getCurrentRange()));
+      event.preventDefault();
+    }
+    if (event.key === "n") {
+      editor.createEditable();
       event.preventDefault();
     }
 
@@ -177,6 +184,10 @@ document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
       selection.right(event.metaKey, event.altKey, event.shiftKey);
     }
+    if (event.key === "Backspace") {
+      editor.deleteEditable();
+      event.preventDefault();
+    }
     if (event.key === "Enter") {
       // selection.toInlineMode();
     }
@@ -188,4 +199,63 @@ document.addEventListener("keydown", (event) => {
       }
     }
   }
+});
+*/
+
+document.addEventListener("keydown", (event) => {
+  function modifiers() {
+    return (event.metaKey ? META : 0) +
+      (event.altKey ? ALT : 0) +
+      (event.shiftKey ? SHIFT : 0);
+  }
+  console.log("keydown: ", event);
+  if (selection.blockMode()) {
+    const func = bindings.getBlock(event.key, modifiers());
+    if (func) {
+      func();
+      event.preventDefault();
+    }
+  } else {
+    const func = bindings.getInline(event.key, modifiers());
+    if (func) {
+      setCurrentRange(func(getCurrentRange()));
+      event.preventDefault();
+    }
+  }
+});
+
+bindings.setAll("z", META, (_) => {
+  return editor.undo();
+});
+
+bindings.setAll("z", META + SHIFT, (_) => {
+  return editor.redo();
+});
+
+bindings.setInline("b", META, (range) => {
+  return editor.strong(range);
+});
+
+bindings.setInline("i", META, (range) => {
+  return editor.em(range);
+});
+
+bindings.setBlock("ArrowUp", NONE, (_) => {
+  selection.up(false);
+});
+
+bindings.setBlock("ArrowUp", SHIFT, (_) => {
+  selection.up(true);
+});
+
+bindings.setBlock("ArrowDown", NONE, (_) => {
+  selection.down(false);
+});
+
+bindings.setBlock("ArrowDown", SHIFT, (_) => {
+  selection.down(true);
+});
+
+bindings.setBlock("n", META, (blocks) => {
+  return editor.createBlock(blocks);
 });

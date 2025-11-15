@@ -12,6 +12,10 @@ export class Selection {
     this.selection = [];
   }
 
+  blockMode() {
+    return false;
+  }
+
   editables() {
     return this.document.querySelectorAll("[contenteditable]");
   }
@@ -62,7 +66,7 @@ export class Selection {
     });
   }
 
-  up(_meta, _alt, shift) {
+  up(shift) {
     const first = this.selection.at(0);
     if (shift) {
       if (this.point) {
@@ -79,7 +83,7 @@ export class Selection {
     }
   }
 
-  down(_meta, _alt, shift) {
+  down(shift) {
     const last = this.selection.at(-1);
     if (shift) {
       if (this.point) {

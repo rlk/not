@@ -107,4 +107,10 @@ export class Editor {
       this.bell();
     }
   }
+
+  createEditable() {
+  }
+
+  deleteEditable() {
+  }
 }
