@@ -2,18 +2,23 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { Point } from "./point.js";
+import { Range } from "./range.js";
+
+// Invariants:
+// - If point is set then selection is empty.
+// - If selection is non-empty then point is undefined.
+
 export class Selection {
-  // Invariants:
-  // - If point is set then selection is empty.
-  // - If selection is non-empty then point is undefined;
   constructor(document) {
     this.document = document;
+    this.blockMode = true;
     this.point = undefined;
     this.selection = [];
   }
 
-  blockMode() {
-    return false;
+  inBlockMode() {
+    return this.blockMode;
   }
 
   editables() {
@@ -46,17 +51,16 @@ export class Selection {
     return element;
   }
 
-  change(point, selection) {
+  clearClasses() {
     this.document.querySelectorAll(".point").forEach((node) => {
       node.classList.remove("point");
     });
     this.document.querySelectorAll(".selection").forEach((node) => {
       node.classList.remove("selection");
     });
+  }
 
-    this.point = point;
-    this.selection = selection;
-
+  setClasses() {
     if (this.point) {
       console.log(this.point);
       this.point.classList.add("point");
@@ -64,6 +68,13 @@ export class Selection {
     this.selection.forEach((element) => {
       element.classList.add("selection");
     });
+  }
+
+  change(point, selection) {
+    this.clearClasses();
+    this.point = point;
+    this.selection = selection;
+    this.setClasses();
   }
 
   up(shift) {
@@ -100,9 +111,67 @@ export class Selection {
     }
   }
 
-  left(_meta, _alt, _shift) {
+  // Transitions to inline selection and editing mode.
+  toInlineMode() {
+    this.clearClasses();
+    this.blockMode = false;
+    if (this.point) {
+      this.elementAfter(this.point).focus();
+    }
   }
 
-  right(_meta, _alt, _shift) {
+  // Transitions to block selection and editing mode.
+  toBlockMode() {
+    this.setClasses();
+    this.document.getSelection().removeAllRanges();
+    if (this.document.activeElement instanceof HTMLElement) {
+      this.document.activeElement.blur();
+    }
+    this.blockMode = true;
+  }
+
+  // Returns a DOM Range from the given Range.
+  createRangeFromRange({ start, end }) {
+    const range = this.document.createRange();
+    range.setStart(start.toContainer(), start.toOffset());
+    range.setEnd(end.toContainer(), end.toOffset());
+    return range;
+  }
+
+  // Returns a DOM Range from the given Point.
+  createRangeFromPoint(point) {
+    const range = this.document.createRange();
+    range.setStart(point.toContainer(), point.toOffset());
+    range.setEnd(point.toContainer(), point.toOffset());
+    return range;
+  }
+
+  // Sets the DOM Selection from the given Range.
+  setRange(range) {
+    if (range) {
+      this.document.getSelection().removeAllRanges();
+      this.document.getSelection().addRange(this.createRangeFromRange(range));
+    }
+  }
+
+  // Sets the DOM Selection from the given Point.
+  setPoint(point) {
+    if (point) {
+      this.document.getSelection().removeAllRanges();
+      this.document.getSelection().addRange(this.createRangeFromPoint(point));
+    }
+  }
+
+  // Returns the DOM Selection in the form of a Range.
+  getRange() {
+    if (this.document.getSelection().rangeCount > 0) {
+      const range = this.document.getSelection().getRangeAt(0);
+      return Range.from(
+        Point.fromContainerOffset(range.startContainer, range.startOffset),
+        Point.fromContainerOffset(range.endContainer, range.endOffset),
+      );
+    } else {
+      return undefined;
+    }
   }
 }
