@@ -4,7 +4,7 @@
 }
 
 [contenteditable]:hover {
-  outline: 2px solid hsl(212, 100%, 90%);
+  outline: 2px solid hsl(212, 0%, 90%);
 }
 
 [contenteditable]:focus {
@@ -26,12 +26,12 @@ em {
   font-style: normal;
 }
 
+.selection {
+  background: hsl(212, 100%, 90%);
+}
+
 .point {
   border-bottom-style: solid;
   border-bottom-width: 3px;
   border-bottom-color: hsl(212, 100%, 62%);
-}
-
-.selection {
-  background: hsl(212, 100%, 90%);
 }

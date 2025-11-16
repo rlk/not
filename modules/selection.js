@@ -5,15 +5,18 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 
-// Invariants:
+// The reference line should take on the width of the block above it.
+// Therefore the line is displayed at the bottom of the point element.
+
 // - If point is set then selection is empty.
-// - If selection is non-empty then point is undefined.
+// - If selection is non-empty then point is `undefined`.
+// - Unset point with empty selection IS a well-defined state.
 
 export class Selection {
   constructor(document) {
     this.document = document;
     this.blockMode = true;
-    this.point = this.editables()[0];
+    this.point = undefined;
     this.selection = [];
     this.setClasses();
   }
@@ -23,7 +26,7 @@ export class Selection {
   }
 
   editables() {
-    return this.document.querySelectorAll("[contenteditable]");
+    return Array.from(this.document.querySelectorAll("[contenteditable]"));
   }
 
   elementBefore(element) {
@@ -82,14 +85,16 @@ export class Selection {
     if (shift) {
       if (this.point) {
         this.change(undefined, [this.point]);
-      } else {
+      } else if (first) {
         this.change(undefined, [this.elementBefore(first), ...this.selection]);
       }
     } else {
       if (this.point) {
         this.change(this.elementBefore(this.point), []);
-      } else {
+      } else if (first) {
         this.change(this.elementBefore(first), []);
+      } else {
+        this.change(this.editables().at(0), []);
       }
     }
   }
@@ -99,14 +104,16 @@ export class Selection {
     if (shift) {
       if (this.point) {
         this.change(undefined, [this.elementAfter(this.point)]);
-      } else {
+      } else if (last) {
         this.change(undefined, [...this.selection, this.elementAfter(last)]);
       }
     } else {
       if (this.point) {
         this.change(this.elementAfter(this.point), []);
-      } else {
+      } else if (last) {
         this.change(last, []);
+      } else {
+        this.change(this.editables().at(-1), []);
       }
     }
   }
@@ -119,14 +126,14 @@ export class Selection {
 
   focus() {
     if (this.point) {
-      this.elementAfter(this.point).focus();
+      this.point.focus();
     }
   }
 
   // Transitions to inline selection and editing mode.
   toInlineMode(target) {
     this.clearClasses();
-    this.point = this.elementBefore(target);
+    this.point = target;
     this.blockMode = false;
     console.log("To INLINE mode");
   }
