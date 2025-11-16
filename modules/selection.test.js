@@ -62,6 +62,32 @@ describe("Selection", () => {
     expect(selection.selection).toEqual([]);
   });
 
+  it("elementBefore works", () => {
+    expect(selection.elementBefore(b)).toBe(a);
+  });
+
+  it("elementAfter works", () => {
+    expect(selection.elementAfter(b)).toBe(c);
+  });
+
+  it("elementBefore handles non-editable", () => {
+    expect(selection.elementBefore(e)).toBe(a);
+  });
+
+  it("elementAfter handles non-editable", () => {
+    expect(selection.elementAfter(e)).toBe(a);
+  });
+
+  it("elementBefore punts on empty document", () => {
+    const selection = new Selection(parse("<p></p>"));
+    expect(selection.elementBefore(e)).toBe(e);
+  });
+
+  it("elementAfter punts on empty document", () => {
+    const selection = new Selection(parse("<p></p>"));
+    expect(selection.elementAfter(e)).toBe(e);
+  });
+
   it("handles up with point undefined", () => {
     selection.up(false);
 
@@ -142,30 +168,45 @@ describe("Selection", () => {
     expect(selection.point).toBe(c);
   });
 
-  it("elementBefore works", () => {
-    expect(selection.elementBefore(b)).toBe(a);
+  it("blur calls blur", () => {
+    let calls = 0;
+    a.blur = function() { calls++; }
+
+    document.activeElement = a;
+    selection.blur();
+
+    expect(calls).toBe(1);
   });
 
-  it("elementBefore handles non-editable", () => {
-    expect(selection.elementBefore(e)).toBe(a);
+  it("focus calls focus", () => {
+    let calls = 0;
+    a.focus = function() { calls++; }
+
+    selection.point = a;
+    selection.focus();
+
+    expect(calls).toBe(1);
   });
 
-  it("elementBefore handles empty document", () => {
-    const selection = new Selection(parse("<p></p>"));
-    expect(selection.elementBefore(e)).toBe(e);
+  it("transitions to inline", () => {
+    selection.toInlineMode(a);
+
+    expect(selection.inBlockMode()).toBe(false);
+    expect(selection.point).toBe(a);
+
+    expect(document.querySelectorAll(".selection").length).toBe(0);
+    expect(document.querySelectorAll(".point").length).toBe(0);
   });
 
-  it("elementAfter works", () => {
-    expect(selection.elementAfter(b)).toBe(c);
-  });
+  it("transitions to block", () => {
+    selection.toInlineMode(a);
+    selection.toBlockMode();
 
-  it("elementAfter handles non-editable", () => {
-    expect(selection.elementAfter(e)).toBe(a);
-  });
+    expect(selection.inBlockMode()).toBe(true);
+    expect(selection.point).toBe(a);
 
-  it("elementAfter handles empty document", () => {
-    const selection = new Selection(parse("<p></p>"));
-    expect(selection.elementAfter(e)).toBe(e);
+    expect(document.querySelectorAll(".selection").length).toBe(0);
+    expect(document.querySelectorAll(".point").length).toBe(1);
   });
 
   it("getRange returns no selection", () => {

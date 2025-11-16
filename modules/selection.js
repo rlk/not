@@ -119,7 +119,10 @@ export class Selection {
   }
 
   blur() {
-    if (this.document.activeElement instanceof HTMLElement) {
+    if (
+      this.document.activeElement != this.document.body &&
+      this.document.activeElemert != this.document.documentElement
+    ) {
       this.document.activeElement.blur();
     }
   }
