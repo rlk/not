@@ -13,8 +13,9 @@ export class Selection {
   constructor(document) {
     this.document = document;
     this.blockMode = true;
-    this.point = undefined;
+    this.point = this.editables()[0];
     this.selection = [];
+    this.setClasses();
   }
 
   inBlockMode() {
@@ -62,7 +63,6 @@ export class Selection {
 
   setClasses() {
     if (this.point) {
-      console.log(this.point);
       this.point.classList.add("point");
     }
     this.selection.forEach((element) => {
@@ -111,23 +111,32 @@ export class Selection {
     }
   }
 
-  // Transitions to inline selection and editing mode.
-  toInlineMode() {
-    this.clearClasses();
-    this.blockMode = false;
+  blur() {
+    if (this.document.activeElement instanceof HTMLElement) {
+      this.document.activeElement.blur();
+    }
+  }
+
+  focus() {
     if (this.point) {
       this.elementAfter(this.point).focus();
     }
   }
 
+  // Transitions to inline selection and editing mode.
+  toInlineMode(target) {
+    this.clearClasses();
+    this.point = this.elementBefore(target);
+    this.blockMode = false;
+    console.log("To INLINE mode");
+  }
+
   // Transitions to block selection and editing mode.
-  toBlockMode() {
+  toBlockMode(_) {
     this.setClasses();
     this.document.getSelection().removeAllRanges();
-    if (this.document.activeElement instanceof HTMLElement) {
-      this.document.activeElement.blur();
-    }
     this.blockMode = true;
+    console.log("To BLOCK mode");
   }
 
   // Returns a DOM Range from the given Range.

@@ -48,6 +48,26 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
 });
 
+//
+
+document.addEventListener("blur", (event) => {
+  console.log("blur: ", event);
+});
+
+document.addEventListener("focusout", (event) => {
+  console.log("focusout: ", event);
+  selection.toBlockMode(event.target);
+});
+
+document.addEventListener("focus", (event) => {
+  console.log("focus: ", event);
+});
+
+document.addEventListener("focusin", (event) => {
+  console.log("focusin: ", event);
+  selection.toInlineMode(event.target);
+});
+
 // Intercept all insert and delete events and add them to the undo stack.
 // All input (except insertCompositionText) is cancelled, so any input type
 // not handled here is effectively disabled.
@@ -152,11 +172,11 @@ bindings.setInline("i", META, (range) => {
 });
 
 bindings.setInline("Escape", NONE, (_) => {
-  selection.toBlockMode();
+  selection.blur();
 });
 
 bindings.setBlock("Enter", NONE, (_) => {
-  selection.toInlineMode();
+  selection.focus();
 });
 
 bindings.setBlock("ArrowUp", NONE, (_) => {
