@@ -1,4 +1,4 @@
 .DS_Store
 .vscode
-cov_profile
+coverage
 deno.lock
