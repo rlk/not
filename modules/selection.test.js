@@ -5,6 +5,8 @@
 import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
+import { Point } from "./point.js";
+import { Range } from "./range.js";
 import { Selection } from "./selection.js";
 
 function parse(html) {
@@ -34,6 +36,14 @@ describe("Selection", () => {
     c = document.querySelectorAll("p")[2];
     d = document.querySelectorAll("p")[3];
     e = document.querySelectorAll("p")[4];
+
+    document.selection = new MockSelection();
+    document.createRange = function () {
+      return new MockRange();
+    };
+    document.getSelection = function () {
+      return document.selection;
+    };
   });
 
   beforeEach(() => {
@@ -157,4 +167,53 @@ describe("Selection", () => {
     const selection = new Selection(parse("<p></p>"));
     expect(selection.elementAfter(e)).toBe(e);
   });
+
+  it("getRange returns no selection", () => {
+    expect(selection.getRange()).toBe(undefined);
+  });
+
+  it("setRange works", () => {
+    const range = Range.from(
+      Point.at(document.body, a),
+      Point.at(document.body, b),
+    );
+    selection.setRange(range);
+    expect(selection.getRange()).toEqual(range);
+  });
+
+  it("setRange works", () => {
+    const range = Range.at(Point.at(document.body, a));
+    selection.setPoint(range.end);
+    expect(selection.getRange()).toEqual(range);
+  });
 });
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Range
+class MockRange {
+  setStart(container, offset) {
+    this.startContainer = container;
+    this.startOffset = offset;
+  }
+  setEnd(container, offset) {
+    this.endContainer = container;
+    this.endOffset = offset;
+  }
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Selection
+class MockSelection {
+  constructor() {
+    this.removeAllRanges();
+  }
+  removeAllRanges() {
+    this.ranges = [];
+    this.rangeCount = 0;
+  }
+  addRange(range) {
+    this.ranges.push(range);
+    this.rangeCount = this.ranges.length;
+  }
+  getRangeAt(i) {
+    return this.ranges[i];
+  }
+}
