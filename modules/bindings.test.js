@@ -19,6 +19,7 @@ describe("Bindings", () => {
 
     expect(bindings.getBlock("a", NONE)()).toBe("x");
     expect(bindings.getBlock("b", NONE)()).toBe("y");
+    expect(bindings.getBlock("c", NONE)).toBe(undefined);
   });
 
   it("setInline binds inline", () => {
@@ -27,6 +28,7 @@ describe("Bindings", () => {
 
     expect(bindings.getInline("a", NONE)()).toBe("x");
     expect(bindings.getInline("b", NONE)()).toBe("y");
+    expect(bindings.getInline("c", NONE)).toBe(undefined);
   });
 
   it("setAll binds inline and block", () => {
