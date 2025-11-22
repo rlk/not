@@ -26,12 +26,6 @@ em {
   font-style: normal;
 }
 
-.selection {
+.selected {
   background: hsl(212, 100%, 90%);
-}
-
-.point {
-  border-bottom-style: solid;
-  border-bottom-width: 3px;
-  border-bottom-color: hsl(212, 100%, 62%);
 }

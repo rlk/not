@@ -5,21 +5,28 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 
+export function* elementSiblings(firstElement, nextElement) {
+  let currentElement = firstElement;
+  while (currentElement && currentElement !== nextElement) {
+    yield currentElement;
+    currentElement = currentElement.nextElementSibling;
+  }
+}
+
 // The reference line should take on the width of the block above it.
 // Therefore the line is displayed at the bottom of the point element.
 
-// - If point is set then selection is empty.
-// - If point is set then it refers to an editable block.
-// - If selection is non-empty then point is `undefined`.
-// - If selection is non-empty then it is in depth-first traversal order.
-// - Unset point with empty selection IS a well-defined state.
+// `first` is the first element of the selection.
+// `next` in the next element after the selection.
 
 export class Selection {
   constructor(document) {
     this.document = document;
     this.blockMode = true;
-    this.point = undefined;
-    this.selection = [];
+    // this.first = undefined;
+    // this.next = undefined;
+    this.first = this.editable()[0];
+    this.next = this.first.nextElementSibling;
     this.setClasses();
   }
 
@@ -27,12 +34,17 @@ export class Selection {
     return this.blockMode;
   }
 
-  editables() {
+  selected() {
+    return Array.from(this.document.querySelectorAll(".selected"));
+  }
+
+  editable() {
     return Array.from(this.document.querySelectorAll("[contenteditable]"));
   }
 
-  elementBefore(element) {
-    const all = this.editables();
+  // Return the editable before the given editable, or the editable itself.
+  previousEditableElement(element) {
+    const all = this.editable();
     const index = Array.from(all).indexOf(element);
 
     if (index < 0 && all.length > 0) {
@@ -44,8 +56,9 @@ export class Selection {
     return element;
   }
 
-  elementAfter(element) {
-    const all = this.editables();
+  // Return the editable after the given editable, or the editable itself.
+  nextEditableElement(element) {
+    const all = this.editable();
     const index = Array.from(all).indexOf(element);
 
     if (index < 0 && all.length > 0) {
@@ -58,65 +71,63 @@ export class Selection {
   }
 
   clearClasses() {
-    this.document.querySelectorAll(".point").forEach((node) => {
-      node.classList.remove("point");
-    });
-    this.document.querySelectorAll(".selection").forEach((node) => {
-      node.classList.remove("selection");
+    this.document.querySelectorAll(".selected").forEach((element) => {
+      element.classList.remove("selected");
     });
   }
 
   setClasses() {
-    if (this.point) {
-      this.point.classList.add("point");
+    console.log("first: ", this.first);
+    console.log("next: ", this.next);
+    if (this.first) {
+      for (const element of elementSiblings(this.first, this.next)) {
+        element.classList.add("selected");
+      }
     }
-    this.selection.forEach((element) => {
-      element.classList.add("selection");
-    });
   }
 
-  change(point, selection) {
+  change(first, next) {
     this.clearClasses();
-    this.point = point;
-    this.selection = selection;
+    this.first = first;
+    this.next = next === undefined ? first.nextElementSibling : next;
     this.setClasses();
   }
 
   up(shift) {
-    const first = this.selection.at(0);
-    if (shift) {
-      if (this.point) {
-        this.change(undefined, [this.point]);
-      } else if (first) {
-        this.change(undefined, [this.elementBefore(first), ...this.selection]);
-      }
-    } else {
-      if (this.point) {
-        this.change(this.elementBefore(this.point), []);
-      } else if (first) {
-        this.change(this.elementBefore(first), []);
+    if (this.first) {
+      if (shift) {
+        if (this.first.previousElementSibling) {
+          this.change(this.first.previousElementSibling, this.next);
+        }
       } else {
-        this.change(this.editables().at(0), []);
+        if (this.first.nextElementSibling === this.next) {
+          this.change(this.previousEditableElement(this.first));
+        } else {
+          this.change(this.selected().at(0));
+        }
       }
     }
   }
 
   down(shift) {
-    const last = this.selection.at(-1);
-    if (shift) {
-      if (this.point) {
-        this.change(undefined, [this.elementAfter(this.point)]);
-      } else if (last) {
-        this.change(undefined, [...this.selection, this.elementAfter(last)]);
-      }
-    } else {
-      if (this.point) {
-        this.change(this.elementAfter(this.point), []);
-      } else if (last) {
-        this.change(last, []);
+    if (this.first) {
+      if (shift) {
+        if (this.next) {
+          this.change(this.first, this.next.nextElementSibling);
+        }
       } else {
-        this.change(this.editables().at(-1), []);
+        if (this.first.nextElementSibling === this.next) {
+          this.change(this.nextEditableElement(this.first));
+        } else {
+          this.change(this.selected().at(-1));
+        }
       }
+    }
+  }
+
+  deselect() {
+    if (this.first) {
+      this.change(this.first, this.first.nextElementSibling);
     }
   }
 
@@ -130,15 +141,16 @@ export class Selection {
   }
 
   focus() {
-    if (this.point) {
-      this.point.focus();
+    if (this.first) {
+      this.first.focus();
     }
   }
 
   // Transitions to inline selection and editing mode.
   toInlineMode(target) {
     this.clearClasses();
-    this.point = target;
+    this.first = target;
+    this.next = target.nextElementSibling;
     this.blockMode = false;
     console.log("To INLINE mode");
   }
@@ -201,28 +213,20 @@ export class Selection {
   // Sets the block selection from the given Range.
   setBlockRange(range) {
     if (range) {
-      this.point = range.start.container;
+      // TODO: find the common ancestor.
+      this.first = range.start.reference;
+      this.next = range.end.reference;
     }
   }
 
   // Returns the current block selection as a Range.
   getBlockRange() {
-    if (this.point) {
-      const next = this.elementAfter(this.point);
-      return Range.at(
-        Point.at(next.parentNode, next),
-      );
-    }
-    if (this.selection.length > 0) {
-      const first = this.selection.at(0);
-      const last = this.selection.at(-1);
-      const next = this.elementAfter(last);
+    if (this.first) {
       return Range.from(
-        Point.at(first.parentNode, first),
-        Point.at(next.parentNode, next),
+        Point.at(this.first.parentNode, this.first),
+        Point.at(this.first.parentNode, this.next),
       );
     }
     return undefined;
   }
-  // NOTE: The elementAfter the very last element is the very last element.
 }

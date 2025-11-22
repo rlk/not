@@ -62,30 +62,30 @@ describe("Selection", () => {
     expect(selection.selection).toEqual([]);
   });
 
-  it("elementBefore works", () => {
-    expect(selection.elementBefore(b)).toBe(a);
+  it("editableBefore works", () => {
+    expect(selection.editableBefore(b)).toBe(a);
   });
 
-  it("elementAfter works", () => {
-    expect(selection.elementAfter(b)).toBe(c);
+  it("editableAfter works", () => {
+    expect(selection.editableAfter(b)).toBe(c);
   });
 
-  it("elementBefore handles non-editable", () => {
-    expect(selection.elementBefore(e)).toBe(a);
+  it("editableBefore handles non-editable", () => {
+    expect(selection.editableBefore(e)).toBe(a);
   });
 
-  it("elementAfter handles non-editable", () => {
-    expect(selection.elementAfter(e)).toBe(a);
+  it("editableAfter handles non-editable", () => {
+    expect(selection.editableAfter(e)).toBe(a);
   });
 
-  it("elementBefore punts on empty document", () => {
+  it("editableBefore punts on empty document", () => {
     const selection = new Selection(parse("<p></p>"));
-    expect(selection.elementBefore(e)).toBe(e);
+    expect(selection.editableBefore(e)).toBe(e);
   });
 
-  it("elementAfter punts on empty document", () => {
+  it("editableAfter punts on empty document", () => {
     const selection = new Selection(parse("<p></p>"));
-    expect(selection.elementAfter(e)).toBe(e);
+    expect(selection.editableAfter(e)).toBe(e);
   });
 
   it("handles up with point undefined", () => {
@@ -192,10 +192,10 @@ describe("Selection", () => {
     selection.toInlineMode(a);
 
     expect(selection.inBlockMode()).toBe(false);
-    expect(selection.point).toBe(a);
+    expect(selection.first).toBe(a);
 
-    expect(document.querySelectorAll(".selection").length).toBe(0);
-    expect(document.querySelectorAll(".point").length).toBe(0);
+    expect(document.querySelectorAll(".selected").length).toBe(0);
+    expect(document.querySelectorAll(".current").length).toBe(0);
   });
 
   it("transitions to block", () => {
@@ -203,10 +203,10 @@ describe("Selection", () => {
     selection.toBlockMode();
 
     expect(selection.inBlockMode()).toBe(true);
-    expect(selection.point).toBe(a);
+    expect(selection.first).toBe(a);
 
-    expect(document.querySelectorAll(".selection").length).toBe(0);
-    expect(document.querySelectorAll(".point").length).toBe(1);
+    expect(document.querySelectorAll(".selected").length).toBe(0);
+    expect(document.querySelectorAll(".current").length).toBe(1);
   });
 
   it("getRange returns no selection", () => {
