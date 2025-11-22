@@ -108,15 +108,15 @@ export class Editor {
     }
   }
 
-  createEditable(range) {
+  createBlock(range) {
     const command = Command.create(range, (command, range) =>
-      replace(this.document, command, range, this.createEditableElement("p"))
+      replace(this.document, command, range, this.createBlockElement("p"))
     );
     this.push(command);
     return command.afterRange;
   }
 
-  deleteEditable(range) {
+  deleteBlock(range) {
     const command = Command.create(range, (command, range) =>
       replace(this.document, command, range, null)
     );
@@ -124,7 +124,7 @@ export class Editor {
     return command.afterRange;
   }
 
-  createEditableElement(name) {
+  createBlockElement(name) {
     const element = this.document.createElement(name);
     element.setAttribute("contenteditable", "plaintext-only");
     return element;

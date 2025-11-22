@@ -210,7 +210,7 @@ describe("Selection", () => {
   });
 
   it("getRange returns no selection", () => {
-    expect(selection.getRange()).toBe(undefined);
+    expect(selection.getInlineRange()).toBe(undefined);
   });
 
   it("setRange works", () => {
@@ -218,14 +218,14 @@ describe("Selection", () => {
       Point.at(document.body, a),
       Point.at(document.body, b),
     );
-    selection.setRange(range);
-    expect(selection.getRange()).toEqual(range);
+    selection.setInlineRange(range);
+    expect(selection.getInlineRange()).toEqual(range);
   });
 
   it("setPoint works", () => {
     const range = Range.at(Point.at(document.body, a));
-    selection.setPoint(range.end);
-    expect(selection.getRange()).toEqual(range);
+    selection.setInlinePoint(range.end);
+    expect(selection.getInlineRange()).toEqual(range);
   });
 });
 

@@ -9,7 +9,9 @@ import { Range } from "./range.js";
 // Therefore the line is displayed at the bottom of the point element.
 
 // - If point is set then selection is empty.
+// - If point is set then it refers to an editable block.
 // - If selection is non-empty then point is `undefined`.
+// - If selection is non-empty then it is in depth-first traversal order.
 // - Unset point with empty selection IS a well-defined state.
 
 export class Selection {
@@ -149,49 +151,42 @@ export class Selection {
     console.log("To BLOCK mode");
   }
 
-  getBlockRange() {
-    if (this.point) {
-      const reference = this.elementAfter(this.point);
-      return Range.at(
-        Point.at(reference.parentNode, reference),
-      );
-    }
-  }
-
-  // Returns a DOM Range from the given Range.
-  createRangeFromRange({ start, end }) {
-    const range = this.document.createRange();
-    range.setStart(start.toContainer(), start.toOffset());
-    range.setEnd(end.toContainer(), end.toOffset());
-    return range;
-  }
-
   // Returns a DOM Range from the given Point.
-  createRangeFromPoint(point) {
+  createDomRangeFromPoint(point) {
     const range = this.document.createRange();
     range.setStart(point.toContainer(), point.toOffset());
     range.setEnd(point.toContainer(), point.toOffset());
     return range;
   }
 
-  // Sets the DOM Selection from the given Range.
-  setRange(range) {
-    if (range) {
-      this.document.getSelection().removeAllRanges();
-      this.document.getSelection().addRange(this.createRangeFromRange(range));
-    }
+  // Returns a DOM Range from the given Range.
+  createDomRangeFromRange({ start, end }) {
+    const range = this.document.createRange();
+    range.setStart(start.toContainer(), start.toOffset());
+    range.setEnd(end.toContainer(), end.toOffset());
+    return range;
   }
 
   // Sets the DOM Selection from the given Point.
-  setPoint(point) {
+  setInlinePoint(point) {
+    const selection = this.document.getSelection();
     if (point) {
-      this.document.getSelection().removeAllRanges();
-      this.document.getSelection().addRange(this.createRangeFromPoint(point));
+      selection.removeAllRanges();
+      selection.addRange(this.createDomRangeFromPoint(point));
     }
   }
 
-  // Returns the DOM Selection in the form of a Range.
-  getRange() {
+  // Sets the DOM Selection from the given Range.
+  setInlineRange(range) {
+    const selection = this.document.getSelection();
+    if (range) {
+      selection.removeAllRanges();
+      selection.addRange(this.createDomRangeFromRange(range));
+    }
+  }
+
+  // Returns the DOM Selection as a Range.
+  getInlineRange() {
     if (this.document.getSelection().rangeCount > 0) {
       const range = this.document.getSelection().getRangeAt(0);
       return Range.from(
@@ -202,4 +197,32 @@ export class Selection {
       return undefined;
     }
   }
+
+  // Sets the block selection from the given Range.
+  setBlockRange(range) {
+    if (range) {
+      this.point = range.start.container;
+    }
+  }
+
+  // Returns the current block selection as a Range.
+  getBlockRange() {
+    if (this.point) {
+      const next = this.elementAfter(this.point);
+      return Range.at(
+        Point.at(next.parentNode, next),
+      );
+    }
+    if (this.selection.length > 0) {
+      const first = this.selection.at(0);
+      const last = this.selection.at(-1);
+      const next = this.elementAfter(last);
+      return Range.from(
+        Point.at(first.parentNode, first),
+        Point.at(next.parentNode, next),
+      );
+    }
+    return undefined;
+  }
+  // NOTE: The elementAfter the very last element is the very last element.
 }

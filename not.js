@@ -10,7 +10,7 @@ const editor = new Editor(document);
 const selection = new Selection(document);
 const bindings = new Bindings();
 
-function mode() {
+function _mode() {
   return selection.inBlockMode() ? "BLOCK" : "INLINE";
 }
 
@@ -23,12 +23,14 @@ let compositionStartRange;
 
 document.addEventListener("compositionstart", (event) => {
   compositionStartValue = event.target.firstChild.nodeValue;
-  compositionStartRange = selection.getRange();
+  compositionStartRange = selection.getInlineRange();
 });
 
 document.addEventListener("compositionend", (event) => {
   event.target.firstChild.nodeValue = compositionStartValue;
-  selection.setPoint(editor.insert(compositionStartRange, event.data).end);
+  selection.setInlinePoint(
+    editor.insert(compositionStartRange, event.data).end,
+  );
 });
 
 // Drag-and-drop is entirely omitted, as the position of the drop target can't
@@ -79,53 +81,57 @@ document.addEventListener("beforeinput", (event) => {
     }
     case "insertFromPaste": {
       const data = event.dataTransfer?.getData("text") || event.data;
-      selection.setPoint(editor.insert(selection.getRange(), data).end);
+      selection.setInlinePoint(
+        editor.insert(selection.getInlineRange(), data).end,
+      );
       break;
     }
     case "insertReplacementText":
     case "insertText": {
-      selection.setPoint(editor.insert(selection.getRange(), event.data).end);
+      selection.setInlinePoint(
+        editor.insert(selection.getInlineRange(), event.data).end,
+      );
       break;
     }
     case "deleteByCut":
     case "deleteContent": {
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteContentBackward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "backward", "character");
       }
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteContentForward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "forward", "character");
       }
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteWordBackward": {
       document.getSelection().modify("extend", "backward", "word");
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteWordForward": {
       document.getSelection().modify("extend", "forward", "word");
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteHardLineBackward":
     case "deleteSoftLineBackward": {
       document.getSelection().modify("extend", "backward", "lineboundary");
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
     case "deleteHardLineForward":
     case "deleteSoftLineForward": {
       document.getSelection().modify("extend", "forward", "lineboundary");
-      selection.setRange(editor.delete(selection.getRange()));
+      selection.setInlineRange(editor.delete(selection.getInlineRange()));
       break;
     }
   }
@@ -142,27 +148,27 @@ document.addEventListener("keydown", (event) => {
     const func = bindings.getBlock(event.key, modifiers);
     if (func) {
       console.log("BLOCK keydown: ", event);
-      /* TODO */ func(selection.getBlockRange());
+      selection.setBlockRange(func(selection.getBlockRange()));
       event.preventDefault();
     }
   } else {
     const func = bindings.getInline(event.key, modifiers);
     if (func) {
       console.log("INLINE keydown: ", event);
-      selection.setRange(func(selection.getRange()));
+      selection.setInlineRange(func(selection.getInlineRange()));
       event.preventDefault();
     }
   }
 });
 
 bindings.setBlock("Enter", META, (range) => {
-  const result = editor.createEditable(range);
+  const result = editor.createBlock(range);
   result.start.container.focus();
   return result;
 });
 
 bindings.setBlock("Backspace", NONE, (range) => {
-  return editor.deleteEditable(range);
+  return editor.deleteBlock(range);
 });
 
 bindings.setAll("z", META, (_) => {
@@ -203,8 +209,4 @@ bindings.setBlock("ArrowDown", NONE, (_) => {
 
 bindings.setBlock("ArrowDown", SHIFT, (_) => {
   selection.down(true);
-});
-
-bindings.setBlock("n", META, (blocks) => {
-  return editor.createBlock(blocks);
 });
