@@ -149,6 +149,15 @@ export class Selection {
     console.log("To BLOCK mode");
   }
 
+  getBlockRange() {
+    if (this.point) {
+      const reference = this.elementAfter(this.point);
+      return Range.at(
+        Point.at(reference.parentNode, reference),
+      );
+    }
+  }
+
   // Returns a DOM Range from the given Range.
   createRangeFromRange({ start, end }) {
     const range = this.document.createRange();

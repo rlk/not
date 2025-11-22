@@ -222,7 +222,7 @@ describe("Selection", () => {
     expect(selection.getRange()).toEqual(range);
   });
 
-  it("setRange works", () => {
+  it("setPoint works", () => {
     const range = Range.at(Point.at(document.body, a));
     selection.setPoint(range.end);
     expect(selection.getRange()).toEqual(range);

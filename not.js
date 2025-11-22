@@ -133,8 +133,6 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  console.log(mode(), "keydown: ", event);
-
   const modifiers = //
     (event.altKey ? ALT : 0) +
     (event.metaKey ? META : 0) +
@@ -143,16 +141,28 @@ document.addEventListener("keydown", (event) => {
   if (selection.inBlockMode()) {
     const func = bindings.getBlock(event.key, modifiers);
     if (func) {
-      func();
+      console.log("BLOCK keydown: ", event);
+      /* TODO */ func(selection.getBlockRange());
       event.preventDefault();
     }
   } else {
     const func = bindings.getInline(event.key, modifiers);
     if (func) {
+      console.log("INLINE keydown: ", event);
       selection.setRange(func(selection.getRange()));
       event.preventDefault();
     }
   }
+});
+
+bindings.setBlock("Enter", META, (range) => {
+  const result = editor.createEditable(range);
+  result.start.container.focus();
+  return result;
+});
+
+bindings.setBlock("Backspace", NONE, (range) => {
+  return editor.deleteEditable(range);
 });
 
 bindings.setAll("z", META, (_) => {

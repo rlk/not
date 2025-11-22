@@ -108,9 +108,26 @@ export class Editor {
     }
   }
 
-  createEditable() {
+  createEditable(range) {
+    const command = Command.create(range, (command, range) =>
+      replace(this.document, command, range, this.createEditableElement("p"))
+    );
+    this.push(command);
+    return command.afterRange;
   }
 
-  deleteEditable() {
+  deleteEditable(range) {
+    const command = Command.create(range, (command, range) =>
+      replace(this.document, command, range, null)
+    );
+    this.push(command);
+    return command.afterRange;
+  }
+
+  createEditableElement(name) {
+    const element = this.document.createElement(name);
+    element.setAttribute("contenteditable", "plaintext-only");
+    return element;
   }
 }
+
