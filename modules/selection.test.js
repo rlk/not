@@ -84,6 +84,7 @@ describe("Selection", () => {
     selection.up(false);
 
     expect(selection.first).toBe(a);
+    expect(selection.next).toBe(b);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([true, false, false, false]);
   });
@@ -92,6 +93,7 @@ describe("Selection", () => {
     selection.down(false);
 
     expect(selection.first).toBe(d);
+    expect(selection.next).toBe(e);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, false, false, true]);
   });
@@ -101,6 +103,7 @@ describe("Selection", () => {
     selection.down(false);
 
     expect(selection.first).toBe(b);
+    expect(selection.next).toBe(c);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, true, false, false]);
   });
@@ -110,6 +113,7 @@ describe("Selection", () => {
     selection.up(false);
 
     expect(selection.first).toBe(c);
+    expect(selection.next).toBe(d);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, false, true, false]);
   });
@@ -118,14 +122,14 @@ describe("Selection", () => {
     selection.up(false);
 
     selection.down(true);
-    expect(selection.first).toEqual(b);
-    expect(selection.next).toEqual(c);
+    expect(selection.first).toBe(a);
+    expect(selection.next).toBe(c);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([true, true, false, false]);
 
     selection.down(true);
-    expect(selection.first).toEqual(b);
-    expect(selection.next).toEqual(d);
+    expect(selection.first).toBe(a);
+    expect(selection.next).toBe(d);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([true, true, true, false]);
   });
@@ -134,14 +138,14 @@ describe("Selection", () => {
     selection.down(false);
 
     selection.up(true);
-    expect(selection.first).toEqual(d);
-    expect(selection.next).toEqual(e);
+    expect(selection.first).toBe(c);
+    expect(selection.next).toBe(e);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, false, true, true]);
 
     selection.up(true);
-    expect(selection.first).toEqual(c);
-    expect(selection.next).toEqual(d);
+    expect(selection.first).toBe(b);
+    expect(selection.next).toBe(e);
     expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, true, true, true]);
   });
