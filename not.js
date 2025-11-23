@@ -16,6 +16,7 @@ function setState(state) {
   if (state) {
     if (state.blockMode) {
       selection.setBlockRange(state.range);
+      console.log(state.range.toString());
     } else {
       selection.setInlineRange(state.range);
     }
@@ -168,13 +169,13 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// bindings.setBlock("Enter", META, (range) => {
-//   const result = editor.createBlock(range);
-//   result.range.start.container.focus();
-//   return result;
-// });
+bindings.setBlock("Enter", META, (range) => {
+  const result = editor.createBlock(range);
+  result.range.start.container.focus();
+  return result;
+});
 
-// bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
+bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
 
 bindings.setAll("z", META, (_) => editor.undo());
 bindings.setAll("z", META + SHIFT, (_) => editor.redo());

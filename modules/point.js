@@ -42,6 +42,14 @@ export class Point {
     return Point.at(this.container, this.reference);
   }
 
+  atElement() {
+    if (this.container.nodeType === 1) {
+      return this;
+    } else {
+      return Point.at(this.container.parentNode, this.container);
+    }
+  }
+
   // Creates a Point from the given values, pushed down to the leaf.
   //
   // - If `reference` is an element, then move the point into that element.

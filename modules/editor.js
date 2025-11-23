@@ -5,6 +5,7 @@
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release, replace } from "./document.js";
 import { Command } from "./command.js";
+import { Point } from "./point.js";
 import { Range } from "./range.js";
 
 export class Editor {
@@ -36,32 +37,40 @@ export class Editor {
 
   insert(range, text) {
     const node = this.document.createTextNode(text); // TODO: loft
-    const command = Command.create(false, range, (command, range) =>
-      replace(this.document, command, range, node)
+    const command = Command.create(
+      false,
+      range,
+      (command, range) => replace(this.document, command, range, node),
     );
     this.push(command);
     return command.afterState();
   }
 
   delete(range) {
-    const command = Command.create(false, range, (command, range) =>
-      replace(this.document, command, range, null)
+    const command = Command.create(
+      false,
+      range,
+      (command, range) => replace(this.document, command, range, null),
     );
     this.push(command);
     return command.afterState();
   }
 
   capture(range, name) {
-    const command = Command.create(false, range, (command, range) =>
-      capture(this.document, command, range, name)
+    const command = Command.create(
+      false,
+      range,
+      (command, range) => capture(this.document, command, range, name),
     );
     this.push(command);
     return command.afterState();
   }
 
   release(range, name) {
-    const command = Command.create(false, range, (command, range) =>
-      release(this.document, command, range, name)
+    const command = Command.create(
+      false,
+      range,
+      (command, range) => release(this.document, command, range, name),
     );
     this.push(command);
     return command.afterState();
@@ -109,19 +118,31 @@ export class Editor {
     }
   }
 
+  // TODO: abstract this awful range conversion.
   createBlock(range) {
+    const target = this.createBlockElement("p");
     const where = Range.at(range.end);
-    const command = Command.create(true, where, (command, range) =>
-      replace(this.document, command, range, this.createBlockElement("p"))
-    );
+    const command = Command.create(true, where, (command, range) => {
+      const _result = replace(this.document, command, range, element);
+      return Range.from(
+        Point.at(target.parentNode, target),
+        Point.at(target.parentNode, target.nextElementSibling),
+      );
+    });
     this.push(command);
     return command.afterState();
   }
 
+  // TODO: abstract this awful range conversion.
   deleteBlock(range) {
-    const command = Command.create(true, range, (command, range) =>
-      replace(this.document, command, range, null)
-    );
+    const command = Command.create(true, range, (command, range) => {
+      const result = replace(this.document, command, range, null);
+      const target = result.start.container.parentNode;
+      return Range.from(
+        Point.at(target.parentNode, target), // this is a common pattern
+        Point.at(target.parentNode, target.nextElementSibling),
+      );
+    });
     this.push(command);
     return command.afterState();
   }
@@ -132,4 +153,3 @@ export class Editor {
     return element;
   }
 }
-
