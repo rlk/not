@@ -86,10 +86,25 @@ export class Selection {
     }
   }
 
+  view(first, next) {
+    let view;
+    if (next !== this.next) {
+      view = next;
+    }
+    if (first !== this.first) {
+      view = first;
+    }
+    if (view) {
+      view.scrollIntoView({ block: "nearest" });
+    }
+  }
+
   change(first, next) {
+    next = (next === undefined) ? first.nextElementSibling : next;
+    this.view(first, next);
     this.clearClasses();
     this.first = first;
-    this.next = next === undefined ? first.nextElementSibling : next;
+    this.next = next;
     this.setClasses();
   }
 
