@@ -54,53 +54,45 @@ describe("Selection", () => {
     expect(selection.inBlockMode()).toBe(true);
   });
 
-  it("starts with point undefined", () => {
-    expect(selection.point).toBe(undefined);
+  it("previousEditableElement works", () => {
+    expect(selection.previousEditableElement(b)).toBe(a);
   });
 
-  it("starts with empty selection", () => {
-    expect(selection.selection).toEqual([]);
+  it("nextEditableElement works", () => {
+    expect(selection.nextEditableElement(b)).toBe(c);
   });
 
-  it("editableBefore works", () => {
-    expect(selection.editableBefore(b)).toBe(a);
+  it("previousEditableElement handles non-editable", () => {
+    expect(selection.previousEditableElement(e)).toBe(a);
   });
 
-  it("editableAfter works", () => {
-    expect(selection.editableAfter(b)).toBe(c);
+  it("nextEditableElement handles non-editable", () => {
+    expect(selection.nextEditableElement(e)).toBe(a);
   });
 
-  it("editableBefore handles non-editable", () => {
-    expect(selection.editableBefore(e)).toBe(a);
-  });
-
-  it("editableAfter handles non-editable", () => {
-    expect(selection.editableAfter(e)).toBe(a);
-  });
-
-  it("editableBefore punts on empty document", () => {
+  it("previousEditableElement punts on empty document", () => {
     const selection = new Selection(parse("<p></p>"));
-    expect(selection.editableBefore(e)).toBe(e);
+    expect(selection.previousEditableElement(e)).toBe(e);
   });
 
-  it("editableAfter punts on empty document", () => {
+  it("nextEditableElement punts on empty document", () => {
     const selection = new Selection(parse("<p></p>"));
-    expect(selection.editableAfter(e)).toBe(e);
+    expect(selection.nextEditableElement(e)).toBe(e);
   });
 
   it("handles up with point undefined", () => {
     selection.up(false);
 
-    expect(selection.point).toBe(a);
-    expect(selection.editables().map((e) => e.classList.contains("point")))
+    expect(selection.first).toBe(a);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([true, false, false, false]);
   });
 
   it("handles down with point undefined", () => {
     selection.down(false);
 
-    expect(selection.point).toBe(d);
-    expect(selection.editables().map((e) => e.classList.contains("point")))
+    expect(selection.first).toBe(d);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, false, false, true]);
   });
 
@@ -108,8 +100,8 @@ describe("Selection", () => {
     selection.up(false);
     selection.down(false);
 
-    expect(selection.point).toBe(b);
-    expect(selection.editables().map((e) => e.classList.contains("point")))
+    expect(selection.first).toBe(b);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, true, false, false]);
   });
 
@@ -117,8 +109,8 @@ describe("Selection", () => {
     selection.down(false);
     selection.up(false);
 
-    expect(selection.point).toBe(c);
-    expect(selection.editables().map((e) => e.classList.contains("point")))
+    expect(selection.first).toBe(c);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
       .toEqual([false, false, true, false]);
   });
 
@@ -126,28 +118,32 @@ describe("Selection", () => {
     selection.up(false);
 
     selection.down(true);
-    expect(selection.selection).toEqual([b]);
-    expect(selection.editables().map((e) => e.classList.contains("selection")))
-      .toEqual([false, true, false, false]);
+    expect(selection.first).toEqual(b);
+    expect(selection.next).toEqual(c);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
+      .toEqual([true, true, false, false]);
 
     selection.down(true);
-    expect(selection.selection).toEqual([b, c]);
-    expect(selection.editables().map((e) => e.classList.contains("selection")))
-      .toEqual([false, true, true, false]);
+    expect(selection.first).toEqual(b);
+    expect(selection.next).toEqual(d);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
+      .toEqual([true, true, true, false]);
   });
 
   it("selects up", () => {
     selection.down(false);
 
     selection.up(true);
-    expect(selection.selection).toEqual([d]);
-    expect(selection.editables().map((e) => e.classList.contains("selection")))
-      .toEqual([false, false, false, true]);
+    expect(selection.first).toEqual(d);
+    expect(selection.next).toEqual(e);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
+      .toEqual([false, false, true, true]);
 
     selection.up(true);
-    expect(selection.selection).toEqual([c, d]);
-    expect(selection.editables().map((e) => e.classList.contains("selection")))
-      .toEqual([false, false, true, true]);
+    expect(selection.first).toEqual(c);
+    expect(selection.next).toEqual(d);
+    expect(selection.editable().map((x) => x.classList.contains("selected")))
+      .toEqual([false, true, true, true]);
   });
 
   it("deselects down", () => {
@@ -155,8 +151,8 @@ describe("Selection", () => {
     selection.down(true);
     selection.down(false);
 
-    expect(selection.selection).toEqual([]);
-    expect(selection.point).toBe(b);
+    expect(selection.first).toBe(b);
+    expect(selection.next).toBe(c);
   });
 
   it("deselects up", () => {
@@ -164,8 +160,8 @@ describe("Selection", () => {
     selection.up(true);
     selection.up(false);
 
-    expect(selection.selection).toEqual([]);
-    expect(selection.point).toBe(c);
+    expect(selection.first).toBe(c);
+    expect(selection.next).toBe(d);
   });
 
   it("blur calls blur", () => {
@@ -182,7 +178,7 @@ describe("Selection", () => {
     let calls = 0;
     a.focus = function() { calls++; }
 
-    selection.point = a;
+    selection.first = a;
     selection.focus();
 
     expect(calls).toBe(1);
@@ -195,7 +191,6 @@ describe("Selection", () => {
     expect(selection.first).toBe(a);
 
     expect(document.querySelectorAll(".selected").length).toBe(0);
-    expect(document.querySelectorAll(".current").length).toBe(0);
   });
 
   it("transitions to block", () => {
@@ -205,8 +200,7 @@ describe("Selection", () => {
     expect(selection.inBlockMode()).toBe(true);
     expect(selection.first).toBe(a);
 
-    expect(document.querySelectorAll(".selected").length).toBe(0);
-    expect(document.querySelectorAll(".current").length).toBe(1);
+    expect(document.querySelectorAll(".selected").length).toBe(1);
   });
 
   it("getRange returns no selection", () => {

@@ -23,10 +23,8 @@ export class Selection {
   constructor(document) {
     this.document = document;
     this.blockMode = true;
-    // this.first = undefined;
-    // this.next = undefined;
-    this.first = this.editable()[0];
-    this.next = this.first.nextElementSibling;
+    this.first = undefined;
+    this.next = undefined;
     this.setClasses();
   }
 
@@ -94,7 +92,7 @@ export class Selection {
     if (first !== this.first) {
       view = first;
     }
-    if (view) {
+    if (view && view.scrollIntoView) {
       view.scrollIntoView({ block: "nearest" });
     }
   }
@@ -121,6 +119,8 @@ export class Selection {
           this.change(this.selected().at(0));
         }
       }
+    } else {
+      this.change(this.editable().at(0));
     }
   }
 
@@ -137,6 +137,8 @@ export class Selection {
           this.change(this.selected().at(-1));
         }
       }
+    } else {
+      this.change(this.editable().at(-1));
     }
   }
 
