@@ -5,6 +5,7 @@
 import { Alert } from "./alert.js";
 import { capture, findNamedAncestor, release, replace } from "./document.js";
 import { Command } from "./command.js";
+import { Range } from "./range.js";
 
 export class Editor {
   constructor(document) {
@@ -35,35 +36,35 @@ export class Editor {
 
   insert(range, text) {
     const node = this.document.createTextNode(text); // TODO: loft
-    const command = Command.create(range, (command, range) =>
+    const command = Command.create(false, range, (command, range) =>
       replace(this.document, command, range, node)
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   delete(range) {
-    const command = Command.create(range, (command, range) =>
+    const command = Command.create(false, range, (command, range) =>
       replace(this.document, command, range, null)
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   capture(range, name) {
-    const command = Command.create(range, (command, range) =>
+    const command = Command.create(false, range, (command, range) =>
       capture(this.document, command, range, name)
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   release(range, name) {
-    const command = Command.create(range, (command, range) =>
+    const command = Command.create(false, range, (command, range) =>
       release(this.document, command, range, name)
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   style(range, name) {
@@ -89,9 +90,9 @@ export class Editor {
   undo() {
     if (this.undoStack.length > 0) {
       const command = this.undoStack.pop();
-      const result = command.undo();
+      command.undo();
       this.redoStack.push(command);
-      return result;
+      return command.beforeState();
     } else {
       this.bell();
     }
@@ -100,28 +101,29 @@ export class Editor {
   redo() {
     if (this.redoStack.length > 0) {
       const command = this.redoStack.pop();
-      const result = command.do();
+      command.do();
       this.undoStack.push(command);
-      return result;
+      return command.afterState();
     } else {
       this.bell();
     }
   }
 
   createBlock(range) {
-    const command = Command.create(range, (command, range) =>
+    const where = Range.at(range.end);
+    const command = Command.create(true, where, (command, range) =>
       replace(this.document, command, range, this.createBlockElement("p"))
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   deleteBlock(range) {
-    const command = Command.create(range, (command, range) =>
+    const command = Command.create(true, range, (command, range) =>
       replace(this.document, command, range, null)
     );
     this.push(command);
-    return command.afterRange;
+    return command.afterState();
   }
 
   createBlockElement(name) {

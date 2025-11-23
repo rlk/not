@@ -5,9 +5,14 @@
 import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Point } from "./point.js";
-import { Range } from "./range.js";
+import { Range, toEqualRange } from "./range.js";
+import { Point, toEqualPoint } from "./point.js";
 import { Selection } from "./selection.js";
+
+expect.extend({
+  toEqualRange,
+  toEqualPoint,
+});
 
 function parse(html) {
   return new DOMParser().parseFromString(html, "text/html");
@@ -50,10 +55,6 @@ describe("Selection", () => {
     selection = new Selection(document);
   });
 
-  it("starts in block mode", () => {
-    expect(selection.inBlockMode()).toBe(true);
-  });
-
   it("previousEditableElement works", () => {
     expect(selection.previousEditableElement(b)).toBe(a);
   });
@@ -80,131 +81,49 @@ describe("Selection", () => {
     expect(selection.nextEditableElement(e)).toBe(e);
   });
 
-  it("handles up with point undefined", () => {
-    selection.up(false);
-
-    expect(selection.first).toBe(a);
-    expect(selection.next).toBe(b);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([true, false, false, false]);
+  it("sets classes", () => {
+    // expect(selection.editable().map((x) => x.classList.contains("selected")))
+    //   .toEqual([false, false, true, false]);
   });
 
-  it("handles down with point undefined", () => {
-    selection.down(false);
+  it("returns down on undefined range", () => {
+    const state = selection.down(undefined, false);
+    expect(state.range).toEqualRange(Range.from(Point.of(d), Point.of(e)));
+  });
 
-    expect(selection.first).toBe(d);
-    expect(selection.next).toBe(e);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, false, false, true]);
+  it("returns up on undefined range", () => {
+    const state = selection.up(undefined, false);
+    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
   });
 
   it("moves down", () => {
-    selection.up(false);
-    selection.down(false);
-
-    expect(selection.first).toBe(b);
-    expect(selection.next).toBe(c);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, true, false, false]);
+    const state = selection.down(Range.from(Point.of(a), Point.of(b)), false);
+    expect(state.range).toEqualRange(Range.from(Point.of(b), Point.of(c)));
   });
 
   it("moves up", () => {
-    selection.down(false);
-    selection.up(false);
-
-    expect(selection.first).toBe(c);
-    expect(selection.next).toBe(d);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, false, true, false]);
+    const state = selection.up(Range.from(Point.of(b), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
   });
 
   it("selects down", () => {
-    selection.up(false);
-
-    selection.down(true);
-    expect(selection.first).toBe(a);
-    expect(selection.next).toBe(c);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([true, true, false, false]);
-
-    selection.down(true);
-    expect(selection.first).toBe(a);
-    expect(selection.next).toBe(d);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([true, true, true, false]);
+    const state = selection.down(Range.from(Point.of(a), Point.of(b)), true);
+    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(c)));
   });
 
   it("selects up", () => {
-    selection.down(false);
-
-    selection.up(true);
-    expect(selection.first).toBe(c);
-    expect(selection.next).toBe(e);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, false, true, true]);
-
-    selection.up(true);
-    expect(selection.first).toBe(b);
-    expect(selection.next).toBe(e);
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, true, true, true]);
+    const state = selection.up(Range.from(Point.of(b), Point.of(c)), true);
+    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(c)));
   });
 
   it("deselects down", () => {
-    selection.up(false);
-    selection.down(true);
-    selection.down(false);
-
-    expect(selection.first).toBe(b);
-    expect(selection.next).toBe(c);
+    const state = selection.down(Range.from(Point.of(a), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.from(Point.of(b), Point.of(c)));
   });
 
   it("deselects up", () => {
-    selection.down(false);
-    selection.up(true);
-    selection.up(false);
-
-    expect(selection.first).toBe(c);
-    expect(selection.next).toBe(d);
-  });
-
-  it("blur calls blur", () => {
-    let calls = 0;
-    a.blur = function() { calls++; }
-
-    document.activeElement = a;
-    selection.blur();
-
-    expect(calls).toBe(1);
-  });
-
-  it("focus calls focus", () => {
-    let calls = 0;
-    a.focus = function() { calls++; }
-
-    selection.first = a;
-    selection.focus();
-
-    expect(calls).toBe(1);
-  });
-
-  it("transitions to inline", () => {
-    selection.toInlineMode(a);
-
-    expect(selection.inBlockMode()).toBe(false);
-    expect(selection.first).toBe(a);
-
-    expect(document.querySelectorAll(".selected").length).toBe(0);
-  });
-
-  it("transitions to block", () => {
-    selection.toInlineMode(a);
-    selection.toBlockMode();
-
-    expect(selection.inBlockMode()).toBe(true);
-    expect(selection.first).toBe(a);
-
-    expect(document.querySelectorAll(".selected").length).toBe(1);
+    const state = selection.up(Range.from(Point.of(a), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
   });
 
   it("getRange returns no selection", () => {

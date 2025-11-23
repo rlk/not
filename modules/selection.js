@@ -13,8 +13,20 @@ export function* elementSiblings(firstElement, nextElement) {
   }
 }
 
-// The reference line should take on the width of the block above it.
-// Therefore the line is displayed at the bottom of the point element.
+function siblings(firstElement, nextElement) {
+  return Array.from(elementSiblings(firstElement, nextElement));
+}
+
+function makeState(first, next) {
+  next = (next === undefined) ? first.nextElementSibling : next;
+  return {
+    blockMode: true,
+    range: Range.from(
+      Point.at(first.parentNode, first),
+      Point.at(first.parentNode, next),
+    ),
+  };
+}
 
 // `first` is the first element of the selection.
 // `next` in the next element after the selection.
@@ -22,14 +34,8 @@ export function* elementSiblings(firstElement, nextElement) {
 export class Selection {
   constructor(document) {
     this.document = document;
-    this.blockMode = true;
     this.first = undefined;
     this.next = undefined;
-    this.setClasses();
-  }
-
-  inBlockMode() {
-    return this.blockMode;
   }
 
   selected() {
@@ -75,17 +81,9 @@ export class Selection {
   }
 
   setClasses() {
-    if (this.first) {
-      for (const element of elementSiblings(this.first, this.next)) {
-        element.classList.add("selected");
-      }
-    }
-  }
-
-  center() {
-    if (this.first) {
-      this.first.scrollIntoView({ block: "center" });
-    }
+    siblings(this.first, this.next).map((element) => {
+      element.classList.add("selected");
+    });
   }
 
   follow(first, next) {
@@ -101,52 +99,61 @@ export class Selection {
     }
   }
 
-  change(first, next) {
-    next = (next === undefined) ? first.nextElementSibling : next;
-    this.follow(first, next);
-    this.clearClasses();
-    this.first = first;
-    this.next = next;
-    this.setClasses();
-  }
+  down(range, shift) {
+    if (range) {
+      const first = range.start.reference;
+      const next = range.end.reference;
 
-  up(shift) {
-    if (this.first) {
       if (shift) {
-        if (this.first.previousElementSibling) {
-          this.change(this.first.previousElementSibling, this.next);
+        if (next) {
+          return makeState(first, next.nextElementSibling);
         }
       } else {
-        if (this.first.nextElementSibling === this.next) {
-          this.change(this.previousEditableElement(this.first));
+        if (first.nextElementSibling === next) {
+          return makeState(this.nextEditableElement(first));
         } else {
-          this.change(this.selected().at(0));
+          return makeState(siblings(first, next).at(-1));
         }
       }
     } else {
-      this.change(this.editable().at(0));
+      return makeState(this.editable().at(-1));
     }
   }
 
-  down(shift) {
-    if (this.first) {
+  up(range, shift) {
+    if (range) {
+      const first = range.start.reference;
+      const next = range.end.reference;
+
       if (shift) {
-        if (this.next) {
-          this.change(this.first, this.next.nextElementSibling);
+        if (first.previousElementSibling) {
+          return makeState(first.previousElementSibling, next);
         }
       } else {
-        if (this.first.nextElementSibling === this.next) {
-          this.change(this.nextEditableElement(this.first));
+        if (first.nextElementSibling === next) {
+          return makeState(this.previousEditableElement(first));
         } else {
-          this.change(this.selected().at(-1));
+          return makeState(siblings(first, next).at(0));
         }
       }
     } else {
-      this.change(this.editable().at(-1));
+      return makeState(this.editable().at(0));
     }
   }
 
-  blur() {
+  center(range) {
+    if (range?.start.reference) {
+      range.start.reference.scrollIntoView({ block: "center" });
+    }
+  }
+
+  focus(range) {
+    if (range) {
+      range.start.reference.focus();
+    }
+  }
+
+  blur(_range) {
     if (
       this.document.activeElement != this.document.body &&
       this.document.activeElemert != this.document.documentElement
@@ -155,27 +162,53 @@ export class Selection {
     }
   }
 
-  focus() {
-    if (this.first) {
-      this.first.focus();
+  // Transitions to editing an editable. (Focus event, not keyboard event.)
+  enter(target) {
+    const text = target.firstChild;
+    this.clearClasses();
+    return { blockMode: false, range: Range.at(Point.at(text, 0)) };
+  }
+
+  // Transitions out of editing an editable. (Focus event, not keyboard event.)
+  escape(target) {
+    this.document.getSelection().removeAllRanges();
+    this.setClasses();
+    return {
+      blockMode: true,
+      range: Range.from(
+        Point.at(target.parentNode, target),
+        Point.at(target.parentNode, target.nextElementSibling),
+      ),
+    };
+  }
+
+  // Sets the block selection from the given Range.
+  setBlockRange(range) {
+    if (range) {
+      if (range.start.container !== range.end.container) {
+        throw new TypeError("Selection range must have a common container");
+      }
+
+      const first = range.start.reference;
+      const next = range.end.reference;
+
+      this.follow(first, next);
+      this.clearClasses();
+      this.first = first;
+      this.next = next;
+      this.setClasses();
     }
   }
 
-  // Transitions to inline selection and editing mode.
-  toInlineMode(target) {
-    this.clearClasses();
-    this.first = target;
-    this.next = target.nextElementSibling;
-    this.blockMode = false;
-    console.log("To INLINE mode");
-  }
-
-  // Transitions to block selection and editing mode.
-  toBlockMode(_) {
-    this.setClasses();
-    this.document.getSelection().removeAllRanges();
-    this.blockMode = true;
-    console.log("To BLOCK mode");
+  // Returns the current block selection as a Range.
+  getBlockRange() {
+    if (this.first) {
+      return Range.from(
+        Point.at(this.first.parentNode, this.first),
+        Point.at(this.first.parentNode, this.next),
+      );
+    }
+    return undefined;
   }
 
   // Returns a DOM Range from the given Point.
@@ -223,25 +256,5 @@ export class Selection {
     } else {
       return undefined;
     }
-  }
-
-  // Sets the block selection from the given Range.
-  setBlockRange(range) {
-    if (range) {
-      // TODO: find the common ancestor.
-      this.first = range.start.reference;
-      this.next = range.end.reference;
-    }
-  }
-
-  // Returns the current block selection as a Range.
-  getBlockRange() {
-    if (this.first) {
-      return Range.from(
-        Point.at(this.first.parentNode, this.first),
-        Point.at(this.first.parentNode, this.next),
-      );
-    }
-    return undefined;
   }
 }

@@ -6,18 +6,27 @@ import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
 import { Range } from "./range.js";
 
 export class Command {
-  constructor() {
+  constructor(blockMode) {
+    this.blockMode = blockMode;
     this.operations = [];
   }
 
-  static create(before, action) {
-    const command = new Command();
+  static create(blockMode, beforeRange, action) {
+    const command = new Command(blockMode);
 
-    command.beforeRange = before?.copy();
-    const after = action(command, before);
-    command.afterRange = after?.copy();
+    command.beforeRange = beforeRange?.copy();
+    const afterRange = action(command, beforeRange);
+    command.afterRange = afterRange?.copy();
 
     return command;
+  }
+
+  afterState() {
+    return { blockMode: this.blockMode, range: this.afterRange };
+  }
+
+  beforeState() {
+    return { blockMode: this.blockMode, range: this.beforeRange };
   }
 
   add(operation) {
@@ -27,12 +36,10 @@ export class Command {
 
   do() {
     this.operations.forEach((operation) => operation.do());
-    return this.afterRange;
   }
 
   undo() {
     this.operations.toReversed().forEach((operation) => operation.undo());
-    return this.beforeRange;
   }
 
   append(parent, child) {

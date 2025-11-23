@@ -10,8 +10,26 @@ const editor = new Editor(document);
 const selection = new Selection(document);
 const bindings = new Bindings();
 
-function _mode() {
-  return selection.inBlockMode() ? "BLOCK" : "INLINE";
+let blockMode = true;
+
+function setState(state) {
+  if (state) {
+    if (state.blockMode) {
+      selection.setBlockRange(state.range);
+    } else {
+      selection.setInlineRange(state.range);
+    }
+    blockMode = state.blockMode;
+  }
+  console.log(blockMode ? "BLOCK mode" : "INLINE mode");
+}
+
+function getRange() {
+  if (blockMode) {
+    return selection.getBlockRange();
+  } else {
+    return selection.getInlineRange();
+  }
 }
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
@@ -28,7 +46,7 @@ document.addEventListener("compositionstart", (event) => {
 
 document.addEventListener("compositionend", (event) => {
   event.target.firstChild.nodeValue = compositionStartValue;
-  selection.setInlinePoint(
+  setState(
     editor.insert(compositionStartRange, event.data).end,
   );
 });
@@ -58,7 +76,7 @@ document.addEventListener("blur", (event) => {
 
 document.addEventListener("focusout", (event) => {
   console.log("focusout: ", event);
-  selection.toBlockMode(event.target);
+  setState(selection.escape(event.target));
 });
 
 document.addEventListener("focus", (event) => {
@@ -67,7 +85,7 @@ document.addEventListener("focus", (event) => {
 
 document.addEventListener("focusin", (event) => {
   console.log("focusin: ", event);
-  selection.toInlineMode(event.target);
+  setState(selection.enter(event.target));
 });
 
 // Intercept all insert and delete events and add them to the undo stack.
@@ -81,57 +99,53 @@ document.addEventListener("beforeinput", (event) => {
     }
     case "insertFromPaste": {
       const data = event.dataTransfer?.getData("text") || event.data;
-      selection.setInlinePoint(
-        editor.insert(selection.getInlineRange(), data).end,
-      );
+      setState(editor.insert(getRange(), data).end);
       break;
     }
     case "insertReplacementText":
     case "insertText": {
-      selection.setInlinePoint(
-        editor.insert(selection.getInlineRange(), event.data).end,
-      );
+      setState(editor.insert(getRange(), event.data).end);
       break;
     }
     case "deleteByCut":
     case "deleteContent": {
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteContentBackward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "backward", "character");
       }
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteContentForward": {
       if (document.getSelection().isCollapsed) {
         document.getSelection().modify("extend", "forward", "character");
       }
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteWordBackward": {
       document.getSelection().modify("extend", "backward", "word");
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteWordForward": {
       document.getSelection().modify("extend", "forward", "word");
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteHardLineBackward":
     case "deleteSoftLineBackward": {
       document.getSelection().modify("extend", "backward", "lineboundary");
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
     case "deleteHardLineForward":
     case "deleteSoftLineForward": {
       document.getSelection().modify("extend", "forward", "lineboundary");
-      selection.setInlineRange(editor.delete(selection.getInlineRange()));
+      setState(editor.delete(getRange()));
       break;
     }
   }
@@ -144,73 +158,37 @@ document.addEventListener("keydown", (event) => {
     (event.metaKey ? META : 0) +
     (event.shiftKey ? SHIFT : 0);
 
-  if (selection.inBlockMode()) {
-    const func = bindings.getBlock(event.key, modifiers);
-    if (func) {
-      console.log("BLOCK keydown: ", event);
-      selection.setBlockRange(func(selection.getBlockRange()));
-      event.preventDefault();
-    }
-  } else {
-    const func = bindings.getInline(event.key, modifiers);
-    if (func) {
-      console.log("INLINE keydown: ", event);
-      selection.setInlineRange(func(selection.getInlineRange()));
-      event.preventDefault();
-    }
+  const func = blockMode
+    ? bindings.getBlock(event.key, modifiers)
+    : bindings.getInline(event.key, modifiers);
+
+  if (func) {
+    setState(func(getRange()));
+    event.preventDefault();
   }
 });
 
-bindings.setBlock("Enter", META, (range) => {
-  const result = editor.createBlock(range);
-  result.start.container.focus();
-  return result;
-});
+// bindings.setBlock("Enter", META, (range) => {
+//   const result = editor.createBlock(range);
+//   result.range.start.container.focus();
+//   return result;
+// });
 
-bindings.setBlock("Backspace", NONE, (range) => {
-  return editor.deleteBlock(range);
-});
+// bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
 
-bindings.setAll("z", META, (_) => {
-  return editor.undo();
-});
+bindings.setAll("z", META, (_) => editor.undo());
+bindings.setAll("z", META + SHIFT, (_) => editor.redo());
 
-bindings.setAll("z", META + SHIFT, (_) => {
-  return editor.redo();
-});
+bindings.setInline("b", META, (range) => editor.strong(range));
+bindings.setInline("i", META, (range) => editor.em(range));
 
-bindings.setInline("b", META, (range) => {
-  return editor.strong(range);
-});
+bindings.setInline("Escape", NONE, (range) => selection.blur(range));
+bindings.setBlock("Enter", NONE, (range) => selection.focus(range));
 
-bindings.setInline("i", META, (range) => {
-  return editor.em(range);
-});
+bindings.setBlock(" ", NONE, (range) => selection.center(range));
 
-bindings.setInline("Escape", NONE, (_) => {
-  selection.blur();
-});
+bindings.setBlock("ArrowUp", NONE, (range) => selection.up(range, false));
+bindings.setBlock("ArrowUp", SHIFT, (range) => selection.up(range, true));
 
-bindings.setBlock("Enter", NONE, (_) => {
-  selection.focus();
-});
-
-bindings.setBlock(" ", NONE, (_) => {
-  selection.center();
-});
-
-bindings.setBlock("ArrowUp", NONE, (_) => {
-  selection.up(false);
-});
-
-bindings.setBlock("ArrowUp", SHIFT, (_) => {
-  selection.up(true);
-});
-
-bindings.setBlock("ArrowDown", NONE, (_) => {
-  selection.down(false);
-});
-
-bindings.setBlock("ArrowDown", SHIFT, (_) => {
-  selection.down(true);
-});
+bindings.setBlock("ArrowDown", NONE, (range) => selection.down(range, false));
+bindings.setBlock("ArrowDown", SHIFT, (range) => selection.down(range, true));

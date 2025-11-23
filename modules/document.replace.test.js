@@ -365,6 +365,7 @@ describe("document.replace", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         command = Command.create(
+          false,
           range(document),
           (command, range) => replace(document, command, range, node(document)),
         );

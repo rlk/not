@@ -33,6 +33,11 @@ export class Point {
     return new Point(container, reference);
   }
 
+  // Returns the Point of a `reference` node and its parent as container.
+  static of(reference) {
+    return Point.at(reference.parentNode, reference);
+  }
+
   copy() {
     return Point.at(this.container, this.reference);
   }

@@ -194,7 +194,7 @@ describe("editor", () => {
         const got = edit(document, editor);
         const want = result(document);
         expect(document.body.innerHTML).toEqual(expectHTML);
-        expect(got).toEqualRange(want);
+        expect(got.range).toEqualRange(want);
       });
 
       it(`reverts ${desc}`, () => {
@@ -233,15 +233,15 @@ describe("editor merges commands", () => {
   });
 
   it("undoes both at once", () => {
-    const result = editor.undo();
+    const state = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB</p>");
-    expect(result).toEqualRange(Range.at(Point.at(text, 7)));
+    expect(state.range).toEqualRange(Range.at(Point.at(text, 7)));
   });
 
   it("redoes both at once", () => {
-    const result = editor.redo();
+    const state = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
-    expect(result).toEqualRange(
+    expect(state.range).toEqualRange(
       Range.from(Point.at(text, 7), Point.at(text, 15)),
     );
   });
@@ -270,15 +270,15 @@ describe("editor doesn't merge commands", () => {
   });
 
   it("undoes only one", () => {
-    const result = editor.undo();
+    const state = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
-    expect(result).toEqualRange(Range.at(Point.at(text, 7)));
+    expect(state.range).toEqualRange(Range.at(Point.at(text, 7)));
   });
 
   it("redoes both at once", () => {
-    const result = editor.redo();
+    const state = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
-    expect(result).toEqualRange(
+    expect(state.range).toEqualRange(
       Range.from(Point.at(text, 7), Point.at(text, 11)),
     );
   });

@@ -73,6 +73,7 @@ describe("document.coalesce", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         command = Command.create(
+          false,
           Range.at(Point.fromQuery(document, "body", null)),
           (command, range) => coalesce(command, node(document), range),
         );
@@ -208,6 +209,7 @@ describe("document.coalesce", () => {
         beforeAll(() => {
           document = parser.parseFromString(html, "text/html");
           command = Command.create(
+            false,
             range(document),
             (command, range) => coalesce(command, node(document), range),
           );
