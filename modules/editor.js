@@ -121,9 +121,9 @@ export class Editor {
   // TODO: abstract this awful range conversion.
   createBlock(range) {
     const target = this.createBlockElement("p");
-    const where = Range.at(range.end);
-    const command = Command.create(true, where, (command, range) => {
-      const _result = replace(this.document, command, range, element);
+    const command = Command.create(true, range, (command, range) => {
+      const where = Range.at(range.end);
+      const _result = replace(this.document, command, where, target);
       return Range.from(
         Point.at(target.parentNode, target),
         Point.at(target.parentNode, target.nextElementSibling),
@@ -139,7 +139,7 @@ export class Editor {
       const result = replace(this.document, command, range, null);
       const target = result.start.container.parentNode;
       return Range.from(
-        Point.at(target.parentNode, target), // this is a common pattern
+        Point.at(target.parentNode, target),
         Point.at(target.parentNode, target.nextElementSibling),
       );
     });
@@ -149,7 +149,9 @@ export class Editor {
 
   createBlockElement(name) {
     const element = this.document.createElement(name);
+    const text = this.document.createTextNode("");
     element.setAttribute("contenteditable", "plaintext-only");
+    element.appendChild(text);
     return element;
   }
 }

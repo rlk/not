@@ -16,13 +16,22 @@ function setState(state) {
   if (state) {
     if (state.blockMode) {
       selection.setBlockRange(state.range);
-      console.log(state.range.toString());
     } else {
       selection.setInlineRange(state.range);
     }
     blockMode = state.blockMode;
   }
-  console.log(blockMode ? "BLOCK mode" : "INLINE mode");
+}
+
+function setStateAtEnd(state) {
+  if (state) {
+    if (state.blockMode) {
+      selection.setBlockRange(state.range);
+    } else {
+      selection.setInlinePoint(state.range.end);
+    }
+    blockMode = state.blockMode;
+  }
 }
 
 function getRange() {
@@ -47,9 +56,7 @@ document.addEventListener("compositionstart", (event) => {
 
 document.addEventListener("compositionend", (event) => {
   event.target.firstChild.nodeValue = compositionStartValue;
-  setState(
-    editor.insert(compositionStartRange, event.data).end,
-  );
+  setStateAtEnd(editor.insert(compositionStartRange, event.data));
 });
 
 // Drag-and-drop is entirely omitted, as the position of the drop target can't
@@ -100,12 +107,12 @@ document.addEventListener("beforeinput", (event) => {
     }
     case "insertFromPaste": {
       const data = event.dataTransfer?.getData("text") || event.data;
-      setState(editor.insert(getRange(), data).end);
+      setStateAtEnd(editor.insert(getRange(), data));
       break;
     }
     case "insertReplacementText":
     case "insertText": {
-      setState(editor.insert(getRange(), event.data).end);
+      setStateAtEnd(editor.insert(getRange(), event.data));
       break;
     }
     case "deleteByCut":
@@ -171,7 +178,7 @@ document.addEventListener("keydown", (event) => {
 
 bindings.setBlock("Enter", META, (range) => {
   const result = editor.createBlock(range);
-  result.range.start.container.focus();
+  // selection.focus(result.range);
   return result;
 });
 
@@ -184,6 +191,7 @@ bindings.setInline("b", META, (range) => editor.strong(range));
 bindings.setInline("i", META, (range) => editor.em(range));
 
 bindings.setInline("Escape", NONE, (range) => selection.blur(range));
+bindings.setInline("Enter", NONE, (range) => selection.blur(range));
 bindings.setBlock("Enter", NONE, (range) => selection.focus(range));
 
 bindings.setBlock(" ", NONE, (range) => selection.center(range));

@@ -116,7 +116,7 @@ export class Selection {
         }
       }
     } else {
-      return makeState(this.editable().at(-1));
+      return makeState(this.editable().at(0));
     }
   }
 
@@ -137,7 +137,7 @@ export class Selection {
         }
       }
     } else {
-      return makeState(this.editable().at(0));
+      return makeState(this.editable().at(-1));
     }
   }
 
