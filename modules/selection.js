@@ -75,8 +75,6 @@ export class Selection {
   }
 
   setClasses() {
-    console.log("first: ", this.first);
-    console.log("next: ", this.next);
     if (this.first) {
       for (const element of elementSiblings(this.first, this.next)) {
         element.classList.add("selected");
@@ -84,7 +82,13 @@ export class Selection {
     }
   }
 
-  view(first, next) {
+  center() {
+    if (this.first) {
+      this.first.scrollIntoView({ block: "center" });
+    }
+  }
+
+  follow(first, next) {
     let view;
     if (next !== this.next) {
       view = next;
@@ -99,7 +103,7 @@ export class Selection {
 
   change(first, next) {
     next = (next === undefined) ? first.nextElementSibling : next;
-    this.view(first, next);
+    this.follow(first, next);
     this.clearClasses();
     this.first = first;
     this.next = next;
@@ -139,12 +143,6 @@ export class Selection {
       }
     } else {
       this.change(this.editable().at(-1));
-    }
-  }
-
-  deselect() {
-    if (this.first) {
-      this.change(this.first, this.first.nextElementSibling);
     }
   }
 

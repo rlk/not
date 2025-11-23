@@ -191,12 +191,12 @@ bindings.setInline("Escape", NONE, (_) => {
   selection.blur();
 });
 
-bindings.setBlock("Escape", NONE, (_) => {
-  selection.deselect();
-});
-
 bindings.setBlock("Enter", NONE, (_) => {
   selection.focus();
+});
+
+bindings.setBlock(" ", NONE, (_) => {
+  selection.center();
 });
 
 bindings.setBlock("ArrowUp", NONE, (_) => {
