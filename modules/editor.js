@@ -118,6 +118,14 @@ export class Editor {
     }
   }
 
+  createBlockElement(name) {
+    const element = this.document.createElement(name);
+    const text = this.document.createTextNode("");
+    element.setAttribute("contenteditable", "plaintext-only");
+    element.appendChild(text);
+    return element;
+  }
+
   // TODO: abstract this awful range conversion.
   createBlock(range) {
     const target = this.createBlockElement("p");
@@ -136,8 +144,9 @@ export class Editor {
   // TODO: abstract this awful range conversion.
   deleteBlock(range) {
     const command = Command.create(true, range, (command, range) => {
-      const result = replace(this.document, command, range, null);
-      const target = result.start.container.parentNode;
+      const target = range.start.reference.previousElementSibling ??
+        range.end.reference;
+      const _result = replace(this.document, command, range, null);
       return Range.from(
         Point.at(target.parentNode, target),
         Point.at(target.parentNode, target.nextElementSibling),
@@ -147,11 +156,37 @@ export class Editor {
     return command.afterState();
   }
 
-  createBlockElement(name) {
-    const element = this.document.createElement(name);
-    const text = this.document.createTextNode("");
-    element.setAttribute("contenteditable", "plaintext-only");
-    element.appendChild(text);
-    return element;
+  cutBlock(range, data) {
+    this.copyBlock(range, data);
+    return deleteBlock(range);
+  }
+
+  copyBlock(range, data) {
+    const elements = Array.from(range.elementSiblings());
+    const html = elements.map((element) => element.outerHTML).join("");
+    const plain = elements.map((element) => element.textContent).join("\n");
+
+    data.clearData();
+    data.setData("text/html", html);
+    data.setData("text/plain", plain);
+
+    return undefined;
+  }
+
+  pasteBlock(range, data) {
+    console.log("paste: ", data.types);
+    this.dumpData(data);
+  }
+
+  dumpData(data) {
+    if (data.getData("text/plain")) {
+      console.log("text/plain:", data.getData("text/plain"));
+    }
+    if (data.getData("text/html")) {
+      console.log("text/html:", data.getData("text/html"));
+    }
+    if (data.getData("text/rtf")) {
+      console.log("text/rtf:", data.getData("text/rtf"));
+    }
   }
 }

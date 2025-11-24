@@ -76,7 +76,7 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
 });
 
-//
+// Focus handling
 
 document.addEventListener("blur", (event) => {
   console.log("blur: ", event);
@@ -94,6 +94,29 @@ document.addEventListener("focus", (event) => {
 document.addEventListener("focusin", (event) => {
   console.log("focusin: ", event);
   setState(selection.enter(event.target));
+});
+
+// Clipboard handling
+
+document.addEventListener("cut", (event) => {
+  if (blockMode) {
+    setState(editor.cutBlock(getRange(), event.clipboardData));
+    event.preventDefault();
+  }
+});
+
+document.addEventListener("copy", (event) => {
+  if (blockMode) {
+    setState(editor.copyBlock(getRange(), event.clipboardData));
+    event.preventDefault();
+  }
+});
+
+document.addEventListener("paste", (event) => {
+  if (blockMode) {
+    setState(editor.pasteBlock(getRange(), event.clipboardData));
+    event.preventDefault();
+  }
 });
 
 // Intercept all insert and delete events and add them to the undo stack.
@@ -176,12 +199,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-bindings.setBlock("Enter", META, (range) => {
-  const result = editor.createBlock(range);
-  // selection.focus(result.range);
-  return result;
-});
-
+bindings.setBlock("Enter", META, (range) => editor.createBlock(range));
 bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
 
 bindings.setAll("z", META, (_) => editor.undo());

@@ -5,7 +5,7 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 
-export function* elementSiblings(firstElement, nextElement) {
+function* elementSiblings(firstElement, nextElement) {
   let currentElement = firstElement;
   while (currentElement && currentElement !== nextElement) {
     yield currentElement;

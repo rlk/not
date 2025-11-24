@@ -61,6 +61,17 @@ export class Range {
       current = current.nextSibling;
     }
   }
+
+  *elementSiblings() {
+    if (this.start.container !== this.end.container) {
+      throw new Error("Range end point containers do not match");
+    }
+    let current = this.start.reference;
+    while (current && current !== this.end.reference) {
+      yield current;
+      current = current.nextElementSibling;
+    }
+  }
 }
 
 // Custom matcher for use with Deno expect.extend.
