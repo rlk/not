@@ -180,19 +180,23 @@ export class Editor {
 
   pasteBlock(range, data) {
     const elements = this.parseElements(range.start.container, data);
-    const command = Command.create(
-      true,
-      range,
-      (command, range) => {
-        let current = this.documentDeleteBlock(command, range);
-        for (const element of elements) {
-          current = this.documentInsertBlock(command, current, element);
-        }
-        return current;
-      },
-    );
-    this.push(command);
-    return command.afterState();
+    if (elements.length > 0) {
+      const command = Command.create(
+        true,
+        range,
+        (command, range) => {
+          const head = elements[0];
+          const tail = elements.slice(1);
+          let current = this.documentReplaceBlock(command, range, head);
+          for (const element of tail) {
+            current = this.documentInsertBlock(command, current, element);
+          }
+          return current;
+        },
+      );
+      this.push(command);
+      return command.afterState();
+    }
   }
 
   copyBlock(range, data) {
@@ -237,7 +241,7 @@ function removeAttributes(element) {
 }
 
 function addAttributes(element) {
-  if (["P"].includes(element.tagName)) {
+  if (["H1", "H2", "H3", "H4", "H5", "P"].includes(element.tagName)) {
     element.setAttribute("contenteditable", "plaintext-only");
   }
   return element;
