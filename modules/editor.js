@@ -118,47 +118,78 @@ export class Editor {
     }
   }
 
-  createBlockElement(name) {
+  createElement(name, text) {
     const element = this.document.createElement(name);
-    const text = this.document.createTextNode("");
+    const textNode = this.document.createTextNode(text ?? "");
     element.setAttribute("contenteditable", "plaintext-only");
-    element.appendChild(text);
+    element.appendChild(textNode);
     return element;
   }
 
-  // TODO: abstract this awful range conversion.
+  parseElements(data) {
+    return [
+      this.createElement("p", "foo"),
+      this.createElement("p", "bar"),
+      this.createElement("p", "baz"),
+    ];
+  }
+
+  // Inserts `element` after `range` and returns the range of `element`.
+  documentInsertBlock(command, range, element) {
+    replace(this.document, command, Range.at(range.end), element);
+    return Range.of(element);
+  }
+
+  // Deletes `range` and returns the range before (or after).
+  documentDeleteBlock(command, range) {
+    const element = range.start.reference.previousElementSibling ??
+      range.end.reference;
+    replace(this.document, command, range, null);
+    return Range.of(element);
+  }
+
+  // Replaces `range` with `element` and returns the range of `element`.
+  documentReplaceBlock(command, range, element) {
+    replace(this.document, command, range, element);
+    return Range.of(element);
+  }
+
   createBlock(range) {
-    const target = this.createBlockElement("p");
-    const command = Command.create(true, range, (command, range) => {
-      const where = Range.at(range.end);
-      const _result = replace(this.document, command, where, target);
-      return Range.from(
-        Point.at(target.parentNode, target),
-        Point.at(target.parentNode, target.nextElementSibling),
-      );
-    });
+    const element = this.createElement("p");
+    const command = Command.create(
+      true,
+      range,
+      (command, range) => this.documentInsertBlock(command, range, element),
+    );
     this.push(command);
     return command.afterState();
   }
 
-  // TODO: abstract this awful range conversion.
   deleteBlock(range) {
-    const command = Command.create(true, range, (command, range) => {
-      const target = range.start.reference.previousElementSibling ??
-        range.end.reference;
-      const _result = replace(this.document, command, range, null);
-      return Range.from(
-        Point.at(target.parentNode, target),
-        Point.at(target.parentNode, target.nextElementSibling),
-      );
-    });
+    const command = Command.create(
+      true,
+      range,
+      (command, range) => this.documentDeleteBlock(command, range),
+    );
     this.push(command);
     return command.afterState();
   }
 
-  cutBlock(range, data) {
-    this.copyBlock(range, data);
-    return deleteBlock(range);
+  pasteBlock(range, data) {
+    const elements = this.parseElements(data);
+    const command = Command.create(
+      true,
+      range,
+      (command, range) => {
+        let current = this.documentDeleteBlock(command, range);
+        for (const element of elements) {
+          current = this.documentInsertBlock(command, current, element);
+        }
+        return current;
+      },
+    );
+    this.push(command);
+    return command.afterState();
   }
 
   copyBlock(range, data) {
@@ -173,10 +204,15 @@ export class Editor {
     return undefined;
   }
 
-  pasteBlock(range, data) {
-    console.log("paste: ", data.types);
-    this.dumpData(data);
+  cutBlock(range, data) {
+    this.copyBlock(range, data);
+    return this.deleteBlock(range);
   }
+
+  // Also needed
+  // - HTML sanitization (remove attributes and unsupported elements).
+  // - HTML normalization (add contenteditable where needed).
+  // - HTML parentization (selecting parents of only children).
 
   dumpData(data) {
     if (data.getData("text/plain")) {

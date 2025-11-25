@@ -2,6 +2,8 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { Point } from "./point.js";
+
 // A Range over the DOM consists of `start` and `end` Points.
 export class Range {
   constructor(start, end) {
@@ -17,6 +19,13 @@ export class Range {
 
   static at(point) {
     return Range.from(point, point);
+  }
+
+  static of(element) {
+    return Range.from(
+      Point.at(element.parentNode, element),
+      Point.at(element.parentNode, element.nextElementSibling),
+    );
   }
 
   copy() {
