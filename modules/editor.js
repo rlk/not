@@ -126,12 +126,15 @@ export class Editor {
     return element;
   }
 
-  parseElements(data) {
-    return [
-      this.createElement("p", "foo"),
-      this.createElement("p", "bar"),
-      this.createElement("p", "baz"),
-    ];
+  parseElements(context, data) {
+    const range = this.document.createRange();
+    range.selectNode(context);
+
+    const fragment = range.createContextualFragment(data.getData("text/html"));
+    return Array.from(fragment.children)
+      .filter(isAllowed)
+      .map(removeAttributes)
+      .map(addAttributes);
   }
 
   // Inserts `element` after `range` and returns the range of `element`.
@@ -176,7 +179,7 @@ export class Editor {
   }
 
   pasteBlock(range, data) {
-    const elements = this.parseElements(data);
+    const elements = this.parseElements(range.start.container, data);
     const command = Command.create(
       true,
       range,
@@ -209,11 +212,6 @@ export class Editor {
     return this.deleteBlock(range);
   }
 
-  // Also needed
-  // - HTML sanitization (remove attributes and unsupported elements).
-  // - HTML normalization (add contenteditable where needed).
-  // - HTML parentization (selecting parents of only children).
-
   dumpData(data) {
     if (data.getData("text/plain")) {
       console.log("text/plain:", data.getData("text/plain"));
@@ -225,4 +223,22 @@ export class Editor {
       console.log("text/rtf:", data.getData("text/rtf"));
     }
   }
+}
+
+function isAllowed(element) {
+  return ["H1", "H2", "H3", "H4", "H5", "LI", "OL", "P", "UL"].includes(
+    element.tagName,
+  );
+}
+
+function removeAttributes(element) {
+  element.getAttributeNames().forEach((attr) => element.removeAttribute(attr));
+  return element;
+}
+
+function addAttributes(element) {
+  if (["P"].includes(element.tagName)) {
+    element.setAttribute("contenteditable", "plaintext-only");
+  }
+  return element;
 }
