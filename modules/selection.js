@@ -52,7 +52,7 @@ export class Selection {
     const index = Array.from(all).indexOf(element);
 
     if (index < 0 && all.length > 0) {
-      return all[0];
+      return element.previousElementSibling || element.parentNode;
     }
     if (index > 0) {
       return all[index - 1];
@@ -66,7 +66,7 @@ export class Selection {
     const index = Array.from(all).indexOf(element);
 
     if (index < 0 && all.length > 0) {
-      return all[0];
+      return element.nextElementSibling || element.parentNode;
     }
     if (index < all.length - 1) {
       return all[index + 1];
@@ -148,7 +148,7 @@ export class Selection {
   }
 
   focus(range) {
-    if (range) {
+    if (range && range.start.reference.classList.includes("contenteditable")) {
       range.start.reference.focus();
     }
   }

@@ -50,6 +50,11 @@ export class Range {
       this.start.isInText() && this.end.isInText();
   }
 
+  isAllSiblings() {
+    return this.start.container === this.end.container &&
+      !this.start.reference.previousElementSibling && !this.end.reference;
+  }
+
   equals(that) {
     return this.start.equals(that.start) && this.end.equals(that.end);
   }

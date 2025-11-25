@@ -143,12 +143,12 @@ export class Editor {
     return Range.of(element);
   }
 
-  // Deletes `range` and returns the range before (or after).
+  // Deletes `range` and returns a reasonable remaining range.
   documentDeleteBlock(command, range) {
-    const element = range.start.reference.previousElementSibling ??
-      range.end.reference;
-    replace(this.document, command, range, null);
-    return Range.of(element);
+    const beforeRange = deleteBeforeRange(range);
+    const afterRange = deleteAfterRange(beforeRange);
+    replace(this.document, command, beforeRange, null);
+    return afterRange;
   }
 
   // Replaces `range` with `element` and returns the range of `element`.
@@ -227,6 +227,21 @@ export class Editor {
       console.log("text/rtf:", data.getData("text/rtf"));
     }
   }
+}
+
+// TODO: make certain this terminates.
+function deleteBeforeRange(range) {
+  if (range.isAllSiblings(range)) {
+    return deleteBeforeRange(Range.of(range.start.container));
+  }
+  return range;
+}
+
+function deleteAfterRange(range) {
+  return Range.of(
+    range.start.reference.previousElementSibling ||
+      range.end.reference,
+  );
 }
 
 function isAllowed(element) {
