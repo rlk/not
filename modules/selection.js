@@ -18,7 +18,7 @@ function siblings(firstElement, nextElement) {
 }
 
 function makeState(first, next) {
-  next = (next === undefined) ? first.nextElementSibling : next;
+  next = (next === undefined) ? first : next;
   return {
     blockMode: true,
     range: Range.from(
@@ -28,8 +28,9 @@ function makeState(first, next) {
   };
 }
 
-// `first` is the first element of the selection.
-// `next` in the next element after the selection.
+// first is the first element of the selection.
+// next in the next element after the selection.
+// if first equals last, the selection is collapsed but still has position
 
 export class Selection {
   constructor(document) {
@@ -78,12 +79,21 @@ export class Selection {
     this.document.querySelectorAll(".selected").forEach((element) => {
       element.classList.remove("selected");
     });
+    this.document.querySelectorAll(".current").forEach((element) => {
+      element.classList.remove("current");
+    });
   }
 
   setClasses() {
-    siblings(this.first, this.next).map((element) => {
-      element.classList.add("selected");
-    });
+    if (this.first) {
+      if (this.first === this.next) {
+        this.first.classList.add("current");
+      } else {
+        siblings(this.first, this.next).map((element) => {
+          element.classList.add("selected");
+        });
+      }
+    }
   }
 
   follow(first, next) {
@@ -103,16 +113,17 @@ export class Selection {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
+      const last = siblings(first, next).at(-1);
 
       if (shift) {
         if (next) {
           return makeState(first, next.nextElementSibling);
         }
       } else {
-        if (first.nextElementSibling === next) {
+        if (first === next) {
           return makeState(this.nextEditableElement(first));
         } else {
-          return makeState(siblings(first, next).at(-1));
+          return makeState(next || this.nextEditableElement(last));
         }
       }
     } else {
@@ -124,13 +135,18 @@ export class Selection {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
+      const prev = this.previousEditableElement(first);
 
       if (shift) {
-        if (first.previousElementSibling) {
-          return makeState(first.previousElementSibling, next);
+        if (first === next) {
+          return makeState(prev, prev.nextElementSibling);
+        } else {
+          if (first.previousElementSibling) {
+            return makeState(first.previousElementSibling, next);
+          }
         }
       } else {
-        if (first.nextElementSibling === next) {
+        if (first === next) {
           return makeState(this.previousEditableElement(first));
         } else {
           return makeState(siblings(first, next).at(0));
