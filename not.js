@@ -84,7 +84,7 @@ document.addEventListener("blur", (event) => {
 
 document.addEventListener("focusout", (event) => {
   console.log("focusout: ", event);
-  setState(selection.escape(event.target));
+  setState(selection.focusout(event.target));
 });
 
 document.addEventListener("focus", (event) => {
@@ -93,7 +93,7 @@ document.addEventListener("focus", (event) => {
 
 document.addEventListener("focusin", (event) => {
   console.log("focusin: ", event);
-  setState(selection.enter(event.target));
+  setState(selection.focusin(event.target));
 });
 
 // Clipboard handling
@@ -208,14 +208,14 @@ bindings.setAll("z", META + SHIFT, (_) => editor.redo());
 bindings.setInline("b", META, (range) => editor.strong(range));
 bindings.setInline("i", META, (range) => editor.em(range));
 
-bindings.setInline("Escape", NONE, (range) => selection.blur(range));
-bindings.setInline("Enter", NONE, (range) => selection.blur(range));
-bindings.setBlock("Enter", NONE, (range) => selection.focus(range));
+bindings.setBlock("Enter", NONE, (range) => selection.enter(range));
+bindings.setInline("Enter", NONE, (range) => selection.leave(range));
+bindings.setInline("Escape", NONE, (range) => selection.leave(range));
 
 bindings.setBlock(" ", NONE, (range) => selection.center(range));
 
-bindings.setBlock("ArrowUp", NONE, (range) => selection.up(range, false));
-bindings.setBlock("ArrowUp", SHIFT, (range) => selection.up(range, true));
+bindings.setBlock("ArrowDown", NONE, (range) => selection.moveDown(range));
+bindings.setBlock("ArrowDown", SHIFT, (range) => selection.selectDown(range));
 
-bindings.setBlock("ArrowDown", NONE, (range) => selection.down(range, false));
-bindings.setBlock("ArrowDown", SHIFT, (range) => selection.down(range, true));
+bindings.setBlock("ArrowUp", NONE, (range) => selection.moveUp(range));
+bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectUp(range));

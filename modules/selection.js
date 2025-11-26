@@ -4,6 +4,7 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
+import { nextTraversalElement, previousTraversalElement } from "./document.js";
 
 function* elementSiblings(firstElement, nextElement) {
   let currentElement = firstElement;
@@ -30,7 +31,10 @@ function makeState(first, next) {
 
 // first is the first element of the selection.
 // next in the next element after the selection.
-// if first equals last, the selection is collapsed but still has position
+// first and next are siblings
+// first is not null
+// next may be null to imply the last sibling is selected.
+// if first equals next, the selection is collapsed but still has a position
 
 export class Selection {
   constructor(document) {
@@ -97,79 +101,119 @@ export class Selection {
   }
 
   follow(first, next) {
+    const all = siblings(first, next);
     let view;
     if (next !== this.next) {
-      view = next;
+      view = all.at(-1) || next;
     }
     if (first !== this.first) {
-      view = first;
+      view = all.at(0) || first;
     }
     if (view && view.scrollIntoView) {
       view.scrollIntoView({ block: "nearest" });
     }
   }
 
-  down(range, shift) {
+  moveDown(range) {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
       const last = siblings(first, next).at(-1);
 
-      if (shift) {
-        if (next) {
-          return makeState(first, next.nextElementSibling);
-        }
+      if (first === next) {
+        return makeState(this.nextEditableElement(first));
       } else {
-        if (first === next) {
-          return makeState(this.nextEditableElement(first));
-        } else {
-          return makeState(next || this.nextEditableElement(last));
-        }
+        return makeState(next || this.nextEditableElement(last));
       }
     } else {
       return makeState(this.editable().at(0));
     }
   }
 
-  up(range, shift) {
+  moveUp(range) {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
-      const prev = this.previousEditableElement(first);
 
-      if (shift) {
-        if (first === next) {
-          return makeState(prev, prev.nextElementSibling);
-        } else {
-          if (first.previousElementSibling) {
-            return makeState(first.previousElementSibling, next);
-          }
-        }
+      if (first === next) {
+        return makeState(this.previousEditableElement(first));
       } else {
-        if (first === next) {
-          return makeState(this.previousEditableElement(first));
-        } else {
-          return makeState(siblings(first, next).at(0));
-        }
+        return makeState(siblings(first, next).at(0));
       }
     } else {
       return makeState(this.editable().at(-1));
     }
   }
 
+  selectDown(range) {
+    if (range) {
+      const first = range.start.reference;
+      const next = range.end.reference;
+
+      if (next) {
+        if (next.nextElementSibling) {
+          return makeState(first, next.nextElementSibling);
+        } else {
+          return makeState(
+            first.parentElement,
+            next.parentElement.nextElementSibling,
+          );
+        }
+      }
+    }
+  }
+
+  selectUp(range) {
+    if (range) {
+      const first = range.start.reference;
+      const next = range.end.reference;
+      const prev = this.previousEditableElement(first);
+
+      if (first === next) {
+        return makeState(prev, prev.nextElementSibling);
+      } else {
+        if (first.previousElementSibling) {
+          return makeState(first.previousElementSibling, next);
+        }
+      }
+    }
+  }
+
   center(range) {
+    const printElement = (element) => {
+      if (element) {
+        const current = element.cloneNode(true);
+        return simplify(current).outerHTML.slice(0, 80);
+      } else {
+        return element;
+      }
+    };
+
     if (range?.start.reference) {
+      const prev1 = previousTraversalElement(range.start.reference);
+      const curr = range.start.reference;
+      const next1 = nextTraversalElement(range.start.reference);
+
+      const prev2 = previousTraversalElement(prev1);
+      const next2 = nextTraversalElement(next1);
+
+      console.log("prev2:\n", printElement(prev2));
+      console.log("prev1:\n", printElement(prev1));
+      console.log("curr:\n", printElement(curr));
+      console.log("next1:\n", printElement(next1));
+      console.log("next2:\n", printElement(next2));
+
       range.start.reference.scrollIntoView({ block: "center" });
     }
   }
 
-  focus(range) {
-    if (range && range.start.reference.classList.includes("contenteditable")) {
+  enter(range) {
+    if (range?.start.reference.attributes.getNamedItem("contenteditable")) {
       range.start.reference.focus();
     }
   }
 
-  blur(_range) {
+  leave(_range) {
     if (
       this.document.activeElement != this.document.body &&
       this.document.activeElemert != this.document.documentElement
@@ -179,14 +223,14 @@ export class Selection {
   }
 
   // Transitions to editing an editable. (Focus event, not keyboard event.)
-  enter(target) {
+  focusin(target) {
     const text = target.firstChild;
     this.clearClasses();
     return { blockMode: false, range: Range.at(Point.at(text, 0)) };
   }
 
   // Transitions out of editing an editable. (Focus event, not keyboard event.)
-  escape(target) {
+  focusout(target) {
     this.document.getSelection().removeAllRanges();
     this.setClasses();
     return {
@@ -273,4 +317,20 @@ export class Selection {
       return undefined;
     }
   }
+}
+
+// Remove all attributes and trim all text.
+function simplify(node) {
+  if (node.nodeType === 3) {
+    node.nodeValue = node.nodeValue.trim();
+  }
+  if (node.nodeType === 1) {
+    node.getAttributeNames().forEach((attribute) => {
+      node.removeAttribute(attribute)
+    });
+    for (const child of node.childNodes) {
+      simplify(child);
+    }
+  }
+  return node;
 }

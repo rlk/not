@@ -1,14 +1,13 @@
 [contenteditable] {
-  outline: 2px solid transparent;
-  border-top: 3px solid transparent;
+  outline: 1px solid transparent;
 }
 
 [contenteditable]:hover {
-  outline: 2px solid hsl(212, 0%, 90%);
+  outline: 1px solid hsl(212, 0%, 90%);
 }
 
 [contenteditable]:focus {
-  outline: 2px solid hsl(212, 100%, 62%);
+  outline: 1px solid hsl(212, 100%, 62%);
 }
 
 body {
@@ -17,8 +16,8 @@ body {
 }
 
 p {
-  margin: 4px;
-  padding: 4px;
+  margin: 2px;
+  padding: 2px;
 }
 
 em {
@@ -27,11 +26,13 @@ em {
 }
 
 .selected {
-  background: hsl(212, 100%, 90%);
+  /* background: hsl(212, 100%, 90%); */
+  outline: 3px solid hsl(212, 100%, 62%);
 }
 
 .current {
-  border-top-style: solid;
-  border-top-width: 3px;
-  border-top-color: hsl(212, 100%, 62%);
+  outline: 3px solid hsl(32, 100%, 62%);
+  /* border-top-style: solid; */
+  /* border-top-width: 3px; */
+  /* border-top-color: hsl(212, 100%, 62%); */
 }

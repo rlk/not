@@ -59,6 +59,57 @@ export function findNamedAncestor(node, name) {
   }
 }
 
+// export function nextQueryElement(element) {
+//   const all = Array.from(document.querySelectorAll("*"));
+//   const index = all.indexOf(element);
+//   if (index < 0) {
+//     return null;
+//   }
+//   return all.at(index + 1);
+// }
+
+// export function previousQueryElement(element) {
+//   const all = Array.from(document.querySelectorAll("*"));
+//   const index = all.indexOf(element);
+//   if (index < 0) {
+//     return null;
+//   }
+//   return all.at(index - 1);
+// }
+
+export function nextTraversalElement(element) {
+  if (!element) {
+    return null;
+  }
+  if (element.firstElementChild) {
+    return element.firstElementChild;
+  }
+  for (
+    let current = element;
+    current && current.tagName !== "BODY";
+    current = current.parentElement
+  ) {
+    if (current.nextElementSibling) {
+      return current.nextElementSibling;
+    }
+  }
+  return null;
+}
+
+export function previousTraversalElement(element) {
+  if (!element || !element.parentElement) {
+    return null;
+  }
+  if (element.previousElementSibling) {
+    let last = element.previousElementSibling;
+    while (last.lastElementChild) {
+      last = last.lastElementChild;
+    }
+    return last;
+  }
+  return element.parentElement;
+}
+
 // Clones `node` and moves some of the children of `node` into the new instance.
 function divideElement(command, document, node, childNodes) {
   const next = document.createElement(node.nodeName);

@@ -126,6 +126,7 @@ export class Editor {
     return element;
   }
 
+  // TODO: This will have to traverse the tree.
   parseElements(context, data) {
     const range = this.document.createRange();
     range.selectNode(context);
@@ -135,6 +136,7 @@ export class Editor {
       .filter(isAllowed)
       .map(removeAttributes)
       .map(addAttributes);
+      // TODO: delete useless textNodes
   }
 
   // Inserts `element` after `range` and returns the range of `element`.
