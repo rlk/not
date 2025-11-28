@@ -59,25 +59,7 @@ export function findNamedAncestor(node, name) {
   }
 }
 
-// export function nextQueryElement(element) {
-//   const all = Array.from(document.querySelectorAll("*"));
-//   const index = all.indexOf(element);
-//   if (index < 0) {
-//     return null;
-//   }
-//   return all.at(index + 1);
-// }
-
-// export function previousQueryElement(element) {
-//   const all = Array.from(document.querySelectorAll("*"));
-//   const index = all.indexOf(element);
-//   if (index < 0) {
-//     return null;
-//   }
-//   return all.at(index - 1);
-// }
-
-export function nextTraversalElement(element) {
+function nextElement(element) {
   if (!element) {
     return null;
   }
@@ -96,7 +78,7 @@ export function nextTraversalElement(element) {
   return null;
 }
 
-export function previousTraversalElement(element) {
+function previousElement(element) {
   if (!element || !element.parentElement) {
     return null;
   }
@@ -108,6 +90,22 @@ export function previousTraversalElement(element) {
     return last;
   }
   return element.parentElement;
+}
+
+export function nextMatch(element, matcher) {
+  let current = nextElement(element);
+  while (current && !matcher(current)) {
+    current = nextElement(current);
+  }
+  return current;
+}
+
+export function previousMatch(element, matcher) {
+  let current = previousElement(element);
+  while (current && !matcher(current)) {
+    current = previousElement(current);
+  }
+  return current;
 }
 
 // Clones `node` and moves some of the children of `node` into the new instance.

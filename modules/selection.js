@@ -4,7 +4,7 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { nextTraversalElement, previousTraversalElement } from "./document.js";
+import { nextMatch, previousMatch } from "./document.js";
 
 function* elementSiblings(firstElement, nextElement) {
   let currentElement = firstElement;
@@ -19,14 +19,24 @@ function siblings(firstElement, nextElement) {
 }
 
 function makeState(first, next) {
-  next = (next === undefined) ? first : next;
-  return {
-    blockMode: true,
-    range: Range.from(
-      Point.at(first.parentNode, first),
-      Point.at(first.parentNode, next),
-    ),
-  };
+  if (first) {
+    next = (next === undefined) ? first : next;
+    return {
+      blockMode: true,
+      range: Range.from(
+        Point.at(first.parentNode, first),
+        Point.at(first.parentNode, next),
+      ),
+    };
+  }
+}
+
+function isSelectable(element) {
+  return element.nodeName === "LI";
+}
+
+function isEditable(element) {
+  return element.classList.contains("contenteditable");
 }
 
 // first is the first element of the selection.
@@ -43,41 +53,45 @@ export class Selection {
     this.next = undefined;
   }
 
-  selected() {
+  allSelected() {
     return Array.from(this.document.querySelectorAll(".selected"));
   }
 
-  editable() {
+  allSelectable() {
+    return Array.from(this.document.querySelectorAll("li"));
+  }
+
+  allEditable() {
     return Array.from(this.document.querySelectorAll("[contenteditable]"));
   }
 
   // Return the editable before the given editable, or the editable itself.
-  previousEditableElement(element) {
-    const all = this.editable();
-    const index = Array.from(all).indexOf(element);
+  // previousEditableElement(element) {
+  //   const all = this.editable();
+  //   const index = Array.from(all).indexOf(element);
 
-    if (index < 0 && all.length > 0) {
-      return element.previousElementSibling || element.parentNode;
-    }
-    if (index > 0) {
-      return all[index - 1];
-    }
-    return element;
-  }
+  //   if (index < 0 && all.length > 0) {
+  //     return element.previousElementSibling || element.parentNode;
+  //   }
+  //   if (index > 0) {
+  //     return all[index - 1];
+  //   }
+  //   return element;
+  // }
 
   // Return the editable after the given editable, or the editable itself.
-  nextEditableElement(element) {
-    const all = this.editable();
-    const index = Array.from(all).indexOf(element);
+  // nextEditableElement(element) {
+  //   const all = this.editable();
+  //   const index = Array.from(all).indexOf(element);
 
-    if (index < 0 && all.length > 0) {
-      return element.nextElementSibling || element.parentNode;
-    }
-    if (index < all.length - 1) {
-      return all[index + 1];
-    }
-    return element;
-  }
+  //   if (index < 0 && all.length > 0) {
+  //     return element.nextElementSibling || element.parentNode;
+  //   }
+  //   if (index < all.length - 1) {
+  //     return all[index + 1];
+  //   }
+  //   return element;
+  // }
 
   clearClasses() {
     this.document.querySelectorAll(".selected").forEach((element) => {
@@ -100,52 +114,35 @@ export class Selection {
     }
   }
 
-  follow(first, next) {
-    const all = siblings(first, next);
-    let view;
-    if (next !== this.next) {
-      view = all.at(-1) || next;
-    }
-    if (first !== this.first) {
-      view = all.at(0) || first;
-    }
-    if (view && view.scrollIntoView) {
-      view.scrollIntoView({ block: "nearest" });
-    }
-  }
-
-  moveDown(range) {
-    if (range) {
-      const first = range.start.reference;
-      const next = range.end.reference;
-      const last = siblings(first, next).at(-1);
-
-      if (first === next) {
-        return makeState(this.nextEditableElement(first));
-      } else {
-        return makeState(next || this.nextEditableElement(last));
-      }
-    } else {
-      return makeState(this.editable().at(0));
-    }
-  }
-
-  moveUp(range) {
+  moveNext(range) {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
 
       if (first === next) {
-        return makeState(this.previousEditableElement(first));
+        return makeState(nextMatch(first, isSelectable));
       } else {
-        return makeState(siblings(first, next).at(0));
       }
     } else {
-      return makeState(this.editable().at(-1));
+      return makeState(this.allSelectable().at(0));
     }
   }
 
-  selectDown(range) {
+  movePrevious(range) {
+    if (range) {
+      const first = range.start.reference;
+      const next = range.end.reference;
+
+      if (first === next) {
+        return makeState(previousMatch(first, isSelectable));
+      } else {
+      }
+    } else {
+      return makeState(this.allSelectable().at(-1));
+    }
+  }
+
+  selectNext(range) {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
@@ -163,7 +160,7 @@ export class Selection {
     }
   }
 
-  selectUp(range) {
+  selectPrevious(range) {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
@@ -179,35 +176,20 @@ export class Selection {
     }
   }
 
+  follow() {
+    if (this.first) {
+      this.first.scrollIntoView({ block: "nearest" });
+    }
+  }
+
   center(range) {
-    const printElement = (element) => {
-      if (element) {
-        const current = element.cloneNode(true);
-        return simplify(current).outerHTML.slice(0, 80);
-      } else {
-        return element;
-      }
-    };
-
     if (range?.start.reference) {
-      const prev1 = previousTraversalElement(range.start.reference);
-      const curr = range.start.reference;
-      const next1 = nextTraversalElement(range.start.reference);
-
-      const prev2 = previousTraversalElement(prev1);
-      const next2 = nextTraversalElement(next1);
-
-      console.log("prev2:\n", printElement(prev2));
-      console.log("prev1:\n", printElement(prev1));
-      console.log("curr:\n", printElement(curr));
-      console.log("next1:\n", printElement(next1));
-      console.log("next2:\n", printElement(next2));
-
       range.start.reference.scrollIntoView({ block: "center" });
     }
   }
 
   enter(range) {
+    // The editable won't be the range start reference. Find it.
     if (range?.start.reference.attributes.getNamedItem("contenteditable")) {
       range.start.reference.focus();
     }
@@ -245,6 +227,7 @@ export class Selection {
   // Sets the block selection from the given Range.
   setBlockRange(range) {
     if (range) {
+      // TODO assert that the container and reference have the required tags.
       if (range.start.container !== range.end.container) {
         throw new TypeError("Selection range must have a common container");
       }
@@ -252,11 +235,11 @@ export class Selection {
       const first = range.start.reference;
       const next = range.end.reference;
 
-      this.follow(first, next);
       this.clearClasses();
       this.first = first;
       this.next = next;
       this.setClasses();
+      this.follow();
     }
   }
 
@@ -319,18 +302,18 @@ export class Selection {
   }
 }
 
-// Remove all attributes and trim all text.
-function simplify(node) {
-  if (node.nodeType === 3) {
-    node.nodeValue = node.nodeValue.trim();
-  }
-  if (node.nodeType === 1) {
-    node.getAttributeNames().forEach((attribute) => {
-      node.removeAttribute(attribute)
-    });
-    for (const child of node.childNodes) {
-      simplify(child);
-    }
-  }
-  return node;
-}
+// Remove all attributes and trim all text (for debug logging).
+// function simplify(node) {
+//   if (node.nodeType === 3) {
+//     node.nodeValue = node.nodeValue.trim();
+//   }
+//   if (node.nodeType === 1) {
+//     node.getAttributeNames().forEach((attribute) => {
+//       node.removeAttribute(attribute)
+//     });
+//     for (const child of node.childNodes) {
+//       simplify(child);
+//     }
+//   }
+//   return node;
+// }

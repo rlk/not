@@ -16,8 +16,16 @@ body {
 }
 
 p {
-  margin: 2px;
-  padding: 2px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+ol.none, ul.none {
+  list-style-type: none;
+}
+
+.center {
+  text-align: center;
 }
 
 em {
@@ -26,13 +34,13 @@ em {
 }
 
 .selected {
-  /* background: hsl(212, 100%, 90%); */
-  outline: 3px solid hsl(212, 100%, 62%);
+  outline: 3px solid hsl(32, 100%, 62%);
 }
 
 .current {
-  outline: 3px solid hsl(32, 100%, 62%);
-  /* border-top-style: solid; */
-  /* border-top-width: 3px; */
-  /* border-top-color: hsl(212, 100%, 62%); */
+  outline: 3px solid hsl(212, 100%, 90%);
+}
+
+.current > :first-child {
+  background: hsl(212, 100%, 90%);
 }
