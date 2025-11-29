@@ -158,63 +158,70 @@ export class Editor {
   }
 
   // Inserts `element` after `range` and returns the range at `element`.
-  documentInsertBlock(command, range, element) {
+  documentInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
-    return Range.at(element);
+    return Range.at(target || element);
   }
 
   // Replaces `range` with `element` and returns the range at `element`.
-  documentReplaceBlock(command, range, element) {
+  documentReplaceBlock(command, range, element, target) {
     replace(this.document, command, range, element);
-    return Range.at(element);
+    return Range.at(target || element);
   }
 
   // Deletes `range` and returns the range at `element`.
-  documentDeleteBlock(command, range, element) {
+  documentDeleteBlock(command, range, element, target) {
     replace(this.document, command, range, null);
-    return Range.at(element);
+    return Range.at(target || element);
   }
 
-  createChild(_range) {
-    // const element = this.createElement("p");
-    // const command = Command.create(
-    //   true,
-    //   range,
-    //   (command, range) => this.documentInsertBlock(command, range, element),
-    // );
-    // this.push(command);
-    // return command.afterState();
-  }
+  createChild(beforeRange) {
+    const { range, element, target } = this.createChildLI(beforeRange);
 
-  createSibling(range) {
-    let element;
-    const preRange = createSiblingPreRange(range);
-
-    if (range.start.reference.nodeName === "LI") {
-      element = this.createLI(this.createP(this.createTextNode("")));
-    }
-    if (element) {
+    if (range && element) {
       const command = Command.create(
         true,
-        range,
-        (command, _) => this.documentInsertBlock(command, preRange, element),
+        beforeRange,
+        (command, _) => this.documentInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
     }
   }
 
-  deleteBlock(range) {
-    const element = previousMatch(range.start.reference, isSelectable);
-    const preRange = deletePreRange(range);
+  createSibling(range) {
+    const preRange = createSiblingPreRange(range);
+    if (preRange) {
+      let element;
+      if (range.start.reference.nodeName === "LI") {
+        element = this.createLI(this.createP(this.createTextNode("")));
+      }
+      if (element) {
+        const command = Command.create(
+          true,
+          range,
+          (command, _) => this.documentInsertBlock(command, preRange, element),
+        );
+        this.push(command);
+        return command.afterState();
+      }
+    }
+  }
 
-    const command = Command.create(
-      true,
-      range,
-      (command, _) => this.documentDeleteBlock(command, preRange, element),
-    );
-    this.push(command);
-    return command.afterState();
+  deleteBlock(range) {
+    const preRange = deletePreRange(range);
+    if (preRange) {
+      const element = previousMatch(range.start.reference, isSelectable);
+      if (element) {
+        const command = Command.create(
+          true,
+          range,
+          (command, _) => this.documentDeleteBlock(command, preRange, element),
+        );
+        this.push(command);
+        return command.afterState();
+      }
+    }
   }
 
   pasteBlock(range, data) {
@@ -266,6 +273,31 @@ export class Editor {
       .map(removeAttributes)
       .map(addAttributes);
     // TODO: delete useless textNodes
+  }
+
+  createChildLI(range) {
+    if (range.start.reference.nodeName === "LI") {
+      const editable = this.createLI(this.createP(this.createTextNode("")));
+
+      if (range.start.reference.childElementCount === 1) {
+        return {
+          range: Range.of(Point.of(range.start.reference, null)),
+          element: this.createUL(editable),
+          target: editable,
+        };
+      } else {
+        return {
+          range: Range.of(
+            Point.of(
+              range.start.reference.children[1],
+              range.start.reference.children[1].firstElementChild,
+            ),
+          ),
+          element: editable,
+          target: editable,
+        };
+      }
+    }
   }
 }
 
