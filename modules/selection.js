@@ -6,6 +6,38 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import { nextMatch, previousMatch } from "./document.js";
 
+function isSelectable(element) {
+  return ["BODY", "LI"].includes(element.nodeName);
+}
+
+function isEditable(element) {
+  return element.classList.contains("contenteditable");
+}
+
+function state(first, next) {
+  if (first) {
+    next = (next === undefined) ? first : next;
+
+    console.log("first: ", first);
+    console.log("next: ", next);
+
+    if (!isSelectable(first)) {
+      throw new Error("first element given is not selectable");
+    }
+    if (next !== null && !isSelectable(next)) {
+      throw new Error("next element given is not selectable (or null)");
+    }
+
+    return {
+      blockMode: true,
+      range: Range.from(
+        Point.at(first.parentNode, first),
+        Point.at(first.parentNode, next),
+      ),
+    };
+  }
+}
+
 function* elementSiblings(firstElement, nextElement) {
   let currentElement = firstElement;
   while (currentElement && currentElement !== nextElement) {
@@ -17,34 +49,6 @@ function* elementSiblings(firstElement, nextElement) {
 function siblings(firstElement, nextElement) {
   return Array.from(elementSiblings(firstElement, nextElement));
 }
-
-function makeState(first, next) {
-  if (first) {
-    next = (next === undefined) ? first : next;
-    return {
-      blockMode: true,
-      range: Range.from(
-        Point.at(first.parentNode, first),
-        Point.at(first.parentNode, next),
-      ),
-    };
-  }
-}
-
-function isSelectable(element) {
-  return element.nodeName === "LI";
-}
-
-function isEditable(element) {
-  return element.classList.contains("contenteditable");
-}
-
-// first is the first element of the selection.
-// next in the next element after the selection.
-// first and next are siblings
-// first is not null
-// next may be null to imply the last sibling is selected.
-// if first equals next, the selection is collapsed but still has a position
 
 export class Selection {
   constructor(document) {
@@ -58,7 +62,7 @@ export class Selection {
   }
 
   allSelectable() {
-    return Array.from(this.document.querySelectorAll("li"));
+    return Array.from(this.document.querySelectorAll("body, li"));
   }
 
   allEditable() {
@@ -120,11 +124,12 @@ export class Selection {
       const next = range.end.reference;
 
       if (first === next) {
-        return makeState(nextMatch(first, isSelectable));
+        return state(nextMatch(first, isSelectable));
       } else {
+        return state(this.allSelected().at(-1));
       }
     } else {
-      return makeState(this.allSelectable().at(0));
+      return state(this.allSelectable().at(0));
     }
   }
 
@@ -134,11 +139,12 @@ export class Selection {
       const next = range.end.reference;
 
       if (first === next) {
-        return makeState(previousMatch(first, isSelectable));
+        return state(previousMatch(first, isSelectable));
       } else {
+        return state(this.allSelected().at(0));
       }
     } else {
-      return makeState(this.allSelectable().at(-1));
+      return state(this.allSelectable().at(-1));
     }
   }
 
@@ -148,13 +154,10 @@ export class Selection {
       const next = range.end.reference;
 
       if (next) {
-        if (next.nextElementSibling) {
-          return makeState(first, next.nextElementSibling);
+        if (first === next) {
+          return state(first, next.nextElementSibling?.nextElementSibling);
         } else {
-          return makeState(
-            first.parentElement,
-            next.parentElement.nextElementSibling,
-          );
+          return state(first, next.nextElementSibling);
         }
       }
     }
@@ -164,13 +167,12 @@ export class Selection {
     if (range) {
       const first = range.start.reference;
       const next = range.end.reference;
-      const prev = this.previousEditableElement(first);
 
-      if (first === next) {
-        return makeState(prev, prev.nextElementSibling);
-      } else {
-        if (first.previousElementSibling) {
-          return makeState(first.previousElementSibling, next);
+      if (first.previousElementSibling) {
+        if (first === next) {
+          return state(first.previousElementSibling, next.nextElementSibling);
+        } else {
+          return state(first.previousElementSibling, next);
         }
       }
     }
