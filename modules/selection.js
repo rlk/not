@@ -148,6 +148,33 @@ export class Selection {
     }
   }
 
+  moveOut(range) {
+    if (range) {
+      const jump = previousMatch(range.start.container, isSelectable);
+      if (jump) {
+        return state(jump);
+      }
+    }
+  }
+
+  jumpNext(range) {
+    if (range) {
+      const jump = range.start.reference.nextElementSibling;
+      if (jump) {
+        return state(jump, jump);
+      }
+    }
+  }
+
+  jumpPrevious(range) {
+    if (range) {
+      const jump = range.start.reference.previousElementSibling;
+      if (jump) {
+        return state(jump, jump);
+      }
+    }
+  }
+
   selectNext(range) {
     if (range) {
       const first = range.start.reference;

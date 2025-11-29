@@ -215,7 +215,11 @@ bindings.setInline("Escape", NONE, (range) => selection.leave(range));
 bindings.setBlock(" ", NONE, (range) => selection.center(range));
 
 bindings.setBlock("ArrowDown", NONE, (range) => selection.moveNext(range));
+bindings.setBlock("ArrowDown", ALT, (range) => selection.jumpNext(range));
 bindings.setBlock("ArrowDown", SHIFT, (range) => selection.selectNext(range));
 
 bindings.setBlock("ArrowUp", NONE, (range) => selection.movePrevious(range));
+bindings.setBlock("ArrowUp", ALT, (range) => selection.jumpPrevious(range));
 bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
+
+bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
