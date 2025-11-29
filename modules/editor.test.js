@@ -223,26 +223,26 @@ describe("editor merges commands", () => {
   });
 
   it("takes a first insert", () => {
-    editor.insert(Range.of(Point.at(text, 7)), " MAR");
+    editor.insert(Range.of(Point.of(text, 7)), " MAR");
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
   });
 
   it("takes a second insert", () => {
-    editor.insert(Range.of(Point.at(text, 11)), " APR");
+    editor.insert(Range.of(Point.of(text, 11)), " APR");
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
   });
 
   it("undoes both at once", () => {
     const state = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB</p>");
-    expect(state.range).toEqualRange(Range.of(Point.at(text, 7)));
+    expect(state.range).toEqualRange(Range.of(Point.of(text, 7)));
   });
 
   it("redoes both at once", () => {
     const state = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
     expect(state.range).toEqualRange(
-      Range.from(Point.at(text, 7), Point.at(text, 15)),
+      Range.from(Point.of(text, 7), Point.of(text, 15)),
     );
   });
 });
@@ -260,26 +260,26 @@ describe("editor doesn't merge commands", () => {
   });
 
   it("takes a first insert", () => {
-    editor.insert(Range.of(Point.at(text, 7)), " MAR");
+    editor.insert(Range.of(Point.of(text, 7)), " MAR");
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
   });
 
   it("takes a second insert", () => {
-    editor.insert(Range.of(Point.at(text, 7)), " !!!");
+    editor.insert(Range.of(Point.of(text, 7)), " !!!");
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
   });
 
   it("undoes only one", () => {
     const state = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
-    expect(state.range).toEqualRange(Range.of(Point.at(text, 7)));
+    expect(state.range).toEqualRange(Range.of(Point.of(text, 7)));
   });
 
   it("redoes both at once", () => {
     const state = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
     expect(state.range).toEqualRange(
-      Range.from(Point.at(text, 7), Point.at(text, 11)),
+      Range.from(Point.of(text, 7), Point.of(text, 11)),
     );
   });
 });

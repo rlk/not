@@ -29,24 +29,24 @@ export class Point {
   }
 
   // Creates a Point with directly supplied `container` and `reference` nodes.
-  static at(container, reference) {
+  static of(container, reference) {
     return new Point(container, reference);
   }
 
-  // Returns the Point of a `reference` node and its parent as container.
-  static before(reference) {
-    return Point.at(reference.parentNode, reference);
+  // Returns the Point at a `reference` node with its parent as container.
+  static at(reference) {
+    return Point.of(reference.parentNode, reference);
   }
 
   copy() {
-    return Point.at(this.container, this.reference);
+    return Point.of(this.container, this.reference);
   }
 
   atElement() {
     if (this.container.nodeType === 1) {
       return this;
     } else {
-      return Point.at(this.container.parentNode, this.container);
+      return Point.of(this.container.parentNode, this.container);
     }
   }
 
@@ -75,22 +75,22 @@ export class Point {
         }
       }
     }
-    return Point.at(container, reference);
+    return Point.of(container, reference);
   }
 
   // Creates a point from a `container` node and `offset` within it. Uses the
   // node type to interpret offset, as in a Web API Range.
   static fromContainerOffset(container, offset) {
     if (container.nodeType === 1) {
-      return Point.at(container, container.childNodes[offset] || null);
+      return Point.of(container, container.childNodes[offset] || null);
     } else {
-      return Point.at(container, offset);
+      return Point.of(container, offset);
     }
   }
 
   // Creates a Point with CSS selectors for `container` and `reference`.
   static fromQuery(document, containerSelector, referenceSelector) {
-    return Point.at(
+    return Point.of(
       document.querySelector(containerSelector),
       document.querySelector(referenceSelector),
     );
@@ -98,7 +98,7 @@ export class Point {
 
   // Creates a point with `reference` given by a child index into `container`.
   static fromQueryIndex(document, containerSelector, index) {
-    return Point.at(
+    return Point.of(
       document.querySelector(containerSelector),
       document.querySelector(containerSelector).childNodes.item(index),
     );
@@ -107,18 +107,18 @@ export class Point {
   // Creates a point with `container` given by selector and child index, and
   // with `reference` given by offset. This may be a Point within a Text Node.
   static fromQueryIndexOffset(document, containerSelector, index, offset) {
-    return Point.at(
+    return Point.of(
       document.querySelector(containerSelector).childNodes.item(index),
       offset,
     );
   }
 
   withContainer(container) {
-    return Point.at(container, this.reference);
+    return Point.of(container, this.reference);
   }
 
   withReference(reference) {
-    return Point.at(this.container, reference);
+    return Point.of(this.container, reference);
   }
 
   toContainer() {

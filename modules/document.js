@@ -142,7 +142,12 @@ function similar(a, b) {
     "BR": true,
     "HR": true,
     "IMG": true,
+    "LI": true,
     "P": true,
+    "TABLE": true,
+    "TBODY": true,
+    "TD": true,
+    "TR": true,
   });
 }
 
@@ -165,12 +170,12 @@ function coalesce(command, node, range) {
     if (node.nodeType === 3) {
       if (range.start.container === next) {
         range = range.withStart(
-          Point.at(node, range.start.reference + node.nodeValue.length),
+          Point.of(node, range.start.reference + node.nodeValue.length),
         );
       }
       if (range.end.container === next) {
         range = range.withEnd(
-          Point.at(node, range.end.reference + node.nodeValue.length),
+          Point.of(node, range.end.reference + node.nodeValue.length),
         );
       }
       command.assign(node, node.nodeValue + next.nodeValue);
@@ -214,8 +219,8 @@ function trisectElementNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.from(
-    Point.at(parent, bNode || cNode || sibling),
-    Point.at(parent, cNode || sibling),
+    Point.of(parent, bNode || cNode || sibling),
+    Point.of(parent, cNode || sibling),
   );
 }
 
@@ -251,8 +256,8 @@ function trisectTextNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.from(
-    Point.at(parent, bNode || cNode || sibling),
-    Point.at(parent, cNode || sibling),
+    Point.of(parent, bNode || cNode || sibling),
+    Point.of(parent, cNode || sibling),
   );
 }
 

@@ -33,121 +33,121 @@ describe("Point", () => {
   });
 
   it("at creates a Point", () => {
-    expect(Point.at(b, i).container).toBe(b);
-    expect(Point.at(b, i).reference).toBe(i);
+    expect(Point.of(b, i).container).toBe(b);
+    expect(Point.of(b, i).reference).toBe(i);
   });
 
   it("at throws", () => {
-    expect(() => Point.at(0, 0)).toThrow(/must be Element or Text node/);
-    expect(() => Point.at(b, 1)).toThrow(/must have Element reference/);
-    expect(() => Point.at(jan, i)).toThrow(/must have number reference/);
+    expect(() => Point.of(0, 0)).toThrow(/must be Element or Text node/);
+    expect(() => Point.of(b, 1)).toThrow(/must have Element reference/);
+    expect(() => Point.of(jan, i)).toThrow(/must have number reference/);
   });
 
   it("atLeaf goes left", () => {
-    expect(Point.atLeaf(i, jan)).toEqualPoint(Point.at(jan, 0));
+    expect(Point.atLeaf(i, jan)).toEqualPoint(Point.of(jan, 0));
   });
 
   it("atLeaf goes nowhere", () => {
-    expect(Point.atLeaf(jan, 1)).toEqualPoint(Point.at(jan, 1));
+    expect(Point.atLeaf(jan, 1)).toEqualPoint(Point.of(jan, 1));
   });
 
   it("atLeaf goes right", () => {
-    expect(Point.atLeaf(i, null)).toEqualPoint(Point.at(jan, 3));
+    expect(Point.atLeaf(i, null)).toEqualPoint(Point.of(jan, 3));
   });
 
   it("atLeaf traverses left", () => {
-    expect(Point.atLeaf(b, i)).toEqualPoint(Point.at(jan, 0));
+    expect(Point.atLeaf(b, i)).toEqualPoint(Point.of(jan, 0));
   });
 
   it("atLeaf traverses middle", () => {
-    expect(Point.atLeaf(b, u)).toEqualPoint(Point.at(feb, 0));
+    expect(Point.atLeaf(b, u)).toEqualPoint(Point.of(feb, 0));
   });
 
   it("atLeaf traverses right", () => {
-    expect(Point.atLeaf(b, null)).toEqualPoint(Point.at(feb, 3));
+    expect(Point.atLeaf(b, null)).toEqualPoint(Point.of(feb, 3));
   });
 
   it("fromContainerOffset creates an element Point", () => {
-    expect(Point.fromContainerOffset(b, 0)).toEqual(Point.at(b, i));
-    expect(Point.fromContainerOffset(b, 1)).toEqual(Point.at(b, u));
-    expect(Point.fromContainerOffset(b, 2)).toEqual(Point.at(b, null));
+    expect(Point.fromContainerOffset(b, 0)).toEqual(Point.of(b, i));
+    expect(Point.fromContainerOffset(b, 1)).toEqual(Point.of(b, u));
+    expect(Point.fromContainerOffset(b, 2)).toEqual(Point.of(b, null));
   });
 
   it("fromContainerOffset creates a text Point", () => {
-    expect(Point.fromContainerOffset(jan, 2)).toEqual(Point.at(jan, 2));
+    expect(Point.fromContainerOffset(jan, 2)).toEqual(Point.of(jan, 2));
   });
 
   it("fromQuery creates a Point", () => {
-    expect(Point.fromQuery(document, "b", "i")).toEqual(Point.at(b, i));
-    expect(Point.fromQuery(document, "b", "u")).toEqual(Point.at(b, u));
+    expect(Point.fromQuery(document, "b", "i")).toEqual(Point.of(b, i));
+    expect(Point.fromQuery(document, "b", "u")).toEqual(Point.of(b, u));
   });
 
   it("fromQueryIndex creates a Point", () => {
-    expect(Point.fromQueryIndex(document, "b", 0)).toEqual(Point.at(b, i));
-    expect(Point.fromQueryIndex(document, "b", 1)).toEqual(Point.at(b, u));
+    expect(Point.fromQueryIndex(document, "b", 0)).toEqual(Point.of(b, i));
+    expect(Point.fromQueryIndex(document, "b", 1)).toEqual(Point.of(b, u));
   });
 
   it("fromQueryIndexOffset creates a Point", () => {
     expect(Point.fromQueryIndexOffset(document, "i", 0, 12))
-      .toEqual(Point.at(jan, 12));
+      .toEqual(Point.of(jan, 12));
     expect(Point.fromQueryIndexOffset(document, "u", 0, 34))
-      .toEqual(Point.at(feb, 34));
+      .toEqual(Point.of(feb, 34));
   });
 
   it("withContainer changes the container", () => {
-    expect(Point.at(b, i).withContainer(u)).toEqual(Point.at(u, i));
+    expect(Point.of(b, i).withContainer(u)).toEqual(Point.of(u, i));
   });
 
   it("withReference changes the reference", () => {
-    expect(Point.at(b, i).withReference(u)).toEqual(Point.at(b, u));
+    expect(Point.of(b, i).withReference(u)).toEqual(Point.of(b, u));
   });
 
   it("toContainer returns the container", () => {
-    expect(Point.at(b, i).toContainer()).toEqual(b);
+    expect(Point.of(b, i).toContainer()).toEqual(b);
   });
 
   it("toOffset returns the offset", () => {
-    expect(Point.at(b, i).toOffset()).toEqual(0);
-    expect(Point.at(b, u).toOffset()).toEqual(1);
+    expect(Point.of(b, i).toOffset()).toEqual(0);
+    expect(Point.of(b, u).toOffset()).toEqual(1);
 
-    expect(Point.at(b, null).toOffset()).toEqual(2);
+    expect(Point.of(b, null).toOffset()).toEqual(2);
 
-    expect(Point.at(jan, 0).toOffset()).toEqual(0);
-    expect(Point.at(jan, 1).toOffset()).toEqual(1);
+    expect(Point.of(jan, 0).toOffset()).toEqual(0);
+    expect(Point.of(jan, 1).toOffset()).toEqual(1);
   });
 
   it("toString handles text node", () => {
-    expect(Point.at(jan, 123).toString()).toContain(`container: JAN`);
-    expect(Point.at(jan, 123).toString()).toContain(`reference: 123`);
+    expect(Point.of(jan, 123).toString()).toContain(`container: JAN`);
+    expect(Point.of(jan, 123).toString()).toContain(`reference: 123`);
   });
 
   it("toString handles element node", () => {
-    expect(Point.at(b, i).toString()).toContain(`container: ${html}`);
-    expect(Point.at(b, i).toString()).toContain(`reference: <i>JAN</i>`);
+    expect(Point.of(b, i).toString()).toContain(`container: ${html}`);
+    expect(Point.of(b, i).toString()).toContain(`reference: <i>JAN</i>`);
   });
 
   it("toString handles a last element node", () => {
-    expect(Point.at(b, i).toString()).toContain(`container: ${html}`);
-    expect(Point.at(b, null).toString()).toContain(`reference: null`);
+    expect(Point.of(b, i).toString()).toContain(`container: ${html}`);
+    expect(Point.of(b, null).toString()).toContain(`reference: null`);
   });
 
   it("toEqualPoint matches point", () => {
-    expect(Point.at(b, i)).toEqualPoint(Point.at(b, i));
+    expect(Point.of(b, i)).toEqualPoint(Point.of(b, i));
   });
 
   it("toEqualPoint matches not point", () => {
-    expect(Point.at(b, i)).not.toEqualPoint(Point.at(b, u));
-    expect(Point.at(b, i)).not.toEqualPoint(Point.at(u, i));
+    expect(Point.of(b, i)).not.toEqualPoint(Point.of(b, u));
+    expect(Point.of(b, i)).not.toEqualPoint(Point.of(u, i));
   });
 
   it("toEqualPoint reports no match", () => {
-    const got = toEqualPoint({ value: Point.at(b, i) }, Point.at(b, i));
+    const got = toEqualPoint({ value: Point.of(b, i) }, Point.of(b, i));
     expect(got.message()).toContain("to not equal");
     expect(got.pass).toBe(true);
   });
 
   it("toEqualPoint reports match", () => {
-    const got = toEqualPoint({ value: Point.at(b, i) }, Point.at(b, u));
+    const got = toEqualPoint({ value: Point.of(b, i) }, Point.of(b, u));
     expect(got.message()).toContain("to equal");
     expect(got.pass).toBe(false);
   });

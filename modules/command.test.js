@@ -94,10 +94,10 @@ describe("Command", () => {
   });
 });
 
-const point0 = Point.at({ nodeType: 3 }, 0);
-const point3 = Point.at({ nodeType: 3 }, 3);
-const point6 = Point.at({ nodeType: 3 }, 6);
-const point9 = Point.at({ nodeType: 3 }, 9);
+const point0 = Point.of({ nodeType: 3 }, 0);
+const point3 = Point.of({ nodeType: 3 }, 3);
+const point6 = Point.of({ nodeType: 3 }, 6);
+const point9 = Point.of({ nodeType: 3 }, 9);
 
 const rangeA = Range.from(point0, point3);
 const rangeB = Range.from(point3, point6);

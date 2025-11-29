@@ -149,29 +149,33 @@ export class Editor {
     return this.createElement("li", ...children);
   }
 
+  createTD(...children) {
+    return this.createElement("td", ...children);
+  }
+
   createUL(...children) {
     return this.createElement("ul", ...children);
   }
 
-  // Inserts `element` after `range` and returns the range over `element`.
+  // Inserts `element` after `range` and returns the range at `element`.
   documentInsertBlock(command, range, element) {
     replace(this.document, command, range, element);
-    return Range.over(element);
+    return Range.at(element);
   }
 
-  // Replaces `range` with `element` and returns the range over `element`.
+  // Replaces `range` with `element` and returns the range at `element`.
   documentReplaceBlock(command, range, element) {
     replace(this.document, command, range, element);
-    return Range.over(element);
+    return Range.at(element);
   }
 
-  // Deletes `range` and returns the range over `element`.
+  // Deletes `range` and returns the range at `element`.
   documentDeleteBlock(command, range, element) {
     replace(this.document, command, range, null);
-    return Range.over(element);
+    return Range.at(element);
   }
 
-  createChild(range) {
+  createChild(_range) {
     // const element = this.createElement("p");
     // const command = Command.create(
     //   true,
@@ -183,32 +187,31 @@ export class Editor {
   }
 
   createSibling(range) {
-    // const current = range.start.reference;
-    // let element;
+    let element;
+    const preRange = createSiblingPreRange(range);
 
-    // if (current.nodeName === "LI") {
-    //   element = this.createLI(this.createP(this.createTextNode()));
-    // }
-    // if (element) {
-    //   const command = Command.create(
-    //     true,
-    //     range,
-    //     (command, range) => this.documentInsertBlock(command, range, element),
-    //   );
-    //   this.push(command);
-    //   return command.afterState();
-    // }
+    if (range.start.reference.nodeName === "LI") {
+      element = this.createLI(this.createP(this.createTextNode("")));
+    }
+    if (element) {
+      const command = Command.create(
+        true,
+        range,
+        (command, _) => this.documentInsertBlock(command, preRange, element),
+      );
+      this.push(command);
+      return command.afterState();
+    }
   }
 
   deleteBlock(range) {
-    const beforeRange = deletePreRange(range);
-    const afterRange = deletePostRange(beforeRange);
-    const element = previousMatch(range.start.reference, isSelectable));
+    const element = previousMatch(range.start.reference, isSelectable);
+    const preRange = deletePreRange(range);
 
     const command = Command.create(
       true,
       range,
-      (command, range) => this.documentDeleteBlock(command, range, element),
+      (command, _) => this.documentDeleteBlock(command, preRange, element),
     );
     this.push(command);
     return command.afterState();
@@ -266,10 +269,13 @@ export class Editor {
   }
 }
 
-function createSiblingBefore(range) {
-}
-
-function createSiblingAfter(range) {
+function createSiblingPreRange(range) {
+  if (range.isEmpty()) {
+    return Range.of(
+      Point.of(range.start.container, range.start.reference.nextElementSibling),
+    );
+  }
+  return range;
 }
 
 function deletePreRange(range) {
@@ -280,10 +286,6 @@ function deletePreRange(range) {
     return deletePreRange(Range.over(range.start.container));
   }
   return range;
-}
-
-function deletePostRange(range) {
-  return Range.of(Point.of(previousMatch(range.start.reference, isSelectable)));
 }
 
 function isAllowed(element) {
@@ -304,14 +306,14 @@ function addAttributes(element) {
   return element;
 }
 
-  function dumpData(data) {
-    if (data.getData("text/plain")) {
-      console.log("text/plain:", data.getData("text/plain"));
-    }
-    if (data.getData("text/html")) {
-      console.log("text/html:", data.getData("text/html"));
-    }
-    if (data.getData("text/rtf")) {
-      console.log("text/rtf:", data.getData("text/rtf"));
-    }
+function _dumpData(data) {
+  if (data.getData("text/plain")) {
+    console.log("text/plain:", data.getData("text/plain"));
   }
+  if (data.getData("text/html")) {
+    console.log("text/html:", data.getData("text/html"));
+  }
+  if (data.getData("text/rtf")) {
+    console.log("text/rtf:", data.getData("text/rtf"));
+  }
+}

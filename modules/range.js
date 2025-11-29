@@ -21,11 +21,8 @@ export class Range {
     return Range.from(point, point);
   }
 
-  static on(element) {
-    return Range.from(
-      Point.of(element.parentNode, element),
-      Point.of(element.parentNode, element),
-    );
+  static at(element) {
+    return Range.of(Point.of(element.parentNode, element));
   }
 
   static over(element) {

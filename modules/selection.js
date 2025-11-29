@@ -36,8 +36,8 @@ function state(first, next) {
     return {
       blockMode: true,
       range: Range.from(
-        Point.at(first.parentNode, first),
-        Point.at(first.parentNode, next),
+        Point.of(first.parentNode, first),
+        Point.of(first.parentNode, next),
       ),
     };
   }
@@ -198,7 +198,7 @@ export class Selection {
   focusIn(target) {
     const text = target.firstChild;
     this.clearClasses();
-    return { blockMode: false, range: Range.of(Point.at(text, 0)) };
+    return { blockMode: false, range: Range.of(Point.of(text, 0)) };
   }
 
   // Transitions out of editing an editable.
@@ -206,7 +206,7 @@ export class Selection {
     const closest = target.closest(selectableSelector);
     this.document.getSelection().removeAllRanges();
     this.setClasses();
-    return { blockMode: true, range: Range.of(Point.of(closest)) };
+    return { blockMode: true, range: Range.of(Point.at(closest)) };
   }
 
   // Sets the block selection from the given Range.
@@ -235,14 +235,14 @@ export class Selection {
   getBlockRange() {
     if (this.first) {
       return Range.from(
-        Point.at(this.first.parentNode, this.first),
-        Point.at(this.first.parentNode, this.next),
+        Point.of(this.first.parentNode, this.first),
+        Point.of(this.first.parentNode, this.next),
       );
     }
 
     const fallback = this.allSelectable().at(0);
     if (fallback) {
-      return Range.of(Point.of(fallback));
+      return Range.of(Point.at(fallback));
     }
     return undefined;
   }
