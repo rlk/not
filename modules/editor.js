@@ -3,10 +3,17 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Alert } from "./alert.js";
-import { capture, findNamedAncestor, release, replace } from "./document.js";
+import {
+  capture,
+  findNamedAncestor,
+  previousMatch,
+  release,
+  replace,
+} from "./document.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
+import { isSelectable } from "./selection.js";
 
 export class Editor {
   constructor(document) {
@@ -118,63 +125,90 @@ export class Editor {
     }
   }
 
-  createElement(name, text) {
-    const element = this.document.createElement(name);
-    const textNode = this.document.createTextNode(text ?? "");
-    element.setAttribute("contenteditable", "plaintext-only");
-    element.appendChild(textNode);
+  createTextNode(text = "") {
+    return this.document.createTextNode(text);
+  }
+
+  createElement(localName, ...children) {
+    const element = this.document.createElement(localName);
+    element.append(...children);
     return element;
   }
 
-  // TODO: This will have to traverse the tree.
-  parseElements(context, data) {
-    const range = this.document.createRange();
-    range.selectNode(context);
-
-    const fragment = range.createContextualFragment(data.getData("text/html"));
-    return Array.from(fragment.children)
-      .filter(isAllowed)
-      .map(removeAttributes)
-      .map(addAttributes);
-      // TODO: delete useless textNodes
+  createEditableElement(localName, ...children) {
+    const element = this.createElement(localName, ...children);
+    element.setAttribute("contenteditable", "plaintext-only");
+    return element;
   }
 
-  // Inserts `element` after `range` and returns the range of `element`.
+  createP(...children) {
+    return this.createEditableElement("p", ...children);
+  }
+
+  createLI(...children) {
+    return this.createElement("li", ...children);
+  }
+
+  createUL(...children) {
+    return this.createElement("ul", ...children);
+  }
+
+  // Inserts `element` after `range` and returns the range over `element`.
   documentInsertBlock(command, range, element) {
-    replace(this.document, command, Range.at(range.end), element);
-    return Range.of(element);
+    replace(this.document, command, range, element);
+    return Range.over(element);
   }
 
-  // Deletes `range` and returns a reasonable remaining range.
-  documentDeleteBlock(command, range) {
-    const beforeRange = deleteBeforeRange(range);
-    const afterRange = deleteAfterRange(beforeRange);
-    replace(this.document, command, beforeRange, null);
-    return afterRange;
-  }
-
-  // Replaces `range` with `element` and returns the range of `element`.
+  // Replaces `range` with `element` and returns the range over `element`.
   documentReplaceBlock(command, range, element) {
     replace(this.document, command, range, element);
-    return Range.of(element);
+    return Range.over(element);
   }
 
-  createBlock(range) {
-    const element = this.createElement("p");
-    const command = Command.create(
-      true,
-      range,
-      (command, range) => this.documentInsertBlock(command, range, element),
-    );
-    this.push(command);
-    return command.afterState();
+  // Deletes `range` and returns the range over `element`.
+  documentDeleteBlock(command, range, element) {
+    replace(this.document, command, range, null);
+    return Range.over(element);
+  }
+
+  createChild(range) {
+    // const element = this.createElement("p");
+    // const command = Command.create(
+    //   true,
+    //   range,
+    //   (command, range) => this.documentInsertBlock(command, range, element),
+    // );
+    // this.push(command);
+    // return command.afterState();
+  }
+
+  createSibling(range) {
+    // const current = range.start.reference;
+    // let element;
+
+    // if (current.nodeName === "LI") {
+    //   element = this.createLI(this.createP(this.createTextNode()));
+    // }
+    // if (element) {
+    //   const command = Command.create(
+    //     true,
+    //     range,
+    //     (command, range) => this.documentInsertBlock(command, range, element),
+    //   );
+    //   this.push(command);
+    //   return command.afterState();
+    // }
   }
 
   deleteBlock(range) {
+    const beforeRange = deletePreRange(range);
+    const afterRange = deletePostRange(beforeRange);
+    const element = previousMatch(range.start.reference, isSelectable));
+
     const command = Command.create(
       true,
       range,
-      (command, range) => this.documentDeleteBlock(command, range),
+      (command, range) => this.documentDeleteBlock(command, range, element),
     );
     this.push(command);
     return command.afterState();
@@ -218,32 +252,38 @@ export class Editor {
     return this.deleteBlock(range);
   }
 
-  dumpData(data) {
-    if (data.getData("text/plain")) {
-      console.log("text/plain:", data.getData("text/plain"));
-    }
-    if (data.getData("text/html")) {
-      console.log("text/html:", data.getData("text/html"));
-    }
-    if (data.getData("text/rtf")) {
-      console.log("text/rtf:", data.getData("text/rtf"));
-    }
+  // TODO: This will have to traverse the tree.
+  parseElements(context, data) {
+    const range = this.document.createRange();
+    range.selectNode(context);
+
+    const fragment = range.createContextualFragment(data.getData("text/html"));
+    return Array.from(fragment.children)
+      .filter(isAllowed)
+      .map(removeAttributes)
+      .map(addAttributes);
+    // TODO: delete useless textNodes
   }
 }
 
-// TODO: make certain this terminates.
-function deleteBeforeRange(range) {
+function createSiblingBefore(range) {
+}
+
+function createSiblingAfter(range) {
+}
+
+function deletePreRange(range) {
+  if (range.isEmpty()) {
+    return deletePreRange(Range.over(range.start.reference));
+  }
   if (range.isAllSiblings(range)) {
-    return deleteBeforeRange(Range.of(range.start.container));
+    return deletePreRange(Range.over(range.start.container));
   }
   return range;
 }
 
-function deleteAfterRange(range) {
-  return Range.of(
-    range.start.reference.previousElementSibling ||
-      range.end.reference,
-  );
+function deletePostRange(range) {
+  return Range.of(Point.of(previousMatch(range.start.reference, isSelectable)));
 }
 
 function isAllowed(element) {
@@ -263,3 +303,15 @@ function addAttributes(element) {
   }
   return element;
 }
+
+  function dumpData(data) {
+    if (data.getData("text/plain")) {
+      console.log("text/plain:", data.getData("text/plain"));
+    }
+    if (data.getData("text/html")) {
+      console.log("text/html:", data.getData("text/html"));
+    }
+    if (data.getData("text/rtf")) {
+      console.log("text/rtf:", data.getData("text/rtf"));
+    }
+  }

@@ -74,7 +74,7 @@ describe("document.coalesce", () => {
         document = parser.parseFromString(html, "text/html");
         command = Command.create(
           false,
-          Range.at(Point.fromQuery(document, "body", null)),
+          Range.of(Point.fromQuery(document, "body", null)),
           (command, range) => coalesce(command, node(document), range),
         );
       });

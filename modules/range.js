@@ -17,14 +17,21 @@ export class Range {
     return new Range(start, end);
   }
 
-  static at(point) {
+  static of(point) {
     return Range.from(point, point);
   }
 
-  static of(element) {
+  static on(element) {
     return Range.from(
-      Point.at(element.parentNode, element),
-      Point.at(element.parentNode, element.nextElementSibling),
+      Point.of(element.parentNode, element),
+      Point.of(element.parentNode, element),
+    );
+  }
+
+  static over(element) {
+    return Range.from(
+      Point.of(element.parentNode, element),
+      Point.of(element.parentNode, element.nextElementSibling),
     );
   }
 

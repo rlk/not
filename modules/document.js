@@ -288,12 +288,12 @@ function separate(document, command, base, range) {
     } else {
       if (range.start.container !== base) {
         range = range.withStart(
-          trisect(document, command, Range.at(range.start)).start,
+          trisect(document, command, Range.of(range.start)).start,
         );
       }
       if (range.end.container !== base) {
         range = range.withEnd(
-          trisect(document, command, Range.at(range.end)).end,
+          trisect(document, command, Range.of(range.end)).end,
         );
       }
     }

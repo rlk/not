@@ -83,7 +83,6 @@ document.addEventListener("blur", (event) => {
 });
 
 document.addEventListener("focusout", (event) => {
-  console.log("focusout: ", event);
   setState(selection.focusOut(event.target));
 });
 
@@ -92,7 +91,6 @@ document.addEventListener("focus", (event) => {
 });
 
 document.addEventListener("focusin", (event) => {
-  console.log("focusin: ", event);
   setState(selection.focusIn(event.target));
 });
 
@@ -200,7 +198,9 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-bindings.setBlock("Enter", META, (range) => editor.createBlock(range));
+bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
+bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
+
 bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
 
 bindings.setAll("z", META, (_) => editor.undo());

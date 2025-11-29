@@ -34,7 +34,7 @@ export class Point {
   }
 
   // Returns the Point of a `reference` node and its parent as container.
-  static of(reference) {
+  static before(reference) {
     return Point.at(reference.parentNode, reference);
   }
 

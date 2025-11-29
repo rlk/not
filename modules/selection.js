@@ -10,7 +10,8 @@ const selectableSet = new Set(["BODY", "LI", "TD", "TR"]);
 const selectableSelector = "body, li, td, tr";
 const editableSelector = "[contenteditable]";
 
-function isSelectable(element) {
+// TODO: export an application of this, rather than directly this.
+export function isSelectable(element) {
   return selectableSet.has(element.nodeName);
 }
 
@@ -197,7 +198,7 @@ export class Selection {
   focusIn(target) {
     const text = target.firstChild;
     this.clearClasses();
-    return { blockMode: false, range: Range.at(Point.at(text, 0)) };
+    return { blockMode: false, range: Range.of(Point.at(text, 0)) };
   }
 
   // Transitions out of editing an editable.
@@ -205,7 +206,7 @@ export class Selection {
     const closest = target.closest(selectableSelector);
     this.document.getSelection().removeAllRanges();
     this.setClasses();
-    return { blockMode: true, range: Range.at(Point.of(closest)) };
+    return { blockMode: true, range: Range.of(Point.of(closest)) };
   }
 
   // Sets the block selection from the given Range.
@@ -241,7 +242,7 @@ export class Selection {
 
     const fallback = this.allSelectable().at(0);
     if (fallback) {
-      return Range.at(Point.of(fallback));
+      return Range.of(Point.of(fallback));
     }
     return undefined;
   }

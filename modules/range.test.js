@@ -35,8 +35,8 @@ describe("Range", () => {
   });
 
   it("at creates a Range", () => {
-    expect(Range.at(a).start).toBe(a);
-    expect(Range.at(a).end).toBe(a);
+    expect(Range.of(a).start).toBe(a);
+    expect(Range.of(a).end).toBe(a);
   });
 
   it("toString", () => {
