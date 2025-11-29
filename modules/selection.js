@@ -6,26 +6,30 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import { nextMatch, previousMatch } from "./document.js";
 
+const selectableSet = new Set(["BODY", "LI", "TD", "TR"]);
+const selectableSelector = "body, li, td, tr";
+const editableSelector = "[contenteditable]";
+
 function isSelectable(element) {
-  return ["BODY", "LI"].includes(element.nodeName);
+  return selectableSet.has(element.nodeName);
 }
 
 function isEditable(element) {
-  return element.classList.contains("contenteditable");
+  return element.attributes.getNamedItem("contenteditable");
 }
 
 function state(first, next) {
   if (first) {
     next = (next === undefined) ? first : next;
 
-    console.log("first: ", first);
-    console.log("next: ", next);
-
+    if (next !== null && first.parentElement != next.parentElement) {
+      throw new Error("state first and next elements must be siblings");
+    }
     if (!isSelectable(first)) {
-      throw new Error("first element given is not selectable");
+      throw new Error("state first element must be selectable");
     }
     if (next !== null && !isSelectable(next)) {
-      throw new Error("next element given is not selectable (or null)");
+      throw new Error("state next element must be selectable (or null)");
     }
 
     return {
@@ -53,8 +57,9 @@ function siblings(firstElement, nextElement) {
 export class Selection {
   constructor(document) {
     this.document = document;
-    this.first = undefined;
-    this.next = undefined;
+    this.first = document.body;
+    this.next = document.body;
+    this.setClasses();
   }
 
   allSelected() {
@@ -62,40 +67,12 @@ export class Selection {
   }
 
   allSelectable() {
-    return Array.from(this.document.querySelectorAll("body, li"));
+    return Array.from(this.document.querySelectorAll(selectableSelector));
   }
 
   allEditable() {
-    return Array.from(this.document.querySelectorAll("[contenteditable]"));
+    return Array.from(this.document.querySelectorAll(editableSelector));
   }
-
-  // Return the editable before the given editable, or the editable itself.
-  // previousEditableElement(element) {
-  //   const all = this.editable();
-  //   const index = Array.from(all).indexOf(element);
-
-  //   if (index < 0 && all.length > 0) {
-  //     return element.previousElementSibling || element.parentNode;
-  //   }
-  //   if (index > 0) {
-  //     return all[index - 1];
-  //   }
-  //   return element;
-  // }
-
-  // Return the editable after the given editable, or the editable itself.
-  // nextEditableElement(element) {
-  //   const all = this.editable();
-  //   const index = Array.from(all).indexOf(element);
-
-  //   if (index < 0 && all.length > 0) {
-  //     return element.nextElementSibling || element.parentNode;
-  //   }
-  //   if (index < all.length - 1) {
-  //     return all[index + 1];
-  //   }
-  //   return element;
-  // }
 
   clearClasses() {
     this.document.querySelectorAll(".selected").forEach((element) => {
@@ -119,88 +96,70 @@ export class Selection {
   }
 
   moveNext(range) {
-    if (range) {
-      const first = range.start.reference;
-      const next = range.end.reference;
+    const first = range.start.reference;
+    const next = range.end.reference;
 
-      if (first === next) {
-        return state(nextMatch(first, isSelectable));
-      } else {
-        return state(this.allSelected().at(-1));
-      }
+    if (first === next) {
+      return state(nextMatch(first, isSelectable));
     } else {
-      return state(this.allSelectable().at(0));
+      return state(this.allSelected().at(-1));
     }
   }
 
   movePrevious(range) {
-    if (range) {
-      const first = range.start.reference;
-      const next = range.end.reference;
+    const first = range.start.reference;
+    const next = range.end.reference;
 
-      if (first === next) {
-        return state(previousMatch(first, isSelectable));
-      } else {
-        return state(this.allSelected().at(0));
-      }
+    if (first === next) {
+      return state(previousMatch(first, isSelectable));
     } else {
-      return state(this.allSelectable().at(-1));
+      return state(this.allSelected().at(0));
     }
   }
 
   moveOut(range) {
-    if (range) {
-      const jump = previousMatch(range.start.container, isSelectable);
-      if (jump) {
-        return state(jump);
-      }
+    const jump = previousMatch(range.start.container, isSelectable);
+    if (jump) {
+      return state(jump);
     }
   }
 
   jumpNext(range) {
-    if (range) {
-      const jump = range.start.reference.nextElementSibling;
-      if (jump) {
-        return state(jump, jump);
-      }
+    const jump = range.start.reference.nextElementSibling;
+    if (jump) {
+      return state(jump, jump);
     }
   }
 
   jumpPrevious(range) {
-    if (range) {
-      const jump = range.start.reference.previousElementSibling;
-      if (jump) {
-        return state(jump, jump);
-      }
+    const jump = range.start.reference.previousElementSibling;
+    if (jump) {
+      return state(jump, jump);
     }
   }
 
   selectNext(range) {
-    if (range) {
-      const first = range.start.reference;
-      const next = range.end.reference;
+    const first = range.start.reference;
+    const next = range.end.reference;
 
-      if (next) {
-        if (first === next) {
-          return state(first, next.nextElementSibling?.nextElementSibling);
-        } else {
-          return state(first, next.nextElementSibling);
-        }
+    if (next) {
+      if (first === next) {
+        return state(first, next.nextElementSibling?.nextElementSibling);
+      } else {
+        return state(first, next.nextElementSibling);
       }
     }
   }
 
   selectPrevious(range) {
-    if (range) {
-      const first = range.start.reference;
-      const next = range.end.reference;
+    const first = range.start.reference;
+    const next = range.end.reference;
 
-      if (first.previousElementSibling) {
-        if (first === next) {
-          return state(first.previousElementSibling, next.nextElementSibling);
-        } else {
-          return state(first.previousElementSibling, next);
-        }
+    if (first.previousElementSibling) {
+      if (first === next) {
+        return state(first.previousElementSibling, next.nextElementSibling);
+      } else {
+        return state(first.previousElementSibling, next);
       }
     }
   }
@@ -212,15 +171,16 @@ export class Selection {
   }
 
   center(range) {
-    if (range?.start.reference) {
-      range.start.reference.scrollIntoView({ block: "center" });
-    }
+    range.start.reference.scrollIntoView({ block: "center" });
   }
 
   enter(range) {
-    // The editable won't be the range start reference. Find it.
-    if (range?.start.reference.attributes.getNamedItem("contenteditable")) {
-      range.start.reference.focus();
+    const editable = isEditable(range.start.reference)
+      ? range.start.reference
+      : range.start.reference.querySelector(editableSelector);
+
+    if (editable) {
+      editable.focus();
     }
   }
 
@@ -233,43 +193,41 @@ export class Selection {
     }
   }
 
-  // Transitions to editing an editable. (Focus event, not keyboard event.)
-  focusin(target) {
+  // Transitions to editing an editable.
+  focusIn(target) {
     const text = target.firstChild;
     this.clearClasses();
     return { blockMode: false, range: Range.at(Point.at(text, 0)) };
   }
 
-  // Transitions out of editing an editable. (Focus event, not keyboard event.)
-  focusout(target) {
+  // Transitions out of editing an editable.
+  focusOut(target) {
+    const closest = target.closest(selectableSelector);
     this.document.getSelection().removeAllRanges();
     this.setClasses();
-    return {
-      blockMode: true,
-      range: Range.from(
-        Point.at(target.parentNode, target),
-        Point.at(target.parentNode, target.nextElementSibling),
-      ),
-    };
+    return { blockMode: true, range: Range.at(Point.of(closest)) };
   }
 
   // Sets the block selection from the given Range.
   setBlockRange(range) {
-    if (range) {
-      // TODO assert that the container and reference have the required tags.
-      if (range.start.container !== range.end.container) {
-        throw new TypeError("Selection range must have a common container");
-      }
-
-      const first = range.start.reference;
-      const next = range.end.reference;
-
-      this.clearClasses();
-      this.first = first;
-      this.next = next;
-      this.setClasses();
-      this.follow();
+    if (range.start.container !== range.end.container) {
+      throw new Error("selection range must have a common container");
     }
+    if (!isSelectable(range.start.reference)) {
+      throw new Error("selection range start must be selectable");
+    }
+    if (range.end.reference !== null && !isSelectable(range.end.reference)) {
+      throw new Error("selection range end must be selectable (or null)");
+    }
+
+    const first = range.start.reference;
+    const next = range.end.reference;
+
+    this.clearClasses();
+    this.first = first;
+    this.next = next;
+    this.setClasses();
+    this.follow();
   }
 
   // Returns the current block selection as a Range.
@@ -279,6 +237,11 @@ export class Selection {
         Point.at(this.first.parentNode, this.first),
         Point.at(this.first.parentNode, this.next),
       );
+    }
+
+    const fallback = this.allSelectable().at(0);
+    if (fallback) {
+      return Range.at(Point.of(fallback));
     }
     return undefined;
   }

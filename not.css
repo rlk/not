@@ -20,6 +20,12 @@ p {
   margin-bottom: 4px;
 }
 
+td {
+  padding-left: 4px;
+  padding-right: 4px;
+  text-align: center;
+}
+
 ol.none, ul.none {
   list-style-type: none;
 }
@@ -34,13 +40,14 @@ em {
 }
 
 .selected {
-  background: hsl(212, 100%, 90%);
+  background: hsl(0, 0%, 85%);
 }
 
 .current {
-  outline: 3px solid hsl(212, 100%, 90%);
+  outline: 3px solid hsl(0, 0%, 85%);
+  border-radius: 4px;
 }
 
-.current > :first-child {
-  background: hsl(212, 100%, 90%);
+body.current > :first-child, li.current > :first-child {
+  background: hsl(0, 0%, 85%);
 }

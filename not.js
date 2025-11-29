@@ -84,7 +84,7 @@ document.addEventListener("blur", (event) => {
 
 document.addEventListener("focusout", (event) => {
   console.log("focusout: ", event);
-  setState(selection.focusout(event.target));
+  setState(selection.focusOut(event.target));
 });
 
 document.addEventListener("focus", (event) => {
@@ -93,7 +93,7 @@ document.addEventListener("focus", (event) => {
 
 document.addEventListener("focusin", (event) => {
   console.log("focusin: ", event);
-  setState(selection.focusin(event.target));
+  setState(selection.focusIn(event.target));
 });
 
 // Clipboard handling
@@ -189,12 +189,13 @@ document.addEventListener("keydown", (event) => {
     (event.metaKey ? META : 0) +
     (event.shiftKey ? SHIFT : 0);
 
+  const range = getRange();
   const func = blockMode
     ? bindings.getBlock(event.key, modifiers)
     : bindings.getInline(event.key, modifiers);
 
-  if (func) {
-    setState(func(getRange()));
+  if (range && func) {
+    setState(func(range));
     event.preventDefault();
   }
 });
