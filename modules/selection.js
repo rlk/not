@@ -104,25 +104,15 @@ export class Selection {
   }
 
   moveNext(range) {
-    const first = range.start.reference;
-    const next = range.end.reference;
-
-    if (first === next) {
-      return state(nextMatch(first, isSelectable));
+    if (range.isEmpty()) {
+      return state(nextMatch(range.start.reference, isSelectable));
     } else {
       return state(this.allSelected().at(-1));
     }
   }
 
   movePrevious(range) {
-    const first = range.start.reference;
-    const next = range.end.reference;
-
-    if (first === next) {
-      return state(previousMatch(first, isSelectable));
-    } else {
-      return state(this.allSelected().at(0));
-    }
+    return state(previousMatch(range.start.reference, isSelectable));
   }
 
   moveOut(range) {
@@ -151,8 +141,12 @@ export class Selection {
     const next = range.end.reference;
 
     if (next) {
-      if (first === next) {
-        return state(first, next.nextElementSibling?.nextElementSibling);
+      if (range.isEmpty()) {
+        const selectable = nextMatch(first, isSelectable);
+        return state(
+          selectable,
+          selectable.nextElementSibling,
+        );
       } else {
         return state(first, next.nextElementSibling);
       }
@@ -163,12 +157,10 @@ export class Selection {
     const first = range.start.reference;
     const next = range.end.reference;
 
-    if (first.previousElementSibling) {
-      if (first === next) {
-        return state(first.previousElementSibling, next.nextElementSibling);
-      } else {
-        return state(first.previousElementSibling, next);
-      }
+    if (range.isEmpty()) {
+      return state(first, first.nextElementSibling);
+    } else {
+      return state(first.previousElementSibling, next);
     }
   }
 
