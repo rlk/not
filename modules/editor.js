@@ -178,54 +178,50 @@ export class Editor {
   createChild(beforeRange) {
     const { range, element, target } = this.createChildLI(beforeRange);
 
-    if (range && element) {
+    if (range) {
       const command = Command.create(
         true,
         beforeRange,
-        (command, _) => this.documentInsertBlock(command, range, element, target),
+        (command, _) =>
+          this.documentInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
     }
   }
 
-  createSibling(range) {
-    const preRange = createSiblingPreRange(range);
-    if (preRange) {
-      let element;
-      if (range.start.reference.nodeName === "LI") {
-        element = this.createLI(this.createP(this.createTextNode("")));
-      }
-      if (element) {
-        const command = Command.create(
-          true,
-          range,
-          (command, _) => this.documentInsertBlock(command, preRange, element),
-        );
-        this.push(command);
-        return command.afterState();
-      }
+  createSibling(beforeRange) {
+    const { range, element, target } = this.createSiblingLI(beforeRange);
+
+    if (range) {
+      const command = Command.create(
+        true,
+        beforeRange,
+        (command, _) =>
+          this.documentInsertBlock(command, range, element, target),
+      );
+      this.push(command);
+      return command.afterState();
     }
   }
 
-  deleteBlock(range) {
-    const preRange = deletePreRange(range);
-    if (preRange) {
-      const element = previousMatch(range.start.reference, isSelectable);
-      if (element) {
-        const command = Command.create(
-          true,
-          range,
-          (command, _) => this.documentDeleteBlock(command, preRange, element),
-        );
-        this.push(command);
-        return command.afterState();
-      }
+  deleteBlock(beforeRange) {
+    const { range, element, target } = this.deleteBlockLI(beforeRange);
+
+    if (range) {
+      const command = Command.create(
+        true,
+        beforeRange,
+        (command, _) =>
+          this.documentDeleteBlock(command, range, element, target),
+      );
+      this.push(command);
+      return command.afterState();
     }
   }
 
   pasteBlock(range, data) {
-    const elements = this.parseElements(range.start.container, data);
+    const elements = this.elementsFromData(range.start.container, data);
     if (elements.length > 0) {
       const command = Command.create(
         true,
@@ -263,7 +259,7 @@ export class Editor {
   }
 
   // TODO: This will have to traverse the tree.
-  parseElements(context, data) {
+  elementsFromData(context, data) {
     const range = this.document.createRange();
     range.selectNode(context);
 
@@ -277,47 +273,61 @@ export class Editor {
 
   createChildLI(range) {
     if (range.start.reference.nodeName === "LI") {
-      const editable = this.createLI(this.createP(this.createTextNode("")));
-
+      const element = this.createLI(this.createP(this.createTextNode("")));
       if (range.start.reference.childElementCount === 1) {
         return {
           range: Range.of(Point.of(range.start.reference, null)),
-          element: this.createUL(editable),
-          target: editable,
+          element: this.createUL(element),
+          target: element,
         };
       } else {
         return {
-          range: Range.of(
-            Point.of(
-              range.start.reference.children[1],
-              range.start.reference.children[1].firstElementChild,
-            ),
-          ),
-          element: editable,
-          target: editable,
+          range: Range.of(Point.of(
+            range.start.reference.children[1],
+            range.start.reference.children[1].firstElementChild,
+          )),
+          element: element,
+          target: element,
         };
       }
     }
   }
-}
 
-function createSiblingPreRange(range) {
-  if (range.isEmpty()) {
-    return Range.of(
-      Point.of(range.start.container, range.start.reference.nextElementSibling),
-    );
+  createSiblingLI(range) {
+    if (range.start.reference.nodeName === "LI") {
+      const element = this.createLI(this.createP(this.createTextNode("")));
+      if (range.isEmpty()) {
+        return {
+          range: Range.of(Point.of(
+            range.start.container,
+            range.start.reference.nextElementSibling,
+          )),
+          element: element,
+          target: element,
+        };
+      } else {
+        return {
+          range: range,
+          element: element,
+          target: element,
+        };
+      }
+    }
   }
-  return range;
-}
 
-function deletePreRange(range) {
-  if (range.isEmpty()) {
-    return deletePreRange(Range.over(range.start.reference));
+  deleteBlockLI(range) {
+    if (range.isEmpty()) {
+      return this.deleteBlockLI(Range.over(range.start.reference));
+    }
+    if (range.isAllSiblings(range)) {
+      return this.deleteBlockLI(Range.over(range.start.container));
+    }
+    return {
+      range: range,
+      element: null,
+      target: previousMatch(range.start.reference, isSelectable),
+    };
   }
-  if (range.isAllSiblings(range)) {
-    return deletePreRange(Range.over(range.start.container));
-  }
-  return range;
 }
 
 function isAllowed(element) {
