@@ -19,7 +19,6 @@ function setState(state) {
     } else {
       selection.setInlineRange(state.range);
     }
-    blockMode = state.blockMode;
   }
 }
 
@@ -84,6 +83,7 @@ document.addEventListener("blur", (event) => {
 
 document.addEventListener("focusout", (event) => {
   setState(selection.focusOut(event.target));
+  blockMode = true;
 });
 
 document.addEventListener("focus", (event) => {
@@ -92,6 +92,7 @@ document.addEventListener("focus", (event) => {
 
 document.addEventListener("focusin", (event) => {
   setState(selection.focusIn(event.target));
+  blockMode = false;
 });
 
 // Clipboard handling

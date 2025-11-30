@@ -12,11 +12,11 @@ const editableSelector = "[contenteditable]";
 
 // TODO: export an application of this, rather than directly this.
 export function isSelectable(element) {
-  return selectableSet.has(element.nodeName);
+  return selectableSet.has(element?.nodeName);
 }
 
 function isEditable(element) {
-  return element.attributes.getNamedItem("contenteditable");
+  return element?.attributes?.getNamedItem("contenteditable");
 }
 
 function state(first, next) {
