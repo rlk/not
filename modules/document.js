@@ -330,7 +330,7 @@ function modify(document, command, range, base, action) {
 
 // Replaces the contents of `range` with `nodes`.
 // Assumes `range` and `nodes` are both flat Text nodes
-export function replaceTextNode(command, range, ...nodes) {
+function replaceTextNode(command, range, ...nodes) {
   const text = range.start.container.nodeValue;
   const cut = range.end.reference - range.start.reference;
 
@@ -344,18 +344,10 @@ export function replaceTextNode(command, range, ...nodes) {
     range.end.withReference(range.end.reference - cut + b.length),
   );
 }
-export function replace(document, command, range, ...nodes) {
-  if (range.isInText() && nodes.every((n) => n.nodeType === 3)) {
-    return replaceTextNode(command, range, ...nodes);
-  } else {
-    return replaceElement(document, command, range, ...nodes);
-  }
-}
 
 // Replaces the contents of `range` with `nodes`.
 // Assumes `nodes` are not already part of the DOM.
-// If `node` is empty then replace is effectively delete.
-export function replaceElement(document, command, range, ...nodes) {
+function replaceElement(document, command, range, ...nodes) {
   return modify(
     document,
     command,
@@ -376,6 +368,16 @@ export function replaceElement(document, command, range, ...nodes) {
       });
     },
   );
+}
+
+// Replaces the contents of `range` with `nodes`.
+// If `node` is empty then replace is effectively delete.
+export function replace(document, command, range, ...nodes) {
+  if (range.isInText() && nodes.every((n) => n.nodeType === 3)) {
+    return replaceTextNode(command, range, ...nodes);
+  } else {
+    return replaceElement(document, command, range, ...nodes);
+  }
 }
 
 // Separates the given range and wraps it in a `name` element.

@@ -264,83 +264,6 @@ const replaceTestCases = [
       ),
   },
   {
-    desc: "a range at the start of a text node with nothing",
-    html: "JAN FEB MAR",
-    want: " FEB MAR",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "body", 0, 0),
-        Point.fromQueryIndexOffset(document, "body", 0, 3),
-      ),
-  },
-  {
-    desc: "a range in the middle of a text node with nothing",
-    html: "JAN FEB MAR",
-    want: "JAN  MAR",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "body", 0, 4),
-        Point.fromQueryIndexOffset(document, "body", 0, 7),
-      ),
-  },
-  {
-    desc: "a range at the end of a text node with nothing",
-    html: "JAN FEB MAR",
-    want: "JAN FEB ",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "body", 0, 8),
-        Point.fromQueryIndexOffset(document, "body", 0, 11),
-      ),
-  },
-  {
-    desc: "a range at the start of an element node with nothing",
-    html: "<br><br><img><img><hr><hr>",
-    want: "<img><img><hr><hr>",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQuery(document, "body", "br"),
-        Point.fromQuery(document, "body", "img"),
-      ),
-  },
-  {
-    desc: "a range in the middle of an element node with nothing",
-    html: "<br><br><img><img><hr><hr>",
-    want: "<br><br><hr><hr>",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQuery(document, "body", "img"),
-        Point.fromQuery(document, "body", "hr"),
-      ),
-  },
-  {
-    desc: "a range at the end of an element node with nothing",
-    html: "<br><br><img><img><hr><hr>",
-    want: "<br><br><img><img>",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQuery(document, "body", "hr"),
-        Point.fromQuery(document, "body", null),
-      ),
-  },
-  {
-    desc: "a range across 2 text nodes with nothing",
-    html: "JAN <b>FEB</b><i>MAR</i> APR",
-    want: "JAN <b>F</b><i>R</i> APR",
-    node: (_) => null,
-    range: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "b", 0, 1),
-        Point.fromQueryIndexOffset(document, "i", 0, 2),
-      ),
-  },
-  {
     desc: "causing collapse at the start of an element node",
     html: "<u>JAN FEB</u>",
     want: "<u>!!!JAN FEB</u>",
@@ -368,6 +291,111 @@ describe("document.replace", () => {
           false,
           range(document),
           (command, range) => replace(document, command, range, node(document)),
+        );
+      });
+
+      it(`replaces ${desc}`, () => {
+        expect(document.body.innerHTML).toEqual(want);
+      });
+
+      it(`reverts ${desc}`, () => {
+        command.undo();
+        expect(document.body.innerHTML).toEqual(html);
+      });
+
+      it(`repeats ${desc}`, () => {
+        command.do();
+        expect(document.body.innerHTML).toEqual(want);
+      });
+    });
+  });
+});
+
+const replaceWithNothingTestCases = [
+  {
+    desc: "a range at the start of a text node with nothing",
+    html: "JAN FEB MAR",
+    want: " FEB MAR",
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 0),
+        Point.fromQueryIndexOffset(document, "body", 0, 3),
+      ),
+  },
+  {
+    desc: "a range in the middle of a text node with nothing",
+    html: "JAN FEB MAR",
+    want: "JAN  MAR",
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 4),
+        Point.fromQueryIndexOffset(document, "body", 0, 7),
+      ),
+  },
+  {
+    desc: "a range at the end of a text node with nothing",
+    html: "JAN FEB MAR",
+    want: "JAN FEB ",
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "body", 0, 8),
+        Point.fromQueryIndexOffset(document, "body", 0, 11),
+      ),
+  },
+  {
+    desc: "a range at the start of an element node with nothing",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<img><img><hr><hr>",
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "br"),
+        Point.fromQuery(document, "body", "img"),
+      ),
+  },
+  {
+    desc: "a range in the middle of an element node with nothing",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><hr><hr>",
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "img"),
+        Point.fromQuery(document, "body", "hr"),
+      ),
+  },
+  {
+    desc: "a range at the end of an element node with nothing",
+    html: "<br><br><img><img><hr><hr>",
+    want: "<br><br><img><img>",
+    range: (document) =>
+      Range.from(
+        Point.fromQuery(document, "body", "hr"),
+        Point.fromQuery(document, "body", null),
+      ),
+  },
+  {
+    desc: "a range across 2 text nodes with nothing",
+    html: "JAN <b>FEB</b><i>MAR</i> APR",
+    want: "JAN <b>F</b><i>R</i> APR",
+    range: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "b", 0, 1),
+        Point.fromQueryIndexOffset(document, "i", 0, 2),
+      ),
+  },
+];
+
+describe("document.replace with null", () => {
+  replaceWithNothingTestCases.forEach(({ desc, html, want, range, node }) => {
+    describe(desc, () => {
+      let document;
+      let command;
+
+      beforeAll(() => {
+        document = parser.parseFromString(html, "text/html");
+        command = Command.create(
+          false,
+          range(document),
+          (command, range) => replace(document, command, range),
         );
       });
 
