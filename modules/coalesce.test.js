@@ -5,7 +5,7 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { exportForTesting } from "./document.js";
+import { exportForTesting } from "./change.js";
 import { Command } from "./command.js";
 import { Range, toEqualRange } from "./range.js";
 import { Point, toEqualPoint } from "./point.js";
@@ -199,7 +199,7 @@ const coalesceRangeTestCases = [
   },
 ];
 
-describe("document.coalesce", () => {
+describe("coalesce", () => {
   coalesceRangeTestCases.forEach(
     ({ desc, html, want, node, range, result }) => {
       describe(desc, () => {

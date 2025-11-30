@@ -9,7 +9,7 @@ import {
   previousMatch,
   release,
   replace,
-} from "./document.js";
+} from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";

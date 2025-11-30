@@ -5,7 +5,7 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { replace } from "./document.js";
+import { replace } from "./change.js";
 import { Command } from "./command.js";
 import { Range } from "./range.js";
 import { Point } from "./point.js";
@@ -279,7 +279,7 @@ const replaceTestCases = [
   },
 ];
 
-describe("document.replace", () => {
+describe("replace", () => {
   replaceTestCases.forEach(({ desc, html, want, range, node }) => {
     describe(desc, () => {
       let document;
@@ -384,7 +384,7 @@ const replaceWithNothingTestCases = [
   },
 ];
 
-describe("document.replace with null", () => {
+describe("replace with null", () => {
   replaceWithNothingTestCases.forEach(({ desc, html, want, range, node }) => {
     describe(desc, () => {
       let document;

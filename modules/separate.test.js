@@ -7,7 +7,7 @@ import { expect } from "@std/expect";
 import { DOMParser } from "@b-fuze/deno-dom";
 
 import { Command } from "./command.js";
-import { exportForTesting } from "./document.js";
+import { exportForTesting } from "./change.js";
 import { Range, toEqualRange } from "./range.js";
 import { Point, toEqualPoint } from "./point.js";
 

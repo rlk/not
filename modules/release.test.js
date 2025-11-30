@@ -5,7 +5,7 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { release } from "./document.js";
+import { release } from "./change.js";
 import { Command } from "./command.js";
 import { Range } from "./range.js";
 import { Point } from "./point.js";
@@ -136,7 +136,7 @@ const releaseTestCases = [
   },
 ];
 
-describe("document.release", () => {
+describe("release", () => {
   releaseTestCases.forEach(({ desc, html, want, range, name }) => {
     describe(desc, () => {
       let document;

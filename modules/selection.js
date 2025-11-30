@@ -4,7 +4,7 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { nextMatch, previousMatch } from "./document.js";
+import { nextMatch, previousMatch } from "./change.js";
 
 const selectableSet = new Set(["BODY", "LI", "TD", "TR"]);
 const selectableSelector = "body, li, td, tr";

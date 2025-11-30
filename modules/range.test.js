@@ -7,7 +7,7 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Point } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
-import { nodeToString } from "./document.js";
+import { nodeToString } from "./change.js";
 
 const parser = new DOMParser();
 

@@ -5,11 +5,11 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { DOMParser } from "@b-fuze/deno-dom";
-import { nodeToString } from "./document.js";
+import { nodeToString } from "./change.js";
 
 const parser = new DOMParser();
 
-describe("document", () => {
+describe("change", () => {
   it("writes a node to a string", () => {
         const document = parser.parseFromString("<b>JAN</b>", "text/html");
         const got = nodeToString(document.body);
