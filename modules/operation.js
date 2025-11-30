@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { nodeToString } from "./change.js";
+import { nodeToString } from "./document.js";
 
 export class Operation {
   constructor() {}

@@ -6,7 +6,7 @@ import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Point, toEqualPoint } from "./point.js";
-import { nodeToString } from "./change.js";
+import { nodeToString } from "./document.js";
 
 const parser = new DOMParser();
 

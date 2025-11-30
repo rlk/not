@@ -5,14 +5,13 @@
 import { Alert } from "./alert.js";
 import {
   capture,
-  findNamedAncestor,
-  previousMatch,
   release,
   replace,
 } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
+import { findNamedAncestor, previousMatch } from "./document.js";
 import { isSelectable } from "./selection.js";
 
 export class Editor {

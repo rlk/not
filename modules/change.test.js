@@ -2,10 +2,10 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeAll, describe, it } from "@std/testing/bdd";
+import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { DOMParser } from "@b-fuze/deno-dom";
-import { nodeToString } from "./change.js";
+import { nodeToString } from "./document.js";
 
 const parser = new DOMParser();
 
