@@ -145,7 +145,7 @@ export class Assign extends Operation {
     super();
     this.node = node;
     this.newValue = newValue;
-    this.oldValue = oldValue || node.nodeValue;
+    this.oldValue = oldValue === undefined ? node.nodeValue : oldValue;
   }
 
   toString(label) {

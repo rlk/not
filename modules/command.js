@@ -74,7 +74,7 @@ export class Command {
   mergedWith(next) {
     const thisOp = this.operations[0];
     const nextOp = next.operations[0];
-    const command = new Command();
+    const command = new Command(this.blockMode);
 
     command.beforeRange = this.beforeRange;
     command.operations.push(

@@ -125,14 +125,14 @@ export class Selection {
   jumpNext(range) {
     const jump = range.start.reference.nextElementSibling;
     if (jump) {
-      return state(jump, jump);
+      return state(jump);
     }
   }
 
   jumpPrevious(range) {
     const jump = range.start.reference.previousElementSibling;
     if (jump) {
-      return state(jump, jump);
+      return state(jump);
     }
   }
 
