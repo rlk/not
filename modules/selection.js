@@ -82,11 +82,18 @@ export class Selection {
     this.document.querySelectorAll(".current").forEach((element) => {
       element.classList.remove("current");
     });
+    this.document.querySelectorAll(".editable").forEach((element) => {
+      element.classList.remove("editable");
+    });
   }
 
   setClasses() {
     if (this.first) {
       if (this.first === this.next) {
+        const editable = this.first.querySelector(editableSelector);
+        if (editable) {
+          editable.classList.add("editable");
+        }
         this.first.classList.add("current");
       } else {
         siblings(this.first, this.next).map((element) => {
