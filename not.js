@@ -29,7 +29,6 @@ function setStateAtEnd(state) {
     } else {
       selection.setInlinePoint(state.range.end);
     }
-    blockMode = state.blockMode;
   }
 }
 

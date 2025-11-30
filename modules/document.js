@@ -328,14 +328,14 @@ function modify(document, command, range, base, action) {
   return coalesce(command, range.start.container, result);
 }
 
-// Replaces the contents of `range` with `node`.
-// Assumes `range` and `node` are both flat Text nodes
-function replaceTextNode(command, range, node) {
+// Replaces the contents of `range` with `nodes`.
+// Assumes `range` and `nodes` are both flat Text nodes
+export function replaceTextNode(command, range, ...nodes) {
   const text = range.start.container.nodeValue;
   const cut = range.end.reference - range.start.reference;
 
   const a = text.substring(0, range.start.reference);
-  const b = node?.nodeValue || "";
+  const b = nodes.map((n) => n.nodeValue).join("");
   const c = text.substring(range.end.reference);
 
   command.assign(range.start.container, a + b + c, text);
@@ -344,14 +344,18 @@ function replaceTextNode(command, range, node) {
     range.end.withReference(range.end.reference - cut + b.length),
   );
 }
-
-// Replaces the contents of `range` with `node`.
-// Assumes `node` is not already part of the DOM.
-// If `node` is `null` then replace is effectively delete.
-export function replace(document, command, range, node) {
-  if (range.isInText() && (node === null || node.nodeType === 3)) {
-    return replaceTextNode(command, range, node);
+export function replace(document, command, range, ...nodes) {
+  if (range.isInText() && nodes.every((n) => n.nodeType === 3)) {
+    return replaceTextNode(command, range, ...nodes);
+  } else {
+    return replaceElement(document, command, range, ...nodes);
   }
+}
+
+// Replaces the contents of `range` with `nodes`.
+// Assumes `nodes` are not already part of the DOM.
+// If `node` is empty then replace is effectively delete.
+export function replaceElement(document, command, range, ...nodes) {
   return modify(
     document,
     command,
@@ -364,9 +368,9 @@ export function replace(document, command, range, node) {
       const parent = range.start.container;
       const children = Array.from(range.siblings());
 
-      if (node) {
+      nodes.forEach((node) => {
         command.insert(parent, node, range.end.reference);
-      }
+      });
       children.map((child) => {
         command.remove(parent, child);
       });

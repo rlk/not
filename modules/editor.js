@@ -57,7 +57,7 @@ export class Editor {
     const command = Command.create(
       false,
       range,
-      (command, range) => replace(this.document, command, range, null),
+      (command, range) => replace(this.document, command, range),
     );
     this.push(command);
     return command.afterState();
@@ -163,15 +163,15 @@ export class Editor {
     return Range.at(target || element);
   }
 
-  // Replaces `range` with `element` and returns the range at `element`.
-  documentReplaceBlock(command, range, element, target) {
-    replace(this.document, command, range, element);
-    return Range.at(target || element);
+  // Replaces `range` with `elements` and returns the range at `elements`.
+  documentReplaceBlock(command, range, elements) {
+    replace(this.document, command, range, ...elements);
+    return Range.from(Point.at(elements[0]), range.end);
   }
 
   // Deletes `range` and returns the range at `element`.
   documentDeleteBlock(command, range, element, target) {
-    replace(this.document, command, range, null);
+    replace(this.document, command, range);
     return Range.at(target || element);
   }
 
@@ -220,21 +220,14 @@ export class Editor {
     }
   }
 
-  pasteBlock(range, data) {
-    const elements = this.elementsFromData(range.start.container, data);
-    if (elements.length > 0) {
+  pasteBlock(beforeRange, data) {
+    const { range, elements } = this.pasteBlockAll(beforeRange, data);
+
+    if (range) {
       const command = Command.create(
         true,
-        range,
-        (command, range) => {
-          const head = elements[0];
-          const tail = elements.slice(1);
-          let current = this.documentReplaceBlock(command, range, head);
-          for (const element of tail) {
-            current = this.documentInsertBlock(command, current, element);
-          }
-          return current;
-        },
+        beforeRange,
+        (command, _) => this.documentReplaceBlock(command, range, elements),
       );
       this.push(command);
       return command.afterState();
@@ -328,6 +321,24 @@ export class Editor {
       target: previousMatch(range.start.reference, isSelectable),
     };
   }
+
+  pasteBlockAll(range, data) {
+    const elements = this.elementsFromData(range.start.container, data);
+    if (range.isEmpty()) {
+      return {
+        range: Range.of(Point.of(
+          range.start.container,
+          range.start.reference.nextElementSibling,
+        )),
+        elements: elements,
+      };
+    } else {
+      return {
+        range: range,
+        elements: elements,
+      };
+    }
+  }
 }
 
 function isAllowed(element) {
@@ -348,14 +359,14 @@ function addAttributes(element) {
   return element;
 }
 
-function _dumpData(data) {
-  if (data.getData("text/plain")) {
-    console.log("text/plain:", data.getData("text/plain"));
-  }
-  if (data.getData("text/html")) {
-    console.log("text/html:", data.getData("text/html"));
-  }
-  if (data.getData("text/rtf")) {
-    console.log("text/rtf:", data.getData("text/rtf"));
-  }
-}
+// function _dumpData(data) {
+//   if (data.getData("text/plain")) {
+//     console.log("text/plain:", data.getData("text/plain"));
+//   }
+//   if (data.getData("text/html")) {
+//     console.log("text/html:", data.getData("text/html"));
+//   }
+//   if (data.getData("text/rtf")) {
+//     console.log("text/rtf:", data.getData("text/rtf"));
+//   }
+// }
