@@ -4,7 +4,7 @@
 
 import { Range } from "./range.js";
 import { Point } from "./point.js";
-import { findCommonElementAncestor, findNamedAncestor, siblings } from "./document.js";
+import { findCommonAncestorElement, findNamedAncestor, siblings } from "./document.js";
 
 export const exportForTesting = { coalesce, separate };
 
@@ -252,7 +252,7 @@ function replaceElement(document, command, range, ...nodes) {
     document,
     command,
     range,
-    findCommonElementAncestor(
+    findCommonAncestorElement(
       range.start.container,
       range.end.container,
     ),
@@ -287,7 +287,7 @@ export function capture(document, command, range, name) {
     document,
     command,
     range,
-    findCommonElementAncestor(
+    findCommonAncestorElement(
       range.start.container,
       range.end.container,
     ),
@@ -319,7 +319,7 @@ export function release(document, command, range, name) {
     document,
     command,
     range,
-    findCommonElementAncestor(
+    findCommonAncestorElement(
       findNamedAncestor(range.start.container, name)?.parentNode ||
         range.start.container,
       findNamedAncestor(range.end.container, name)?.parentNode ||

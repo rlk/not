@@ -3,15 +3,15 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Alert } from "./alert.js";
-import {
-  capture,
-  release,
-  replace,
-} from "./change.js";
+import { capture, release, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { findNamedAncestor, previousMatch } from "./document.js";
+import {
+  findNamedAncestor,
+  normalizeElements,
+  previousMatch,
+} from "./document.js";
 import { isSelectable } from "./selection.js";
 
 export class Editor {
@@ -250,19 +250,6 @@ export class Editor {
     return this.deleteBlock(range);
   }
 
-  // TODO: This will have to traverse the tree.
-  elementsFromData(context, data) {
-    const range = this.document.createRange();
-    range.selectNode(context);
-
-    const fragment = range.createContextualFragment(data.getData("text/html"));
-    return Array.from(fragment.children)
-      .filter(isAllowed)
-      .map(removeAttributes)
-      .map(addAttributes);
-    // TODO: delete useless textNodes
-  }
-
   createChildLI(range) {
     if (range.start.reference.nodeName === "LI") {
       const element = this.createLI(this.createP(this.createTextNode("")));
@@ -321,8 +308,21 @@ export class Editor {
     };
   }
 
+  elementsFromData(context, data) {
+    const range = this.document.createRange();
+    range.selectNode(context);
+
+    const fragment = range.createContextualFragment(data.getData("text/html"));
+    return normalizeElements(fragment.children);
+  }
+
   pasteBlockAll(range, data) {
-    const elements = this.elementsFromData(range.start.container, data);
+    const start = this.document.createRange();
+    start.selectNode(range.start.container);
+
+    const fragment = start.createContextualFragment(data.getData("text/html"));
+    const elements = normalizeElements(fragment.children);
+
     if (range.isEmpty()) {
       return {
         range: Range.of(Point.of(
@@ -339,33 +339,3 @@ export class Editor {
     }
   }
 }
-
-function isAllowed(element) {
-  return ["H1", "H2", "H3", "H4", "H5", "LI", "OL", "P", "UL"].includes(
-    element.tagName,
-  );
-}
-
-function removeAttributes(element) {
-  element.getAttributeNames().forEach((attr) => element.removeAttribute(attr));
-  return element;
-}
-
-function addAttributes(element) {
-  if (["H1", "H2", "H3", "H4", "H5", "P"].includes(element.tagName)) {
-    element.setAttribute("contenteditable", "plaintext-only");
-  }
-  return element;
-}
-
-// function _dumpData(data) {
-//   if (data.getData("text/plain")) {
-//     console.log("text/plain:", data.getData("text/plain"));
-//   }
-//   if (data.getData("text/html")) {
-//     console.log("text/html:", data.getData("text/html"));
-//   }
-//   if (data.getData("text/rtf")) {
-//     console.log("text/rtf:", data.getData("text/rtf"));
-//   }
-// }

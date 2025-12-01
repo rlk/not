@@ -20,11 +20,11 @@ export function* siblings(first, last) {
 
 // Returns a list of the anscestors of `node`, highest first, including `node`.
 function getAncestors(node) {
-  return node ? getAncestors(node.parentNode).concat([node]) : [];
+  return node ? getAncestors(node.parentElement).concat([node]) : [];
 }
 
 // Returns the lowest common ancestor of two nodes, or `undefined`.
-function findCommonAncestor(aNode, bNode) {
+function findCommonAncestorNode(aNode, bNode) {
   const a = getAncestors(aNode);
   const b = getAncestors(bNode);
   let ancestor;
@@ -36,8 +36,8 @@ function findCommonAncestor(aNode, bNode) {
 }
 
 // Returns the lowest common element ancestor of two nodes, or `undefined`.
-export function findCommonElementAncestor(aNode, bNode) {
-  const ancestor = findCommonAncestor(aNode, bNode);
+export function findCommonAncestorElement(aNode, bNode) {
+  const ancestor = findCommonAncestorNode(aNode, bNode);
   if (ancestor?.nodeType === 3) {
     return ancestor.parentNode;
   } else {
@@ -45,15 +45,12 @@ export function findCommonElementAncestor(aNode, bNode) {
   }
 }
 
-// Return the lowest ancestor with `name`, or `undefined`.
+// Returns the lowest ancestor with `name`, or `undefined`.
 export function findNamedAncestor(node, name) {
-  if (node.nodeType === 1) {
-    return node.closest(name);
-  } else {
-    return node.parentNode.closest(name);
-  }
+  return (node.nodeType === 3 ? node.parentElement : node).closest(name);
 }
 
+// Finds the next depth-first element in the DOM.
 function nextElement(element) {
   if (!element) {
     return null;
@@ -73,6 +70,7 @@ function nextElement(element) {
   return null;
 }
 
+// Finds the previous depth-first element in the DOM.
 function previousElement(element) {
   if (!element || !element.parentElement) {
     return null;
@@ -87,6 +85,7 @@ function previousElement(element) {
   return element.parentElement;
 }
 
+// Finds the next depth-first element for which the matcher returns true.
 export function nextMatch(element, matcher) {
   let current = nextElement(element);
   while (current && !matcher(current)) {
@@ -95,10 +94,39 @@ export function nextMatch(element, matcher) {
   return current;
 }
 
+// Finds the previous depth-first element for which the matcher returns true.
 export function previousMatch(element, matcher) {
   let current = previousElement(element);
   while (current && !matcher(current)) {
     current = previousElement(current);
   }
   return current;
+}
+
+
+function isAllowed(element) {
+  return ["H1", "H2", "H3", "H4", "H5", "LI", "OL", "P", "UL"].includes(
+    element.tagName,
+  );
+}
+
+function removeAttributes(element) {
+  element.getAttributeNames().forEach((attr) => element.removeAttribute(attr));
+  return element;
+}
+
+function addAttributes(element) {
+  if (["H1", "H2", "H3", "H4", "H5", "P"].includes(element.tagName)) {
+    element.setAttribute("contenteditable", "plaintext-only");
+  }
+  return element;
+}
+
+  // TODO: This will have to traverse the tree.
+export function normalizeElements(elements) {
+    return Array.from(elements)
+      .filter(isAllowed)
+      .map(removeAttributes)
+      .map(addAttributes);
+    // TODO: delete useless textNodes
 }
