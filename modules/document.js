@@ -103,30 +103,62 @@ export function previousMatch(element, matcher) {
   return current;
 }
 
-
-function isAllowed(element) {
-  return ["H1", "H2", "H3", "H4", "H5", "LI", "OL", "P", "UL"].includes(
-    element.tagName,
-  );
-}
-
-function removeAttributes(element) {
-  element.getAttributeNames().forEach((attr) => element.removeAttribute(attr));
-  return element;
-}
-
-function addAttributes(element) {
-  if (["H1", "H2", "H3", "H4", "H5", "P"].includes(element.tagName)) {
-    element.setAttribute("contenteditable", "plaintext-only");
+function isGood(node) {
+  if (node.nodeType === 1) {
+    return [
+      "BODY",
+      "EM",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "HTML",
+      "LI",
+      "OL",
+      "P",
+      "STRONG",
+      "TABLE",
+      "TBODY",
+      "TD",
+      "TR",
+      "UL",
+    ].includes(node.tagName);
   }
-  return element;
+  if (node.nodeType === 3) {
+    return !node.nodeValue.match(/^\s*$/);
+  }
+  return false;
 }
 
-  // TODO: This will have to traverse the tree.
-export function normalizeElements(elements) {
-    return Array.from(elements)
-      .filter(isAllowed)
-      .map(removeAttributes)
-      .map(addAttributes);
-    // TODO: delete useless textNodes
+function isBad(node) {
+  return !isGood(node);
+}
+
+function isEditable(node) {
+  return ["H1", "H2", "H3", "H4", "H5", "H6", "P", "TD"].includes(node.tagName);
+}
+
+function sanitize(node) {
+  Array.from(node.childNodes).filter(isBad).forEach((child) => {
+    node.removeChild(child);
+  });
+  Array.from(node.childNodes).forEach((child) => {
+    sanitize(child);
+  });
+
+  if (node.nodeType === 1) {
+    node.getAttributeNames().forEach((attr) => node.removeAttribute(attr));
+  }
+  if (node.nodeType === 1 && isEditable(node)) {
+    node.setAttribute("contenteditable", "plaintext-only");
+  }
+
+  return node;
+}
+
+// Filters and sanitizes the given node list.
+export function normalize(nodes) {
+  return Array.from(nodes).filter(isGood).map(sanitize);
 }

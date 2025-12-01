@@ -9,7 +9,7 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   findNamedAncestor,
-  normalizeElements,
+  normalize,
   previousMatch,
 } from "./document.js";
 import { isSelectable } from "./selection.js";
@@ -226,7 +226,7 @@ export class Editor {
   }
 
   copyBlock(range, data) {
-    const elements = Array.from(range.elementSiblings());
+    const elements = normalize(range.elementSiblings());
     const html = elements.map((element) => element.outerHTML).join("");
     const plain = elements.map((element) => element.textContent).join("\n");
 
@@ -305,7 +305,7 @@ export class Editor {
     start.selectNode(range.start.container);
 
     const fragment = start.createContextualFragment(data.getData("text/html"));
-    const elements = normalizeElements(fragment.children);
+    const elements = normalize(fragment.children);
 
     if (range.isEmpty()) {
       return {
