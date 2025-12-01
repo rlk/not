@@ -199,7 +199,7 @@ export class Editor {
   }
 
   deleteBlock(beforeRange) {
-    const { range, element, target } = this.deleteBlockLI(beforeRange);
+    const { range, element, target } = this.deleteBlockAll(beforeRange);
 
     if (range) {
       const command = Command.createBlock(
@@ -215,7 +215,7 @@ export class Editor {
   pasteBlock(beforeRange, data) {
     const { range, elements } = this.pasteBlockAll(beforeRange, data);
 
-    if (range) {
+    if (range && elements.length > 0) {
       const command = Command.createBlock(
         beforeRange,
         (command) => this.documentReplaceBlock(command, range, elements),
@@ -286,26 +286,18 @@ export class Editor {
     }
   }
 
-  deleteBlockLI(range) {
+  deleteBlockAll(range) {
     if (range.isEmpty()) {
-      return this.deleteBlockLI(Range.over(range.start.reference));
+      return this.deleteBlockAll(Range.over(range.start.reference));
     }
     if (range.isAllSiblings(range)) {
-      return this.deleteBlockLI(Range.over(range.start.container));
+      return this.deleteBlockAll(Range.over(range.start.container));
     }
     return {
       range: range,
       element: null,
       target: previousMatch(range.start.reference, isSelectable),
     };
-  }
-
-  elementsFromData(context, data) {
-    const range = this.document.createRange();
-    range.selectNode(context);
-
-    const fragment = range.createContextualFragment(data.getData("text/html"));
-    return normalizeElements(fragment.children);
   }
 
   pasteBlockAll(range, data) {
