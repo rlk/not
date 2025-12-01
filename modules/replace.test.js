@@ -289,8 +289,7 @@ describe("replace", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         range = selection(document);
-        command = Command.create(
-          false,
+        command = Command.createInline(
           range,
           (command) => replace(document, command, range, node(document)),
         );
@@ -396,8 +395,7 @@ describe("replace with null", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         range = selection(document);
-        command = Command.create(
-          false,
+        command = Command.createInline(
           range,
           (command) => replace(document, command, range),
         );

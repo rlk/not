@@ -353,8 +353,7 @@ describe("document.separate", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         range = selection(document);
-        command = Command.create(
-          false,
+        command = Command.createInline(
           range,
           (command) => separate(document, command, base(document), range),
         );

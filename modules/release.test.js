@@ -146,8 +146,7 @@ describe("release", () => {
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
         range = selection(document);
-        command = Command.create(
-          false,
+        command = Command.createInline(
           range,
           (command) => release(document, command, range, name),
         );

@@ -43,8 +43,7 @@ export class Editor {
 
   insert(range, text) {
     const node = this.document.createTextNode(text); // TODO: loft
-    const command = Command.create(
-      false,
+    const command = Command.createInline(
       range,
       (command) => replace(this.document, command, range, node),
     );
@@ -53,8 +52,7 @@ export class Editor {
   }
 
   delete(range) {
-    const command = Command.create(
-      false,
+    const command = Command.createInline(
       range,
       (command) => replace(this.document, command, range),
     );
@@ -63,8 +61,7 @@ export class Editor {
   }
 
   capture(range, name) {
-    const command = Command.create(
-      false,
+    const command = Command.createInline(
       range,
       (command) => capture(this.document, command, range, name),
     );
@@ -73,8 +70,7 @@ export class Editor {
   }
 
   release(range, name) {
-    const command = Command.create(
-      false,
+    const command = Command.createInline(
       range,
       (command) => release(this.document, command, range, name),
     );
@@ -178,8 +174,7 @@ export class Editor {
     const { range, element, target } = this.createChildLI(beforeRange);
 
     if (range) {
-      const command = Command.create(
-        true,
+      const command = Command.createBlock(
         beforeRange,
         (command) =>
           this.documentInsertBlock(command, range, element, target),
@@ -193,8 +188,7 @@ export class Editor {
     const { range, element, target } = this.createSiblingLI(beforeRange);
 
     if (range) {
-      const command = Command.create(
-        true,
+      const command = Command.createBlock(
         beforeRange,
         (command) =>
           this.documentInsertBlock(command, range, element, target),
@@ -208,8 +202,7 @@ export class Editor {
     const { range, element, target } = this.deleteBlockLI(beforeRange);
 
     if (range) {
-      const command = Command.create(
-        true,
+      const command = Command.createBlock(
         beforeRange,
         (command) =>
           this.documentDeleteBlock(command, range, element, target),
@@ -223,8 +216,7 @@ export class Editor {
     const { range, elements } = this.pasteBlockAll(beforeRange, data);
 
     if (range) {
-      const command = Command.create(
-        true,
+      const command = Command.createBlock(
         beforeRange,
         (command) => this.documentReplaceBlock(command, range, elements),
       );

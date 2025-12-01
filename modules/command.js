@@ -11,8 +11,6 @@ export class Command {
     this.operations = [];
   }
 
-  // TODO: beforeRange can be removed from the action call because the action
-  // can always be closed over the range (but not the command).
   static create(blockMode, beforeRange, action) {
     const command = new Command(blockMode);
 
@@ -21,6 +19,14 @@ export class Command {
     command.afterRange = afterRange?.copy();
 
     return command;
+  }
+
+  static createBlock(beforeRange, action) {
+    return Command.create(true, beforeRange, action);
+  }
+
+  static createInline(beforeRange, action) {
+    return Command.create(false, beforeRange, action);
   }
 
   afterState() {
