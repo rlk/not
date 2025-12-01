@@ -149,7 +149,7 @@ describe("release", () => {
         command = Command.create(
           false,
           range,
-          (command, _) => release(document, command, range, name),
+          (command) => release(document, command, range, name),
         );
       });
 

@@ -17,7 +17,7 @@ export class Command {
     const command = new Command(blockMode);
 
     command.beforeRange = beforeRange?.copy();
-    const afterRange = action(command, beforeRange);
+    const afterRange = action(command);
     command.afterRange = afterRange?.copy();
 
     return command;

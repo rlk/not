@@ -356,8 +356,7 @@ describe("document.separate", () => {
         command = Command.create(
           false,
           range,
-          (command, _) =>
-            separate(document, command, base(document), range),
+          (command) => separate(document, command, base(document), range),
         );
       });
 

@@ -138,7 +138,7 @@ describe("capture", () => {
         command = Command.create(
           false,
           range,
-          (command, _) => capture(document, command, range, name),
+          (command) => capture(document, command, range, name),
         );
       });
 

@@ -292,7 +292,7 @@ describe("replace", () => {
         command = Command.create(
           false,
           range,
-          (command, _) => replace(document, command, range, node(document)),
+          (command) => replace(document, command, range, node(document)),
         );
       });
 
@@ -399,7 +399,7 @@ describe("replace with null", () => {
         command = Command.create(
           false,
           range,
-          (command, _) => replace(document, command, range),
+          (command) => replace(document, command, range),
         );
       });
 

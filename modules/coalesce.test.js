@@ -77,7 +77,7 @@ describe("document.coalesce", () => {
         command = Command.create(
           false,
           range,
-          (command, _) => coalesce(command, node(document), range),
+          (command) => coalesce(command, node(document), range),
         );
       });
 
@@ -215,7 +215,7 @@ describe("coalesce", () => {
           command = Command.create(
             false,
             range,
-            (command, _) => coalesce(command, node(document), range),
+            (command) => coalesce(command, node(document), range),
           );
         });
 
