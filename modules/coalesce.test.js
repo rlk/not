@@ -68,14 +68,16 @@ describe("document.coalesce", () => {
   coalesceTestCases.forEach(({ desc, html, want, node, test }) => {
     describe(desc, () => {
       let document;
+      let range;
       let command;
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
+        range = Range.of(Point.fromQuery(document, "body", null));
         command = Command.create(
           false,
-          Range.of(Point.fromQuery(document, "body", null)),
-          (command, range) => coalesce(command, node(document), range),
+          range,
+          (command, _) => coalesce(command, node(document), range),
         );
       });
 
@@ -100,13 +102,13 @@ describe("document.coalesce", () => {
   });
 });
 
-const coalesceRangeTestCases = [
+const coalesceSelectionTestCases = [
   {
-    desc: "with range start in a removed text node",
+    desc: "with selection start in a removed text node",
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
         Point.fromQuery(document, "body", null),
@@ -118,11 +120,11 @@ const coalesceRangeTestCases = [
       ),
   },
   {
-    desc: "with range end in a removed text node",
+    desc: "with selection end in a removed text node",
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
@@ -134,11 +136,11 @@ const coalesceRangeTestCases = [
       ),
   },
   {
-    desc: "with range fully within a removed text node",
+    desc: "with selection fully within a removed text node",
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
         Point.fromQueryIndexOffset(document, "b + b", 0, 2),
@@ -150,11 +152,11 @@ const coalesceRangeTestCases = [
       ),
   },
   {
-    desc: "with range start in a removed element node",
+    desc: "with selection start in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b + b", 1),
         Point.fromQuery(document, "body", null),
@@ -166,11 +168,11 @@ const coalesceRangeTestCases = [
       ),
   },
   {
-    desc: "with range end in a removed element node",
+    desc: "with selection end in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndex(document, "b + b", 1),
@@ -182,11 +184,11 @@ const coalesceRangeTestCases = [
       ),
   },
   {
-    desc: "with range fully within in a removed element node",
+    desc: "with selection fully within in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b + b", 0),
         Point.fromQueryIndex(document, "b + b", 1),
@@ -200,18 +202,20 @@ const coalesceRangeTestCases = [
 ];
 
 describe("coalesce", () => {
-  coalesceRangeTestCases.forEach(
-    ({ desc, html, want, node, range, result }) => {
+  coalesceSelectionTestCases.forEach(
+    ({ desc, html, want, node, selection, result }) => {
       describe(desc, () => {
         let document;
+        let range;
         let command;
 
         beforeAll(() => {
           document = parser.parseFromString(html, "text/html");
+          range = selection(document);
           command = Command.create(
             false,
-            range(document),
-            (command, range) => coalesce(command, node(document), range),
+            range,
+            (command, _) => coalesce(command, node(document), range),
           );
         });
 

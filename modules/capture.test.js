@@ -18,7 +18,7 @@ const captureTestCases = [
     html: "JAN FEB MAR",
     want: "JAN FEB MAR",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "body", 0, 3),
         Point.fromQueryIndexOffset(document, "body", 0, 3),
@@ -29,7 +29,7 @@ const captureTestCases = [
     html: "JAN FEB MAR",
     want: "<u>JAN</u> FEB MAR",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "body", 0, 0),
         Point.fromQueryIndexOffset(document, "body", 0, 3),
@@ -40,7 +40,7 @@ const captureTestCases = [
     html: "JAN FEB MAR",
     want: "JAN <u>FEB</u> MAR",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "body", 0, 4),
         Point.fromQueryIndexOffset(document, "body", 0, 7),
@@ -51,7 +51,7 @@ const captureTestCases = [
     html: "JAN FEB MAR",
     want: "JAN FEB <u>MAR</u>",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "body", 0, 8),
         Point.fromQueryIndexOffset(document, "body", 0, 11),
@@ -62,7 +62,7 @@ const captureTestCases = [
     html: "<br><br><img><img><hr><hr>",
     want: "<u><br><br></u><img><img><hr><hr>",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "body", "br"),
         Point.fromQuery(document, "body", "img"),
@@ -73,7 +73,7 @@ const captureTestCases = [
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><u><img><img></u><hr><hr>",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "body", "img"),
         Point.fromQuery(document, "body", "hr"),
@@ -84,7 +84,7 @@ const captureTestCases = [
     html: "<br><br><img><img><hr><hr>",
     want: "<br><br><img><img><u><hr><hr></u>",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "body", "hr"),
         Point.fromQuery(document, "body", null),
@@ -95,7 +95,7 @@ const captureTestCases = [
     html: "JAN <b>FEB</b><i>MAR</i> APR",
     want: "JAN <b>F</b><u><b>EB</b><i>MA</i></u><i>R</i> APR",
     name: "U",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 1),
         Point.fromQueryIndexOffset(document, "i", 0, 2),
@@ -106,7 +106,7 @@ const captureTestCases = [
     html: "<p>JAN <b>FEB</b> MAR</p>",
     want: "<p><b>JAN FEB</b> MAR</p>",
     name: "B",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
         Point.fromQueryIndexOffset(document, "b", 0, 2),
@@ -117,7 +117,7 @@ const captureTestCases = [
     html: "<p>JAN <b>FEB</b> MAR</p>",
     want: "<p>JAN <b>FEB MAR</b></p>",
     name: "B",
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 2),
         Point.fromQueryIndexOffset(document, "p", 2, 4),
@@ -126,17 +126,19 @@ const captureTestCases = [
 ];
 
 describe("capture", () => {
-  captureTestCases.forEach(({ desc, html, want, range, name }) => {
+  captureTestCases.forEach(({ desc, html, want, selection, name }) => {
     describe(desc, () => {
       let document;
+      let range;
       let command;
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
+        range = selection(document);
         command = Command.create(
           false,
-          range(document),
-          (command, range) => capture(document, command, range, name),
+          range,
+          (command, _) => capture(document, command, range, name),
         );
       });
 

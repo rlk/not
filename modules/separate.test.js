@@ -26,7 +26,7 @@ const separateTestCases = [
     html: "<b><img></b><u><br><hr></u>",
     want: "<b><img></b><u><br><hr></u>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "u", "u br"),
@@ -42,7 +42,7 @@ const separateTestCases = [
     html: "<b><img></b><u><br><hr></u>",
     want: "<b><img></b><u><br></u><u><hr></u>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "u", "u hr"),
@@ -58,7 +58,7 @@ const separateTestCases = [
     html: "<b><img></b><u><br><hr></u>",
     want: "<b><img></b><u><br><hr></u>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "u", null),
@@ -74,7 +74,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "b", "b hr"),
@@ -90,7 +90,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "b", null),
@@ -106,7 +106,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b br"),
         Point.fromQuery(document, "b", "b hr"),
@@ -122,7 +122,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br><img><img><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b br"),
         Point.fromQuery(document, "b", null),
@@ -138,7 +138,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br><img><img><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", null),
         Point.fromQuery(document, "b", null),
@@ -154,7 +154,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "b", "b img"),
@@ -170,7 +170,7 @@ const separateTestCases = [
     html: "<b><br><br><img><img><hr><hr></b>",
     want: "<b><br><br></b><b><img><img></b><b><hr><hr></b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQuery(document, "b", "b img"),
         Point.fromQuery(document, "b", "b hr"),
@@ -186,7 +186,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN FEB</b><b> MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 0),
         Point.fromQueryIndexOffset(document, "b", 0, 7),
@@ -202,7 +202,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 7),
@@ -218,7 +218,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 11),
@@ -234,7 +234,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 7),
@@ -250,7 +250,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 11),
@@ -266,7 +266,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN FEB</b><b> MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 0),
         Point.fromQueryIndexOffset(document, "b", 0, 7),
@@ -282,7 +282,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN FEB MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 0),
         Point.fromQueryIndexOffset(document, "b", 0, 11),
@@ -298,7 +298,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN FEB MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 11),
         Point.fromQueryIndexOffset(document, "b", 0, 11),
@@ -314,7 +314,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 4),
@@ -330,7 +330,7 @@ const separateTestCases = [
     html: "<b>JAN FEB MAR</b>",
     want: "<b>JAN </b><b>FEB</b><b> MAR</b>",
     base: (document) => document.body,
-    range: (document) =>
+    selection: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 4),
         Point.fromQueryIndexOffset(document, "b", 0, 7),
@@ -344,17 +344,19 @@ const separateTestCases = [
 ];
 
 describe("document.separate", () => {
-  separateTestCases.forEach(({ desc, html, want, base, range, value }) => {
+  separateTestCases.forEach(({ desc, html, want, base, selection, value }) => {
     describe(desc, () => {
       let document;
+      let range;
       let command;
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
+        range = selection(document);
         command = Command.create(
           false,
-          range(document),
-          (command, range) =>
+          range,
+          (command, _) =>
             separate(document, command, base(document), range),
         );
       });

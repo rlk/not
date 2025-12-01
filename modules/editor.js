@@ -46,7 +46,7 @@ export class Editor {
     const command = Command.create(
       false,
       range,
-      (command, range) => replace(this.document, command, range, node),
+      (command, _) => replace(this.document, command, range, node),
     );
     this.push(command);
     return command.afterState();
@@ -56,7 +56,7 @@ export class Editor {
     const command = Command.create(
       false,
       range,
-      (command, range) => replace(this.document, command, range),
+      (command, _) => replace(this.document, command, range),
     );
     this.push(command);
     return command.afterState();
@@ -66,7 +66,7 @@ export class Editor {
     const command = Command.create(
       false,
       range,
-      (command, range) => capture(this.document, command, range, name),
+      (command, _) => capture(this.document, command, range, name),
     );
     this.push(command);
     return command.afterState();
@@ -76,7 +76,7 @@ export class Editor {
     const command = Command.create(
       false,
       range,
-      (command, range) => release(this.document, command, range, name),
+      (command, _) => release(this.document, command, range, name),
     );
     this.push(command);
     return command.afterState();
