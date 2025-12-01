@@ -198,7 +198,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
+bindings.setBlock("Enter", META + ALT, (range) => editor.createChild(range));
 bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
 
 bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
