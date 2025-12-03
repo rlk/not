@@ -97,6 +97,7 @@ document.addEventListener("focusin", (event) => {
 // Clipboard handling
 
 document.addEventListener("cut", (event) => {
+  console.log("cut: ", event);
   if (blockMode) {
     setState(editor.cutBlock(getRange(), event.clipboardData));
     event.preventDefault();
@@ -104,6 +105,7 @@ document.addEventListener("cut", (event) => {
 });
 
 document.addEventListener("copy", (event) => {
+  console.log("copy: ", event);
   if (blockMode) {
     setState(editor.copyBlock(getRange(), event.clipboardData));
     event.preventDefault();
@@ -111,6 +113,7 @@ document.addEventListener("copy", (event) => {
 });
 
 document.addEventListener("paste", (event) => {
+  console.log("paste: ", event);
   if (blockMode) {
     setState(editor.pasteBlock(getRange(), event.clipboardData));
     event.preventDefault();
@@ -198,7 +201,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-bindings.setBlock("Enter", META + ALT, (range) => editor.createChild(range));
+bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
 bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
 
 bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));

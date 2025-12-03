@@ -140,6 +140,10 @@ function isEditable(node) {
   return ["H1", "H2", "H3", "H4", "H5", "H6", "P", "TD"].includes(node.tagName);
 }
 
+function clone(node) {
+  return node.cloneNode(true);
+}
+
 function sanitize(node) {
   Array.from(node.childNodes).filter(isBad).forEach((child) => {
     node.removeChild(child);
@@ -160,5 +164,5 @@ function sanitize(node) {
 
 // Filters and sanitizes the given node list.
 export function normalize(nodes) {
-  return Array.from(nodes).filter(isGood).map(sanitize);
+  return Array.from(nodes).filter(isGood).map(clone).map(sanitize);
 }
