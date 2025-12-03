@@ -155,7 +155,7 @@ export class Editor {
   // Inserts `element` after `range` and returns the range at `element`.
   documentInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
-    return Range.at(target || element);
+    return Range.over(target || element);
   }
 
   // Replaces `range` with `elements` and returns the range at `elements`.
