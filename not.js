@@ -53,8 +53,11 @@ document.addEventListener("compositionstart", (event) => {
 });
 
 document.addEventListener("compositionend", (event) => {
-  event.target.firstChild.nodeValue = compositionStartValue;
-  setStateAtEnd(editor.insert(compositionStartRange, event.data));
+  if (compositionStartValue) {
+    event.target.firstChild.nodeValue = compositionStartValue;
+    setStateAtEnd(editor.insert(compositionStartRange, event.data));
+  }
+  compositionStartValue = undefined;
 });
 
 // Drag-and-drop is entirely omitted, as the position of the drop target can't
