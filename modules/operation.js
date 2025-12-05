@@ -167,3 +167,32 @@ export class Assign extends Operation {
     });
   }
 }
+
+export class Rename extends Operation {
+  constructor(node, newName, oldName) {
+    super();
+    this.node = node;
+    this.newName = newName;
+    this.oldName = oldName === undefined ? node.nodeName : oldName;
+  }
+
+  toString(label) {
+    return `${label}:\n` +
+      `  node:\n${nodeToString(this.node, "    ")}` +
+      `  newName: "${this.newName}"\n` +
+      `  oldName: "${this.oldName}"`;
+  }
+
+  do() {
+    super.do("Rename", () => {
+      this.node.nodeName = this.newName;
+    });
+  }
+
+  undo() {
+    super.undo("Rename", () => {
+      this.node.nodeName = this.oldName;
+    });
+  }
+}
+

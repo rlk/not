@@ -5,7 +5,14 @@
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
+import {
+  Append,
+  Assign,
+  Insert,
+  Remove,
+  Rename,
+  Replace,
+} from "./operation.js";
 
 const parser = new DOMParser();
 
@@ -66,6 +73,17 @@ const operationTestCases = [
         "MAR",
       ),
     match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
+  },
+  {
+    desc: "Rename",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b><u>FEB</u></p>",
+    make: (document) =>
+      new Rename(
+        document.querySelector("i"),
+        "U",
+      ),
+    match: /node.*FEB.*newName.*U.*oldName.*I/s,
   },
 ];
 

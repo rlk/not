@@ -64,6 +64,16 @@ const operationCommandTestCases = [
         "MAR",
       ),
   },
+  {
+    desc: "rename",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b><u>FEB</u></p>",
+    make: (document) =>
+      (new Command()).rename(
+        document.querySelector("i"),
+        "u",
+      ),
+  },
 ];
 
 describe("Command", () => {

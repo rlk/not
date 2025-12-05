@@ -2,7 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { Append, Assign, Insert, Remove, Replace } from "./operation.js";
+import {
+  Append,
+  Assign,
+  Insert,
+  Remove,
+  Rename,
+  Replace,
+} from "./operation.js";
 import { Range } from "./range.js";
 
 export class Command {
@@ -72,6 +79,11 @@ export class Command {
 
   assign(node, newValue, oldValue) {
     this.add(new Assign(node, newValue, oldValue));
+    return this;
+  }
+
+  rename(node, newName, oldName) {
+    this.add(new Rename(node, newName, oldName));
     return this;
   }
 
