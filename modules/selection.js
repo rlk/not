@@ -195,22 +195,29 @@ export class Selection {
 
   // Stores the current selection and transitions out of editing an editable.
   focusOut(target) {
-    const closest = target.closest(selectableSelector);
-    if (document.getSelection().rangeCount > 0) {
-      this.ranges.set(target, document.getSelection().getRangeAt(0));
+    const selection = document.getSelection();
+    if (selection.rangeCount > 0) {
+      this.ranges.set(target, selection.getRangeAt(0));
+      selection.removeAllRanges();
     }
+
     this.setClasses();
-    document.getSelection().removeAllRanges();
+    const closest = target.closest(selectableSelector);
     return { blockMode: true, range: Range.of(Point.at(closest)) };
   }
 
   // Restores any stored selection and transitions into to editing an editable.
   focusIn(target) {
-    this.clearClasses();
+    const selection = document.getSelection();
+    selection.removeAllRanges();
     if (this.ranges.has(target)) {
-      document.getSelection().removeAllRanges();
-      document.getSelection().addRange(this.ranges.get(target));
+      selection.addRange(this.ranges.get(target));
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      selection.addRange(range);
     }
+    this.clearClasses();
   }
 
   // Sets the block selection from the given Range.
