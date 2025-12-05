@@ -4,15 +4,14 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { nextMatch, previousMatch } from "./document.js";
+import { nextMatch, previousMatch, selectableTags } from "./document.js";
 
-const selectableSet = new Set(["BODY", "LI", "TD", "TR"]);
 const selectableSelector = "body, li, td, tr";
 const editableSelector = "[contenteditable]";
 
 // TODO: export an application of this, rather than directly this.
 export function isSelectable(element) {
-  return selectableSet.has(element?.nodeName);
+  return selectableTags.has(element?.nodeName);
 }
 
 function isEditable(element) {
@@ -60,6 +59,7 @@ export class Selection {
     this.document = document;
     this.first = document.body;
     this.next = document.body;
+    this.ranges = new Map();
     this.setClasses();
   }
 
@@ -193,19 +193,24 @@ export class Selection {
     }
   }
 
-  // Transitions to editing an editable.
-  focusIn(target) {
-    const text = target.firstChild;
-    this.clearClasses();
-    return { blockMode: false, range: Range.of(Point.of(text, 0)) };
-  }
-
-  // Transitions out of editing an editable.
+  // Stores the current selection and transitions out of editing an editable.
   focusOut(target) {
     const closest = target.closest(selectableSelector);
-    this.document.getSelection().removeAllRanges();
+    if (document.getSelection().rangeCount > 0) {
+      this.ranges.set(target, document.getSelection().getRangeAt(0));
+    }
     this.setClasses();
+    document.getSelection().removeAllRanges();
     return { blockMode: true, range: Range.of(Point.at(closest)) };
+  }
+
+  // Restores any stored selection and transitions into to editing an editable.
+  focusIn(target) {
+    this.clearClasses();
+    if (this.ranges.has(target)) {
+      document.getSelection().removeAllRanges();
+      document.getSelection().addRange(this.ranges.get(target));
+    }
   }
 
   // Sets the block selection from the given Range.
@@ -293,19 +298,3 @@ export class Selection {
     }
   }
 }
-
-// Remove all attributes and trim all text (for debug logging).
-// function simplify(node) {
-//   if (node.nodeType === 3) {
-//     node.nodeValue = node.nodeValue.trim();
-//   }
-//   if (node.nodeType === 1) {
-//     node.getAttributeNames().forEach((attribute) => {
-//       node.removeAttribute(attribute)
-//     });
-//     for (const child of node.childNodes) {
-//       simplify(child);
-//     }
-//   }
-//   return node;
-// }

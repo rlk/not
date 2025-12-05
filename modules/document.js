@@ -2,6 +2,45 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+export const allowedTags = new Set([
+  "BODY",
+  "EM",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "HTML",
+  "LI",
+  "OL",
+  "P",
+  "STRONG",
+  "TABLE",
+  "TBODY",
+  "TD",
+  "TR",
+  "UL",
+]);
+
+export const selectableTags = new Set([
+  "BODY",
+  "LI",
+  "TD",
+  "TR",
+]);
+
+export const editableTags = new Set([
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "P",
+  "TD",
+]);
+
 export function nodeToString(n, i = "") {
   return !n
     ? `${i}${n}\n`
@@ -105,26 +144,7 @@ export function previousMatch(element, matcher) {
 
 function isGood(node) {
   if (node.nodeType === 1) {
-    return [
-      "BODY",
-      "EM",
-      "H1",
-      "H2",
-      "H3",
-      "H4",
-      "H5",
-      "H6",
-      "HTML",
-      "LI",
-      "OL",
-      "P",
-      "STRONG",
-      "TABLE",
-      "TBODY",
-      "TD",
-      "TR",
-      "UL",
-    ].includes(node.tagName);
+    return allowedTags.has(node.tagName);
   }
   if (node.nodeType === 3) {
     return !node.nodeValue.match(/^\s*$/);
@@ -137,7 +157,7 @@ function isBad(node) {
 }
 
 function isEditable(node) {
-  return ["H1", "H2", "H3", "H4", "H5", "H6", "P", "TD"].includes(node.tagName);
+  return editableTags.has(node.tagName);
 }
 
 function clone(node) {
@@ -163,6 +183,11 @@ function sanitize(node) {
 }
 
 // Filters and sanitizes the given node list.
-export function normalize(nodes) {
+export function normalizeNodes(nodes) {
   return Array.from(nodes).filter(isGood).map(clone).map(sanitize);
+}
+
+// Sanitizes the given document.
+export function normalizeDocument(document) {
+  sanitize(document.body);
 }

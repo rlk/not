@@ -2,6 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { normalizeDocument } from "./modules/document.js";
 import { Editor } from "./modules/editor.js";
 import { Selection } from "./modules/selection.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
@@ -230,3 +231,5 @@ bindings.setBlock("ArrowUp", ALT, (range) => selection.jumpPrevious(range));
 bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
+
+normalizeDocument(document);
