@@ -164,14 +164,18 @@ export class Selection {
     }
   }
 
-  follow() {
-    if (this.first) {
-      this.first.scrollIntoView({ block: "nearest" });
+  scrollTo(target, alignment = "nearest") {
+    if (target) {
+      if (target.children.length > 0) {
+        target.children[0].scrollIntoView({ block: alignment });
+      } else {
+        target.scrollIntoView({ block: alignment });
+      }
     }
   }
 
   center(range) {
-    range.start.reference.scrollIntoView({ block: "center" });
+    this.scrollTo(range.start.reference, "center");
   }
 
   enter(range) {
@@ -239,7 +243,7 @@ export class Selection {
     this.first = first;
     this.next = next;
     this.setClasses();
-    this.follow();
+    this.scrollTo(this.first);
   }
 
   // Returns the current block selection as a Range.
