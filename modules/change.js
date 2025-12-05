@@ -4,7 +4,11 @@
 
 import { Range } from "./range.js";
 import { Point } from "./point.js";
-import { findCommonAncestorElement, findNamedAncestor, siblings } from "./document.js";
+import {
+  findCommonAncestorElement,
+  findNamedAncestor,
+  siblings,
+} from "./document.js";
 
 export const exportForTesting = { coalesce, separate };
 
@@ -210,7 +214,7 @@ function separate(document, command, base, range) {
 // applying a modifying action, reconstructing the boundary, and coalescing any
 // similar nodes that have resulted.
 //
-// Return the range covering the modification.
+// Returns the range covering the modification.
 function modify(document, command, range, base, action) {
   range = separate(document, command, base, range);
 
@@ -230,6 +234,8 @@ function modify(document, command, range, base, action) {
 
 // Replaces the contents of `range` with `nodes`.
 // Assumes `range` and `nodes` are both flat Text nodes
+//
+// Returns the range covering the replacement.
 function replaceTextNode(command, range, ...nodes) {
   const text = range.start.container.nodeValue;
   const cut = range.end.reference - range.start.reference;
@@ -247,6 +253,8 @@ function replaceTextNode(command, range, ...nodes) {
 
 // Replaces the contents of `range` with `nodes`.
 // Assumes `nodes` are not already part of the DOM.
+//
+// Returns the range covering the replacement.
 function replaceElement(document, command, range, ...nodes) {
   return modify(
     document,
@@ -272,6 +280,8 @@ function replaceElement(document, command, range, ...nodes) {
 
 // Replaces the contents of `range` with `nodes`.
 // If `node` is empty then replace is effectively delete.
+//
+// Returns the range covering the replacement.
 export function replace(document, command, range, ...nodes) {
   if (range.isInText() && nodes.every((n) => n.nodeType === 3)) {
     return replaceTextNode(command, range, ...nodes);
@@ -282,6 +292,8 @@ export function replace(document, command, range, ...nodes) {
 
 // Separates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
+//
+// Returns the range covering the new element.
 export function capture(document, command, range, name) {
   return modify(
     document,
@@ -293,16 +305,16 @@ export function capture(document, command, range, name) {
     ),
     (range) => {
       if (!range.isEmpty()) {
-        const parent = range.start.container;
         const children = Array.from(range.siblings());
-        const enclosure = document.createElement(name);
+        const parent = range.start.container;
+        const target = document.createElement(name);
 
-        command.insert(parent, enclosure, range.end.reference);
-        children.map((child) => {
+        command.insert(parent, target, range.end.reference);
+        children.forEach((child) => {
           command.remove(parent, child);
-          command.append(enclosure, child);
+          command.append(target, child);
         });
-        children.map((child) => {
+        children.forEach((child) => {
           purge(document, command, child, name);
         });
       }
@@ -314,6 +326,8 @@ export function capture(document, command, range, name) {
 //
 // If either end point lives within a `name` element, then be sure that the
 // separation base contains it. Otherwise, take each end point at face value.
+//
+// Returns the range covering the released nodes.
 export function release(document, command, range, name) {
   return modify(
     document,
@@ -328,9 +342,28 @@ export function release(document, command, range, name) {
     (range) => {
       const children = Array.from(range.siblings());
 
-      children.map((child) => {
+      children.forEach((child) => {
         purge(document, command, child, name);
       });
     },
   );
+}
+
+// Creates a new `name` element and moves the contents of `element` into it.
+//
+// Returns the range covering the new element.
+export function rename(document, command, element, name) {
+  const target = document.createElement(name);
+  const parent = element.parentNode;
+
+  const children = Array.from(element.childNodes);
+
+  command.insert(parent, target, element);
+  children.forEach((child) => {
+    command.remove(element, child);
+    command.append(target, child);
+  });
+  command.remove(parent, element);
+
+  return Range.over(target);
 }

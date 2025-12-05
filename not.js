@@ -213,8 +213,12 @@ bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
 bindings.setAll("z", META, (_) => editor.undo());
 bindings.setAll("z", META + SHIFT, (_) => editor.redo());
 
+bindings.setBlock("1", META + SHIFT, (range) => editor.header(range));
+bindings.setBlock("2", META + SHIFT, (range) => editor.paragraph(range));
+
 bindings.setInline("b", META, (range) => editor.strong(range));
 bindings.setInline("i", META, (range) => editor.em(range));
+
 
 bindings.setBlock("Enter", NONE, (range) => selection.enter(range));
 bindings.setInline("Enter", NONE, (range) => selection.leave(range));

@@ -14,7 +14,7 @@ export function isSelectable(element) {
   return selectableTags.has(element?.nodeName);
 }
 
-function isEditable(element) {
+export function isEditable(element) {
   return element?.attributes?.getNamedItem("contenteditable");
 }
 
@@ -42,16 +42,12 @@ function state(first, next) {
   }
 }
 
-function* elementSiblings(firstElement, nextElement) {
+export function* elementSiblings(firstElement, nextElement) {
   let currentElement = firstElement;
   while (currentElement && currentElement !== nextElement) {
     yield currentElement;
     currentElement = currentElement.nextElementSibling;
   }
-}
-
-function siblings(firstElement, nextElement) {
-  return Array.from(elementSiblings(firstElement, nextElement));
 }
 
 export class Selection {
@@ -96,7 +92,7 @@ export class Selection {
         }
         this.first.classList.add("current");
       } else {
-        siblings(this.first, this.next).map((element) => {
+        elementSiblings(this.first, this.next).forEach((element) => {
           element.classList.add("selected");
         });
       }

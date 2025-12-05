@@ -2,8 +2,9 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { nodeToString } from "./document.js";
 import { Alert } from "./alert.js";
-import { capture, release, replace } from "./change.js";
+import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
@@ -12,7 +13,7 @@ import {
   normalizeNodes,
   previousMatch,
 } from "./document.js";
-import { isSelectable } from "./selection.js";
+import { isEditable, isSelectable } from "./selection.js";
 
 export class Editor {
   constructor(document) {
@@ -176,8 +177,7 @@ export class Editor {
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) =>
-          this.documentInsertBlock(command, range, element, target),
+        (command) => this.documentInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
@@ -190,8 +190,7 @@ export class Editor {
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) =>
-          this.documentInsertBlock(command, range, element, target),
+        (command) => this.documentInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
@@ -204,8 +203,7 @@ export class Editor {
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) =>
-          this.documentDeleteBlock(command, range, element, target),
+        (command) => this.documentDeleteBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
@@ -321,5 +319,37 @@ export class Editor {
         elements: elements,
       };
     }
+  }
+
+  renameContained(range, name) {
+    const targets = Array.from(
+      range.elementSiblingsMatching((element) =>
+        isSelectable(element) &&
+        element.childElementCount > 0 &&
+        element.firstChild.nodeName !== name
+      ),
+    );
+    if (targets.length > 0) {
+      const command = Command.createBlock(
+        range,
+        (command) => {
+          targets.forEach((element) => {
+            rename(this.document, command, element.firstChild, name);
+          });
+          return range;
+        },
+      );
+      this.push(command);
+      return command.afterState();
+    }
+    return range;
+  }
+
+  header(range) {
+    return this.renameContained(range, "H1");
+  }
+
+  paragraph(range) {
+    return this.renameContained(range, "P");
   }
 }
