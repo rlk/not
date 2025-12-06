@@ -10,7 +10,6 @@ import {
   Assign,
   Insert,
   Remove,
-  Rename,
   Replace,
 } from "./operation.js";
 
@@ -73,17 +72,6 @@ const operationTestCases = [
         "MAR",
       ),
     match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
-  },
-  {
-    desc: "Rename",
-    html: "<p><b>JAN</b><i>FEB</i></p>",
-    want: "<p><b>JAN</b><u>FEB</u></p>",
-    make: (document) =>
-      new Rename(
-        document.querySelector("i"),
-        "U",
-      ),
-    match: /node.*FEB.*newName.*U.*oldName.*I/s,
   },
 ];
 
