@@ -219,7 +219,7 @@ export class Selection {
       selection.addRange(this.ranges.get(target));
     } else {
       const range = document.createRange();
-      range.selectNodeContents(target);
+      range.selectNodeContents(target.firstChild);
       selection.addRange(range);
     }
     this.clearClasses();
