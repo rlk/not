@@ -381,11 +381,19 @@ export class Editor {
   }
 
   heading(range) {
-    return this.renameContained(range, "H1");
+    if (range.isEmpty()) {
+      return this.renameContained(Range.over(range.start.reference), "H1");
+    } else {
+      return this.renameContained(range, "H1");
+    }
   }
 
   paragraph(range) {
-    return this.renameContained(range, "P");
+    if (range.isEmpty()) {
+      return this.renameContained(Range.over(range.start.reference), "P");
+    } else {
+      return this.renameContained(range, "P");
+    }
   }
 
   ordered(range) {
