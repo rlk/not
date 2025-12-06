@@ -242,7 +242,10 @@ export class Editor {
   }
 
   createChildLI(range) {
-    if (range.start.reference.nodeName === "LI") {
+    if (
+      range.start.reference.nodeName === "BODY" ||
+      range.start.reference.nodeName === "LI"
+    ) {
       const element = this.createLI(this.createP(this.createTextNode("")));
       if (range.start.reference.childElementCount === 1) {
         return {

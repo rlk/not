@@ -22,6 +22,7 @@ export function isEditable(element) {
   return element?.attributes?.getNamedItem("contenteditable");
 }
 
+// TODO: move this to a separate module.
 function state(first, next) {
   if (first) {
     next = (next === undefined) ? first : next;
@@ -188,7 +189,7 @@ export class Selection {
     }
   }
 
-  leave(_range) {
+  leave(_) {
     if (
       this.document.activeElement != this.document.body &&
       this.document.activeElemert != this.document.documentElement

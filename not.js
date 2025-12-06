@@ -7,12 +7,6 @@ import { Editor } from "./modules/editor.js";
 import { Selection } from "./modules/selection.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
 
-const editor = new Editor(document);
-const selection = new Selection(document);
-const bindings = new Bindings();
-
-let blockMode = true;
-
 function setState(state) {
   if (state) {
     if (state.blockMode) {
@@ -205,6 +199,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const bindings = new Bindings();
+
 bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
 bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
 
@@ -238,4 +234,10 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
+// TODO: Integrate this into the initialization.
 normalizeDocument(document);
+
+let blockMode = true;
+
+const editor = new Editor(document);
+const selection = new Selection(document);
