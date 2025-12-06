@@ -330,7 +330,7 @@ export class Editor {
           depth = depth + 1;
         }
       }
-      const name = `H${depth}`;
+      const name = `H${Math.min(depth, 6)}`;
       if (element.nodeName !== name) {
         rename(this.document, command, element, name);
       }
