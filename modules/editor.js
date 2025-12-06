@@ -81,90 +81,40 @@ export class Editor {
   }
 
   createP(...children) {
-    return this.createEditableElement("p", ...children);
+    return this.createEditableElement("P", ...children);
   }
 
   createLI(...children) {
-    return this.createElement("li", ...children);
+    return this.createElement("LI", ...children);
   }
 
   createTD(...children) {
-    return this.createElement("td", ...children);
+    return this.createElement("TD", ...children);
   }
 
   createUL(...children) {
-    return this.createElement("ul", ...children);
-  }
-
-  // Inserts text over a range in inline mode.
-  insert(range, text) {
-    const node = this.createTextNode(text);
-    const command = Command.createInline(
-      range,
-      (command) => replace(this.document, command, range, node),
-    );
-    this.push(command);
-    return command.afterState();
-  }
-
-  // Deletes a range of text in inline mode.
-  delete(range) {
-    const command = Command.createInline(
-      range,
-      (command) => replace(this.document, command, range),
-    );
-    this.push(command);
-    return command.afterState();
-  }
-
-  // Captures a range of text with a new `name` element.
-  capture(range, name) {
-    const command = Command.createInline(
-      range,
-      (command) => capture(this.document, command, range, name),
-    );
-    this.push(command);
-    return command.afterState();
-  }
-
-  // Releases a range of text from any `name` element.
-  release(range, name) {
-    const command = Command.createInline(
-      range,
-      (command) => release(this.document, command, range, name),
-    );
-    this.push(command);
-    return command.afterState();
-  }
-
-  // Either capture or release a range of inline text (depending on selection).
-  style(range, name) {
-    if (findNamedAncestor(range.start.container, name)) {
-      return this.release(range, name);
-    } else {
-      return this.capture(range, name);
-    }
+    return this.createElement("UL", ...children);
   }
 
   // Inserts `element` after `range` and returns the range at `element`.
-  documentInsertBlock(command, range, element, target) {
+  doInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
     return Range.over(target || element);
   }
 
   // Replaces `range` with `elements` and returns the range at `elements`.
-  documentReplaceBlock(command, range, elements) {
+  doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
     return Range.from(Point.at(elements[0]), range.end);
   }
 
   // Deletes `range` and returns the range at `element`.
-  documentDeleteBlock(command, range, element, target) {
+  doDeleteBlock(command, range, element, target) {
     replace(this.document, command, range);
     return Range.at(target || element);
   }
 
-  // Figure out what it takes to add a new LI as a child at `range`.
+  // Context-aware function to add a new LI as a child at `range`.
   createChildLI(range) {
     if (
       range.start.reference.nodeName === "BODY" ||
@@ -190,7 +140,7 @@ export class Editor {
     }
   }
 
-  // Figure out what it takes to add a new LI as a sibling at `range`.
+  // Context-aware function to add a new LI as a sibling at `range`.
   createSiblingLI(range) {
     if (range.start.reference.nodeName === "LI") {
       const element = this.createLI(this.createP(this.createTextNode("")));
@@ -213,7 +163,7 @@ export class Editor {
     }
   }
 
-  // Delete all blocks in `range`.
+  // Context-aware function to delete all blocks in `range`.
   deleteBlockAll(range) {
     if (range.isEmpty()) {
       return this.deleteBlockAll(Range.over(range.start.reference));
@@ -228,6 +178,7 @@ export class Editor {
     };
   }
 
+  // Context-aware function to paste clipboard `data` over `range`.
   pasteBlockAll(range, data) {
     const start = this.document.createRange();
     start.selectNode(range.start.container);
@@ -251,7 +202,8 @@ export class Editor {
     }
   }
 
-  renumberHeading(command, element) {
+  // Renaming function for a single heading element.
+  renameHeading(command, element) {
     let depth = 1;
     for (let parent = element; parent; parent = parent.parentNode) {
       if (isList(parent)) {
@@ -264,20 +216,22 @@ export class Editor {
     }
   }
 
-  renumberAllHeadings(command) {
+  // Renaming function for all heading elements.
+  renameAllHeadings(command) {
     this.document.querySelectorAll(headingSelector).forEach((element) =>
-      this.renumberHeading(command, element));
+      this.renameHeading(command, element));
   }
 
-  renameElements(range, name, targets) {
-    if (targets.length > 0) {
+  // Renaming function for a list of elements.
+  renameElements(range, name, elements) {
+    if (elements.length > 0) {
       const command = Command.createBlock(
         range,
         (command) => {
-          targets.forEach((element) => {
+          elements.forEach((element) => {
             rename(this.document, command, element, name);
           });
-          this.renumberAllHeadings(command);
+          this.renameAllHeadings(command);
           return range;
         },
       );
@@ -287,6 +241,7 @@ export class Editor {
     return range;
   }
 
+  // Renaming function for content elements.
   renameContained(range, name) {
     return this.renameElements(
       range,
@@ -301,12 +256,63 @@ export class Editor {
     );
   }
 
+  // Renaming function for list elements.
   renameContainer(range, name) {
     return this.renameElements(
       range,
       name,
       Array.from([range.start.container]).filter((element) => isList(element)),
     );
+  }
+
+  // Bindable function to insert `text` over a `range` in inline mode.
+  insert(range, text) {
+    const node = this.createTextNode(text);
+    const command = Command.createInline(
+      range,
+      (command) => replace(this.document, command, range, node),
+    );
+    this.push(command);
+    return command.afterState();
+  }
+
+  // Bindable function to delete a `range` of text in inline mode.
+  delete(range) {
+    const command = Command.createInline(
+      range,
+      (command) => replace(this.document, command, range),
+    );
+    this.push(command);
+    return command.afterState();
+  }
+
+  // Bindable function to capture a `range` of text with a new `name` element.
+  capture(range, name) {
+    const command = Command.createInline(
+      range,
+      (command) => capture(this.document, command, range, name),
+    );
+    this.push(command);
+    return command.afterState();
+  }
+
+  // Bindable function to releases a `range` of text from any `name` element.
+  release(range, name) {
+    const command = Command.createInline(
+      range,
+      (command) => release(this.document, command, range, name),
+    );
+    this.push(command);
+    return command.afterState();
+  }
+
+  // Bindable function to either capture or release a `range` of text.
+  style(range, name) {
+    if (findNamedAncestor(range.start.container, name)) {
+      return this.release(range, name);
+    } else {
+      return this.capture(range, name);
+    }
   }
 
   // Bindable function to create a sibling of the first selected element.
@@ -316,7 +322,7 @@ export class Editor {
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.documentInsertBlock(command, range, element, target),
+        (command) => this.doInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
@@ -330,42 +336,42 @@ export class Editor {
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.documentInsertBlock(command, range, element, target),
+        (command) => this.doInsertBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
     }
   }
 
-  // Bindable function to delete the selected elements.
+  // Bindable function to delete selected elements.
   deleteBlock(beforeRange) {
     const { range, element, target } = this.deleteBlockAll(beforeRange);
 
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.documentDeleteBlock(command, range, element, target),
+        (command) => this.doDeleteBlock(command, range, element, target),
       );
       this.push(command);
       return command.afterState();
     }
   }
 
-  // Bindable function to replace the selected elements with clipboard contents.
+  // Bindable function to replace selected elements with clipboard contents.
   pasteBlock(beforeRange, data) {
     const { range, elements } = this.pasteBlockAll(beforeRange, data);
 
     if (range && elements.length > 0) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.documentReplaceBlock(command, range, elements),
+        (command) => this.doReplaceBlock(command, range, elements),
       );
       this.push(command);
       return command.afterState();
     }
   }
 
-  // Bindable function to copy the selected elements to the clipboard.
+  // Bindable function to copy selected elements to the clipboard.
   copyBlock(beforeRange, data) {
     const elements = normalizeNodes(beforeRange.elementSiblings());
     const html = elements.map((element) => element.outerHTML).join("");
@@ -376,14 +382,14 @@ export class Editor {
     data.setData("text/plain", plain);
   }
 
-  // Bindable function to cut the selected elements to the clipboard.
+  // Bindable function to cut selected elements to the clipboard.
   cutBlock(beforeRange, data) {
     this.copyBlock(beforeRange, data);
     return this.deleteBlock(beforeRange);
   }
 
 
-  // Bindable function to set the selected elements to headings.
+  // Bindable function to set selected elements to headings.
   heading(range) {
     if (range.isEmpty()) {
       return this.renameContained(Range.over(range.start.reference), "H1");
@@ -392,7 +398,7 @@ export class Editor {
     }
   }
 
-  // Bindable function to set the selected elements to body text.
+  // Bindable function to set selected elements to body text.
   paragraph(range) {
     if (range.isEmpty()) {
       return this.renameContained(Range.over(range.start.reference), "P");
@@ -426,6 +432,7 @@ export class Editor {
     return this.style(range, "STRONG");
   }
 
+  // Alert sound.
   bell() {
     this.alert.bell();
   }
