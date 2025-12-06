@@ -2,8 +2,7 @@
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns="http://www.w3.org/2000/svg">
   <g>
-    <rect fill="hsla(210, 100%, 66%, 1.0)" x=" 1" y="8" width="10" height="16"/>
-    <rect fill="hsla( 30, 100%, 66%, 1.0)" x="11" y="8" width="10" height="16"/>
-    <rect fill="hsla(210, 100%, 66%, 1.0)" x="21" y="8" width="10" height="16"/>
+    <circle fill="none" stroke="black" stroke-width="4" cx="16" cy="16" r="10"/>
+    <path fill="none" stroke="black" stroke-width="4" d="M 4,4 L 28,28"/>
   </g>
 </svg>
