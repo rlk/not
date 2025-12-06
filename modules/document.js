@@ -23,13 +23,6 @@ export const allowedTags = new Set([
   "UL",
 ]);
 
-export const selectableTags = new Set([
-  "BODY",
-  "LI",
-  "TD",
-  "TR",
-]);
-
 export const editableTags = new Set([
   "H1",
   "H2",
@@ -39,6 +32,18 @@ export const editableTags = new Set([
   "H6",
   "P",
   "TD",
+]);
+
+export const listTags = new Set([
+  "OL",
+  "UL",
+]);
+
+export const selectableTags = new Set([
+  "BODY",
+  "LI",
+  "TD",
+  "TR",
 ]);
 
 export function nodeToString(n, i = "") {

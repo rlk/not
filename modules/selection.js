@@ -4,14 +4,18 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { nextMatch, previousMatch, selectableTags } from "./document.js";
+import { listTags, nextMatch, previousMatch, selectableTags } from "./document.js";
 
 const selectableSelector = "body, li, td, tr";
 const editableSelector = "[contenteditable]";
 
-// TODO: export an application of this, rather than directly this.
+// TODO: move these to document.
 export function isSelectable(element) {
   return selectableTags.has(element?.nodeName);
+}
+
+export function isList(element) {
+  return listTags.has(element?.nodeName);
 }
 
 export function isEditable(element) {

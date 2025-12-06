@@ -215,6 +215,8 @@ bindings.setAll("z", META + SHIFT, (_) => editor.redo());
 
 bindings.setBlock("1", META + SHIFT, (range) => editor.header(range));
 bindings.setBlock("2", META + SHIFT, (range) => editor.paragraph(range));
+bindings.setBlock("7", META + SHIFT, (range) => editor.ordered(range));
+bindings.setBlock("8", META + SHIFT, (range) => editor.unordered(range));
 
 bindings.setInline("b", META, (range) => editor.strong(range));
 bindings.setInline("i", META, (range) => editor.em(range));

@@ -13,7 +13,7 @@ import {
   normalizeNodes,
   previousMatch,
 } from "./document.js";
-import { isEditable, isSelectable } from "./selection.js";
+import { isEditable, isList, isSelectable } from "./selection.js";
 
 export class Editor {
   constructor(document) {
@@ -321,20 +321,13 @@ export class Editor {
     }
   }
 
-  renameContained(range, name) {
-    const targets = Array.from(
-      range.elementSiblingsMatching((element) =>
-        isSelectable(element) &&
-        element.childElementCount > 0 &&
-        element.firstChild.nodeName !== name
-      ),
-    );
+  renameElements(range, name, targets) {
     if (targets.length > 0) {
       const command = Command.createBlock(
         range,
         (command) => {
           targets.forEach((element) => {
-            rename(this.document, command, element.firstChild, name);
+            rename(this.document, command, element, name);
           });
           return range;
         },
@@ -345,11 +338,41 @@ export class Editor {
     return range;
   }
 
+  renameContained(range, name) {
+    return this.renameElements(
+      range,
+      name,
+      Array.from(range.elementSiblings())
+        .filter((element) =>
+          isSelectable(element) &&
+          element.childElementCount > 0 &&
+          element.firstChild.nodeName !== name
+        )
+        .map((element) => element.firstChild),
+    );
+  }
+
+  renameContainer(range, name) {
+    return this.renameElements(
+      range,
+      name,
+      Array.from([range.start.container]).filter((element) => isList(element)),
+    );
+  }
+
   header(range) {
     return this.renameContained(range, "H1");
   }
 
   paragraph(range) {
     return this.renameContained(range, "P");
+  }
+
+  ordered(range) {
+    return this.renameContainer(range, "OL");
+  }
+
+  unordered(range) {
+    return this.renameContainer(range, "UL");
   }
 }
