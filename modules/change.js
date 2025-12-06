@@ -355,8 +355,11 @@ export function release(document, command, range, name) {
 export function rename(document, command, element, name) {
   const target = document.createElement(name);
   const parent = element.parentNode;
-
   const children = Array.from(element.childNodes);
+
+  for (const attribute of element.attributes) {
+    target.setAttribute(attribute.name, attribute.value);
+  }
 
   command.insert(parent, target, element);
   children.forEach((child) => {

@@ -10,6 +10,7 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   findNamedAncestor,
+  headerSelector,
   normalizeNodes,
   previousMatch,
 } from "./document.js";
@@ -321,6 +322,21 @@ export class Editor {
     }
   }
 
+  renameHeaders(command) {
+    this.document.querySelectorAll(headerSelector).forEach((element) => {
+      let depth = 1;
+      for (let parent = element; parent; parent = parent.parentNode) {
+        if (isList(parent)) {
+          depth = depth + 1;
+        }
+      }
+      const name = `H${depth}`;
+      if (element.nodeName !== name) {
+        rename(this.document, command, element, name);
+      }
+    });
+  }
+
   renameElements(range, name, targets) {
     if (targets.length > 0) {
       const command = Command.createBlock(
@@ -329,6 +345,7 @@ export class Editor {
           targets.forEach((element) => {
             rename(this.document, command, element, name);
           });
+          this.renameHeaders(command);
           return range;
         },
       );

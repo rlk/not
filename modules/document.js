@@ -2,6 +2,8 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+export const headerSelector = "h1, h2, h3, h4, h5, h6";
+
 export const allowedTags = new Set([
   "BODY",
   "EM",
