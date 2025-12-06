@@ -105,6 +105,7 @@ export class Editor {
   // Replaces `range` with `elements` and returns the range at `elements`.
   doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
+    this.renameAllHeadings(command);
     return Range.from(Point.at(elements[0]), range.end);
   }
 
