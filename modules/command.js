@@ -142,6 +142,6 @@ export class Command {
     }
 
     // Their ranges connect.
-    return this.afterRange.end.equals(next.beforeRange.start);
+    return this.afterRange.end.isEqualTo(next.beforeRange.start);
   }
 }

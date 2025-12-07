@@ -7,7 +7,6 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Point } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
-import { nodeToString } from "./document.js";
 
 const parser = new DOMParser();
 
@@ -18,25 +17,78 @@ expect.extend({
 describe("Range", () => {
   const html = "<b><i>JAN</i><u>FEB</u></b>";
   let document;
+  let i;
+  let u;
   let a;
   let b;
   let c;
 
   beforeAll(() => {
     document = parser.parseFromString(html, "text/html");
+    i = document.querySelector("i");
+    u = document.querySelector("u");
     a = Point.fromQuery(document, "b", "i");
     b = Point.fromQuery(document, "b", "u");
     c = Point.fromQuery(document, "b", null);
   });
 
-  it("from creates a Range", () => {
+  it("from creates a Range from two Points", () => {
     expect(Range.from(a, b).start).toBe(a);
     expect(Range.from(a, b).end).toBe(b);
   });
 
-  it("at creates a Range", () => {
+  it("of creates a Range of one Point", () => {
     expect(Range.of(a).start).toBe(a);
     expect(Range.of(a).end).toBe(a);
+  });
+
+  it("over creates a Range over an Element", () => {
+    expect(Range.over(i).start).toEqual(a);
+    expect(Range.over(i).end).toEqual(b);
+  });
+
+  it("at creates a Range at an Element", () => {
+    expect(Range.at(i).start).toEqual(a);
+    expect(Range.at(i).end).toEqual(a);
+  });
+
+  it("copies", () => {
+    expect(Range.from(a, b).copy().start).not.toBe(a);
+    expect(Range.from(a, b).copy().start).toEqual(a);
+    expect(Range.from(a, b).copy().end).not.toBe(b);
+    expect(Range.from(a, b).copy().end).toEqual(b);
+  });
+
+  it("creates with start point", () => {
+    expect(Range.from(b, c).withStart(a).start).toBe(a);
+  });
+
+  it("creates with end point", () => {
+    expect(Range.from(a, c).withEnd(b).end).toBe(b);
+  });
+
+  it("tests empty", () => {
+    expect(Range.from(a, a).isEmpty()).toBe(true);
+    expect(Range.from(a, b).isEmpty()).toBe(false);
+  });
+
+  it("tests for coverage of all siblings", () => {
+    expect(Range.from(a, a).isAllSiblings()).toBe(false);
+    expect(Range.from(a, b).isAllSiblings()).toBe(false);
+    expect(Range.from(b, b).isAllSiblings()).toBe(false);
+    expect(Range.from(b, c).isAllSiblings()).toBe(false);
+    expect(Range.from(a, c).isAllSiblings()).toBe(true);
+  });
+
+  it("tests in text", () => {
+    expect(Range.from(
+      Point.fromQueryIndexOffset(document, "i", 0, 1),
+      Point.fromQueryIndexOffset(document, "i", 0, 2),
+    ).isInText()).toBe(true);
+  });
+
+  it("tests not in text", () => {
+    expect(Range.from(a, b).isInText()).toBe(false);
   });
 
   it("toString", () => {

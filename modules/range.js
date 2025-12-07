@@ -22,15 +22,15 @@ export class Range {
     return Range.from(point, point);
   }
 
-  static at(element) {
-    return Range.of(Point.of(element.parentNode, element));
-  }
-
   static over(element) {
     return Range.from(
       Point.of(element.parentNode, element),
       Point.of(element.parentNode, element.nextElementSibling),
     );
+  }
+
+  static at(element) {
+    return Range.of(Point.of(element.parentNode, element));
   }
 
   copy() {
@@ -50,18 +50,18 @@ export class Range {
       this.start.reference === this.end.reference;
   }
 
-  isInText() {
-    return this.start.container === this.end.container &&
-      this.start.isInText() && this.end.isInText();
-  }
-
   isAllSiblings() {
     return this.start.container === this.end.container &&
       !this.start.reference.previousElementSibling && !this.end.reference;
   }
 
-  equals(that) {
-    return this.start.equals(that.start) && this.end.equals(that.end);
+  isInText() {
+    return this.start.container === this.end.container &&
+      this.start.isInText() && this.end.isInText();
+  }
+
+  isEqualTo(that) {
+    return this.start.isEqualTo(that.start) && this.end.isEqualTo(that.end);
   }
 
   toString(i = "") {
@@ -89,7 +89,7 @@ export class Range {
 export function toEqualRange(context, want) {
   const a = context.value.toString("  ");
   const b = want.toString("  ");
-  if (context.value.equals(want)) {
+  if (context.value.isEqualTo(want)) {
     return { message: () => `Expected\n${a}to not equal\n${b}`, pass: true };
   } else {
     return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };
