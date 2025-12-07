@@ -32,15 +32,25 @@ describe("Point", () => {
     feb = u.firstChild;
   });
 
-  it("at creates a Point", () => {
+  it("of creates a Point out of two nodes", () => {
     expect(Point.of(b, i).container).toBe(b);
     expect(Point.of(b, i).reference).toBe(i);
   });
 
-  it("at throws", () => {
+  it("of throws", () => {
     expect(() => Point.of(0, 0)).toThrow(/must be Element or Text node/);
     expect(() => Point.of(b, 1)).toThrow(/must have Element reference/);
     expect(() => Point.of(jan, i)).toThrow(/must have number reference/);
+  });
+
+  it("at creates a Point at a node", () => {
+    expect(Point.at(i).container).toBe(b);
+    expect(Point.at(i).reference).toBe(i);
+  });
+
+  it("copies", () => {
+    expect(Point.of(b, i).copy().container).toBe(b);
+    expect(Point.of(b, i).copy().reference).toBe(i);
   });
 
   it("atLeaf goes left", () => {
@@ -114,6 +124,14 @@ describe("Point", () => {
 
     expect(Point.of(jan, 0).toOffset()).toEqual(0);
     expect(Point.of(jan, 1).toOffset()).toEqual(1);
+  });
+
+  it("tests in text", () => {
+    expect(Point.atLeaf(b, i).isInText()).toBe(true);
+  });
+
+  it("tests not in text", () => {
+    expect(Point.of(b, i).isInText()).toBe(false);
   });
 
   it("toString handles text node", () => {
