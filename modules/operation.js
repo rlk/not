@@ -33,7 +33,7 @@ export class Append extends Operation {
   }
 
   toString(label) {
-    return super.toString(label, {
+    return super.toString(`${label} Append`, {
       parent: this.parent,
       child: this.child,
     });
@@ -61,7 +61,7 @@ export class Insert extends Operation {
   }
 
   toString(label) {
-    return super.toString(label, {
+    return super.toString(`${label} Insert`, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
@@ -90,7 +90,7 @@ export class Remove extends Operation {
   }
 
   toString(label) {
-    return super.toString(label, {
+    return super.toString(`${label} Remove`, {
       parent: this.parent,
       child: this.child,
       sibling: this.sibling,
@@ -120,7 +120,7 @@ export class Replace extends Operation {
   }
 
   toString(label) {
-    return super.toString(label, {
+    return super.toString(`${label} Replace`, {
       parent: this.parent,
       newChild: this.newChild,
       oldChild: this.oldChild,
@@ -149,7 +149,7 @@ export class Assign extends Operation {
   }
 
   toString(label) {
-    return `${label}:\n` +
+    return `${label} Assign:\n` +
       `  node:\n${nodeToString(this.node, "    ")}` +
       `  newValue: "${this.newValue}"\n` +
       `  oldValue: "${this.oldValue}"`;

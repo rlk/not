@@ -32,6 +32,18 @@ export class Range {
     );
   }
 
+  static fromDomRange(that) {
+    return Range.from(
+      Point.fromContainerOffset(that.startContainer, that.startOffset),
+      Point.fromContainerOffset(that.endContainer, that.endOffset),
+    );
+  }
+
+  toDomRange(that) {
+    that.setStart(this.start.toContainer(), this.start.toOffset());
+    that.setEnd(this.end.toContainer(), this.end.toOffset());
+  }
+
   copy() {
     return Range.from(this.start.copy(), this.end.copy());
   }

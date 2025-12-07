@@ -4,7 +4,12 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { listTags, nextMatch, previousMatch, selectableTags } from "./document.js";
+import {
+  listTags,
+  nextMatch,
+  previousMatch,
+  selectableTags,
+} from "./document.js";
 
 const selectableSelector = "body, li, td, tr";
 const editableSelector = "[contenteditable]";
@@ -200,9 +205,11 @@ export class Selection {
 
   // Stores the current selection and transitions out of editing an editable.
   focusOut(target) {
+    const key = target.innerHTML;
     const selection = document.getSelection();
+
     if (selection.rangeCount > 0) {
-      this.ranges.set(target, selection.getRangeAt(0));
+      this.ranges.set(key, Range.fromDomRange(selection.getRangeAt(0)));
       selection.removeAllRanges();
     }
 
@@ -213,15 +220,18 @@ export class Selection {
 
   // Restores any stored selection and transitions into to editing an editable.
   focusIn(target) {
+    const key = target.innerHTML;
+    const range = document.createRange();
     const selection = document.getSelection();
-    selection.removeAllRanges();
-    if (this.ranges.has(target)) {
-      selection.addRange(this.ranges.get(target));
+
+    if (this.ranges.has(key)) {
+      this.ranges.get(key).toDomRange(range);
     } else {
-      const range = document.createRange();
       range.selectNodeContents(target.firstChild);
-      selection.addRange(range);
     }
+
+    selection.removeAllRanges();
+    selection.addRange(range);
     this.clearClasses();
   }
 

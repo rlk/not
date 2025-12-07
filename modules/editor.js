@@ -220,7 +220,8 @@ export class Editor {
   // Renaming function for all heading elements.
   renameAllHeadings(command) {
     this.document.querySelectorAll(headingSelector).forEach((element) =>
-      this.renameHeading(command, element));
+      this.renameHeading(command, element)
+    );
   }
 
   // Renaming function for a list of elements.
@@ -388,7 +389,6 @@ export class Editor {
     this.copyBlock(beforeRange, data);
     return this.deleteBlock(beforeRange);
   }
-
 
   // Bindable function to set selected elements to headings.
   heading(range) {
