@@ -14,33 +14,39 @@ import { Range } from "./range.js";
 export class Command {
   constructor(blockMode) {
     this.blockMode = blockMode;
+    this.preRange = undefined;
+    this.postRange = undefined;
     this.operations = [];
   }
 
-  static create(blockMode, beforeRange, action) {
+  // Creates a block, executes the action, and stores the pre and post ranges.
+  static create(blockMode, range, action) {
     const command = new Command(blockMode);
 
-    command.beforeRange = beforeRange?.copy();
-    const afterRange = action(command);
-    command.afterRange = afterRange?.copy();
+    command.preRange = range?.copy();
+    command.postRange = action(command)?.copy();
 
     return command;
   }
 
-  static createBlock(beforeRange, action) {
-    return Command.create(true, beforeRange, action);
+  static createBlock(range, action) {
+    return Command.create(true, range, action);
   }
 
-  static createInline(beforeRange, action) {
-    return Command.create(false, beforeRange, action);
+  static createInline(range, action) {
+    return Command.create(false, range, action);
   }
 
-  afterState() {
-    return { blockMode: this.blockMode, range: this.afterRange };
+  isBlockMode() {
+    return this.blockMode;
   }
 
-  beforeState() {
-    return { blockMode: this.blockMode, range: this.beforeRange };
+  getPreRange() {
+    return this.preRange;
+  }
+
+  getPostRange() {
+    return this.postRange;
   }
 
   add(operation) {
@@ -88,7 +94,7 @@ export class Command {
     const nextOp = next.operations[0];
     const command = new Command(this.blockMode);
 
-    command.beforeRange = this.beforeRange;
+    command.preRange = this.preRange;
     command.operations.push(
       new Assign(
         thisOp.node,
@@ -96,17 +102,17 @@ export class Command {
         thisOp.oldValue,
       ),
     );
-    command.afterRange = Range.from(
-      this.afterRange.start.withReference(
+    command.postRange = Range.from(
+      this.postRange.start.withReference(
         Math.min(
-          this.afterRange.start.reference,
-          next.afterRange.start.reference,
+          this.postRange.start.reference,
+          next.postRange.start.reference,
         ),
       ),
-      this.afterRange.end.withReference(
+      this.postRange.end.withReference(
         Math.max(
-          this.afterRange.end.reference,
-          next.afterRange.end.reference,
+          this.postRange.end.reference,
+          next.postRange.end.reference,
         ),
       ),
     );
@@ -142,6 +148,6 @@ export class Command {
     }
 
     // Their ranges connect.
-    return this.afterRange.end.isEqualTo(next.beforeRange.start);
+    return this.postRange.end.isEqualTo(next.preRange.start);
   }
 }

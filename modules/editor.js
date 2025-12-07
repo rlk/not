@@ -46,7 +46,7 @@ export class Editor {
       const command = this.undoStack.pop();
       command.undo();
       this.redoStack.push(command);
-      return command.beforeState();
+      return command;
     } else {
       this.bell();
     }
@@ -58,7 +58,7 @@ export class Editor {
       const command = this.redoStack.pop();
       command.do();
       this.undoStack.push(command);
-      return command.afterState();
+      return command;
     } else {
       this.bell();
     }
@@ -238,7 +238,7 @@ export class Editor {
         },
       );
       this.push(command);
-      return command.afterState();
+      return command.getPostRange();
     }
     return range;
   }
@@ -275,7 +275,7 @@ export class Editor {
       (command) => replace(this.document, command, range, node),
     );
     this.push(command);
-    return command.afterState();
+    return command.getPostRange();
   }
 
   // Bindable function to delete a `range` of text in inline mode.
@@ -285,7 +285,7 @@ export class Editor {
       (command) => replace(this.document, command, range),
     );
     this.push(command);
-    return command.afterState();
+    return command.getPostRange();
   }
 
   // Bindable function to capture a `range` of text with a new `name` element.
@@ -295,7 +295,7 @@ export class Editor {
       (command) => capture(this.document, command, range, name),
     );
     this.push(command);
-    return command.afterState();
+    return command.getPostRange();
   }
 
   // Bindable function to releases a `range` of text from any `name` element.
@@ -305,7 +305,7 @@ export class Editor {
       (command) => release(this.document, command, range, name),
     );
     this.push(command);
-    return command.afterState();
+    return command.getPostRange();
   }
 
   // Bindable function to either capture or release a `range` of text.
@@ -327,7 +327,7 @@ export class Editor {
         (command) => this.doInsertBlock(command, range, element, target),
       );
       this.push(command);
-      return command.afterState();
+      return command.getPostRange();
     }
   }
 
@@ -341,7 +341,7 @@ export class Editor {
         (command) => this.doInsertBlock(command, range, element, target),
       );
       this.push(command);
-      return command.afterState();
+      return command.getPostRange();
     }
   }
 
@@ -355,7 +355,7 @@ export class Editor {
         (command) => this.doDeleteBlock(command, range, element, target),
       );
       this.push(command);
-      return command.afterState();
+      return command.getPostRange();
     }
   }
 
@@ -369,7 +369,7 @@ export class Editor {
         (command) => this.doReplaceBlock(command, range, elements),
       );
       this.push(command);
-      return command.afterState();
+      return command.getPostRange();
     }
   }
 

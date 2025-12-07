@@ -107,11 +107,11 @@ const mergesWithTestCases = [{
   desc: "true",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: true,
 }, {
@@ -121,80 +121,80 @@ const mergesWithTestCases = [{
       { node: 1, oldValue: "JAN", newValue: "FEB" },
       { node: 1, oldValue: "FEB", newValue: "MAR" },
     ],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to next length",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [
       { node: 1, oldValue: "FEB", newValue: "MAR" },
       { node: 1, oldValue: "MAR", newValue: "APR" },
     ],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to differing node",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 2, oldValue: "FEB", newValue: "MAR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to last newValue",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to next oldValue",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, newValue: "MAR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to differing value",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "MAR", newValue: "APR" }],
-    beforeRange: rangeB,
+    preRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to mismatched range",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    afterRange: rangeA,
+    postRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    beforeRange: rangeC,
+    preRange: rangeC,
   }),
   want: false,
 }];

@@ -28,8 +28,7 @@ export function isEditable(element) {
   return element?.attributes?.getNamedItem("contenteditable");
 }
 
-// TODO: move this to a separate module.
-function state(first, next) {
+function select(first, next) {
   if (first) {
     next = (next === undefined) ? first : next;
 
@@ -43,13 +42,10 @@ function state(first, next) {
       throw new Error("state next element must be selectable (or null)");
     }
 
-    return {
-      blockMode: true,
-      range: Range.from(
-        Point.of(first.parentNode, first),
-        Point.of(first.parentNode, next),
-      ),
-    };
+    return Range.from(
+      Point.of(first.parentNode, first),
+      Point.of(first.parentNode, next),
+    );
   }
 }
 
@@ -103,34 +99,34 @@ export class Selection {
 
   moveNext(range) {
     if (range.isEmpty()) {
-      return state(nextMatch(range.start.reference, isSelectable));
+      return select(nextMatch(range.start.reference, isSelectable));
     } else {
-      return state(this.allSelected().at(-1));
+      return select(this.allSelected().at(-1));
     }
   }
 
   movePrevious(range) {
-    return state(previousMatch(range.start.reference, isSelectable));
+    return select(previousMatch(range.start.reference, isSelectable));
   }
 
   moveOut(range) {
     const jump = previousMatch(range.start.container, isSelectable);
     if (jump) {
-      return state(jump);
+      return select(jump);
     }
   }
 
   jumpNext(range) {
     const jump = range.start.reference.nextElementSibling;
     if (jump) {
-      return state(jump);
+      return select(jump);
     }
   }
 
   jumpPrevious(range) {
     const jump = range.start.reference.previousElementSibling;
     if (jump) {
-      return state(jump);
+      return select(jump);
     }
   }
 
@@ -141,12 +137,12 @@ export class Selection {
     if (next) {
       if (range.isEmpty()) {
         const selectable = nextMatch(first, isSelectable);
-        return state(
+        return select(
           selectable,
           selectable.nextElementSibling,
         );
       } else {
-        return state(first, next.nextElementSibling);
+        return select(first, next.nextElementSibling);
       }
     }
   }
@@ -156,9 +152,9 @@ export class Selection {
     const next = range.end.reference;
 
     if (range.isEmpty()) {
-      return state(first, first.nextElementSibling);
+      return select(first, first.nextElementSibling);
     } else {
-      return state(first.previousElementSibling, next);
+      return select(first.previousElementSibling, next);
     }
   }
 
@@ -195,45 +191,44 @@ export class Selection {
     }
   }
 
-  // Stores the current selection and transitions out of editing an editable.
+  // Transitions out of editing an editable. Returns nothing.
   focusOut(target) {
-    const selection = document.getSelection();
-    const closest = target.closest(selectableSelector);
-    selection.removeAllRanges();
+    document.getSelection().removeAllRanges();
     this.setClasses();
-    return { blockMode: true, range: Range.of(Point.at(closest)) };
+    this.setBlockRange(Range.of(Point.at(target.closest(selectableSelector))));
   }
 
-  // Restores any stored selection and transitions into to editing an editable.
+  // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
-    const selection = document.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(target.firstChild);
-    selection.removeAllRanges();
-    selection.addRange(range);
     this.clearClasses();
+    this.setInlineRange(Range.from(
+      Point.of(target.firstChild, 0),
+      Point.of(target.firstChild, target.firstChild.nodeValue.length),
+    ));
   }
 
   // Sets the block selection from the given Range.
   setBlockRange(range) {
-    if (range.start.container !== range.end.container) {
-      throw new Error("selection range must have a common container");
-    }
-    if (!isSelectable(range.start.reference)) {
-      throw new Error("selection range start must be selectable");
-    }
-    if (range.end.reference !== null && !isSelectable(range.end.reference)) {
-      throw new Error("selection range end must be selectable (or null)");
-    }
+    if (range) {
+      if (range.start.container !== range.end.container) {
+        throw new Error("selection range must have a common container");
+      }
+      if (!isSelectable(range.start.reference)) {
+        throw new Error("selection range start must be selectable");
+      }
+      if (range.end.reference !== null && !isSelectable(range.end.reference)) {
+        throw new Error("selection range end must be selectable (or null)");
+      }
 
-    const first = range.start.reference;
-    const next = range.end.reference;
+      const first = range.start.reference;
+      const next = range.end.reference;
 
-    this.clearClasses();
-    this.first = first;
-    this.next = next;
-    this.setClasses();
-    this.scrollTo(this.first);
+      this.clearClasses();
+      this.first = first;
+      this.next = next;
+      this.setClasses();
+      this.scrollTo(this.first);
+    }
   }
 
   // Returns the current block selection as a Range.
@@ -270,19 +265,23 @@ export class Selection {
 
   // Sets the DOM Selection from the given Point.
   setInlinePoint(point) {
-    const selection = this.document.getSelection();
     if (point) {
-      selection.removeAllRanges();
-      selection.addRange(this.createDomRangeFromPoint(point));
+      const selection = this.document.getSelection();
+      if (point) {
+        selection.removeAllRanges();
+        selection.addRange(this.createDomRangeFromPoint(point));
+      }
     }
   }
 
   // Sets the DOM Selection from the given Range.
   setInlineRange(range) {
-    const selection = this.document.getSelection();
     if (range) {
-      selection.removeAllRanges();
-      selection.addRange(this.createDomRangeFromRange(range));
+      const selection = this.document.getSelection();
+      if (range) {
+        selection.removeAllRanges();
+        selection.addRange(this.createDomRangeFromRange(range));
+      }
     }
   }
 

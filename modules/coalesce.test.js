@@ -107,12 +107,12 @@ const coalesceSelectionTestCases = [
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
         Point.fromQuery(document, "body", null),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 5),
         Point.fromQuery(document, "body", null),
@@ -123,12 +123,12 @@ const coalesceSelectionTestCases = [
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndexOffset(document, "b", 0, 5),
@@ -139,12 +139,12 @@ const coalesceSelectionTestCases = [
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b + b", 0, 1),
         Point.fromQueryIndexOffset(document, "b + b", 0, 2),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "b", 0, 5),
         Point.fromQueryIndexOffset(document, "b", 0, 6),
@@ -155,12 +155,12 @@ const coalesceSelectionTestCases = [
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b + b", 1),
         Point.fromQuery(document, "body", null),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b", 3),
         Point.fromQuery(document, "body", null),
@@ -171,12 +171,12 @@ const coalesceSelectionTestCases = [
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndex(document, "b + b", 1),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "body", 0),
         Point.fromQueryIndex(document, "b", 3),
@@ -187,12 +187,12 @@ const coalesceSelectionTestCases = [
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    selection: (document) =>
+    preRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b + b", 0),
         Point.fromQueryIndex(document, "b + b", 1),
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndex(document, "b", 2),
         Point.fromQueryIndex(document, "b", 3),
@@ -202,7 +202,7 @@ const coalesceSelectionTestCases = [
 
 describe("coalesce", () => {
   coalesceSelectionTestCases.forEach(
-    ({ desc, html, want, node, selection, result }) => {
+    ({ desc, html, want, node, preRange, postRange }) => {
       describe(desc, () => {
         let document;
         let range;
@@ -210,7 +210,7 @@ describe("coalesce", () => {
 
         beforeAll(() => {
           document = parser.parseFromString(html, "text/html");
-          range = selection(document);
+          range = preRange(document);
           command = Command.createInline(
             range,
             (command) => coalesce(command, node(document), range),
@@ -219,7 +219,7 @@ describe("coalesce", () => {
 
         it(`works ${desc}`, () => {
           expect(document.body.innerHTML).toEqual(want);
-          expect(command.afterRange).toEqualRange(result(document));
+          expect(command.getPostRange()).toEqualRange(postRange(document));
         });
 
         it(`reverts ${desc}`, () => {

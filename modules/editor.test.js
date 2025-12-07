@@ -27,7 +27,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "code", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -42,7 +42,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "em", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -57,7 +57,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -72,7 +72,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "strong", 0, 3),
         Point.fromQueryIndexOffset(document, "strong", 0, 8),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 1, 0),
         Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
@@ -90,7 +90,7 @@ const editorTestCases = [
         ),
         "JAN ",
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 0, 4),
@@ -108,7 +108,7 @@ const editorTestCases = [
         ),
         "FEB ",
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 8),
@@ -126,7 +126,7 @@ const editorTestCases = [
         ),
         " MAR",
       ),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 11),
@@ -141,7 +141,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 0, 4),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 0, 0),
@@ -156,7 +156,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 8),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 4),
@@ -171,7 +171,7 @@ const editorTestCases = [
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 11),
       )),
-    result: (document) =>
+    postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
@@ -180,34 +180,36 @@ const editorTestCases = [
 ];
 
 describe("editor", () => {
-  editorTestCases.forEach(({ desc, assumeHTML, expectHTML, edit, result }) => {
-    describe(desc, () => {
-      let document;
-      let editor;
+  editorTestCases.forEach(
+    ({ desc, assumeHTML, expectHTML, edit, postRange }) => {
+      describe(desc, () => {
+        let document;
+        let editor;
 
-      beforeAll(() => {
-        document = parser.parseFromString(assumeHTML, "text/html");
-        editor = new Editor(document);
-      });
+        beforeAll(() => {
+          document = parser.parseFromString(assumeHTML, "text/html");
+          editor = new Editor(document);
+        });
 
-      it(`performs ${desc}`, () => {
-        const got = edit(document, editor);
-        const want = result(document);
-        expect(document.body.innerHTML).toEqual(expectHTML);
-        expect(got.range).toEqualRange(want);
-      });
+        it(`performs ${desc}`, () => {
+          const got = edit(document, editor);
+          const want = postRange(document);
+          expect(document.body.innerHTML).toEqual(expectHTML);
+          expect(got).toEqualRange(want);
+        });
 
-      it(`reverts ${desc}`, () => {
-        editor.undo();
-        expect(document.body.innerHTML).toEqual(assumeHTML);
-      });
+        it(`reverts ${desc}`, () => {
+          editor.undo();
+          expect(document.body.innerHTML).toEqual(assumeHTML);
+        });
 
-      it(`repeats ${desc}`, () => {
-        editor.redo();
-        expect(document.body.innerHTML).toEqual(expectHTML);
+        it(`repeats ${desc}`, () => {
+          editor.redo();
+          expect(document.body.innerHTML).toEqual(expectHTML);
+        });
       });
-    });
-  });
+    },
+  );
 });
 
 describe("editor merges commands", () => {
@@ -233,15 +235,17 @@ describe("editor merges commands", () => {
   });
 
   it("undoes both at once", () => {
-    const state = editor.undo();
+    const command = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB</p>");
-    expect(state.range).toEqualRange(Range.of(Point.of(text, 7)));
+    expect(command.getPreRange()).toEqualRange(
+      Range.of(Point.of(text, 7)),
+    );
   });
 
   it("redoes both at once", () => {
-    const state = editor.redo();
+    const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
-    expect(state.range).toEqualRange(
+    expect(command.getPostRange()).toEqualRange(
       Range.from(Point.of(text, 7), Point.of(text, 15)),
     );
   });
@@ -270,15 +274,17 @@ describe("editor doesn't merge commands", () => {
   });
 
   it("undoes only one", () => {
-    const state = editor.undo();
+    const command = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
-    expect(state.range).toEqualRange(Range.of(Point.of(text, 7)));
+    expect(command.getPreRange()).toEqualRange(
+      Range.of(Point.of(text, 7)),
+    );
   });
 
   it("redoes both at once", () => {
-    const state = editor.redo();
+    const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
-    expect(state.range).toEqualRange(
+    expect(command.getPostRange()).toEqualRange(
       Range.from(Point.of(text, 7), Point.of(text, 11)),
     );
   });
