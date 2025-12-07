@@ -55,12 +55,21 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-// Generates a sibling iteration starting at `first` and ending before `last`.
-export function* siblings(first, last) {
-  let current = first;
-  while (current && current !== last) {
-    yield current;
-    current = current.nextSibling;
+// Generates a sibling Node iterable from `first` ending before `last`.
+export function* siblingNodes(first, last) {
+  let currentNode = first;
+  while (currentNode && currentNode !== last) {
+    yield currentNode;
+    currentNode = currentNode.nextSibling;
+  }
+}
+
+// Generates a sibling Element iterable from `first` ending before `last`.
+export function* siblings(firstElement, nextElement) {
+  let currentElement = firstElement;
+  while (currentElement && currentElement !== nextElement) {
+    yield currentElement;
+    currentElement = currentElement.nextElementSibling;
   }
 }
 

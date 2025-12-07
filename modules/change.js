@@ -7,7 +7,7 @@ import { Point } from "./point.js";
 import {
   findCommonAncestorElement,
   findNamedAncestor,
-  siblings,
+  siblingNodes,
 } from "./document.js";
 
 export const exportForTesting = { coalesce, separate };
@@ -103,9 +103,9 @@ function trisectElementNode(document, command, { start, end }) {
   const parent = container.parentNode;
   const sibling = container.nextSibling;
 
-  const a = Array.from(siblings(container.firstChild, start.reference));
-  const b = Array.from(siblings(start.reference, end.reference));
-  const c = Array.from(siblings(end.reference, null));
+  const a = Array.from(siblingNodes(container.firstChild, start.reference));
+  const b = Array.from(siblingNodes(start.reference, end.reference));
+  const c = Array.from(siblingNodes(end.reference, null));
 
   let _Node = null;
   let bNode = null;
@@ -266,7 +266,7 @@ function replaceElement(document, command, range, ...nodes) {
     ),
     (range) => {
       const parent = range.start.container;
-      const children = Array.from(range.siblings());
+      const children = Array.from(range.siblingNodes());
 
       nodes.forEach((node) => {
         command.insert(parent, node, range.end.reference);
@@ -305,7 +305,7 @@ export function capture(document, command, range, name) {
     ),
     (range) => {
       if (!range.isEmpty()) {
-        const children = Array.from(range.siblings());
+        const children = Array.from(range.siblingNodes());
         const parent = range.start.container;
         const target = document.createElement(name);
 
@@ -340,7 +340,7 @@ export function release(document, command, range, name) {
         range.end.container,
     ),
     (range) => {
-      const children = Array.from(range.siblings());
+      const children = Array.from(range.siblingNodes());
 
       children.forEach((child) => {
         purge(document, command, child, name);

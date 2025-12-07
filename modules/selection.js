@@ -9,6 +9,7 @@ import {
   nextMatch,
   previousMatch,
   selectableTags,
+  siblings,
 } from "./document.js";
 
 const selectableSelector = "body, li, td, tr";
@@ -49,14 +50,6 @@ function state(first, next) {
         Point.of(first.parentNode, next),
       ),
     };
-  }
-}
-
-export function* elementSiblings(firstElement, nextElement) {
-  let currentElement = firstElement;
-  while (currentElement && currentElement !== nextElement) {
-    yield currentElement;
-    currentElement = currentElement.nextElementSibling;
   }
 }
 
@@ -101,7 +94,7 @@ export class Selection {
         }
         this.first.classList.add("current");
       } else {
-        elementSiblings(this.first, this.next).forEach((element) => {
+        siblings(this.first, this.next).forEach((element) => {
           element.classList.add("selected");
         });
       }

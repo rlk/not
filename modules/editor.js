@@ -248,7 +248,7 @@ export class Editor {
     return this.renameElements(
       range,
       name,
-      Array.from(range.elementSiblings())
+      Array.from(range.siblings())
         .filter((element) =>
           isSelectable(element) &&
           element.childElementCount > 0 &&
@@ -375,7 +375,7 @@ export class Editor {
 
   // Bindable function to copy selected elements to the clipboard.
   copyBlock(beforeRange, data) {
-    const elements = normalizeNodes(beforeRange.elementSiblings());
+    const elements = normalizeNodes(beforeRange.siblings());
     const html = elements.map((element) => element.outerHTML).join("");
     const plain = elements.map((element) => element.textContent).join("\n");
 

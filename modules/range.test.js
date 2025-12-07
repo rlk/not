@@ -47,6 +47,18 @@ describe("Range", () => {
     expect(got).toContain(b.toString("  "));
   });
 
+  it("siblingNodes generates", () => {
+    const got = Array.from(Range.from(a, c).siblingNodes());
+    expect(got.length).toBe(2);
+    expect(got[0].innerHTML).toBe("JAN");
+    expect(got[1].innerHTML).toBe("FEB");
+  });
+
+  it("siblingNodes throws", () => {
+    expect(() => Array.from(Range.from(document.body, a).siblingNodes()))
+      .toThrow(/containers do not match/);
+  });
+
   it("siblings generates", () => {
     const got = Array.from(Range.from(a, c).siblings());
     expect(got.length).toBe(2);
@@ -55,9 +67,8 @@ describe("Range", () => {
   });
 
   it("siblings throws", () => {
-    expect(() => Array.from(Range.from(document.body, a).siblings())).toThrow(
-      /containers do not match/,
-    );
+    expect(() => Array.from(Range.from(document.body, a).siblings()))
+      .toThrow(/containers do not match/);
   });
 
   it("toEqualRange matches range", () => {

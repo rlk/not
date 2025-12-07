@@ -3,6 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Point } from "./point.js";
+import { siblingNodes, siblings } from "./document.js";
 
 // A Range over the DOM consists of `start` and `end` Points.
 export class Range {
@@ -30,18 +31,6 @@ export class Range {
       Point.of(element.parentNode, element),
       Point.of(element.parentNode, element.nextElementSibling),
     );
-  }
-
-  static fromDomRange(that) {
-    return Range.from(
-      Point.fromContainerOffset(that.startContainer, that.startOffset),
-      Point.fromContainerOffset(that.endContainer, that.endOffset),
-    );
-  }
-
-  toDomRange(that) {
-    that.setStart(this.start.toContainer(), this.start.toOffset());
-    that.setEnd(this.end.toContainer(), this.end.toOffset());
   }
 
   copy() {
@@ -81,26 +70,18 @@ export class Range {
     return `${i}start:\n${s}${i}end:\n${e}`;
   }
 
+  *siblingNodes() {
+    if (this.start.container !== this.end.container) {
+      throw new Error("Range end point containers do not match");
+    }
+    yield* siblingNodes(this.start.reference, this.end.reference);
+  }
+
   *siblings() {
     if (this.start.container !== this.end.container) {
       throw new Error("Range end point containers do not match");
     }
-    let current = this.start.reference;
-    while (current && current !== this.end.reference) {
-      yield current;
-      current = current.nextSibling;
-    }
-  }
-
-  *elementSiblings() {
-    if (this.start.container !== this.end.container) {
-      throw new Error("Range end point containers do not match");
-    }
-    let current = this.start.reference;
-    while (current && current !== this.end.reference) {
-      yield current;
-      current = current.nextElementSibling;
-    }
+    yield* siblings(this.start.reference, this.end.reference);
   }
 }
 
