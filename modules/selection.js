@@ -65,7 +65,6 @@ export class Selection {
     this.document = document;
     this.first = document.body;
     this.next = document.body;
-    this.ranges = new Map();
     this.setClasses();
   }
 
@@ -205,31 +204,18 @@ export class Selection {
 
   // Stores the current selection and transitions out of editing an editable.
   focusOut(target) {
-    const key = target.innerHTML;
     const selection = document.getSelection();
-
-    if (selection.rangeCount > 0) {
-      this.ranges.set(key, Range.fromDomRange(selection.getRangeAt(0)));
-      selection.removeAllRanges();
-    }
-
-    this.setClasses();
     const closest = target.closest(selectableSelector);
+    selection.removeAllRanges();
+    this.setClasses();
     return { blockMode: true, range: Range.of(Point.at(closest)) };
   }
 
   // Restores any stored selection and transitions into to editing an editable.
   focusIn(target) {
-    const key = target.innerHTML;
-    const range = document.createRange();
     const selection = document.getSelection();
-
-    if (this.ranges.has(key)) {
-      this.ranges.get(key).toDomRange(range);
-    } else {
-      range.selectNodeContents(target.firstChild);
-    }
-
+    const range = document.createRange();
+    range.selectNodeContents(target.firstChild);
     selection.removeAllRanges();
     selection.addRange(range);
     this.clearClasses();
