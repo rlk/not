@@ -73,6 +73,18 @@ const operationTestCases = [
       ),
     match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
   },
+  {
+    desc: "Assign with old value",
+    html: "<p><b>JAN</b><i>FEB</i></p>",
+    want: "<p><b>JAN</b><i>MAR</i></p>",
+    make: (document) =>
+      new Assign(
+        document.querySelector("i").firstChild,
+        "MAR",
+        "FEB",
+      ),
+    match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
+  },
 ];
 
 describe("operation", () => {
