@@ -53,7 +53,7 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "create child with existing children",
+    desc: "create child with no children",
     assumeHTML: `
       <ul>
         <li><p>JAN</p></li>
@@ -79,6 +79,156 @@ const editorTestCases = [
       ),
   },
   {
+    desc: "create child with children",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p>
+          <ul>
+            <li><p>1</p></li>
+            <li><p>2</p></li>
+          </ul>
+        </li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>JAN</p>
+          <ul>
+            <li><p contenteditable="plaintext-only"></p></li>
+            <li><p>1</p></li>
+            <li><p>2</p></li>
+          </ul>
+        </li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.createChild(range),
+    preRange: (document) =>
+      Range.at(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li > ul > li"),
+      ),
+  },
+  {
+    desc: "create sibling at point",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p contenteditable="plaintext-only"></p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.createSibling(range),
+    preRange: (document) =>
+      Range.at(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li:nth-child(2)"),
+      ),
+  },
+  {
+    desc: "create sibling of selection",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p contenteditable="plaintext-only"></p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.createSibling(range),
+    preRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+  },
+  {
+    desc: "deleteBlock at point",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.deleteBlock(range),
+    preRange: (document) =>
+      Range.at(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.at(
+        document.querySelector("body"),
+      ),
+  },
+  {
+    desc: "deleteBlock selection",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.deleteBlock(range),
+    preRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.at(
+        document.querySelector("body"),
+      ),
+  },
+  {
+    desc: "deleteBlock selection of all siblings",
+    assumeHTML: `
+      <ul>
+        <li>
+          <p>ABC</p>
+          <ul>
+            <li><p>JAN</p></li>
+            <li><p>FEB</p></li>
+            <li><p>MAR</p></li>
+          </ul>
+        </li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li>
+          <p>ABC</p>
+        </li>
+      </ul>`,
+    edit: (editor, range) => editor.deleteBlock(range),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQuery(document, "ul > li > ul", "ul > li > ul > li"),
+        Point.fromQuery(document, "ul > li > ul", "x"),
+      ),
+    postRange: (document) =>
+      Range.at(
+        document.querySelector("ul > li"),
+      ),
+  },
+  {
     desc: "make heading at point",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
@@ -95,7 +245,7 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "make heading in selection",
+    desc: "make heading of selection",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.heading(range),
@@ -127,7 +277,7 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "make paragraph in selection",
+    desc: "make paragraph of selection",
     assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.paragraph(range),
