@@ -125,21 +125,21 @@ const editorTestCases = [
     ),
     postRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 0),
     ),
   },
   {
     desc: "make heading in selection",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
-    expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
+    expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.heading(range),
     preRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 2),
     ),
     postRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 2),
     ),
   },
   {
@@ -153,21 +153,21 @@ const editorTestCases = [
     ),
     postRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 0),
     ),
   },
   {
     desc: "make paragraph in selection",
     assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
-    expectHTML: "<ul><li><p>JAN</p></li><li><h2>FEB</h2></li></ul>",
+    expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.paragraph(range),
     preRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 2),
     ),
     postRange: (document) => Range.from(
       Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 1),
+      Point.fromQueryIndex(document, "ul", 2),
     ),
   },
   {
@@ -175,16 +175,16 @@ const editorTestCases = [
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.ordered(range),
-    preRange: (document) => Range.of(Point.fromQuery(document, "ul", "li")),
-    postRange: (document) => Range.of(Point.fromQuery(document, "ol", "li")),
+    preRange: (document) => Range.of(Point.fromQueryIndex(document, "ul", 0)),
+    postRange: (document) => Range.of(Point.fromQueryIndex(document, "ol", 0)),
   },
   {
     desc: "make unordered",
     assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.unordered(range),
-    preRange: (document) => Range.of(Point.fromQuery(document, "ol", "li")),
-    postRange: (document) => Range.of(Point.fromQuery(document, "ul", "li")),
+    preRange: (document) => Range.of(Point.fromQueryIndex(document, "ol", 0)),
+    postRange: (document) => Range.of(Point.fromQueryIndex(document, "ul", 0)),
   },
   {
     desc: "make code",
@@ -271,13 +271,15 @@ describe("editor", () => {
         });
 
         it(`reverts ${desc}`, () => {
-          editor.undo();
+          const got = editor.undo();
           expect(document.body.innerHTML).toEqual(assumeHTML);
+          expect(got.getPreRange()).toEqualRange(preRange(document));
         });
 
         it(`repeats ${desc}`, () => {
-          editor.redo();
+          const got = editor.redo();
           expect(document.body.innerHTML).toEqual(expectHTML);
+          expect(got.getPostRange()).toEqualRange(postRange(document));
         });
       });
     },

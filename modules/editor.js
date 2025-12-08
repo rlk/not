@@ -2,7 +2,6 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { nodeToString } from "./document.js";
 import { Alert } from "./alert.js";
 import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
@@ -11,7 +10,6 @@ import { Range } from "./range.js";
 import {
   findNamedAncestor,
   headingSelector,
-  nextMatch,
   normalizeNodes,
   previousMatch,
 } from "./document.js";
@@ -251,12 +249,15 @@ export class Editor {
 
   // Renaming function for content elements.
   renameContained(range, name) {
+    const elements = range.isEmpty()
+      ? [range.start.reference]
+      : Array.from(range.siblings());
     return this.renameElements(
       range,
       name,
-      Array.from(range.siblings())
+      elements
+        .filter((element) => isSelectable(element))
         .filter((element) =>
-          isSelectable(element) &&
           element.childElementCount > 0 &&
           element.firstChild.nodeName !== name
         )
@@ -266,10 +267,11 @@ export class Editor {
 
   // Renaming function for list elements.
   renameContainer(range, name) {
+    const elements = [range.start.container];
     return this.renameElements(
       range,
       name,
-      Array.from([range.start.container]).filter((element) => isList(element)),
+      elements.filter((element) => isList(element)),
     );
   }
 
@@ -398,20 +400,12 @@ export class Editor {
 
   // Bindable function to set selected elements to headings.
   heading(range) {
-    if (range.isEmpty()) {
-      return this.renameContained(Range.over(range.start.reference), "H1");
-    } else {
-      return this.renameContained(range, "H1");
-    }
+    return this.renameContained(range, "H1");
   }
 
   // Bindable function to set selected elements to body text.
   paragraph(range) {
-    if (range.isEmpty()) {
-      return this.renameContained(Range.over(range.start.reference), "P");
-    } else {
-      return this.renameContained(range, "P");
-    }
+    return this.renameContained(range, "P");
   }
 
   // Bindable function to set the containing list to OL.

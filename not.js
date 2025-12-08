@@ -183,7 +183,7 @@ document.addEventListener("keydown", (event) => {
         selection.setInlineRange(command.getPreRange());
       }
     }
-    event.preventdefault();
+    event.preventDefault();
   } else {
     if (blockMode) {
       const func = bindings.getBlock(event.key, modifiers);
