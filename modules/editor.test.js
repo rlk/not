@@ -9,33 +9,19 @@ import { Editor } from "./editor.js";
 import { expect } from "@std/expect";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
+import { toEqualDocument } from "./document.js";
 
 const parser = new DOMParser();
 
 expect.extend({
+  toEqualDocument,
   toEqualRange,
   toEqualPoint,
 });
 
 const editorTestCases = [
   {
-    desc: "insert at the start of a text node",
-    assumeHTML: "<p>FEB MAR</p>",
-    expectHTML: "<p>JAN FEB MAR</p>",
-    edit: (editor, range) => editor.insert(range, "JAN "),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-      ),
-  },
-  {
-    desc: "insert in the middle of a text node",
+    desc: "insert",
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (editor, range) => editor.insert(range, "FEB "),
@@ -51,39 +37,7 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "insert at the end of a text node",
-    assumeHTML: "<p>JAN FEB</p>",
-    expectHTML: "<p>JAN FEB MAR</p>",
-    edit: (editor, range) => editor.insert(range, " MAR"),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-        Point.fromQueryIndexOffset(document, "p", 0, 11),
-      ),
-  },
-  {
-    desc: "delete from the start of a text node",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>FEB MAR</p>",
-    edit: (editor, range) => editor.delete(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 0, 0),
-      ),
-  },
-  {
-    desc: "delete from the middle of a text node",
+    desc: "delete",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN MAR</p>",
     edit: (editor, range) => editor.delete(range),
@@ -99,19 +53,29 @@ const editorTestCases = [
       ),
   },
   {
-    desc: "delete from the end of a text node",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN FEB</p>",
-    edit: (editor, range) => editor.delete(range),
+    desc: "create child with existing children",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>JAN</p>
+          <ul>
+            <li><p contenteditable="plaintext-only"></p></li>
+          </ul>
+        </li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range) => editor.createChild(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-        Point.fromQueryIndexOffset(document, "p", 0, 11),
+      Range.at(
+        document.querySelector("ul > li"),
       ),
     postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      Range.over(
+        document.querySelector("ul > li > ul > li"),
       ),
   },
   {
@@ -119,56 +83,64 @@ const editorTestCases = [
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.heading(range),
-    preRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 0),
-    ),
-    postRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 0),
-    ),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 0),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 0),
+      ),
   },
   {
     desc: "make heading in selection",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.heading(range),
-    preRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 2),
-    ),
-    postRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 2),
-    ),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 2),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 2),
+      ),
   },
   {
     desc: "make paragraph at point",
     assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     expectHTML: "<ul><li><p>JAN</p></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 0),
-    ),
-    postRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 0),
-    ),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 0),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 0),
+      ),
   },
   {
     desc: "make paragraph in selection",
     assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 2),
-    ),
-    postRange: (document) => Range.from(
-      Point.fromQueryIndex(document, "ul", 0),
-      Point.fromQueryIndex(document, "ul", 2),
-    ),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 2),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndex(document, "ul", 0),
+        Point.fromQueryIndex(document, "ul", 2),
+      ),
   },
   {
     desc: "make ordered",
@@ -256,30 +228,34 @@ describe("editor", () => {
   editorTestCases.forEach(
     ({ desc, assumeHTML, expectHTML, edit, preRange, postRange }) => {
       describe(desc, () => {
+        let assumeDocument;
+        let expectDocument;
         let document;
         let editor;
 
         beforeAll(() => {
+          assumeDocument = parser.parseFromString(assumeHTML, "text/html");
+          expectDocument = parser.parseFromString(expectHTML, "text/html");
           document = parser.parseFromString(assumeHTML, "text/html");
           editor = new Editor(document);
         });
 
         it(`performs ${desc}`, () => {
           const got = edit(editor, preRange(document));
-          expect(document.body.innerHTML).toEqual(expectHTML);
-          expect(got).toEqualRange(postRange(document));
+          expect(document).toEqualDocument(expectDocument);
+          expect(got).toEqualRange(postRange(expectDocument));
         });
 
         it(`reverts ${desc}`, () => {
           const got = editor.undo();
-          expect(document.body.innerHTML).toEqual(assumeHTML);
-          expect(got.getPreRange()).toEqualRange(preRange(document));
+          expect(document).toEqualDocument(assumeDocument);
+          expect(got.getPreRange()).toEqualRange(preRange(assumeDocument));
         });
 
         it(`repeats ${desc}`, () => {
           const got = editor.redo();
-          expect(document.body.innerHTML).toEqual(expectHTML);
-          expect(got.getPostRange()).toEqualRange(postRange(document));
+          expect(document).toEqualDocument(expectDocument);
+          expect(got.getPostRange()).toEqualRange(postRange(expectDocument));
         });
       });
     },

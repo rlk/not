@@ -207,3 +207,17 @@ export function normalizeNodes(nodes) {
 export function normalizeDocument(document) {
   sanitize(document.body);
 }
+
+// Custom matcher for use with Deno expect.extend. Compare documents as strings
+// with inter-element whitespace removed to give actionable messages.
+export function toEqualDocument(context, want) {
+  const a = context.value
+    .body.outerHTML.replace(/>\s+</g, "><");
+  const b = want
+    .body.outerHTML.replace(/>\s+</g, "><");
+  if (a === b) {
+    return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
+  } else {
+    return { message: () => `Expected\n${a}\nto equal\n${b}`, pass: false };
+  }
+}

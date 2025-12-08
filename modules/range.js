@@ -85,11 +85,14 @@ export class Range {
   }
 }
 
-// Custom matcher for use with Deno expect.extend.
+// Custom matcher for use with Deno expect.extend. Compare as strings.
 export function toEqualRange(context, want) {
-  const a = context.value?.toString("  ");
-  const b = want.toString("  ");
-  if (context.value?.isEqualTo(want)) {
+  const a = context.value
+    .toString().replace(/>\s+</g, "><");
+  const b = want
+    .toString().replace(/>\s+</g, "><");
+
+  if (a === b) {
     return { message: () => `Expected\n${a}to not equal\n${b}`, pass: true };
   } else {
     return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };

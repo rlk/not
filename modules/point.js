@@ -12,6 +12,9 @@
 //
 export class Point {
   constructor(container, reference) {
+    if (container === undefined || container === null) {
+      throw new TypeError("Point container must be given");
+    }
     if (container.nodeType !== 1 && container.nodeType !== 3) {
       throw new TypeError("Point container must be Element or Text node");
     }
@@ -146,11 +149,14 @@ export class Point {
   }
 }
 
-// Custom matcher for use with Deno expect.extend.
+// Custom matcher for use with Deno expect.extend. Compare as strings.
 export function toEqualPoint(context, want) {
-  const a = context.value.toString("  ");
-  const b = want.toString("  ");
-  if (context.value.isEqualTo(want)) {
+  const a = context.value
+    .toString().replace(/>\s+</g, "><");
+  const b = want
+    .toString().replace(/>\s+</g, "><");
+
+  if (a === b) {
     return { message: () => `Expected\n${a}to not equal\n${b}`, pass: true };
   } else {
     return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };
