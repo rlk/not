@@ -22,11 +22,12 @@ const editorTestCases = [
     desc: "make code",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <code>FEB</code> MAR</p>",
-    edit: (document, editor) =>
-      editor.code(Range.from(
+    edit: (editor, range) => editor.code(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "code", 0, 0),
@@ -37,11 +38,12 @@ const editorTestCases = [
     desc: "make em",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <em>FEB</em> MAR</p>",
-    edit: (document, editor) =>
-      editor.em(Range.from(
+    edit: (editor, range) => editor.em(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "em", 0, 0),
@@ -52,11 +54,12 @@ const editorTestCases = [
     desc: "make strong",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <strong>FEB</strong> MAR</p>",
-    edit: (document, editor) =>
-      editor.strong(Range.from(
+    edit: (editor, range) => editor.strong(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 0),
@@ -67,11 +70,12 @@ const editorTestCases = [
     desc: "unmake strong",
     assumeHTML: "<p><strong>JAN FEB MAR</strong></p>",
     expectHTML: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
-    edit: (document, editor) =>
-      editor.strong(Range.from(
+    edit: (editor, range) => editor.strong(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 3),
         Point.fromQueryIndexOffset(document, "strong", 0, 8),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 1, 0),
@@ -82,13 +86,11 @@ const editorTestCases = [
     desc: "insert at the start of a text node",
     assumeHTML: "<p>FEB MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
-    edit: (document, editor) =>
-      editor.insert(
-        Range.from(
-          Point.fromQueryIndexOffset(document, "p", 0, 0),
-          Point.fromQueryIndexOffset(document, "p", 0, 0),
-        ),
-        "JAN ",
+    edit: (editor, range) => editor.insert(range, "JAN "),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 0, 0),
       ),
     postRange: (document) =>
       Range.from(
@@ -100,13 +102,11 @@ const editorTestCases = [
     desc: "insert in the middle of a text node",
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
-    edit: (document, editor) =>
-      editor.insert(
-        Range.from(
-          Point.fromQueryIndexOffset(document, "p", 0, 4),
-          Point.fromQueryIndexOffset(document, "p", 0, 4),
-        ),
-        "FEB ",
+    edit: (editor, range) => editor.insert(range, "FEB "),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
       ),
     postRange: (document) =>
       Range.from(
@@ -118,13 +118,11 @@ const editorTestCases = [
     desc: "insert at the end of a text node",
     assumeHTML: "<p>JAN FEB</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
-    edit: (document, editor) =>
-      editor.insert(
-        Range.from(
-          Point.fromQueryIndexOffset(document, "p", 0, 7),
-          Point.fromQueryIndexOffset(document, "p", 0, 7),
-        ),
-        " MAR",
+    edit: (editor, range) => editor.insert(range, " MAR"),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
       ),
     postRange: (document) =>
       Range.from(
@@ -136,11 +134,12 @@ const editorTestCases = [
     desc: "delete from the start of a text node",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>FEB MAR</p>",
-    edit: (document, editor) =>
-      editor.delete(Range.from(
+    edit: (editor, range) => editor.delete(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 0, 4),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 0),
@@ -151,11 +150,12 @@ const editorTestCases = [
     desc: "delete from the middle of a text node",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN MAR</p>",
-    edit: (document, editor) =>
-      editor.delete(Range.from(
+    edit: (editor, range) => editor.delete(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
         Point.fromQueryIndexOffset(document, "p", 0, 8),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 4),
@@ -166,11 +166,12 @@ const editorTestCases = [
     desc: "delete from the end of a text node",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN FEB</p>",
-    edit: (document, editor) =>
-      editor.delete(Range.from(
+    edit: (editor, range) => editor.delete(range),
+    preRange: (document) =>
+      Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 11),
-      )),
+      ),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
@@ -181,7 +182,7 @@ const editorTestCases = [
 
 describe("editor", () => {
   editorTestCases.forEach(
-    ({ desc, assumeHTML, expectHTML, edit, postRange }) => {
+    ({ desc, assumeHTML, expectHTML, edit, preRange, postRange }) => {
       describe(desc, () => {
         let document;
         let editor;
@@ -192,10 +193,9 @@ describe("editor", () => {
         });
 
         it(`performs ${desc}`, () => {
-          const got = edit(document, editor);
-          const want = postRange(document);
+          const got = edit(editor, preRange(document));
           expect(document.body.innerHTML).toEqual(expectHTML);
-          expect(got).toEqualRange(want);
+          expect(got).toEqualRange(postRange(document));
         });
 
         it(`reverts ${desc}`, () => {
