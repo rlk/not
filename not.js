@@ -162,40 +162,51 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  const modifiers = //
-    (event.altKey ? ALT : 0) +
-    (event.metaKey ? META : 0) +
-    (event.shiftKey ? SHIFT : 0);
-
-  if (event.key === "z") {
-    if (event.shiftKey) {
-      const command = editor.redo();
-      if (command.isBlockMode()) {
-        selection.setBlockRange(command.getPostRange());
-      } else {
-        selection.setInlineRange(command.getPostRange());
-      }
-    } else {
+  switch (event.key) {
+    case "z": {
       const command = editor.undo();
-      if (command.isBlockMode()) {
-        selection.setBlockRange(command.getPreRange());
-      } else {
-        selection.setInlineRange(command.getPreRange());
+      if (command) {
+        if (command.isBlockMode()) {
+          selection.setBlockRange(command.getPreRange());
+        } else {
+          selection.setInlineRange(command.getPreRange());
+        }
       }
+      event.preventDefault();
+      break;
     }
-    event.preventDefault();
-  } else {
-    if (blockMode) {
-      const func = bindings.getBlock(event.key, modifiers);
-      if (func) {
-        event.preventDefault();
-        selection.setBlockRange(func(selection.getBlockRange()));
+
+    case "y": {
+      const command = editor.redo();
+      if (command) {
+        if (command.isBlockMode()) {
+          selection.setBlockRange(command.getPostRange());
+        } else {
+          selection.setInlineRange(command.getPostRange());
+        }
       }
-    } else {
-      const func = bindings.getInline(event.key, modifiers);
-      if (func) {
-        event.preventDefault();
-        selection.setInlineRange(func(selection.getInlineRange()));
+      event.preventDefault();
+      break;
+    }
+
+    default: {
+      const modifiers = //
+        (event.altKey ? ALT : 0) +
+        (event.metaKey ? META : 0) +
+        (event.shiftKey ? SHIFT : 0);
+
+      if (blockMode) {
+        const func = bindings.getBlock(event.key, modifiers);
+        if (func) {
+          event.preventDefault();
+          selection.setBlockRange(func(selection.getBlockRange()));
+        }
+      } else {
+        const func = bindings.getInline(event.key, modifiers);
+        if (func) {
+          event.preventDefault();
+          selection.setInlineRange(func(selection.getInlineRange()));
+        }
       }
     }
   }
