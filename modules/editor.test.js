@@ -19,70 +19,6 @@ expect.extend({
 
 const editorTestCases = [
   {
-    desc: "make code",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN <code>FEB</code> MAR</p>",
-    edit: (editor, range) => editor.code(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "code", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
-  },
-  {
-    desc: "make em",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN <em>FEB</em> MAR</p>",
-    edit: (editor, range) => editor.em(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "em", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
-  },
-  {
-    desc: "make strong",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN <strong>FEB</strong> MAR</p>",
-    edit: (editor, range) => editor.strong(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "strong", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
-  },
-  {
-    desc: "unmake strong",
-    assumeHTML: "<p><strong>JAN FEB MAR</strong></p>",
-    expectHTML: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
-    edit: (editor, range) => editor.strong(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "strong", 0, 3),
-        Point.fromQueryIndexOffset(document, "strong", 0, 8),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 1, 0),
-        Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
-      ),
-  },
-  {
     desc: "insert at the start of a text node",
     assumeHTML: "<p>FEB MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
@@ -176,6 +112,142 @@ const editorTestCases = [
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 0, 7),
         Point.fromQueryIndexOffset(document, "p", 0, 7),
+      ),
+  },
+  {
+    desc: "make heading at point",
+    assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
+    expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
+    edit: (editor, range) => editor.heading(range),
+    preRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 0),
+    ),
+    postRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+  },
+  {
+    desc: "make heading in selection",
+    assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
+    expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
+    edit: (editor, range) => editor.heading(range),
+    preRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+    postRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+  },
+  {
+    desc: "make paragraph at point",
+    assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
+    expectHTML: "<ul><li><p>JAN</p></li><li><h2>FEB</h2></li></ul>",
+    edit: (editor, range) => editor.paragraph(range),
+    preRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 0),
+    ),
+    postRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+  },
+  {
+    desc: "make paragraph in selection",
+    assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
+    expectHTML: "<ul><li><p>JAN</p></li><li><h2>FEB</h2></li></ul>",
+    edit: (editor, range) => editor.paragraph(range),
+    preRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+    postRange: (document) => Range.from(
+      Point.fromQueryIndex(document, "ul", 0),
+      Point.fromQueryIndex(document, "ul", 1),
+    ),
+  },
+  {
+    desc: "make ordered",
+    assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
+    expectHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
+    edit: (editor, range) => editor.ordered(range),
+    preRange: (document) => Range.of(Point.fromQuery(document, "ul", "li")),
+    postRange: (document) => Range.of(Point.fromQuery(document, "ol", "li")),
+  },
+  {
+    desc: "make unordered",
+    assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
+    expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
+    edit: (editor, range) => editor.unordered(range),
+    preRange: (document) => Range.of(Point.fromQuery(document, "ol", "li")),
+    postRange: (document) => Range.of(Point.fromQuery(document, "ul", "li")),
+  },
+  {
+    desc: "make code",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>JAN <code>FEB</code> MAR</p>",
+    edit: (editor, range) => editor.code(range),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "code", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
+      ),
+  },
+  {
+    desc: "make em",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>JAN <em>FEB</em> MAR</p>",
+    edit: (editor, range) => editor.em(range),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "em", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
+      ),
+  },
+  {
+    desc: "make strong",
+    assumeHTML: "<p>JAN FEB MAR</p>",
+    expectHTML: "<p>JAN <strong>FEB</strong> MAR</p>",
+    edit: (editor, range) => editor.strong(range),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 0, 4),
+        Point.fromQueryIndexOffset(document, "p", 0, 7),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "strong", 0, 0),
+        Point.fromQueryIndexOffset(document, "p", 2, 0),
+      ),
+  },
+  {
+    desc: "unmake strong",
+    assumeHTML: "<p><strong>JAN FEB MAR</strong></p>",
+    expectHTML: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
+    edit: (editor, range) => editor.strong(range),
+    preRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "strong", 0, 3),
+        Point.fromQueryIndexOffset(document, "strong", 0, 8),
+      ),
+    postRange: (document) =>
+      Range.from(
+        Point.fromQueryIndexOffset(document, "p", 1, 0),
+        Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
       ),
   },
 ];

@@ -87,9 +87,9 @@ export class Range {
 
 // Custom matcher for use with Deno expect.extend.
 export function toEqualRange(context, want) {
-  const a = context.value.toString("  ");
+  const a = context.value?.toString("  ");
   const b = want.toString("  ");
-  if (context.value.isEqualTo(want)) {
+  if (context.value?.isEqualTo(want)) {
     return { message: () => `Expected\n${a}to not equal\n${b}`, pass: true };
   } else {
     return { message: () => `Expected\n${a}to equal\n${b}`, pass: false };

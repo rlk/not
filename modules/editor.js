@@ -11,6 +11,7 @@ import { Range } from "./range.js";
 import {
   findNamedAncestor,
   headingSelector,
+  nextMatch,
   normalizeNodes,
   previousMatch,
 } from "./document.js";
@@ -227,6 +228,8 @@ export class Editor {
   // Renaming function for a list of elements.
   renameElements(range, name, elements) {
     if (elements.length > 0) {
+      const first = range.start.reference;
+      const next = range.end.reference;
       const command = Command.createBlock(
         range,
         (command) => {
@@ -234,13 +237,16 @@ export class Editor {
             rename(this.document, command, element, name);
           });
           this.renameAllHeadings(command);
-          return range;
+
+          return Range.from(
+            Point.of(first.parentNode, first),
+            Point.of(first.parentNode, next),
+          );
         },
       );
       this.push(command);
       return command.getPostRange();
     }
-    return range;
   }
 
   // Renaming function for content elements.
