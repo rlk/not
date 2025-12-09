@@ -87,10 +87,6 @@ export class Editor {
     return this.createElement("LI", ...children);
   }
 
-  createTD(...children) {
-    return this.createElement("TD", ...children);
-  }
-
   createUL(...children) {
     return this.createElement("UL", ...children);
   }
@@ -98,7 +94,7 @@ export class Editor {
   // Inserts `element` after `range` and returns the range at `element`.
   doInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
-    return Range.over(target || element);
+    return Range.over(target);
   }
 
   // Replaces `range` with `elements` and returns the range at `elements`.
@@ -111,7 +107,7 @@ export class Editor {
   // Deletes `range` and returns the range at `element`.
   doDeleteBlock(command, range, element, target) {
     replace(this.document, command, range);
-    return Range.at(target || element);
+    return Range.at(target);
   }
 
   // Context-aware function to add a new LI as a child at `range`.

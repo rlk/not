@@ -229,6 +229,77 @@ const editorTestCases = [
       ),
   },
   {
+    desc: "pasteBlock at point",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p contenteditable="plaintext-only">!!!</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range, data) => editor.pasteBlock(range, data),
+    preRange: (document) =>
+      Range.at(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li:nth-child(2)"),
+      ),
+    clipboard: `<li><p>!!!</p></li>`,
+  },
+  {
+    desc: "pasteBlock at selection",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p contenteditable="plaintext-only">!!!</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range, data) => editor.pasteBlock(range, data),
+    preRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+    clipboard: `<li><p>!!!</p></li>`,
+  },
+  {
+    desc: "cutBlock",
+    assumeHTML: `
+      <ul>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p>FEB</p></li>
+      </ul>`,
+    edit: (editor, range, data) => editor.cutBlock(range, data),
+    preRange: (document) =>
+      Range.over(
+        document.querySelector("ul > li"),
+      ),
+    postRange: (document) =>
+      Range.at(
+        document.querySelector("body"),
+      ),
+    test: (data) =>
+      data.getData("text/html") ===
+        '<li><p contenteditable="plaintext-only">JAN</p></li>',
+  },
+  {
     desc: "make heading at point",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
@@ -376,22 +447,36 @@ const editorTestCases = [
 
 describe("editor", () => {
   editorTestCases.forEach(
-    ({ desc, assumeHTML, expectHTML, edit, preRange, postRange }) => {
+    (
+      {
+        desc,
+        assumeHTML,
+        expectHTML,
+        edit,
+        preRange,
+        postRange,
+        clipboard,
+        test,
+      },
+    ) => {
       describe(desc, () => {
         let assumeDocument;
         let expectDocument;
         let document;
         let editor;
+        let data;
 
         beforeAll(() => {
           assumeDocument = parser.parseFromString(assumeHTML, "text/html");
           expectDocument = parser.parseFromString(expectHTML, "text/html");
           document = parser.parseFromString(assumeHTML, "text/html");
+          document.createRange = createRangeWithFragment(document);
           editor = new Editor(document);
+          data = new MockData(clipboard);
         });
 
         it(`performs ${desc}`, () => {
-          const got = edit(editor, preRange(document));
+          const got = edit(editor, preRange(document), data);
           expect(document).toEqualDocument(expectDocument);
           expect(got).toEqualRange(postRange(expectDocument));
         });
@@ -407,6 +492,12 @@ describe("editor", () => {
           expect(document).toEqualDocument(expectDocument);
           expect(got.getPostRange()).toEqualRange(postRange(expectDocument));
         });
+
+        if (test) {
+          it(`checks ${desc}`, () => {
+            expect(test(data)).toBeTruthy();
+          });
+        }
       });
     },
   );
@@ -512,3 +603,37 @@ describe("editor alert", () => {
     assertSpyCalls(bellSpy, 2);
   });
 });
+
+function createRangeWithFragment(document) {
+  return function (_) {
+    return {
+      selectNode: function (_) {},
+      createContextualFragment: function (html) {
+        const fragment = document.createDocumentFragment();
+        const pastable = parser.parseFromString(html, "text/html");
+
+        Array.from(pastable.body.childNodes).forEach((node) => {
+          fragment.appendChild(node);
+        });
+        return fragment;
+      },
+    };
+  };
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
+class MockData {
+  constructor(html) {
+    this.data = new Map();
+    this.data.set("text/html", html);
+  }
+  getData(type) {
+    return this.data.get(type);
+  }
+  setData(type, data) {
+    this.data.set(type, data);
+  }
+  clearData() {
+    this.data.clear();
+  }
+}
