@@ -219,9 +219,8 @@ const editorTestCases = [
       </ul>`,
     edit: (editor, range) => editor.deleteBlock(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQuery(document, "ul > li > ul", "ul > li > ul > li"),
-        Point.fromQuery(document, "ul > li > ul", "x"),
+      Range.toLast(
+        document.querySelector("ul > li > ul > li"),
       ),
     postRange: (document) =>
       Range.at(
@@ -265,14 +264,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
-    preRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
+    preRange: (document) => Range.over(document.querySelector("ul > li")),
+    postRange: (document) => Range.over(document.querySelector("ul > li")),
     clipboard: `<li><p>!!!</p></li>`,
   },
   {
@@ -287,14 +280,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
-    preRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.at(
-        document.querySelector("body"),
-      ),
+    preRange: (document) => Range.over(document.querySelector("ul > li")),
+    postRange: (document) => Range.at(document.querySelector("body")),
     test: (data) =>
       data.getData("text/html") ===
         '<li><p contenteditable="plaintext-only">JAN</p></li>',
@@ -333,35 +320,41 @@ const editorTestCases = [
   },
   {
     desc: "make paragraph at point",
-    assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
-    expectHTML: "<ul><li><p>JAN</p></li><li><h2>FEB</h2></li></ul>",
+    assumeHTML: `
+      <ul>
+        <li><h2 contenteditable="plaintext-only">JAN</h2></li>
+        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p contenteditable="plaintext-only">JAN</p></li>
+        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+      </ul>`,
     edit: (editor, range) => editor.paragraph(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 0),
+      Range.at(
+        document.querySelector("ul > li"),
       ),
     postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 0),
+      Range.at(
+        document.querySelector("ul > li"),
       ),
   },
   {
     desc: "make paragraph of selection",
-    assumeHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
-    expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
+    assumeHTML: `
+      <ul>
+        <li><h2 contenteditable="plaintext-only">JAN</h2></li>
+        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+      </ul>`,
+    expectHTML: `
+      <ul>
+        <li><p contenteditable="plaintext-only">JAN</p></li>
+        <li><p contenteditable="plaintext-only">FEB</p></li>
+      </ul>`,
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 2),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 2),
-      ),
+    preRange: (document) => Range.toLast(document.querySelector("ul > li")),
+    postRange: (document) => Range.toLast(document.querySelector("ul > li")),
   },
   {
     desc: "make ordered",

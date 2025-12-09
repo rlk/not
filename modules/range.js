@@ -33,6 +33,13 @@ export class Range {
     return Range.of(Point.of(element.parentNode, element));
   }
 
+  static toLast(first) {
+    return Range.from(
+      Point.of(first.parentNode, first),
+      Point.of(first.parentNode, null),
+    );
+  }
+
   copy() {
     return Range.from(this.start.copy(), this.end.copy());
   }
@@ -58,10 +65,6 @@ export class Range {
   isInText() {
     return this.start.container === this.end.container &&
       this.start.isInText() && this.end.isInText();
-  }
-
-  isEqualTo(that) {
-    return this.start.isEqualTo(that.start) && this.end.isEqualTo(that.end);
   }
 
   toString(i = "") {

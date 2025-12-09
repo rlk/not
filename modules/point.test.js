@@ -38,6 +38,7 @@ describe("Point", () => {
   });
 
   it("of throws", () => {
+    expect(() => Point.of()).toThrow(/container must be given/);
     expect(() => Point.of(0, 0)).toThrow(/must be Element or Text node/);
     expect(() => Point.of(b, 1)).toThrow(/must have Element reference/);
     expect(() => Point.of(jan, i)).toThrow(/must have number reference/);
