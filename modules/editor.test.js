@@ -26,15 +26,9 @@ const editorTestCases = [
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (editor, range) => editor.insert(range, "FEB "),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-      ),
+      Range.builder("p").atText(4).toText(4).build(document),
     postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 8),
-      ),
+      Range.builder("p").atText(4).toText(8).build(document),
   },
   {
     desc: "delete",
@@ -42,15 +36,9 @@ const editorTestCases = [
     expectHTML: "<p>JAN MAR</p>",
     edit: (editor, range) => editor.delete(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 8),
-      ),
+      Range.builder("p").atText(4).toText(8).build(document),
     postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-      ),
+      Range.builder("p").atText(4).toText(4).build(document),
   },
   {
     desc: "create child with no children",
@@ -219,14 +207,8 @@ const editorTestCases = [
       </ul>`,
     edit: (editor, range) => editor.deleteBlock(range),
     preRange: (document) =>
-      Range.toLast(
-        document.querySelector("ul > li > ul > li"),
-      ),
-    postRange: (document) =>
-      Range.builder("ul > li").build(document);
-      // Range.at(
-      //   document.querySelector("ul > li"),
-      // ),
+      Range.builder("ul > li > ul > li").toEnd().build(document),
+    postRange: (document) => Range.builder("ul > li").build(document),
   },
   {
     desc: "pasteBlock at point",
@@ -242,14 +224,9 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
-    preRange: (document) =>
-      Range.at(
-        document.querySelector("ul > li"),
-      ),
+    preRange: (document) => Range.builder("ul").atChild(0).build(document),
     postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li:nth-child(2)"),
-      ),
+      Range.builder("ul").atChild(1).toNext().build(document),
     clipboard: `<li><p>!!!</p></li>`,
   },
   {
@@ -265,8 +242,10 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
-    preRange: (document) => Range.over(document.querySelector("ul > li")),
-    postRange: (document) => Range.over(document.querySelector("ul > li")),
+    preRange: (document) =>
+      Range.builder("ul").atChild(0).toNext().build(document),
+    postRange: (document) =>
+      Range.builder("ul").atChild(0).toNext().build(document),
     clipboard: `<li><p>!!!</p></li>`,
   },
   {
@@ -281,8 +260,9 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
-    preRange: (document) => Range.over(document.querySelector("ul > li")),
-    postRange: (document) => Range.at(document.querySelector("body")),
+    preRange: (document) =>
+      Range.builder("ul").atChild(0).toNext().build(document),
+    postRange: (document) => Range.builder("body").build(document),
     test: (data) =>
       data.getData("text/html") ===
         '<li><p contenteditable="plaintext-only">JAN</p></li>',
@@ -292,16 +272,8 @@ const editorTestCases = [
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.heading(range),
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 0),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 0),
-      ),
+    preRange: (document) => Range.builder("ul").atChild(0).build(document),
+    postRange: (document) => Range.builder("ul").atChild(0).build(document),
   },
   {
     desc: "make heading of selection",
@@ -309,15 +281,9 @@ const editorTestCases = [
     expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.heading(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 2),
-      ),
+      Range.builder("ul").atChild(0).toNext().toNext().build(document),
     postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "ul", 0),
-        Point.fromQueryIndex(document, "ul", 2),
-      ),
+      Range.builder("ul").atChild(0).toNext().toNext().build(document),
   },
   {
     desc: "make paragraph at point",
@@ -332,14 +298,8 @@ const editorTestCases = [
         <li><h2 contenteditable="plaintext-only">FEB</h2></li>
       </ul>`,
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) =>
-      Range.at(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.at(
-        document.querySelector("ul > li"),
-      ),
+    preRange: (document) => Range.builder("ul").atChild(0).build(document),
+    postRange: (document) => Range.builder("ul").atChild(0).build(document),
   },
   {
     desc: "make paragraph of selection",
@@ -354,24 +314,26 @@ const editorTestCases = [
         <li><p contenteditable="plaintext-only">FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) => Range.toLast(document.querySelector("ul > li")),
-    postRange: (document) => Range.toLast(document.querySelector("ul > li")),
+    preRange: (document) =>
+      Range.builder("ul").atChild(0).toEnd().build(document),
+    postRange: (document) =>
+      Range.builder("ul").atChild(0).toEnd().build(document),
   },
   {
     desc: "make ordered",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.ordered(range),
-    preRange: (document) => Range.of(Point.fromQueryIndex(document, "ul", 0)),
-    postRange: (document) => Range.of(Point.fromQueryIndex(document, "ol", 0)),
+    preRange: (document) => Range.builder("ul").atChild(0).build(document),
+    postRange: (document) => Range.builder("ol").atChild(0).build(document),
   },
   {
     desc: "make unordered",
     assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.unordered(range),
-    preRange: (document) => Range.of(Point.fromQueryIndex(document, "ol", 0)),
-    postRange: (document) => Range.of(Point.fromQueryIndex(document, "ul", 0)),
+    preRange: (document) => Range.builder("ol").atChild(0).build(document),
+    postRange: (document) => Range.builder("ul").atChild(0).build(document),
   },
   {
     desc: "make code",
@@ -379,10 +341,7 @@ const editorTestCases = [
     expectHTML: "<p>JAN <code>FEB</code> MAR</p>",
     edit: (editor, range) => editor.code(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
+      Range.builder("p").atText(4).toText(7).build(document),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "code", 0, 0),
@@ -395,10 +354,7 @@ const editorTestCases = [
     expectHTML: "<p>JAN <em>FEB</em> MAR</p>",
     edit: (editor, range) => editor.em(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
+      Range.builder("p").atText(4).toText(7).build(document),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "em", 0, 0),
@@ -411,10 +367,7 @@ const editorTestCases = [
     expectHTML: "<p>JAN <strong>FEB</strong> MAR</p>",
     edit: (editor, range) => editor.strong(range),
     preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 0, 4),
-        Point.fromQueryIndexOffset(document, "p", 0, 7),
-      ),
+      Range.builder("p").atText(4).toText(7).build(document),
     postRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 0),

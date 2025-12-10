@@ -122,38 +122,6 @@ export class Range {
       return this;
     }
 
-    // Move the start of the range to the contained Text at the given offset.
-    atOffset(i) {
-      const func = this.func;
-      this.func = function (document) {
-        const range = func(document);
-        if (range.start.reference.firstChild.nodeType !== 3) {
-          throw new Error(`atOffset start child is not a Text`);
-        }
-        return Range.from(
-          Point.of(range.start.reference.firstChild, i),
-          Point.of(range.start.reference.firstChild, i),
-        );
-      };
-      return this;
-    }
-
-    // Move the end of the range into a textNode at the given offset.
-    toOffset(i) {
-      const func = this.func;
-      this.func = function (document) {
-        const range = func(document);
-        if (range.end.container.nodeType !== 3) {
-          throw new Error(`toOffset end is not a Text`);
-        }
-        return Range.from(
-          range.start,
-          Point.of(range.end.container, i),
-        );
-      };
-      return this;
-    }
-
     // Extend the end of the range to include the next sibling.
     toNext() {
       const func = this.func;
@@ -181,6 +149,38 @@ export class Range {
         return Range.from(
           range.start,
           Point.of(range.start.container, null),
+        );
+      };
+      return this;
+    }
+
+    // Move the start of the range to the contained Text at the given offset.
+    atText(i) {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        if (range.start.reference.firstChild.nodeType !== 3) {
+          throw new Error(`atText start child is not a Text`);
+        }
+        return Range.from(
+          Point.of(range.start.reference.firstChild, i),
+          Point.of(range.start.reference.firstChild, i),
+        );
+      };
+      return this;
+    }
+
+    // Move the end of the range into a textNode at the given offset.
+    toText(i) {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        if (range.end.container.nodeType !== 3) {
+          throw new Error(`toText end is not a Text`);
+        }
+        return Range.from(
+          range.start,
+          Point.of(range.end.container, i),
         );
       };
       return this;
