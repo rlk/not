@@ -92,14 +92,16 @@ export class Range {
   }
 
   static Builder = class {
-
     // Start an empty range at the given selector.
     at(selector) {
       this.func = function (document) {
-        return logRange("at:", Range.from(
-          Point.at(document.querySelector(selector)),
-          Point.at(document.querySelector(selector)),
-        ));
+        return logRange(
+          "at:",
+          Range.from(
+            Point.at(document.querySelector(selector)),
+            Point.at(document.querySelector(selector)),
+          ),
+        );
       };
       return this;
     }
@@ -109,15 +111,18 @@ export class Range {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        return logRange("to:", Range.from(
-          range.start,
-          Point.at(document.querySelector(selector)),
-        ));
+        return logRange(
+          "to:",
+          Range.from(
+            range.start,
+            Point.at(document.querySelector(selector)),
+          ),
+        );
       };
       return this;
     }
 
-    // Move the start of the range to the child Element at the given offset.
+    // TODO: delete?
     atChild(i) {
       const func = this.func;
       this.func = function (document) {
@@ -144,13 +149,16 @@ export class Range {
         if (range.end.reference === null) {
           throw new Error(`toNext end has no sibling`);
         }
-        return logRange("toNext:", Range.from(
-          range.start,
-          Point.of(
-            range.end.container,
-            range.end.reference.nextElementSibling,
+        return logRange(
+          "toNext:",
+          Range.from(
+            range.start,
+            Point.of(
+              range.end.container,
+              range.end.reference.nextElementSibling,
+            ),
           ),
-        ));
+        );
       };
       return this;
     }
@@ -168,41 +176,43 @@ export class Range {
       return this;
     }
 
-    // Move the start of the range to the contained Text at the given offset.
-    atText(i) {
+    // Move the start of the range to the ith character of the jth child Node.
+    atText(i = 0, j = 0) {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.start.reference.firstChild.nodeType !== 3) {
-          throw new Error(`atText start child is not a Text`);
+        if (range.start.reference.childNodes[j].nodeType !== 3) {
+          throw new Error(`atText child ${j} is not a Text Node`);
         }
-        return logRange("atText:", Range.from(
-          Point.of(range.start.reference.firstChild, i),
-          Point.of(range.start.reference.firstChild, i),
-        ));
+        return logRange(
+          "atText:",
+          Range.from(
+            Point.of(range.start.reference.childNodes[j], i),
+            Point.of(range.start.reference.childNodes[j], i),
+          ),
+        );
       };
       return this;
     }
 
-    // Move the end of the range into a textNode at the given offset.
-    toText(i) {
+    // Move the end of the range to the ith character of the jth child Node.
+    toText(i = 0, j = 0) {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.end.container?.nodeType === 3) {
+        if (range.end.container.nodeType === 3) {
           return Range.from(
             range.start,
             Point.of(range.end.container, i),
           );
         }
-        if (range.end.reference?.nodeType === 3) {
+        if (range.end.reference.nodeType === 1) {
           return Range.from(
             range.start,
-            Point.of(range.end.reference, i),
+            Point.of(range.end.reference.childNodes[j], i),
           );
         }
-        console.log(range.toString());
-        throw new Error(`toText is not a Text`);
+        throw new Error(`toText needs a Text container or Element reference`);
       };
       return this;
     }

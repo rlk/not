@@ -299,11 +299,7 @@ const editorTestCases = [
     edit: (editor, range) => editor.code(range),
     assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
     expectRange: (document) =>
-      // Range.at("code").atText(0).to("p > code").toNext().toText(0).in(document),
-      Range.from(
-        Point.fromQueryIndexOffset(document, "code", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
+      Range.at("code").atText(0).to("p").toText(0, 2).in(document),
   },
   {
     desc: "make em",
@@ -312,11 +308,7 @@ const editorTestCases = [
     edit: (editor, range) => editor.em(range),
     assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
     expectRange: (document) =>
-      // Range.at("em").atText(0).to("p > em").toNext().toText(0).in(document),
-      Range.from(
-        Point.fromQueryIndexOffset(document, "em", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
+      Range.at("em").atText(0).to("p").toText(0, 2).in(document),
   },
   {
     desc: "make strong",
@@ -325,27 +317,15 @@ const editorTestCases = [
     edit: (editor, range) => editor.strong(range),
     assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
     expectRange: (document) =>
-      // Range.at("strong").atText(0).to("p > strong").toNext().toText(0).in(document),
-      Range.from(
-        Point.fromQueryIndexOffset(document, "strong", 0, 0),
-        Point.fromQueryIndexOffset(document, "p", 2, 0),
-      ),
+      Range.at("strong").atText(0).to("p").toText(0, 2).in(document),
   },
   {
     desc: "unmake strong",
     assumeHTML: "<p><strong>JAN FEB MAR</strong></p>",
     expectHTML: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
     edit: (editor, range) => editor.strong(range),
-    assumeRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "strong", 0, 3),
-        Point.fromQueryIndexOffset(document, "strong", 0, 8),
-      ),
-    expectRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "p", 1, 0),
-        Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
-      ),
+    assumeRange: (document) => Range.at("strong").atText(3).toText(8).in(document),
+    expectRange: (document) => Range.at("p").atText(0, 1).to("strong:nth-child(2)").toText().in(document),
   },
 ];
 

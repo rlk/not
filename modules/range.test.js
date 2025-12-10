@@ -62,16 +62,40 @@ describe("Range", () => {
     expect(range.end).toEqual(c);
   });
 
-  it("Builder atText succeeds", () => {
+  it("Builder atText succeeds with 0 arguments", () => {
+    const range = Range.at("i").atText().in(document);
+    expect(range.start).toEqual(Point.of(i.firstChild, 0));
+    expect(range.end).toEqual(Point.of(i.firstChild, 0));
+  });
+
+  it("Builder atText succeeds with 1 arguments", () => {
     const range = Range.at("i").atText(1).in(document);
     expect(range.start).toEqual(Point.of(i.firstChild, 1));
     expect(range.end).toEqual(Point.of(i.firstChild, 1));
   });
 
-  it("Builder toText succeeds", () => {
-    const range = Range.at("i").atText(1).toText(2).in(document);
+  it("Builder atText succeeds with 2 arguments", () => { // TODO: better
+    const range = Range.at("i").atText(1, 0).in(document);
     expect(range.start).toEqual(Point.of(i.firstChild, 1));
-    expect(range.end).toEqual(Point.of(i.firstChild, 2));
+    expect(range.end).toEqual(Point.of(i.firstChild, 1));
+  });
+
+  it("Builder toText succeeds with 0 arguments", () => {
+    const range = Range.at("i").atText().to("u").toText().in(document);
+    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
+    expect(range.end).toEqual(Point.of(u.childNodes[0], 0));
+  });
+
+  it("Builder toText succeeds with 1 arguments", () => {
+    const range = Range.at("i").atText().to("u").toText(1).in(document);
+    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
+    expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
+  });
+
+  it("Builder toText succeeds with 2 arguments", () => { // TODO: better
+    const range = Range.at("i").atText().to("u").toText(1, 0).in(document);
+    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
+    expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
   });
 
   it("Builder atChild throws length", () => {
