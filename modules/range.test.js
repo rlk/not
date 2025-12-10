@@ -44,12 +44,6 @@ describe("Range", () => {
     expect(range.end).toEqual(b)
   });
 
-  it("Builder atChild succeeds", () => {
-    const range = Range.at("b").atChild(0).in(document);
-    expect(range.start).toEqual(Point.at(i));
-    expect(range.end).toEqual(Point.at(i));
-  });
-
   it("Builder toNext succeeds", () => {
     const range = Range.at("i").toNext().in(document);
     expect(range.start).toEqual(a);
@@ -74,7 +68,7 @@ describe("Range", () => {
     expect(range.end).toEqual(Point.of(i.firstChild, 1));
   });
 
-  it("Builder atText succeeds with 2 arguments", () => { // TODO: better
+  it("Builder atText succeeds with 2 arguments", () => {
     const range = Range.at("i").atText(1, 0).in(document);
     expect(range.start).toEqual(Point.of(i.firstChild, 1));
     expect(range.end).toEqual(Point.of(i.firstChild, 1));
@@ -92,20 +86,16 @@ describe("Range", () => {
     expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
   });
 
-  it("Builder toText succeeds with 2 arguments", () => { // TODO: better
+  it("Builder toText succeeds with 2 arguments", () => {
     const range = Range.at("i").atText().to("u").toText(1, 0).in(document);
     expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
     expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
   });
 
-  it("Builder atChild throws length", () => {
-    const builder = Range.at("i").atChild(0);
-    expect(() => builder.in(document)).toThrow(/does not have child 0/);
-  });
-
-  it("Builder atChild throws type", () => {
-    const builder = Range.at("i").atText(0).atChild(0);
-    expect(() => builder.in(document)).toThrow(/is not an Element/);
+  it("Builder toText extends", () => {
+    const range = Range.at("i").atText(1).toText(2).in(document);
+    expect(range.start).toEqual(Point.of(i.childNodes[0], 1));
+    expect(range.end).toEqual(Point.of(i.childNodes[0], 2));
   });
 
   it("Builder toNext throws length", () => {
@@ -118,10 +108,10 @@ describe("Range", () => {
     expect(() => builder.in(document)).toThrow(/is not a Text/);
   });
 
-  // it("Builder toText throws type", () => {
-  //   const builder = Range.at("b").toText(0);
-  //   expect(() => builder.in(document)).toThrow(/is not a Text/);
-  // });
+  it("Builder toText throws type", () => {
+    const builder = Range.at("b").toEnd().toText(0);
+    expect(() => builder.in(document)).toThrow(/toText needs/);
+  });
 
   it("from creates a Range from two Points", () => {
     expect(Range.from(a, b).start).toBe(a);

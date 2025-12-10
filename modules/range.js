@@ -36,14 +36,6 @@ export class Range {
     return Range.of(Point.of(element.parentNode, element));
   }
 
-  // TODO: remove this in favor of Builder.
-  static toLast(first) {
-    return Range.from(
-      Point.of(first.parentNode, first),
-      Point.of(first.parentNode, null),
-    );
-  }
-
   copy() {
     return Range.from(this.start.copy(), this.end.copy());
   }
@@ -122,25 +114,6 @@ export class Range {
       return this;
     }
 
-    // TODO: delete?
-    atChild(i) {
-      const func = this.func;
-      this.func = function (document) {
-        const range = func(document);
-        if (range.start.reference.nodeType !== 1) {
-          throw new Error(`atChild start is not an Element`);
-        }
-        if (range.start.reference.children.length <= i) {
-          throw new Error(`atChild start does not have child ${i}`);
-        }
-        return Range.from(
-          Point.of(range.start.reference, range.start.reference.children[i]),
-          Point.of(range.start.reference, range.start.reference.children[i]),
-        );
-      };
-      return this;
-    }
-
     // Extend the end of the range to include the next sibling.
     toNext() {
       const func = this.func;
@@ -206,7 +179,7 @@ export class Range {
             Point.of(range.end.container, i),
           );
         }
-        if (range.end.reference.nodeType === 1) {
+        if (range.end.reference?.nodeType === 1) {
           return Range.from(
             range.start,
             Point.of(range.end.reference.childNodes[j], i),
