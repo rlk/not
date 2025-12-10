@@ -32,8 +32,7 @@ export class Range {
     );
   }
 
-  // TODO: remove this in favor of Builder.
-  static at(element) {
+  static atElement(element) {
     return Range.of(Point.of(element.parentNode, element));
   }
 
@@ -93,14 +92,16 @@ export class Range {
   }
 
   static Builder = class {
+
     // Start a builder with an empty range at the given selector.
-    constructor(selector) {
+    at(selector) {
       this.func = function (document) {
         return Range.from(
           Point.at(document.querySelector(selector)),
           Point.at(document.querySelector(selector)),
         );
       };
+      return this;
     }
 
     // Move the start of the range to the child Element at the given offset.
@@ -186,13 +187,13 @@ export class Range {
       return this;
     }
 
-    build(document) {
+    in(document) {
       return this.func(document);
     }
   };
 
-  static builder(selector) {
-    return new Range.Builder(selector);
+  static at(selector) {
+    return (new Range.Builder()).at(selector);
   }
 }
 

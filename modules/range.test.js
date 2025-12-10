@@ -32,65 +32,65 @@ describe("Range", () => {
     c = Point.fromQuery(document, "b", null);
   });
 
-  it("builder", () => {
-    const range = Range.builder("i").build(document);
+  it("Builder at succeeds", () => {
+    const range = Range.at("i").in(document);
     expect(range.start).toEqual(a);
     expect(range.end).toEqual(a)
   });
 
-  it("builder atChild succeeds", () => {
-    const range = Range.builder("b").atChild(0).build(document);
+  it("Builder atChild succeeds", () => {
+    const range = Range.at("b").atChild(0).in(document);
     expect(range.start).toEqual(Point.at(i));
     expect(range.end).toEqual(Point.at(i));
   });
 
-  it("builder toNext succeeds", () => {
-    const range = Range.builder("i").toNext().build(document);
+  it("Builder toNext succeeds", () => {
+    const range = Range.at("i").toNext().in(document);
     expect(range.start).toEqual(a);
     expect(range.end).toEqual(b);
   });
 
-  it("builder toEnd succeeds", () => {
-    const range = Range.builder("i").toEnd().build(document);
+  it("Builder toEnd succeeds", () => {
+    const range = Range.at("i").toEnd().in(document);
     expect(range.start).toEqual(a);
     expect(range.end).toEqual(c);
   });
 
-  it("builder atText succeeds", () => {
-    const range = Range.builder("i").atText(1).build(document);
+  it("Builder atText succeeds", () => {
+    const range = Range.at("i").atText(1).in(document);
     expect(range.start).toEqual(Point.of(i.firstChild, 1));
     expect(range.end).toEqual(Point.of(i.firstChild, 1));
   });
 
-  it("builder toText succeeds", () => {
-    const range = Range.builder("i").atText(1).toText(2).build(document);
+  it("Builder toText succeeds", () => {
+    const range = Range.at("i").atText(1).toText(2).in(document);
     expect(range.start).toEqual(Point.of(i.firstChild, 1));
     expect(range.end).toEqual(Point.of(i.firstChild, 2));
   });
 
-  it("builder atChild throws length", () => {
-    const builder = Range.builder("i").atChild(0);
-    expect(() => builder.build(document)).toThrow(/does not have child 0/);
+  it("Builder atChild throws length", () => {
+    const builder = Range.at("i").atChild(0);
+    expect(() => builder.in(document)).toThrow(/does not have child 0/);
   });
 
-  it("builder atChild throws type", () => {
-    const builder = Range.builder("i").atText(0).atChild(0);
-    expect(() => builder.build(document)).toThrow(/is not an Element/);
+  it("Builder atChild throws type", () => {
+    const builder = Range.at("i").atText(0).atChild(0);
+    expect(() => builder.in(document)).toThrow(/is not an Element/);
   });
 
-  it("builder toNext throws length", () => {
-    const builder = Range.builder("u").toEnd().toNext();
-    expect(() => builder.build(document)).toThrow(/has no sibling/);
+  it("Builder toNext throws length", () => {
+    const builder = Range.at("u").toEnd().toNext();
+    expect(() => builder.in(document)).toThrow(/has no sibling/);
   });
 
-  it("builder atText throws type", () => {
-    const builder = Range.builder("b").atText(0);
-    expect(() => builder.build(document)).toThrow(/is not a Text/);
+  it("Builder atText throws type", () => {
+    const builder = Range.at("b").atText(0);
+    expect(() => builder.in(document)).toThrow(/is not a Text/);
   });
 
-  it("builder toText throws type", () => {
-    const builder = Range.builder("b").toText(0);
-    expect(() => builder.build(document)).toThrow(/is not a Text/);
+  it("Builder toText throws type", () => {
+    const builder = Range.at("b").toText(0);
+    expect(() => builder.in(document)).toThrow(/is not a Text/);
   });
 
   it("from creates a Range from two Points", () => {
@@ -108,9 +108,9 @@ describe("Range", () => {
     expect(Range.over(i).end).toEqual(b);
   });
 
-  it("at creates a Range at an Element", () => {
-    expect(Range.at(i).start).toEqual(a);
-    expect(Range.at(i).end).toEqual(a);
+  it("atElement creates a Range at an Element", () => {
+    expect(Range.atElement(i).start).toEqual(a);
+    expect(Range.atElement(i).end).toEqual(a);
   });
 
   it("copies", () => {

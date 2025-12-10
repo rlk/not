@@ -107,7 +107,7 @@ export class Editor {
   // Deletes `range` and returns the range at `element`.
   doDeleteBlock(command, range, element, target) {
     replace(this.document, command, range);
-    return Range.at(target);
+    return Range.atElement(target);
   }
 
   // Context-aware function to add a new LI as a child at `range`.
