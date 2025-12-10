@@ -32,6 +32,67 @@ describe("Range", () => {
     c = Point.fromQuery(document, "b", null);
   });
 
+  it("builder", () => {
+    const range = Range.builder("i").build(document);
+    expect(range.start).toEqual(a);
+    expect(range.end).toEqual(a)
+  });
+
+  it("builder atChild succeeds", () => {
+    const range = Range.builder("b").atChild(0).build(document);
+    expect(range.start).toEqual(Point.at(i));
+    expect(range.end).toEqual(Point.at(i));
+  });
+
+  it("builder atOffset succeeds", () => {
+    const range = Range.builder("i").atOffset(1).build(document);
+    expect(range.start).toEqual(Point.of(i.firstChild, 1));
+    expect(range.end).toEqual(Point.of(i.firstChild, 1));
+  });
+
+  it("builder toNext succeeds", () => {
+    const range = Range.builder("i").toNext().build(document);
+    expect(range.start).toEqual(a);
+    expect(range.end).toEqual(b);
+  });
+
+  it("builder toEnd succeeds", () => {
+    const range = Range.builder("i").toEnd().build(document);
+    expect(range.start).toEqual(a);
+    expect(range.end).toEqual(c);
+  });
+
+  it("builder toOffset succeeds", () => {
+    const range = Range.builder("i").atOffset(1).toOffset(2).build(document);
+    expect(range.start).toEqual(Point.of(i.firstChild, 1));
+    expect(range.end).toEqual(Point.of(i.firstChild, 2));
+  });
+
+  it("builder atChild throws", () => {
+    const builder = Range.builder("i").atChild(0);
+    expect(() => builder.build(document)).toThrow(/does not have child 0/);
+  });
+
+  it("builder atChild throws", () => {
+    const builder = Range.builder("i").atOffset(0).atChild(0);
+    expect(() => builder.build(document)).toThrow(/is not an Element/);
+  });
+
+  it("builder atOffset throws", () => {
+    const builder = Range.builder("b").atOffset(0);
+    expect(() => builder.build(document)).toThrow(/is not a Text/);
+  });
+
+  it("builder toOffset throws", () => {
+    const builder = Range.builder("b").toOffset(0);
+    expect(() => builder.build(document)).toThrow(/is not a Text/);
+  });
+
+  it("builder toNext throws", () => {
+    const builder = Range.builder("u").toEnd().toNext();
+    expect(() => builder.build(document)).toThrow(/has no sibling/);
+  });
+
   it("from creates a Range from two Points", () => {
     expect(Range.from(a, b).start).toBe(a);
     expect(Range.from(a, b).end).toBe(b);

@@ -41,6 +41,7 @@ export class Point {
     return Point.of(reference.parentNode, reference);
   }
 
+  // Returns a new Point with the same content as `this`.
   copy() {
     return Point.of(this.container, this.reference);
   }

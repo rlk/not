@@ -223,9 +223,10 @@ const editorTestCases = [
         document.querySelector("ul > li > ul > li"),
       ),
     postRange: (document) =>
-      Range.at(
-        document.querySelector("ul > li"),
-      ),
+      Range.builder("ul > li").build(document);
+      // Range.at(
+      //   document.querySelector("ul > li"),
+      // ),
   },
   {
     desc: "pasteBlock at point",
