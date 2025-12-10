@@ -25,20 +25,16 @@ const editorTestCases = [
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (editor, range) => editor.insert(range, "FEB "),
-    preRange: (document) =>
-      Range.at("p").atText(4).toText(4).in(document),
-    postRange: (document) =>
-      Range.at("p").atText(4).toText(8).in(document),
+    assumeRange: (document) => Range.at("p").atText(4).toText(4).in(document),
+    expectRange: (document) => Range.at("p").atText(4).toText(8).in(document),
   },
   {
     desc: "delete",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN MAR</p>",
     edit: (editor, range) => editor.delete(range),
-    preRange: (document) =>
-      Range.at("p").atText(4).toText(8).in(document),
-    postRange: (document) =>
-      Range.at("p").atText(4).toText(4).in(document),
+    assumeRange: (document) => Range.at("p").atText(4).toText(8).in(document),
+    expectRange: (document) => Range.at("p").atText(4).toText(4).in(document),
   },
   {
     desc: "create child with no children",
@@ -57,14 +53,9 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.createChild(range),
-    preRange: (document) =>
-      Range.atElement(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li > ul > li"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) =>
+      Range.at("ul > li > ul > li").toNext().in(document),
   },
   {
     desc: "create child with children",
@@ -90,14 +81,9 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.createChild(range),
-    preRange: (document) =>
-      Range.atElement(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li > ul > li"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) =>
+      Range.at("ul > li > ul > li").toNext().in(document),
   },
   {
     desc: "create sibling at point",
@@ -113,14 +99,9 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.createSibling(range),
-    preRange: (document) =>
-      Range.atElement(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li:nth-child(2)"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) =>
+      Range.at("ul > li:nth-child(2)").toNext().in(document),
   },
   {
     desc: "create sibling of selection",
@@ -135,14 +116,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.createSibling(range),
-    preRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").toNext().in(document),
+    expectRange: (document) => Range.at("ul > li").toNext().in(document),
   },
   {
     desc: "deleteBlock at point",
@@ -156,14 +131,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.deleteBlock(range),
-    preRange: (document) =>
-      Range.atElement(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.atElement(
-        document.querySelector("body"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("body").in(document),
   },
   {
     desc: "deleteBlock selection",
@@ -177,14 +146,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.deleteBlock(range),
-    preRange: (document) =>
-      Range.over(
-        document.querySelector("ul > li"),
-      ),
-    postRange: (document) =>
-      Range.atElement(
-        document.querySelector("body"),
-      ),
+    assumeRange: (document) => Range.at("ul > li").toNext().in(document),
+    expectRange: (document) => Range.at("body").in(document),
   },
   {
     desc: "deleteBlock selection of all siblings",
@@ -206,9 +169,9 @@ const editorTestCases = [
         </li>
       </ul>`,
     edit: (editor, range) => editor.deleteBlock(range),
-    preRange: (document) =>
+    assumeRange: (document) =>
       Range.at("ul > li > ul > li").toEnd().in(document),
-    postRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("ul > li").in(document),
   },
   {
     desc: "pasteBlock at point",
@@ -224,9 +187,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
-    preRange: (document) => Range.at("ul > li").in(document),
-    postRange: (document) =>
-      Range.at("ul").atChild(1).toNext().in(document),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("ul").atChild(1).toNext().in(document),
     clipboard: `<li><p>!!!</p></li>`,
   },
   {
@@ -242,10 +204,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
-    preRange: (document) =>
-      Range.at("ul > li").toNext().in(document),
-    postRange: (document) =>
-      Range.at("ul > li").toNext().in(document),
+    assumeRange: (document) => Range.at("ul > li").toNext().in(document),
+    expectRange: (document) => Range.at("ul > li").toNext().in(document),
     clipboard: `<li><p>!!!</p></li>`,
   },
   {
@@ -260,9 +220,8 @@ const editorTestCases = [
         <li><p>FEB</p></li>
       </ul>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
-    preRange: (document) =>
-      Range.at("ul > li").toNext().in(document),
-    postRange: (document) => Range.at("body").in(document),
+    assumeRange: (document) => Range.at("ul > li").toNext().in(document),
+    expectRange: (document) => Range.at("body").in(document),
     test: (data) =>
       data.getData("text/html") ===
         '<li><p contenteditable="plaintext-only">JAN</p></li>',
@@ -272,17 +231,17 @@ const editorTestCases = [
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.heading(range),
-    preRange: (document) => Range.at("ul > li").in(document),
-    postRange: (document) => Range.at("ul > li").in(document),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("ul > li").in(document),
   },
   {
     desc: "make heading of selection",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
     edit: (editor, range) => editor.heading(range),
-    preRange: (document) =>
+    assumeRange: (document) =>
       Range.at("ul > li").toNext().toNext().in(document),
-    postRange: (document) =>
+    expectRange: (document) =>
       Range.at("ul > li").toNext().toNext().in(document),
   },
   {
@@ -298,8 +257,8 @@ const editorTestCases = [
         <li><h2 contenteditable="plaintext-only">FEB</h2></li>
       </ul>`,
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) => Range.at("ul > li").in(document),
-    postRange: (document) => Range.at("ul > li").in(document),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("ul > li").in(document),
   },
   {
     desc: "make paragraph of selection",
@@ -314,35 +273,33 @@ const editorTestCases = [
         <li><p contenteditable="plaintext-only">FEB</p></li>
       </ul>`,
     edit: (editor, range) => editor.paragraph(range),
-    preRange: (document) =>
-      Range.at("ul > li").toEnd().in(document),
-    postRange: (document) =>
-      Range.at("ul > li").toEnd().in(document),
+    assumeRange: (document) => Range.at("ul > li").toEnd().in(document),
+    expectRange: (document) => Range.at("ul > li").toEnd().in(document),
   },
   {
     desc: "make ordered",
     assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     expectHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.ordered(range),
-    preRange: (document) => Range.at("ul > li").in(document),
-    postRange: (document) => Range.at("ol > li").in(document),
+    assumeRange: (document) => Range.at("ul > li").in(document),
+    expectRange: (document) => Range.at("ol > li").in(document),
   },
   {
     desc: "make unordered",
     assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.unordered(range),
-    preRange: (document) => Range.at("ol > li").in(document),
-    postRange: (document) => Range.at("ul > li").in(document),
+    assumeRange: (document) => Range.at("ol > li").in(document),
+    expectRange: (document) => Range.at("ul > li").in(document),
   },
   {
     desc: "make code",
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <code>FEB</code> MAR</p>",
     edit: (editor, range) => editor.code(range),
-    preRange: (document) =>
-      Range.at("p").atText(4).toText(7).in(document),
-    postRange: (document) =>
+    assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
+    expectRange: (document) =>
+      // Range.at("code").atText(0).to("p > code").toNext().toText(0).in(document),
       Range.from(
         Point.fromQueryIndexOffset(document, "code", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -353,9 +310,9 @@ const editorTestCases = [
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <em>FEB</em> MAR</p>",
     edit: (editor, range) => editor.em(range),
-    preRange: (document) =>
-      Range.at("p").atText(4).toText(7).in(document),
-    postRange: (document) =>
+    assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
+    expectRange: (document) =>
+      // Range.at("em").atText(0).to("p > em").toNext().toText(0).in(document),
       Range.from(
         Point.fromQueryIndexOffset(document, "em", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -366,9 +323,9 @@ const editorTestCases = [
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN <strong>FEB</strong> MAR</p>",
     edit: (editor, range) => editor.strong(range),
-    preRange: (document) =>
-      Range.at("p").atText(4).toText(7).in(document),
-    postRange: (document) =>
+    assumeRange: (document) => Range.at("p").atText(4).toText(7).in(document),
+    expectRange: (document) =>
+      // Range.at("strong").atText(0).to("p > strong").toNext().toText(0).in(document),
       Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 0),
         Point.fromQueryIndexOffset(document, "p", 2, 0),
@@ -379,12 +336,12 @@ const editorTestCases = [
     assumeHTML: "<p><strong>JAN FEB MAR</strong></p>",
     expectHTML: "<p><strong>JAN</strong> FEB <strong>MAR</strong></p>",
     edit: (editor, range) => editor.strong(range),
-    preRange: (document) =>
+    assumeRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "strong", 0, 3),
         Point.fromQueryIndexOffset(document, "strong", 0, 8),
       ),
-    postRange: (document) =>
+    expectRange: (document) =>
       Range.from(
         Point.fromQueryIndexOffset(document, "p", 1, 0),
         Point.fromQueryIndexOffset(document, "strong:nth-child(2)", 0, 0),
@@ -400,8 +357,8 @@ describe("editor", () => {
         assumeHTML,
         expectHTML,
         edit,
-        preRange,
-        postRange,
+        assumeRange,
+        expectRange,
         clipboard,
         test,
       },
@@ -423,21 +380,21 @@ describe("editor", () => {
         });
 
         it(`performs ${desc}`, () => {
-          const got = edit(editor, preRange(document), data);
+          const got = edit(editor, assumeRange(document), data);
           expect(document).toEqualDocument(expectDocument);
-          expect(got).toEqualRange(postRange(expectDocument));
+          expect(got).toEqualRange(expectRange(expectDocument));
         });
 
         it(`reverts ${desc}`, () => {
           const got = editor.undo();
           expect(document).toEqualDocument(assumeDocument);
-          expect(got.getPreRange()).toEqualRange(preRange(assumeDocument));
+          expect(got.getPreRange()).toEqualRange(assumeRange(assumeDocument));
         });
 
         it(`repeats ${desc}`, () => {
           const got = editor.redo();
           expect(document).toEqualDocument(expectDocument);
-          expect(got.getPostRange()).toEqualRange(postRange(expectDocument));
+          expect(got.getPostRange()).toEqualRange(expectRange(expectDocument));
         });
 
         if (test) {

@@ -93,13 +93,26 @@ export class Range {
 
   static Builder = class {
 
-    // Start a builder with an empty range at the given selector.
+    // Start an empty range at the given selector.
     at(selector) {
       this.func = function (document) {
-        return Range.from(
+        return logRange("at:", Range.from(
           Point.at(document.querySelector(selector)),
           Point.at(document.querySelector(selector)),
-        );
+        ));
+      };
+      return this;
+    }
+
+    // Extend a range to the given selector.
+    to(selector) {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        return logRange("to:", Range.from(
+          range.start,
+          Point.at(document.querySelector(selector)),
+        ));
       };
       return this;
     }
@@ -131,13 +144,13 @@ export class Range {
         if (range.end.reference === null) {
           throw new Error(`toNext end has no sibling`);
         }
-        return Range.from(
+        return logRange("toNext:", Range.from(
           range.start,
           Point.of(
             range.end.container,
             range.end.reference.nextElementSibling,
           ),
-        );
+        ));
       };
       return this;
     }
@@ -163,10 +176,10 @@ export class Range {
         if (range.start.reference.firstChild.nodeType !== 3) {
           throw new Error(`atText start child is not a Text`);
         }
-        return Range.from(
+        return logRange("atText:", Range.from(
           Point.of(range.start.reference.firstChild, i),
           Point.of(range.start.reference.firstChild, i),
-        );
+        ));
       };
       return this;
     }
@@ -176,13 +189,20 @@ export class Range {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.end.container.nodeType !== 3) {
-          throw new Error(`toText end is not a Text`);
+        if (range.end.container?.nodeType === 3) {
+          return Range.from(
+            range.start,
+            Point.of(range.end.container, i),
+          );
         }
-        return Range.from(
-          range.start,
-          Point.of(range.end.container, i),
-        );
+        if (range.end.reference?.nodeType === 3) {
+          return Range.from(
+            range.start,
+            Point.of(range.end.reference, i),
+          );
+        }
+        console.log(range.toString());
+        throw new Error(`toText is not a Text`);
       };
       return this;
     }
@@ -195,6 +215,11 @@ export class Range {
   static at(selector) {
     return (new Range.Builder()).at(selector);
   }
+}
+
+function logRange(label, range) {
+  console.log(label, range.toString());
+  return range;
 }
 
 // Custom matcher for use with Deno expect.extend. Compare as strings.

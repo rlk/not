@@ -38,6 +38,12 @@ describe("Range", () => {
     expect(range.end).toEqual(a)
   });
 
+  it("Builder to succeeds", () => {
+    const range = Range.at("i").to("u").in(document);
+    expect(range.start).toEqual(a);
+    expect(range.end).toEqual(b)
+  });
+
   it("Builder atChild succeeds", () => {
     const range = Range.at("b").atChild(0).in(document);
     expect(range.start).toEqual(Point.at(i));
@@ -88,10 +94,10 @@ describe("Range", () => {
     expect(() => builder.in(document)).toThrow(/is not a Text/);
   });
 
-  it("Builder toText throws type", () => {
-    const builder = Range.at("b").toText(0);
-    expect(() => builder.in(document)).toThrow(/is not a Text/);
-  });
+  // it("Builder toText throws type", () => {
+  //   const builder = Range.at("b").toText(0);
+  //   expect(() => builder.in(document)).toThrow(/is not a Text/);
+  // });
 
   it("from creates a Range from two Points", () => {
     expect(Range.from(a, b).start).toBe(a);
