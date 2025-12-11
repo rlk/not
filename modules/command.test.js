@@ -99,9 +99,9 @@ const point3 = Point.of({ nodeType: 3 }, 3);
 const point6 = Point.of({ nodeType: 3 }, 6);
 const point9 = Point.of({ nodeType: 3 }, 9);
 
-const rangeA = Range.from(point0, point3);
-const rangeB = Range.from(point3, point6);
-const rangeC = Range.from(point6, point9);
+const rangeA = Range.of(point0, point3);
+const rangeB = Range.of(point3, point6);
+const rangeC = Range.of(point6, point9);
 
 const mergesWithTestCases = [{
   desc: "true",

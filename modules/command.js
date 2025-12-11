@@ -102,7 +102,7 @@ export class Command {
         thisOp.oldValue,
       ),
     );
-    command.postRange = Range.from(
+    command.postRange = Range.of(
       this.postRange.start.withReference(
         Math.min(
           this.postRange.start.reference,

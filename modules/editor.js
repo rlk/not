@@ -101,7 +101,7 @@ export class Editor {
   doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
     this.renameAllHeadings(command);
-    return Range.from(Point.at(elements[0]), range.end);
+    return Range.of(Point.at(elements[0]), range.end);
   }
 
   // Deletes `range` and returns the range at `element`.
@@ -232,7 +232,7 @@ export class Editor {
           });
           this.renameAllHeadings(command);
 
-          return Range.from(
+          return Range.of(
             Point.of(first.parentNode, first),
             Point.of(first.parentNode, next),
           );

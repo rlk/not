@@ -416,7 +416,7 @@ describe("editor merges commands", () => {
     const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
     expect(command.getPostRange()).toEqualRange(
-      Range.from(Point.of(text, 7), Point.of(text, 15)),
+      Range.of(Point.of(text, 7), Point.of(text, 15)),
     );
   });
 });
@@ -455,7 +455,7 @@ describe("editor doesn't merge commands", () => {
     const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
     expect(command.getPostRange()).toEqualRange(
-      Range.from(Point.of(text, 7), Point.of(text, 11)),
+      Range.of(Point.of(text, 7), Point.of(text, 11)),
     );
   });
 });

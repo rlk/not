@@ -14,19 +14,17 @@ export class Range {
     Object.freeze(this);
   }
 
-  // TODO: rename this to "of"
-  static from(start, end) {
-    return new Range(start, end);
-  }
-
-  // TODO: remove this in favor of Builder.
-  static of(point) {
-    return Range.from(point, point);
+  static of(start, end) {
+    if (end) {
+      return new Range(start, end);
+    } else {
+      return new Range(start, start);
+    }
   }
 
   // TODO: remove this in favor of Builder.
   static over(element) {
-    return Range.from(
+    return Range.of(
       Point.of(element.parentNode, element),
       Point.of(element.parentNode, element.nextElementSibling),
     );
@@ -37,15 +35,15 @@ export class Range {
   }
 
   copy() {
-    return Range.from(this.start.copy(), this.end.copy());
+    return Range.of(this.start.copy(), this.end.copy());
   }
 
   withStart(point) {
-    return Range.from(point, this.end);
+    return Range.of(point, this.end);
   }
 
   withEnd(point) {
-    return Range.from(this.start, point);
+    return Range.of(this.start, point);
   }
 
   isEmpty() {
@@ -87,7 +85,7 @@ export class Range {
     // Start an empty range at the given selector.
     at(selector) {
       this.func = function (document) {
-        return Range.from(
+        return Range.of(
           Point.at(document.querySelector(selector)),
           Point.at(document.querySelector(selector)),
         );
@@ -103,7 +101,7 @@ export class Range {
         if (range.end.reference === null) {
           throw new Error(`atNext end has no sibling`);
         }
-        return Range.from(
+        return Range.of(
           Point.of(
             range.end.container,
             range.end.reference.nextElementSibling,
@@ -122,7 +120,7 @@ export class Range {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        return Range.from(
+        return Range.of(
           Point.of(range.start.container, null),
           Point.of(range.start.container, null),
         );
@@ -138,7 +136,7 @@ export class Range {
         if (range.start.reference.childNodes[j].nodeType !== 3) {
           throw new Error(`atText child ${j} is not a Text Node`);
         }
-        return Range.from(
+        return Range.of(
           Point.of(range.start.reference.childNodes[j], i),
           Point.of(range.start.reference.childNodes[j], i),
         );
@@ -151,7 +149,7 @@ export class Range {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        return Range.from(
+        return Range.of(
           range.start,
           Point.at(document.querySelector(selector)),
         );
@@ -167,7 +165,7 @@ export class Range {
         if (range.end.reference === null) {
           throw new Error(`toNext end has no sibling`);
         }
-        return Range.from(
+        return Range.of(
           range.start,
           Point.of(
             range.end.container,
@@ -183,7 +181,7 @@ export class Range {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        return Range.from(
+        return Range.of(
           range.start,
           Point.of(range.end.container, null),
         );
@@ -197,13 +195,13 @@ export class Range {
       this.func = function (document) {
         const range = func(document);
         if (range.end.container.nodeType === 3) {
-          return Range.from(
+          return Range.of(
             range.start,
             Point.of(range.end.container, i),
           );
         }
         if (range.end.reference?.nodeType === 1) {
-          return Range.from(
+          return Range.of(
             range.start,
             Point.of(range.end.reference.childNodes[j], i),
           );

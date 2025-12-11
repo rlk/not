@@ -88,42 +88,42 @@ describe("Selection", () => {
 
   it("returns down on undefined range", () => {
     const state = selection.down(undefined, false);
-    expect(state.range).toEqualRange(Range.from(Point.of(d), Point.of(e)));
+    expect(state.range).toEqualRange(Range.of(Point.of(d), Point.of(e)));
   });
 
   it("returns up on undefined range", () => {
     const state = selection.up(undefined, false);
-    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
+    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
   });
 
   it("moves down", () => {
-    const state = selection.down(Range.from(Point.of(a), Point.of(b)), false);
-    expect(state.range).toEqualRange(Range.from(Point.of(b), Point.of(c)));
+    const state = selection.down(Range.of(Point.of(a), Point.of(b)), false);
+    expect(state.range).toEqualRange(Range.of(Point.of(b), Point.of(c)));
   });
 
   it("moves up", () => {
-    const state = selection.up(Range.from(Point.of(b), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
+    const state = selection.up(Range.of(Point.of(b), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
   });
 
   it("selects down", () => {
-    const state = selection.down(Range.from(Point.of(a), Point.of(b)), true);
-    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(c)));
+    const state = selection.down(Range.of(Point.of(a), Point.of(b)), true);
+    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(c)));
   });
 
   it("selects up", () => {
-    const state = selection.up(Range.from(Point.of(b), Point.of(c)), true);
-    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(c)));
+    const state = selection.up(Range.of(Point.of(b), Point.of(c)), true);
+    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(c)));
   });
 
   it("deselects down", () => {
-    const state = selection.down(Range.from(Point.of(a), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.from(Point.of(b), Point.of(c)));
+    const state = selection.down(Range.of(Point.of(a), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.of(Point.of(b), Point.of(c)));
   });
 
   it("deselects up", () => {
-    const state = selection.up(Range.from(Point.of(a), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.from(Point.of(a), Point.of(b)));
+    const state = selection.up(Range.of(Point.of(a), Point.of(c)), false);
+    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
   });
 */
   it("getRange returns no selection", () => {
@@ -131,7 +131,7 @@ describe("Selection", () => {
   });
 
   it("setRange works", () => {
-    const range = Range.from(
+    const range = Range.of(
       Point.of(document.body, a),
       Point.of(document.body, b),
     );

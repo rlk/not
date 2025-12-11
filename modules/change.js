@@ -122,7 +122,7 @@ function trisectElementNode(document, command, { start, end }) {
   }
   command.remove(parent, container);
 
-  return Range.from(
+  return Range.of(
     Point.of(parent, bNode || cNode || sibling),
     Point.of(parent, cNode || sibling),
   );
@@ -159,7 +159,7 @@ function trisectTextNode(document, command, { start, end }) {
   }
   command.remove(parent, container);
 
-  return Range.from(
+  return Range.of(
     Point.of(parent, bNode || cNode || sibling),
     Point.of(parent, cNode || sibling),
   );
@@ -225,7 +225,7 @@ function modify(document, command, range, base, action) {
 
   action(range);
 
-  const result = Range.from(
+  const result = Range.of(
     Point.atLeaf(base, prev ? prev.nextSibling : base.firstChild),
     Point.atLeaf(base, next),
   );
@@ -245,7 +245,7 @@ function replaceTextNode(command, range, ...nodes) {
   const c = text.substring(range.end.reference);
 
   command.assign(range.start.container, a + b + c, text);
-  return Range.from(
+  return Range.of(
     range.start,
     range.end.withReference(range.end.reference - cut + b.length),
   );

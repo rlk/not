@@ -73,7 +73,7 @@ describe("document.coalesce", () => {
 
       beforeAll(() => {
         document = parser.parseFromString(html, "text/html");
-        range = Range.of(Point.fromQuery(document, "body", null));
+        range = Range.at("body").in(document);
         command = Command.createInline(
           range,
           (command) => coalesce(command, node(document), range),

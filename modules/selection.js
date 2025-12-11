@@ -42,7 +42,7 @@ function select(first, next) {
       throw new Error("state next element must be selectable (or null)");
     }
 
-    return Range.from(
+    return Range.of(
       Point.of(first.parentNode, first),
       Point.of(first.parentNode, next),
     );
@@ -201,7 +201,7 @@ export class Selection {
   // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
     this.clearClasses();
-    this.setInlineRange(Range.from(
+    this.setInlineRange(Range.of(
       Point.of(target.firstChild, 0),
       Point.of(target.firstChild, target.firstChild.nodeValue.length),
     ));
@@ -234,7 +234,7 @@ export class Selection {
   // Returns the current block selection as a Range.
   getBlockRange() {
     if (this.first) {
-      return Range.from(
+      return Range.of(
         Point.of(this.first.parentNode, this.first),
         Point.of(this.first.parentNode, this.next),
       );
@@ -289,7 +289,7 @@ export class Selection {
   getInlineRange() {
     if (this.document.getSelection().rangeCount > 0) {
       const range = this.document.getSelection().getRangeAt(0);
-      return Range.from(
+      return Range.of(
         Point.fromContainerOffset(range.startContainer, range.startOffset),
         Point.fromContainerOffset(range.endContainer, range.endOffset),
       );
