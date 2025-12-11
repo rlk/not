@@ -95,6 +95,28 @@ export class Range {
       return this;
     }
 
+    // Move the start of the range to include the next sibling.
+    atNext() {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        if (range.end.reference === null) {
+          throw new Error(`atNext end has no sibling`);
+        }
+        return Range.from(
+          Point.of(
+            range.end.container,
+            range.end.reference.nextElementSibling,
+          ),
+          Point.of(
+            range.end.container,
+            range.end.reference.nextElementSibling,
+          ),
+        );
+      };
+      return this;
+    }
+
     // Move the start of the range the end of the sibling list.
     atEnd() {
       const func = this.func;
@@ -163,7 +185,7 @@ export class Range {
         const range = func(document);
         return Range.from(
           range.start,
-          Point.of(range.start.container, null),
+          Point.of(range.end.container, null),
         );
       };
       return this;
