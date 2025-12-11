@@ -34,10 +34,6 @@ export class Range {
     );
   }
 
-  static atElement(element) {
-    return Range.of(Point.of(element));
-  }
-
   withStart(point) {
     return Range.of(point, this.end);
   }
