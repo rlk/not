@@ -95,6 +95,35 @@ export class Range {
       return this;
     }
 
+    // Move the start of the range the end of the sibling list.
+    atEnd() {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        return Range.from(
+          Point.of(range.start.container, null),
+          Point.of(range.start.container, null),
+        );
+      };
+      return this;
+    }
+
+    // Move the start of the range to the ith character of the jth child Node.
+    atText(i = 0, j = 0) {
+      const func = this.func;
+      this.func = function (document) {
+        const range = func(document);
+        if (range.start.reference.childNodes[j].nodeType !== 3) {
+          throw new Error(`atText child ${j} is not a Text Node`);
+        }
+        return Range.from(
+          Point.of(range.start.reference.childNodes[j], i),
+          Point.of(range.start.reference.childNodes[j], i),
+        );
+      };
+      return this;
+    }
+
     // Extend a range to the given selector.
     to(selector) {
       const func = this.func;
@@ -135,22 +164,6 @@ export class Range {
         return Range.from(
           range.start,
           Point.of(range.start.container, null),
-        );
-      };
-      return this;
-    }
-
-    // Move the start of the range to the ith character of the jth child Node.
-    atText(i = 0, j = 0) {
-      const func = this.func;
-      this.func = function (document) {
-        const range = func(document);
-        if (range.start.reference.childNodes[j].nodeType !== 3) {
-          throw new Error(`atText child ${j} is not a Text Node`);
-        }
-        return Range.from(
-          Point.of(range.start.reference.childNodes[j], i),
-          Point.of(range.start.reference.childNodes[j], i),
         );
       };
       return this;
