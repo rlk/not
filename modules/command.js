@@ -103,16 +103,16 @@ export class Command {
       ),
     );
     command.postRange = Range.of(
-      this.postRange.start.withReference(
+      this.postRange.at.withReference(
         Math.min(
-          this.postRange.start.reference,
-          next.postRange.start.reference,
+          this.postRange.at.reference,
+          next.postRange.at.reference,
         ),
       ),
-      this.postRange.end.withReference(
+      this.postRange.to.withReference(
         Math.max(
-          this.postRange.end.reference,
-          next.postRange.end.reference,
+          this.postRange.to.reference,
+          next.postRange.to.reference,
         ),
       ),
     );
@@ -148,6 +148,6 @@ export class Command {
     }
 
     // Their ranges connect.
-    return this.postRange.end.isEqualTo(next.preRange.start);
+    return this.postRange.to.isEqualTo(next.preRange.at);
   }
 }

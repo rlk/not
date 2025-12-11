@@ -5,24 +5,24 @@
 import { Point } from "./point.js";
 import { siblingNodes, siblings } from "./document.js";
 
-// A Range over the DOM consists of `start` and `end` Points.
+// A Range over the DOM consists of `at` and `to` Points.
 export class Range {
-  constructor(start, end) {
-    this.start = start;
-    this.end = end;
+  constructor(at, to) {
+    this.at = at;
+    this.to = to;
 
     Object.freeze(this);
   }
 
   copy() {
-    return new Range(this.start.copy(), this.end.copy());
+    return new Range(this.at.copy(), this.to.copy());
   }
 
-  static of(start, end) {
-    if (end) {
-      return new Range(start, end);
+  static of(at, to) {
+    if (to) {
+      return new Range(at, to);
     } else {
-      return new Range(start, start);
+      return new Range(at, at);
     }
   }
 
@@ -34,47 +34,47 @@ export class Range {
     );
   }
 
-  withStart(point) {
-    return Range.of(point, this.end);
+  withAt(point) {
+    return Range.of(point, this.to);
   }
 
-  withEnd(point) {
-    return Range.of(this.start, point);
+  withTo(point) {
+    return Range.of(this.at, point);
   }
 
   isEmpty() {
-    return this.start.container === this.end.container &&
-      this.start.reference === this.end.reference;
+    return this.at.container === this.to.container &&
+      this.at.reference === this.to.reference;
   }
 
   isAllSiblings() {
-    return this.start.container === this.end.container &&
-      !this.start.reference.previousElementSibling && !this.end.reference;
+    return this.at.container === this.to.container &&
+      !this.at.reference.previousElementSibling && !this.to.reference;
   }
 
   isInText() {
-    return this.start.container === this.end.container &&
-      this.start.isInText() && this.end.isInText();
+    return this.at.container === this.to.container &&
+      this.at.isInText() && this.to.isInText();
   }
 
   toString(i = "") {
-    const s = this.start.toString(i + "  ");
-    const e = this.end.toString(i + "  ");
-    return `${i}start:\n${s}${i}end:\n${e}`;
+    const s = this.at.toString(i + "  ");
+    const e = this.to.toString(i + "  ");
+    return `${i}at:\n${s}${i}to:\n${e}`;
   }
 
   *siblingNodes() {
-    if (this.start.container !== this.end.container) {
-      throw new Error(`Range end point containers do not match`);
+    if (this.at.container !== this.to.container) {
+      throw new Error(`Range containers do not match`);
     }
-    yield* siblingNodes(this.start.reference, this.end.reference);
+    yield* siblingNodes(this.at.reference, this.to.reference);
   }
 
   *siblings() {
-    if (this.start.container !== this.end.container) {
-      throw new Error(`Range end point containers do not match`);
+    if (this.at.container !== this.to.container) {
+      throw new Error(`Range containers do not match`);
     }
-    yield* siblings(this.start.reference, this.end.reference);
+    yield* siblings(this.at.reference, this.to.reference);
   }
 
   static Builder = class {
@@ -90,46 +90,46 @@ export class Range {
       return this;
     }
 
-    // Move the start of the range to include the next sibling.
+    // Move the `at` of the range to include the next sibling.
     atNext() {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.end.reference === null) {
-          throw new Error(`atNext end has no sibling`);
+        if (range.to.reference === null) {
+          throw new Error(`atNext with no sibling`);
         }
         return Range.of(
-          Point.of(range.end.reference.nextElementSibling, range.end.container),
-          Point.of(range.end.reference.nextElementSibling, range.end.container),
+          Point.of(range.to.reference.nextElementSibling, range.to.container),
+          Point.of(range.to.reference.nextElementSibling, range.to.container),
         );
       };
       return this;
     }
 
-    // Move the start of the range the end of the sibling list.
+    // Move the `at` of the range the to of the sibling list.
     atEnd() {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
         return Range.of(
-          Point.of(null, range.start.container),
-          Point.of(null, range.start.container),
+          Point.of(null, range.at.container),
+          Point.of(null, range.at.container),
         );
       };
       return this;
     }
 
-    // Move the start of the range to the ith character of the jth child Node.
+    // Move the `at` of the range to the ith character of the jth child Node.
     atText(i = 0, j = 0) {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.start.reference.childNodes[j].nodeType !== 3) {
+        if (range.at.reference.childNodes[j].nodeType !== 3) {
           throw new Error(`atText child ${j} is not a Text Node`);
         }
         return Range.of(
-          Point.of(i, range.start.reference.childNodes[j]),
-          Point.of(i, range.start.reference.childNodes[j]),
+          Point.of(i, range.at.reference.childNodes[j]),
+          Point.of(i, range.at.reference.childNodes[j]),
         );
       };
       return this;
@@ -142,57 +142,57 @@ export class Range {
         const element = document.querySelector(selector);
         const range = func(document);
         return Range.of(
-          range.start,
+          range.at,
           Point.of(element),
         );
       };
       return this;
     }
 
-    // Extend the end of the range to include the next sibling.
+    // Extend the `to` of the range to include the next sibling.
     toNext() {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.end.reference === null) {
-          throw new Error(`toNext end has no sibling`);
+        if (range.to.reference === null) {
+          throw new Error(`toNext with no sibling`);
         }
         return Range.of(
-          range.start,
-          Point.of(range.end.reference.nextElementSibling, range.end.container),
+          range.at,
+          Point.of(range.to.reference.nextElementSibling, range.to.container),
         );
       };
       return this;
     }
 
-    // Extend the end of the range to include all siblings.
+    // Extend the `to` of the range to include all siblings.
     toEnd() {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
         return Range.of(
-          range.start,
-          Point.of(null, range.end.container),
+          range.at,
+          Point.of(null, range.to.container),
         );
       };
       return this;
     }
 
-    // Move the end of the range to the ith character of the jth child Node.
+    // Move the `to` of the range to the ith character of the jth child Node.
     toText(i = 0, j = 0) {
       const func = this.func;
       this.func = function (document) {
         const range = func(document);
-        if (range.end.container.nodeType === 3) {
+        if (range.to.container.nodeType === 3) {
           return Range.of(
-            range.start,
-            Point.of(i, range.end.container),
+            range.at,
+            Point.of(i, range.to.container),
           );
         }
-        if (range.end.reference?.nodeType === 1) {
+        if (range.to.reference?.nodeType === 1) {
           return Range.of(
-            range.start,
-            Point.of(i, range.end.reference.childNodes[j]),
+            range.at,
+            Point.of(i, range.to.reference.childNodes[j]),
           );
         }
         throw new Error(`toText needs a Text container or Element reference`);

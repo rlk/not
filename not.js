@@ -23,7 +23,7 @@ document.addEventListener("compositionend", (event) => {
   if (compositionStartValue) {
     event.target.firstChild.nodeValue = compositionStartValue;
     selection.setInlinePoint(
-      editor.insert(compositionStartRange, event.data).end,
+      editor.insert(compositionStartRange, event.data).to,
     );
   }
   compositionStartValue = undefined;
@@ -104,7 +104,7 @@ document.addEventListener("beforeinput", (event) => {
     case "insertFromPaste": {
       const data = event.dataTransfer?.getData("text") || event.data;
       selection.setInlinePoint(
-        editor.insert(selection.getInlineRange(), data).end,
+        editor.insert(selection.getInlineRange(), data).to,
       );
       break;
     }
@@ -112,7 +112,7 @@ document.addEventListener("beforeinput", (event) => {
     case "insertText": {
       const data = event.data;
       selection.setInlinePoint(
-        editor.insert(selection.getInlineRange(), data).end,
+        editor.insert(selection.getInlineRange(), data).to,
       );
       break;
     }

@@ -138,7 +138,7 @@ describe("Selection", () => {
 
   it("setPoint works", () => {
     const range = Range.of(Point.of(a));
-    selection.setInlinePoint(range.end);
+    selection.setInlinePoint(range.to);
     expect(selection.getInlineRange()).toEqual(range);
   });
 });

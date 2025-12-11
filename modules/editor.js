@@ -101,7 +101,7 @@ export class Editor {
   doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
     this.renameAllHeadings(command);
-    return Range.of(Point.of(elements[0]), range.end);
+    return Range.of(Point.of(elements[0]), range.to);
   }
 
   // Deletes `range` and returns the range at `element`.
@@ -113,21 +113,21 @@ export class Editor {
   // Context-aware function to add a new LI as a child at `range`.
   createChildLI(range) {
     if (
-      range.start.reference.nodeName === "BODY" ||
-      range.start.reference.nodeName === "LI"
+      range.at.reference.nodeName === "BODY" ||
+      range.at.reference.nodeName === "LI"
     ) {
       const element = this.createLI(this.createP(this.createTextNode("")));
-      if (range.start.reference.childElementCount === 1) {
+      if (range.at.reference.childElementCount === 1) {
         return {
-          range: Range.of(Point.of(null, range.start.reference)),
+          range: Range.of(Point.of(null, range.at.reference)),
           element: this.createUL(element),
           target: element,
         };
       } else {
         return {
           range: Range.of(Point.of(
-            range.start.reference.children[1].firstElementChild,
-            range.start.reference.children[1],
+            range.at.reference.children[1].firstElementChild,
+            range.at.reference.children[1],
           )),
           element: element,
           target: element,
@@ -138,13 +138,13 @@ export class Editor {
 
   // Context-aware function to add a new LI as a sibling at `range`.
   createSiblingLI(range) {
-    if (range.start.reference.nodeName === "LI") {
+    if (range.at.reference.nodeName === "LI") {
       const element = this.createLI(this.createP(this.createTextNode("")));
       if (range.isEmpty()) {
         return {
           range: Range.of(Point.of(
-            range.start.reference.nextElementSibling,
-            range.start.container,
+            range.at.reference.nextElementSibling,
+            range.at.container,
           )),
           element: element,
           target: element,
@@ -162,22 +162,22 @@ export class Editor {
   // Context-aware function to delete all blocks in `range`.
   deleteBlockAll(range) {
     if (range.isEmpty()) {
-      return this.deleteBlockAll(Range.over(range.start.reference));
+      return this.deleteBlockAll(Range.over(range.at.reference));
     }
     if (range.isAllSiblings(range)) {
-      return this.deleteBlockAll(Range.over(range.start.container));
+      return this.deleteBlockAll(Range.over(range.at.container));
     }
     return {
       range: range,
       element: null,
-      target: previousMatch(range.start.reference, isSelectable),
+      target: previousMatch(range.at.reference, isSelectable),
     };
   }
 
   // Context-aware function to paste clipboard `data` over `range`.
   pasteBlockAll(range, data) {
     const start = this.document.createRange();
-    start.selectNode(range.start.container);
+    start.selectNode(range.at.container);
 
     const fragment = start.createContextualFragment(data.getData("text/html"));
     const elements = normalizeNodes(fragment.children);
@@ -185,8 +185,8 @@ export class Editor {
     if (range.isEmpty()) {
       return {
         range: Range.of(Point.of(
-          range.start.reference.nextElementSibling,
-          range.start.container,
+          range.at.reference.nextElementSibling,
+          range.at.container,
         )),
         elements: elements,
       };
@@ -222,8 +222,8 @@ export class Editor {
   // Renaming function for a list of elements.
   renameElements(range, name, elements) {
     if (elements.length > 0) {
-      const first = range.start.reference;
-      const next = range.end.reference;
+      const first = range.at.reference;
+      const next = range.to.reference;
       const command = Command.createBlock(
         range,
         (command) => {
@@ -246,7 +246,7 @@ export class Editor {
   // Renaming function for content elements.
   renameContained(range, name) {
     const elements = range.isEmpty()
-      ? [range.start.reference]
+      ? [range.at.reference]
       : Array.from(range.siblings());
     return this.renameElements(
       range,
@@ -263,7 +263,7 @@ export class Editor {
 
   // Renaming function for list elements.
   renameContainer(range, name) {
-    const elements = [range.start.container];
+    const elements = [range.at.container];
     return this.renameElements(
       range,
       name,
@@ -314,7 +314,7 @@ export class Editor {
 
   // Bindable function to either capture or release a `range` of text.
   style(range, name) {
-    if (findNamedAncestor(range.start.container, name)) {
+    if (findNamedAncestor(range.at.container, name)) {
       return this.release(range, name);
     } else {
       return this.capture(range, name);

@@ -60,11 +60,11 @@ function coalesce(command, node, range) {
   while (similar(node, node.nextSibling)) {
     const next = node.nextSibling;
     if (node.nodeType === 1) {
-      if (range.start.container === next) {
-        range = range.withStart(range.start.withContainer(node));
+      if (range.at.container === next) {
+        range = range.withAt(range.at.withContainer(node));
       }
-      if (range.end.container === next) {
-        range = range.withEnd(range.end.withContainer(node));
+      if (range.to.container === next) {
+        range = range.withTo(range.to.withContainer(node));
       }
       Array.from(next.childNodes).map((child) => {
         command.remove(next, child);
@@ -72,14 +72,14 @@ function coalesce(command, node, range) {
       });
     }
     if (node.nodeType === 3) {
-      if (range.start.container === next) {
-        range = range.withStart(
-          Point.of(range.start.reference + node.nodeValue.length, node),
+      if (range.at.container === next) {
+        range = range.withAt(
+          Point.of(range.at.reference + node.nodeValue.length, node),
         );
       }
-      if (range.end.container === next) {
-        range = range.withEnd(
-          Point.of(range.end.reference + node.nodeValue.length, node),
+      if (range.to.container === next) {
+        range = range.withTo(
+          Point.of(range.to.reference + node.nodeValue.length, node),
         );
       }
       command.assign(node, node.nodeValue + next.nodeValue);
@@ -98,14 +98,14 @@ function coalesce(command, node, range) {
 // replacing it with as many as three new element nodes.
 //
 // Returns the range containing the resulting nodes relative their parent.
-function trisectElementNode(document, command, { start, end }) {
-  const container = start.container;
+function trisectElementNode(document, command, { at, to }) {
+  const container = at.container;
   const parent = container.parentNode;
   const sibling = container.nextSibling;
 
-  const a = Array.from(siblingNodes(container.firstChild, start.reference));
-  const b = Array.from(siblingNodes(start.reference, end.reference));
-  const c = Array.from(siblingNodes(end.reference, null));
+  const a = Array.from(siblingNodes(container.firstChild, at.reference));
+  const b = Array.from(siblingNodes(at.reference, to.reference));
+  const c = Array.from(siblingNodes(to.reference, null));
 
   let _Node = null;
   let bNode = null;
@@ -132,14 +132,14 @@ function trisectElementNode(document, command, { start, end }) {
 // replacing it with as many as three new text nodes.
 //
 // Returns the range containing the resulting nodes relative their parent.
-function trisectTextNode(document, command, { start, end }) {
-  const container = start.container;
+function trisectTextNode(document, command, { at, to }) {
+  const container = at.container;
   const parent = container.parentNode;
   const sibling = container.nextSibling;
 
-  const a = container.nodeValue.substring(0, start.reference);
-  const b = container.nodeValue.substring(start.reference, end.reference);
-  const c = container.nodeValue.substring(end.reference);
+  const a = container.nodeValue.substring(0, at.reference);
+  const b = container.nodeValue.substring(at.reference, to.reference);
+  const c = container.nodeValue.substring(to.reference);
 
   let aNode = null;
   let bNode = null;
@@ -170,7 +170,7 @@ function trisectTextNode(document, command, { start, end }) {
 //
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
-  if (range.start.container.nodeType === 1) {
+  if (range.at.container.nodeType === 1) {
     return trisectElementNode(document, command, range);
   } else {
     return trisectTextNode(document, command, range);
@@ -191,18 +191,18 @@ function trisect(document, command, range) {
 // Returns the range covering the separated middle of the resulting tree.
 // The base node is container of both end points of this range.
 function separate(document, command, base, range) {
-  while (range.start.container !== base || range.end.container !== base) {
-    if (range.start.container === range.end.container) {
+  while (range.at.container !== base || range.to.container !== base) {
+    if (range.at.container === range.to.container) {
       range = trisect(document, command, range);
     } else {
-      if (range.start.container !== base) {
-        range = range.withStart(
-          trisect(document, command, Range.of(range.start)).start,
+      if (range.at.container !== base) {
+        range = range.withAt(
+          trisect(document, command, Range.of(range.at)).at,
         );
       }
-      if (range.end.container !== base) {
-        range = range.withEnd(
-          trisect(document, command, Range.of(range.end)).end,
+      if (range.to.container !== base) {
+        range = range.withTo(
+          trisect(document, command, Range.of(range.to)).to,
         );
       }
     }
@@ -218,10 +218,10 @@ function separate(document, command, base, range) {
 function modify(document, command, range, base, action) {
   range = separate(document, command, base, range);
 
-  const next = range.end.reference;
-  const prev = range.start.reference
-    ? range.start.reference.previousSibling
-    : range.start.container.lastChild;
+  const next = range.to.reference;
+  const prev = range.at.reference
+    ? range.at.reference.previousSibling
+    : range.at.container.lastChild;
 
   action(range);
 
@@ -229,7 +229,7 @@ function modify(document, command, range, base, action) {
     Point.atLeaf(prev ? prev.nextSibling : base.firstChild, base),
     Point.atLeaf(next, base),
   );
-  return coalesce(command, range.start.container, result);
+  return coalesce(command, range.at.container, result);
 }
 
 // Replaces the contents of `range` with `nodes`.
@@ -237,17 +237,17 @@ function modify(document, command, range, base, action) {
 //
 // Returns the range covering the replacement.
 function replaceTextNode(command, range, ...nodes) {
-  const text = range.start.container.nodeValue;
-  const cut = range.end.reference - range.start.reference;
+  const text = range.at.container.nodeValue;
+  const cut = range.to.reference - range.at.reference;
 
-  const a = text.substring(0, range.start.reference);
+  const a = text.substring(0, range.at.reference);
   const b = nodes.map((n) => n.nodeValue).join("");
-  const c = text.substring(range.end.reference);
+  const c = text.substring(range.to.reference);
 
-  command.assign(range.start.container, a + b + c, text);
+  command.assign(range.at.container, a + b + c, text);
   return Range.of(
-    range.start,
-    range.end.withReference(range.end.reference - cut + b.length),
+    range.at,
+    range.to.withReference(range.to.reference - cut + b.length),
   );
 }
 
@@ -261,15 +261,15 @@ function replaceElement(document, command, range, ...nodes) {
     command,
     range,
     findCommonAncestorElement(
-      range.start.container,
-      range.end.container,
+      range.at.container,
+      range.to.container,
     ),
     (range) => {
-      const parent = range.start.container;
+      const parent = range.at.container;
       const children = Array.from(range.siblingNodes());
 
       nodes.forEach((node) => {
-        command.insert(parent, node, range.end.reference);
+        command.insert(parent, node, range.to.reference);
       });
       children.map((child) => {
         command.remove(parent, child);
@@ -300,16 +300,16 @@ export function capture(document, command, range, name) {
     command,
     range,
     findCommonAncestorElement(
-      range.start.container,
-      range.end.container,
+      range.at.container,
+      range.to.container,
     ),
     (range) => {
       if (!range.isEmpty()) {
         const children = Array.from(range.siblingNodes());
-        const parent = range.start.container;
+        const parent = range.at.container;
         const target = document.createElement(name);
 
-        command.insert(parent, target, range.end.reference);
+        command.insert(parent, target, range.to.reference);
         children.forEach((child) => {
           command.remove(parent, child);
           command.append(target, child);
@@ -334,10 +334,10 @@ export function release(document, command, range, name) {
     command,
     range,
     findCommonAncestorElement(
-      findNamedAncestor(range.start.container, name)?.parentNode ||
-        range.start.container,
-      findNamedAncestor(range.end.container, name)?.parentNode ||
-        range.end.container,
+      findNamedAncestor(range.at.container, name)?.parentNode ||
+        range.at.container,
+      findNamedAncestor(range.to.container, name)?.parentNode ||
+        range.to.container,
     ),
     (range) => {
       const children = Array.from(range.siblingNodes());

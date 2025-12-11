@@ -99,40 +99,40 @@ export class Selection {
 
   moveNext(range) {
     if (range.isEmpty()) {
-      return select(nextMatch(range.start.reference, isSelectable));
+      return select(nextMatch(range.at.reference, isSelectable));
     } else {
       return select(this.allSelected().at(-1));
     }
   }
 
   movePrevious(range) {
-    return select(previousMatch(range.start.reference, isSelectable));
+    return select(previousMatch(range.at.reference, isSelectable));
   }
 
   moveOut(range) {
-    const jump = previousMatch(range.start.container, isSelectable);
+    const jump = previousMatch(range.at.container, isSelectable);
     if (jump) {
       return select(jump);
     }
   }
 
   jumpNext(range) {
-    const jump = range.start.reference.nextElementSibling;
+    const jump = range.at.reference.nextElementSibling;
     if (jump) {
       return select(jump);
     }
   }
 
   jumpPrevious(range) {
-    const jump = range.start.reference.previousElementSibling;
+    const jump = range.at.reference.previousElementSibling;
     if (jump) {
       return select(jump);
     }
   }
 
   selectNext(range) {
-    const first = range.start.reference;
-    const next = range.end.reference;
+    const first = range.at.reference;
+    const next = range.to.reference;
 
     if (next) {
       if (range.isEmpty()) {
@@ -148,8 +148,8 @@ export class Selection {
   }
 
   selectPrevious(range) {
-    const first = range.start.reference;
-    const next = range.end.reference;
+    const first = range.at.reference;
+    const next = range.to.reference;
 
     if (range.isEmpty()) {
       return select(first, first.nextElementSibling);
@@ -169,13 +169,13 @@ export class Selection {
   }
 
   center(range) {
-    this.scrollTo(range.start.reference, "center");
+    this.scrollTo(range.at.reference, "center");
   }
 
   enter(range) {
-    const editable = isEditable(range.start.reference)
-      ? range.start.reference
-      : range.start.reference.querySelector(editableSelector);
+    const editable = isEditable(range.at.reference)
+      ? range.at.reference
+      : range.at.reference.querySelector(editableSelector);
 
     if (editable) {
       editable.focus();
@@ -210,18 +210,18 @@ export class Selection {
   // Sets the block selection from the given Range.
   setBlockRange(range) {
     if (range) {
-      if (range.start.container !== range.end.container) {
+      if (range.at.container !== range.to.container) {
         throw new Error("selection range must have a common container");
       }
-      if (!isSelectable(range.start.reference)) {
+      if (!isSelectable(range.at.reference)) {
         throw new Error("selection range start must be selectable");
       }
-      if (range.end.reference !== null && !isSelectable(range.end.reference)) {
+      if (range.to.reference !== null && !isSelectable(range.to.reference)) {
         throw new Error("selection range end must be selectable (or null)");
       }
 
-      const first = range.start.reference;
-      const next = range.end.reference;
+      const first = range.at.reference;
+      const next = range.to.reference;
 
       this.clearClasses();
       this.first = first;
@@ -256,10 +256,10 @@ export class Selection {
   }
 
   // Returns a DOM Range from the given Range.
-  createDomRangeFromRange({ start, end }) {
+  createDomRangeFromRange({ at, to }) {
     const range = this.document.createRange();
-    range.setStart(start.toContainer(), start.toOffset());
-    range.setEnd(end.toContainer(), end.toOffset());
+    range.setStart(at.toContainer(), at.toOffset());
+    range.setEnd(to.toContainer(), to.toOffset());
     return range;
   }
 
