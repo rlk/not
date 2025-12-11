@@ -107,102 +107,54 @@ const coalesceSelectionTestCases = [
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "b + b", 0, 1),
-        Point.fromQuery(document, "body", null),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "b", 0, 5),
-        Point.fromQuery(document, "body", null),
-      ),
+    assumeRange: Range.at("b + b").atText(1).to("body").toEnd(),
+    expectRange: Range.at("b").atText(5).to("body").toEnd(),
   },
   {
     desc: "with selection end in a removed text node",
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "body", 0),
-        Point.fromQueryIndexOffset(document, "b + b", 0, 1),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "body", 0),
-        Point.fromQueryIndexOffset(document, "b", 0, 5),
-      ),
+    assumeRange: Range.at("body").to("b + b").toText(1),
+    expectRange: Range.at("body").to("b").toText(5),
   },
   {
     desc: "with selection fully within a removed text node",
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "b + b", 0, 1),
-        Point.fromQueryIndexOffset(document, "b + b", 0, 2),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndexOffset(document, "b", 0, 5),
-        Point.fromQueryIndexOffset(document, "b", 0, 6),
-      ),
+    assumeRange: Range.at("b + b").atText(1).to("b + b").toText(2),
+    expectRange: Range.at("b").atText(5).to("b").toText(6),
   },
   {
     desc: "with selection start in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "b + b", 1),
-        Point.fromQuery(document, "body", null),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "b", 3),
-        Point.fromQuery(document, "body", null),
-      ),
+    assumeRange: Range.at("b + b > u + i").to("body").toEnd(),
+    expectRange: Range.at("u + i + u + i").to("body").toEnd(),
   },
   {
     desc: "with selection end in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "body", 0),
-        Point.fromQueryIndex(document, "b + b", 1),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "body", 0),
-        Point.fromQueryIndex(document, "b", 3),
-      ),
+    assumeRange: Range.at("b").to("b + b > u + i"),
+    expectRange: Range.at("b").to("u + i + u + i"),
   },
   {
     desc: "with selection fully within in a removed element node",
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
-    preRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "b + b", 0),
-        Point.fromQueryIndex(document, "b + b", 1),
-      ),
-    postRange: (document) =>
-      Range.from(
-        Point.fromQueryIndex(document, "b", 2),
-        Point.fromQueryIndex(document, "b", 3),
-      ),
+    assumeRange: Range.at("b + b > u").to("b + b > i"),
+    expectRange: Range.at("u + i + u").to("u + i + u + i"),
   },
 ];
 
 describe("coalesce", () => {
   coalesceSelectionTestCases.forEach(
-    ({ desc, html, want, node, preRange, postRange }) => {
+    ({ desc, html, want, node, assumeRange, expectRange }) => {
       describe(desc, () => {
         let document;
         let range;
@@ -210,7 +162,7 @@ describe("coalesce", () => {
 
         beforeAll(() => {
           document = parser.parseFromString(html, "text/html");
-          range = preRange(document);
+          range = assumeRange.in(document);
           command = Command.createInline(
             range,
             (command) => coalesce(command, node(document), range),
@@ -219,7 +171,7 @@ describe("coalesce", () => {
 
         it(`works ${desc}`, () => {
           expect(document.body.innerHTML).toEqual(want);
-          expect(command.getPostRange()).toEqualRange(postRange(document));
+          expect(command.getPostRange()).toEqualRange(expectRange.in(document));
         });
 
         it(`reverts ${desc}`, () => {
