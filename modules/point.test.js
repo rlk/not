@@ -32,6 +32,11 @@ describe("Point", () => {
     feb = u.firstChild;
   });
 
+  it("of creates a Point out of one node", () => {
+    expect(Point.of(i).container).toBe(b);
+    expect(Point.of(i).reference).toBe(i);
+  });
+
   it("of creates a Point out of two nodes", () => {
     expect(Point.of(i, b).container).toBe(b);
     expect(Point.of(i, b).reference).toBe(i);
@@ -104,12 +109,17 @@ describe("Point", () => {
     expect(Point.of(1, jan).toOffset()).toEqual(1);
   });
 
-  it("tests in text", () => {
+  it("isInTest returns in text", () => {
     expect(Point.atLeaf(i, b).isInText()).toBe(true);
   });
 
-  it("tests not in text", () => {
+  it("isInTest returns not in text", () => {
     expect(Point.of(i, b).isInText()).toBe(false);
+  });
+
+  it("isEqualTo matches point", () => {
+    expect(Point.of(i, b).isEqualTo(Point.of(i, b))).toBe(true);
+    expect(Point.of(u, b).isEqualTo(Point.of(i, b))).toBe(false);
   });
 
   it("toString handles text node", () => {
