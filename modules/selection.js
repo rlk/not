@@ -5,28 +5,13 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
-  listTags,
+  editableSelector,
+  isSelectable,
   nextMatch,
   previousMatch,
-  selectableTags,
+  selectableSelector,
   siblings,
 } from "./document.js";
-
-const selectableSelector = "body, li, td, tr";
-const editableSelector = "[contenteditable]";
-
-// TODO: move these to document.
-export function isSelectable(element) {
-  return selectableTags.has(element?.nodeName);
-}
-
-export function isList(element) {
-  return listTags.has(element?.nodeName);
-}
-
-export function isEditable(element) {
-  return element?.attributes?.getNamedItem("contenteditable");
-}
 
 function select(first, next) {
   if (first) {
@@ -54,22 +39,10 @@ export class Selection {
     this.document = document;
     this.first = document.body;
     this.next = document.body;
-    this.setClasses();
+    this.#setClasses();
   }
 
-  allSelected() {
-    return Array.from(this.document.querySelectorAll(".selected"));
-  }
-
-  allSelectable() {
-    return Array.from(this.document.querySelectorAll(selectableSelector));
-  }
-
-  allEditable() {
-    return Array.from(this.document.querySelectorAll(editableSelector));
-  }
-
-  clearClasses() {
+  #clearClasses() {
     this.document.querySelectorAll(".selected").forEach((element) => {
       element.classList.remove("selected");
     });
@@ -81,7 +54,7 @@ export class Selection {
     });
   }
 
-  setClasses() {
+  #setClasses() {
     if (this.first) {
       if (this.first === this.next) {
         const editable = this.first.querySelector(editableSelector);
@@ -101,7 +74,7 @@ export class Selection {
     if (range.isEmpty()) {
       return select(nextMatch(range.at.reference, isSelectable));
     } else {
-      return select(this.allSelected().at(-1));
+      return select(Array.from(range.siblings()).at(-1));
     }
   }
 
@@ -161,8 +134,9 @@ export class Selection {
   scrollTo(target, alignment = "nearest") {
     if (target) {
       if (target.children.length > 0) {
-        target.children[0].scrollIntoView({ block: alignment });
-      } else {
+        target = target.children[0];
+      }
+      if (target.scrollIntoView) {
         target.scrollIntoView({ block: alignment });
       }
     }
@@ -194,13 +168,13 @@ export class Selection {
   // Transitions out of editing an editable. Returns nothing.
   focusOut(target) {
     document.getSelection().removeAllRanges();
-    this.setClasses();
+    this.#setClasses();
     this.setBlockRange(Range.of(Point.of(target.closest(selectableSelector))));
   }
 
   // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
-    this.clearClasses();
+    this.#clearClasses();
     this.setInlineRange(Range.of(
       Point.of(0, target.firstChild),
       Point.of(target.firstChild.nodeValue.length, target.firstChild),
@@ -223,10 +197,10 @@ export class Selection {
       const first = range.at.reference;
       const next = range.to.reference;
 
-      this.clearClasses();
+      this.#clearClasses();
       this.first = first;
       this.next = next;
-      this.setClasses();
+      this.#setClasses();
       this.scrollTo(this.first);
     }
   }
@@ -240,7 +214,7 @@ export class Selection {
       );
     }
 
-    const fallback = this.allSelectable().at(0);
+    const fallback = this.document.querySelector(selectableSelector);
     if (fallback) {
       return Range.of(Point.of(fallback));
     }

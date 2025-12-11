@@ -10,10 +10,11 @@ import { Range } from "./range.js";
 import {
   findNamedAncestor,
   headingSelector,
+  isList,
+  isSelectable,
   normalizeNodes,
   previousMatch,
 } from "./document.js";
-import { isEditable, isList, isSelectable } from "./selection.js";
 
 export class Editor {
   constructor(document) {

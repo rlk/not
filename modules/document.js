@@ -3,6 +3,8 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
+export const selectableSelector = "body, li, td, tr";
+export const editableSelector = "[contenteditable]";
 
 export const allowedTags = new Set([
   "BODY",
@@ -48,11 +50,16 @@ export const selectableTags = new Set([
   "TR",
 ]);
 
-export function nodeToString(n, i = "") {
-  return !n
-    ? `${i}${n}\n`
-    : `${i}${n.nodeName} ${n.nodeValue ? `"${n.nodeValue}"` : ""}\n` +
-      Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+export function isSelectable(element) {
+  return selectableTags.has(element?.nodeName);
+}
+
+export function isList(element) {
+  return listTags.has(element?.nodeName);
+}
+
+export function isEditable(element) {
+  return element?.attributes?.getNamedItem("contenteditable");
 }
 
 // Generates a sibling Node iterable from `first` ending before `last`.
@@ -172,7 +179,7 @@ function isBad(node) {
   return !isGood(node);
 }
 
-function isEditable(node) {
+function hasEditableTag(node) {
   return editableTags.has(node.tagName);
 }
 
@@ -191,7 +198,7 @@ function sanitize(node) {
   if (node.nodeType === 1) {
     node.getAttributeNames().forEach((attr) => node.removeAttribute(attr));
   }
-  if (node.nodeType === 1 && isEditable(node)) {
+  if (node.nodeType === 1 && hasEditableTag(node)) {
     node.setAttribute("contenteditable", "plaintext-only");
   }
 
@@ -220,4 +227,11 @@ export function toEqualDocument(context, want) {
   } else {
     return { message: () => `Expected\n${a}\nto equal\n${b}`, pass: false };
   }
+}
+
+export function nodeToString(n, i = "") {
+  return !n
+    ? `${i}${n}\n`
+    : `${i}${n.nodeName} ${n.nodeValue ? `"${n.nodeValue}"` : ""}\n` +
+      Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }

@@ -20,28 +20,35 @@ function parse(html) {
 
 describe("Selection", () => {
   const html = `
-    <p contenteditable="plaintext-only">A</p>
-    <p contenteditable="plaintext-only">B</p>
-    <p contenteditable="plaintext-only">C</p>
-    <p contenteditable="plaintext-only">D</p>
-    <p>E</p>
+    <ul>
+      <li id="a"><p contenteditable="plaintext-only">a</p>
+        <ul>
+          <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
+          <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
+          <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
+        </ul>
+      </li>
+      <li id="b"><p contenteditable="plaintext-only">b</p>
+        <ul>
+          <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
+          <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
+          <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
+        </ul>
+      </li>
+      <li id="c"><p contenteditable="plaintext-only">c</p>
+        <ul>
+          <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
+          <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
+          <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
+        </ul>
+      </li>
+    </ul>
   `;
   let document;
-  let a;
-  let b;
-  let c;
-  let d;
-  let e;
   let selection;
 
   beforeAll(() => {
     document = parse(html);
-    a = document.querySelectorAll("p")[0];
-    b = document.querySelectorAll("p")[1];
-    c = document.querySelectorAll("p")[2];
-    d = document.querySelectorAll("p")[3];
-    e = document.querySelectorAll("p")[4];
-
     document.selection = new MockSelection();
     document.createRange = function () {
       return new MockRange();
@@ -54,90 +61,86 @@ describe("Selection", () => {
   beforeEach(() => {
     selection = new Selection(document);
   });
-  /*
-  it("previousEditableElement works", () => {
-    expect(selection.previousEditableElement(b)).toBe(a);
-  });
 
-  it("nextEditableElement works", () => {
-    expect(selection.nextEditableElement(b)).toBe(c);
-  });
-
-  it("previousEditableElement handles non-editable", () => {
-    expect(selection.previousEditableElement(e)).toBe(a);
-  });
-
-  it("nextEditableElement handles non-editable", () => {
-    expect(selection.nextEditableElement(e)).toBe(a);
-  });
-
-  it("previousEditableElement punts on empty document", () => {
-    const selection = new Selection(parse("<p></p>"));
-    expect(selection.previousEditableElement(e)).toBe(e);
-  });
-
-  it("nextEditableElement punts on empty document", () => {
-    const selection = new Selection(parse("<p></p>"));
-    expect(selection.nextEditableElement(e)).toBe(e);
-  });
-
-  it("sets classes", () => {
-    expect(selection.editable().map((x) => x.classList.contains("selected")))
-      .toEqual([false, false, true, false]);
-  });
-
-  it("returns down on undefined range", () => {
-    const state = selection.down(undefined, false);
-    expect(state.range).toEqualRange(Range.of(Point.of(d), Point.of(e)));
-  });
-
-  it("returns up on undefined range", () => {
-    const state = selection.up(undefined, false);
-    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
-  });
 
   it("moves down", () => {
-    const state = selection.down(Range.of(Point.of(a), Point.of(b)), false);
-    expect(state.range).toEqualRange(Range.of(Point.of(b), Point.of(c)));
+    const got = selection.moveNext(Range.at("#aa").in(document));
+    expect(got).toEqualRange(Range.at("#ab").in(document));
   });
 
   it("moves up", () => {
-    const state = selection.up(Range.of(Point.of(b), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
+    const got = selection.movePrevious(Range.at("#ab").in(document));
+    expect(got).toEqualRange(Range.at("#aa").in(document));
   });
 
-  it("selects down", () => {
-    const state = selection.down(Range.of(Point.of(a), Point.of(b)), true);
-    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(c)));
+  it("moves out", () => {
+    const got = selection.moveOut(Range.at("#ab").in(document));
+    expect(got).toEqualRange(Range.at("#a").in(document));
   });
 
-  it("selects up", () => {
-    const state = selection.up(Range.of(Point.of(b), Point.of(c)), true);
-    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(c)));
+  it("jumps down", () => {
+    const got = selection.jumpNext(Range.at("#a").in(document));
+    expect(got).toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("jumps up", () => {
+    const got = selection.jumpPrevious(Range.at("#b").in(document));
+    expect(got).toEqualRange(Range.at("#a").in(document));
   });
 
   it("deselects down", () => {
-    const state = selection.down(Range.of(Point.of(a), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.of(Point.of(b), Point.of(c)));
+    const got = selection.moveNext(Range.at("#ab").to("#ac").in(document));
+    expect(got).toEqualRange(Range.at("#ab").in(document));
   });
 
   it("deselects up", () => {
-    const state = selection.up(Range.of(Point.of(a), Point.of(c)), false);
-    expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
+    const got = selection.movePrevious(Range.at("#ab").to("#ac").in(document));
+    expect(got).toEqualRange(Range.at("#aa").in(document));
   });
-  */
+
+  it("deselects out", () => {
+    const got = selection.moveOut(Range.at("#ab").to("#ac").in(document));
+    expect(got).toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("selects down", () => {
+    const got = selection.selectNext(Range.at("#aa").in(document));
+    expect(got).toEqualRange(Range.at("#ab").to("#ac").in(document));
+  });
+
+  it("selects up", () => {
+    const got = selection.selectPrevious(Range.at("#ab").in(document));
+    expect(got).toEqualRange(Range.at("#ab").to("#ac").in(document));
+  });
+
+  it("extends selection down", () => {
+    const got = selection.selectNext(Range.at("#aa").to("#ab").in(document));
+    expect(got).toEqualRange(Range.at("#aa").to("#ac").in(document));
+  });
+
+  it("extends selection up", () => {
+    const got = selection.selectPrevious(Range.at("#ab").to("#ac").in(document));
+    expect(got).toEqualRange(Range.at("#aa").to("#ac").in(document));
+  });
+
   it("getRange returns no selection", () => {
     expect(selection.getInlineRange()).toBe(undefined);
   });
 
-  it("setRange works", () => {
-    const range = Range.of(Point.of(a), Point.of(b));
+  it("BlockRange works", () => {
+    const range = Range.at("#ab").to("#ac").in(document);
+    selection.setBlockRange(range);
+    expect(selection.getBlockRange()).toEqual(range);
+  });
+
+  it("InlineRange works", () => {
+    const range = Range.at("#ab").to("#ac").in(document);
     selection.setInlineRange(range);
     expect(selection.getInlineRange()).toEqual(range);
   });
 
-  it("setPoint works", () => {
-    const range = Range.of(Point.of(a));
+  it("InlinePoint works", () => {
+    const range = Range.at("#ab").in(document);
     selection.setInlinePoint(range.to);
     expect(selection.getInlineRange()).toEqual(range);
   });
