@@ -74,16 +74,6 @@ export class Point {
     return Point.of(container, reference);
   }
 
-  // Creates a point from a `container` node and `offset` within it. Uses the
-  // node type to interpret offset, as in a Web API Range.
-  static fromContainerOffset(container, offset) {
-    if (container.nodeType === 1) {
-      return Point.of(container, container.childNodes[offset] || null);
-    } else {
-      return Point.of(container, offset);
-    }
-  }
-
   // Creates a Point with CSS selectors for `container` and `reference`.
   static fromQuery(document, containerSelector, referenceSelector) {
     return Point.of(
@@ -115,6 +105,14 @@ export class Point {
 
   withReference(reference) {
     return Point.of(this.container, reference);
+  }
+
+  static fromContainerOffset(container, offset) {
+    if (container.nodeType === 1) {
+      return Point.of(container, container.childNodes[offset] || null);
+    } else {
+      return Point.of(container, offset);
+    }
   }
 
   toContainer() {

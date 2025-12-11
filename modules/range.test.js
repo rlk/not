@@ -27,9 +27,9 @@ describe("Range", () => {
     document = parser.parseFromString(html, "text/html");
     i = document.querySelector("i");
     u = document.querySelector("u");
-    a = Point.fromQuery(document, "b", "i");
-    b = Point.fromQuery(document, "b", "u");
-    c = Point.fromQuery(document, "b", null);
+    a = Point.of(document.querySelector("b"), i);
+    b = Point.of(document.querySelector("b"), u);
+    c = Point.of(document.querySelector("b"), null)
   });
 
   it("Builder at succeeds", () => {

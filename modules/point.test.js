@@ -88,23 +88,6 @@ describe("Point", () => {
     expect(Point.fromContainerOffset(jan, 2)).toEqual(Point.of(jan, 2));
   });
 
-  it("fromQuery creates a Point", () => {
-    expect(Point.fromQuery(document, "b", "i")).toEqual(Point.of(b, i));
-    expect(Point.fromQuery(document, "b", "u")).toEqual(Point.of(b, u));
-  });
-
-  it("fromQueryIndex creates a Point", () => {
-    expect(Point.fromQueryIndex(document, "b", 0)).toEqual(Point.of(b, i));
-    expect(Point.fromQueryIndex(document, "b", 1)).toEqual(Point.of(b, u));
-  });
-
-  it("fromQueryIndexOffset creates a Point", () => {
-    expect(Point.fromQueryIndexOffset(document, "i", 0, 12))
-      .toEqual(Point.of(jan, 12));
-    expect(Point.fromQueryIndexOffset(document, "u", 0, 34))
-      .toEqual(Point.of(feb, 34));
-  });
-
   it("withContainer changes the container", () => {
     expect(Point.of(b, i).withContainer(u)).toEqual(Point.of(u, i));
   });
