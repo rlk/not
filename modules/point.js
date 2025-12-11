@@ -4,17 +4,14 @@
 
 // A Point in the DOM consists of
 //
-// - a `container` node, the immediate parent node of the point
 // - a `reference` node, the next sibling of the point
+// - a `container` node, the immediate parent node of the point
 //
 // If the Point falls at the end of the child list, then `reference` is `null`.
 // If `container` is a Text Node, then `reference` is an offset in its string.
 //
 export class Point {
-  constructor(container, reference) {
-    if (container === undefined || container === null) {
-      throw new TypeError("Point container must be given");
-    }
+  constructor(reference, container) {
     if (container.nodeType !== 1 && container.nodeType !== 3) {
       throw new TypeError("Point container must be Element or Text node");
     }
@@ -25,25 +22,24 @@ export class Point {
       throw new TypeError("Text container must have number reference");
     }
 
-    this.container = container;
     this.reference = reference;
+    this.container = container;
 
     Object.freeze(this);
   }
 
-  // Creates a Point with directly supplied `container` and `reference` nodes.
-  static of(container, reference) {
-    return new Point(container, reference);
-  }
-
-  // Returns the Point at a `reference` node with its parent as container.
-  static at(reference) {
-    return Point.of(reference.parentNode, reference);
-  }
-
   // Returns a new Point with the same content as `this`.
   copy() {
-    return Point.of(this.container, this.reference);
+    return new Point(this.reference, this.container);
+  }
+
+  // Creates a Point at `reference` and infers `container` if necessary.
+  static of(reference, container) {
+    if (container === undefined) {
+      return new Point(reference, reference.parentElement);
+    } else {
+      return new Point(reference, container);
+    }
   }
 
   // Creates a Point from the given values, pushed down to the leaf.
@@ -52,66 +48,41 @@ export class Point {
   // - If `reference` is a text node, then move the point into its value.
   // - If the point is in a leaf, then return that, since that's the goal.
   //
-  static atLeaf(container, reference) {
+  static atLeaf(reference, container) {
     if (container.nodeType === 1 && container.hasChildNodes()) {
       if (reference) {
         if (reference.nodeType === 1) {
-          return Point.atLeaf(reference, reference.firstChild);
+          return Point.atLeaf(reference.firstChild, reference);
         } else {
-          return Point.atLeaf(reference, 0);
+          return Point.atLeaf(0, reference);
         }
       } else {
         if (container.lastChild.nodeType === 1) {
-          return Point.atLeaf(container.lastChild, null);
+          return Point.atLeaf(null, container.lastChild);
         } else {
           return Point.atLeaf(
-            container.lastChild,
             container.lastChild.nodeValue.length,
+            container.lastChild,
           );
         }
       }
     }
-    return Point.of(container, reference);
-  }
-
-  // Creates a Point with CSS selectors for `container` and `reference`.
-  static fromQuery(document, containerSelector, referenceSelector) {
-    return Point.of(
-      document.querySelector(containerSelector),
-      document.querySelector(referenceSelector),
-    );
-  }
-
-  // Creates a point with `reference` given by a child index into `container`.
-  static fromQueryIndex(document, containerSelector, index) {
-    return Point.of(
-      document.querySelector(containerSelector),
-      document.querySelector(containerSelector).childNodes.item(index),
-    );
-  }
-
-  // Creates a point with `container` given by selector and child index, and
-  // with `reference` given by offset. This may be a Point within a Text Node.
-  static fromQueryIndexOffset(document, containerSelector, index, offset) {
-    return Point.of(
-      document.querySelector(containerSelector).childNodes.item(index),
-      offset,
-    );
-  }
-
-  withContainer(container) {
-    return Point.of(container, this.reference);
+    return Point.of(reference, container);
   }
 
   withReference(reference) {
-    return Point.of(this.container, reference);
+    return Point.of(reference, this.container);
+  }
+
+  withContainer(container) {
+    return Point.of(this.reference, container);
   }
 
   static fromContainerOffset(container, offset) {
     if (container.nodeType === 1) {
-      return Point.of(container, container.childNodes[offset] || null);
+      return Point.of(container.childNodes[offset] || null, container);
     } else {
-      return Point.of(container, offset);
+      return Point.of(offset, container);
     }
   }
 
@@ -136,8 +107,10 @@ export class Point {
   }
 
   isEqualTo(that) {
-    return this.container === that.container &&
-      this.reference === that.reference;
+    return (
+      this.reference === that.reference &&
+      this.container === that.container
+    );
   }
 
   toString(i = "") {

@@ -43,8 +43,8 @@ function select(first, next) {
     }
 
     return Range.of(
-      Point.of(first.parentNode, first),
-      Point.of(first.parentNode, next),
+      Point.of(first, first.parentNode),
+      Point.of(next, first.parentNode),
     );
   }
 }
@@ -195,15 +195,15 @@ export class Selection {
   focusOut(target) {
     document.getSelection().removeAllRanges();
     this.setClasses();
-    this.setBlockRange(Range.of(Point.at(target.closest(selectableSelector))));
+    this.setBlockRange(Range.of(Point.of(target.closest(selectableSelector))));
   }
 
   // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
     this.clearClasses();
     this.setInlineRange(Range.of(
-      Point.of(target.firstChild, 0),
-      Point.of(target.firstChild, target.firstChild.nodeValue.length),
+      Point.of(0, target.firstChild),
+      Point.of(target.firstChild.nodeValue.length, target.firstChild),
     ));
   }
 
@@ -235,14 +235,14 @@ export class Selection {
   getBlockRange() {
     if (this.first) {
       return Range.of(
-        Point.of(this.first.parentNode, this.first),
-        Point.of(this.first.parentNode, this.next),
+        Point.of(this.first, this.first.parentNode),
+        Point.of(this.next, this.first.parentNode),
       );
     }
 
     const fallback = this.allSelectable().at(0);
     if (fallback) {
-      return Range.of(Point.at(fallback));
+      return Range.of(Point.of(fallback));
     }
     return undefined;
   }

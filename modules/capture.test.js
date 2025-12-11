@@ -8,7 +8,6 @@ import { expect } from "@std/expect";
 import { capture } from "./change.js";
 import { Command } from "./command.js";
 import { Range } from "./range.js";
-import { Point } from "./point.js";
 
 const parser = new DOMParser();
 

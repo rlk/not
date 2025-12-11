@@ -54,7 +54,7 @@ describe("Selection", () => {
   beforeEach(() => {
     selection = new Selection(document);
   });
-/*
+  /*
   it("previousEditableElement works", () => {
     expect(selection.previousEditableElement(b)).toBe(a);
   });
@@ -125,22 +125,19 @@ describe("Selection", () => {
     const state = selection.up(Range.of(Point.of(a), Point.of(c)), false);
     expect(state.range).toEqualRange(Range.of(Point.of(a), Point.of(b)));
   });
-*/
+  */
   it("getRange returns no selection", () => {
     expect(selection.getInlineRange()).toBe(undefined);
   });
 
   it("setRange works", () => {
-    const range = Range.of(
-      Point.of(document.body, a),
-      Point.of(document.body, b),
-    );
+    const range = Range.of(Point.of(a), Point.of(b));
     selection.setInlineRange(range);
     expect(selection.getInlineRange()).toEqual(range);
   });
 
   it("setPoint works", () => {
-    const range = Range.of(Point.of(document.body, a));
+    const range = Range.of(Point.of(a));
     selection.setInlinePoint(range.end);
     expect(selection.getInlineRange()).toEqual(range);
   });

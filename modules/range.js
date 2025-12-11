@@ -14,6 +14,10 @@ export class Range {
     Object.freeze(this);
   }
 
+  copy() {
+    return new Range(this.start.copy(), this.end.copy());
+  }
+
   static of(start, end) {
     if (end) {
       return new Range(start, end);
@@ -25,17 +29,13 @@ export class Range {
   // TODO: remove this in favor of Builder.
   static over(element) {
     return Range.of(
-      Point.of(element.parentNode, element),
-      Point.of(element.parentNode, element.nextElementSibling),
+      Point.of(element, element.parentNode),
+      Point.of(element.nextElementSibling, element.parentNode),
     );
   }
 
   static atElement(element) {
-    return Range.of(Point.of(element.parentNode, element));
-  }
-
-  copy() {
-    return Range.of(this.start.copy(), this.end.copy());
+    return Range.of(Point.of(element));
   }
 
   withStart(point) {
@@ -85,9 +85,10 @@ export class Range {
     // Start an empty range at the given selector.
     at(selector) {
       this.func = function (document) {
+        const element = document.querySelector(selector);
         return Range.of(
-          Point.at(document.querySelector(selector)),
-          Point.at(document.querySelector(selector)),
+          Point.of(element),
+          Point.of(element),
         );
       };
       return this;
@@ -102,14 +103,8 @@ export class Range {
           throw new Error(`atNext end has no sibling`);
         }
         return Range.of(
-          Point.of(
-            range.end.container,
-            range.end.reference.nextElementSibling,
-          ),
-          Point.of(
-            range.end.container,
-            range.end.reference.nextElementSibling,
-          ),
+          Point.of(range.end.reference.nextElementSibling, range.end.container),
+          Point.of(range.end.reference.nextElementSibling, range.end.container),
         );
       };
       return this;
@@ -121,8 +116,8 @@ export class Range {
       this.func = function (document) {
         const range = func(document);
         return Range.of(
-          Point.of(range.start.container, null),
-          Point.of(range.start.container, null),
+          Point.of(null, range.start.container),
+          Point.of(null, range.start.container),
         );
       };
       return this;
@@ -137,8 +132,8 @@ export class Range {
           throw new Error(`atText child ${j} is not a Text Node`);
         }
         return Range.of(
-          Point.of(range.start.reference.childNodes[j], i),
-          Point.of(range.start.reference.childNodes[j], i),
+          Point.of(i, range.start.reference.childNodes[j]),
+          Point.of(i, range.start.reference.childNodes[j]),
         );
       };
       return this;
@@ -148,10 +143,11 @@ export class Range {
     to(selector) {
       const func = this.func;
       this.func = function (document) {
+        const element = document.querySelector(selector);
         const range = func(document);
         return Range.of(
           range.start,
-          Point.at(document.querySelector(selector)),
+          Point.of(element),
         );
       };
       return this;
@@ -167,10 +163,7 @@ export class Range {
         }
         return Range.of(
           range.start,
-          Point.of(
-            range.end.container,
-            range.end.reference.nextElementSibling,
-          ),
+          Point.of(range.end.reference.nextElementSibling, range.end.container),
         );
       };
       return this;
@@ -183,7 +176,7 @@ export class Range {
         const range = func(document);
         return Range.of(
           range.start,
-          Point.of(range.end.container, null),
+          Point.of(null, range.end.container),
         );
       };
       return this;
@@ -197,13 +190,13 @@ export class Range {
         if (range.end.container.nodeType === 3) {
           return Range.of(
             range.start,
-            Point.of(range.end.container, i),
+            Point.of(i, range.end.container),
           );
         }
         if (range.end.reference?.nodeType === 1) {
           return Range.of(
             range.start,
-            Point.of(range.end.reference.childNodes[j], i),
+            Point.of(i, range.end.reference.childNodes[j]),
           );
         }
         throw new Error(`toText needs a Text container or Element reference`);

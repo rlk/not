@@ -17,85 +17,87 @@ expect.extend({
 describe("Range", () => {
   const html = "<b><i>JAN</i><u>FEB</u></b>";
   let document;
+  let b;
   let i;
   let u;
-  let a;
-  let b;
-  let c;
+  let x;
+  let y;
+  let z;
 
   beforeAll(() => {
     document = parser.parseFromString(html, "text/html");
+    b = document.querySelector("b");
     i = document.querySelector("i");
     u = document.querySelector("u");
-    a = Point.of(document.querySelector("b"), i);
-    b = Point.of(document.querySelector("b"), u);
-    c = Point.of(document.querySelector("b"), null)
+    x = Point.of(i, b);
+    y = Point.of(u, b);
+    z = Point.of(null, b)
   });
 
   it("Builder at succeeds", () => {
     const range = Range.at("i").in(document);
-    expect(range.start).toEqual(a);
-    expect(range.end).toEqual(a);
+    expect(range.start).toEqual(x);
+    expect(range.end).toEqual(x);
   });
 
   it("Builder to succeeds", () => {
     const range = Range.at("i").to("u").in(document);
-    expect(range.start).toEqual(a);
-    expect(range.end).toEqual(b);
+    expect(range.start).toEqual(x);
+    expect(range.end).toEqual(y);
   });
 
   it("Builder toNext succeeds", () => {
     const range = Range.at("i").toNext().in(document);
-    expect(range.start).toEqual(a);
-    expect(range.end).toEqual(b);
+    expect(range.start).toEqual(x);
+    expect(range.end).toEqual(y);
   });
 
   it("Builder toEnd succeeds", () => {
     const range = Range.at("i").toEnd().in(document);
-    expect(range.start).toEqual(a);
-    expect(range.end).toEqual(c);
+    expect(range.start).toEqual(x);
+    expect(range.end).toEqual(z);
   });
 
   it("Builder atText succeeds with 0 arguments", () => {
     const range = Range.at("i").atText().in(document);
-    expect(range.start).toEqual(Point.of(i.firstChild, 0));
-    expect(range.end).toEqual(Point.of(i.firstChild, 0));
+    expect(range.start).toEqual(Point.of(0, i.firstChild));
+    expect(range.end).toEqual(Point.of(0, i.firstChild));
   });
 
   it("Builder atText succeeds with 1 arguments", () => {
     const range = Range.at("i").atText(1).in(document);
-    expect(range.start).toEqual(Point.of(i.firstChild, 1));
-    expect(range.end).toEqual(Point.of(i.firstChild, 1));
+    expect(range.start).toEqual(Point.of(1, i.firstChild));
+    expect(range.end).toEqual(Point.of(1, i.firstChild));
   });
 
   it("Builder atText succeeds with 2 arguments", () => {
     const range = Range.at("i").atText(1, 0).in(document);
-    expect(range.start).toEqual(Point.of(i.firstChild, 1));
-    expect(range.end).toEqual(Point.of(i.firstChild, 1));
+    expect(range.start).toEqual(Point.of(1, i.firstChild));
+    expect(range.end).toEqual(Point.of(1, i.firstChild));
   });
 
   it("Builder toText succeeds with 0 arguments", () => {
     const range = Range.at("i").atText().to("u").toText().in(document);
-    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
-    expect(range.end).toEqual(Point.of(u.childNodes[0], 0));
+    expect(range.start).toEqual(Point.of(0, i.childNodes[0]));
+    expect(range.end).toEqual(Point.of(0, u.childNodes[0]));
   });
 
   it("Builder toText succeeds with 1 arguments", () => {
     const range = Range.at("i").atText().to("u").toText(1).in(document);
-    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
-    expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
+    expect(range.start).toEqual(Point.of(0, i.childNodes[0]));
+    expect(range.end).toEqual(Point.of(1, u.childNodes[0]));
   });
 
   it("Builder toText succeeds with 2 arguments", () => {
     const range = Range.at("i").atText().to("u").toText(1, 0).in(document);
-    expect(range.start).toEqual(Point.of(i.childNodes[0], 0));
-    expect(range.end).toEqual(Point.of(u.childNodes[0], 1));
+    expect(range.start).toEqual(Point.of(0, i.childNodes[0]));
+    expect(range.end).toEqual(Point.of(1, u.childNodes[0]));
   });
 
   it("Builder toText extends", () => {
     const range = Range.at("i").atText(1).toText(2).in(document);
-    expect(range.start).toEqual(Point.of(i.childNodes[0], 1));
-    expect(range.end).toEqual(Point.of(i.childNodes[0], 2));
+    expect(range.start).toEqual(Point.of(1, i.childNodes[0]));
+    expect(range.end).toEqual(Point.of(2, i.childNodes[0]));
   });
 
   it("Builder toNext throws length", () => {
@@ -114,51 +116,51 @@ describe("Range", () => {
   });
 
   it("from creates a Range from two Points", () => {
-    expect(Range.of(a, b).start).toBe(a);
-    expect(Range.of(a, b).end).toBe(b);
+    expect(Range.of(x, y).start).toBe(x);
+    expect(Range.of(x, y).end).toBe(y);
   });
 
   it("of creates a Range of one Point", () => {
-    expect(Range.of(a).start).toBe(a);
-    expect(Range.of(a).end).toBe(a);
+    expect(Range.of(x).start).toBe(x);
+    expect(Range.of(x).end).toBe(x);
   });
 
   it("over creates a Range over an Element", () => {
-    expect(Range.over(i).start).toEqual(a);
-    expect(Range.over(i).end).toEqual(b);
+    expect(Range.over(i).start).toEqual(x);
+    expect(Range.over(i).end).toEqual(y);
   });
 
   it("atElement creates a Range at an Element", () => {
-    expect(Range.atElement(i).start).toEqual(a);
-    expect(Range.atElement(i).end).toEqual(a);
+    expect(Range.atElement(i).start).toEqual(x);
+    expect(Range.atElement(i).end).toEqual(x);
   });
 
   it("copies", () => {
-    expect(Range.of(a, b).copy().start).not.toBe(a);
-    expect(Range.of(a, b).copy().start).toEqual(a);
-    expect(Range.of(a, b).copy().end).not.toBe(b);
-    expect(Range.of(a, b).copy().end).toEqual(b);
+    expect(Range.of(x, y).copy().start).not.toBe(x);
+    expect(Range.of(x, y).copy().start).toEqual(x);
+    expect(Range.of(x, y).copy().end).not.toBe(y);
+    expect(Range.of(x, y).copy().end).toEqual(y);
   });
 
   it("creates with start point", () => {
-    expect(Range.of(b, c).withStart(a).start).toBe(a);
+    expect(Range.of(y, z).withStart(x).start).toBe(x);
   });
 
   it("creates with end point", () => {
-    expect(Range.of(a, c).withEnd(b).end).toBe(b);
+    expect(Range.of(x, z).withEnd(y).end).toBe(y);
   });
 
   it("tests empty", () => {
-    expect(Range.of(a, a).isEmpty()).toBe(true);
-    expect(Range.of(a, b).isEmpty()).toBe(false);
+    expect(Range.of(x, x).isEmpty()).toBe(true);
+    expect(Range.of(x, y).isEmpty()).toBe(false);
   });
 
   it("tests for coverage of all siblings", () => {
-    expect(Range.of(a, a).isAllSiblings()).toBe(false);
-    expect(Range.of(a, b).isAllSiblings()).toBe(false);
-    expect(Range.of(b, b).isAllSiblings()).toBe(false);
-    expect(Range.of(b, c).isAllSiblings()).toBe(false);
-    expect(Range.of(a, c).isAllSiblings()).toBe(true);
+    expect(Range.of(x, y).isAllSiblings()).toBe(false);
+    expect(Range.of(x, y).isAllSiblings()).toBe(false);
+    expect(Range.of(y, y).isAllSiblings()).toBe(false);
+    expect(Range.of(y, z).isAllSiblings()).toBe(false);
+    expect(Range.of(x, z).isAllSiblings()).toBe(true);
   });
 
   it("tests in text", () => {
@@ -168,59 +170,59 @@ describe("Range", () => {
   });
 
   it("tests not in text", () => {
-    expect(Range.of(a, b).isInText()).toBe(false);
+    expect(Range.of(x, y).isInText()).toBe(false);
   });
 
   it("toString", () => {
-    const got = Range.of(a, b).toString();
+    const got = Range.of(x, y).toString();
     expect(got).toContain("start:");
-    expect(got).toContain(a.toString("  "));
+    expect(got).toContain(x.toString("  "));
     expect(got).toContain("end:");
-    expect(got).toContain(b.toString("  "));
+    expect(got).toContain(y.toString("  "));
   });
 
   it("siblingNodes generates", () => {
-    const got = Array.from(Range.of(a, c).siblingNodes());
+    const got = Array.from(Range.of(x, z).siblingNodes());
     expect(got.length).toBe(2);
     expect(got[0].innerHTML).toBe("JAN");
     expect(got[1].innerHTML).toBe("FEB");
   });
 
   it("siblingNodes throws", () => {
-    expect(() => Array.from(Range.of(document.body, a).siblingNodes()))
+    expect(() => Array.from(Range.of(document.body, x).siblingNodes()))
       .toThrow(/containers do not match/);
   });
 
   it("siblings generates", () => {
-    const got = Array.from(Range.of(a, c).siblings());
+    const got = Array.from(Range.of(x, z).siblings());
     expect(got.length).toBe(2);
     expect(got[0].innerHTML).toBe("JAN");
     expect(got[1].innerHTML).toBe("FEB");
   });
 
   it("siblings throws", () => {
-    expect(() => Array.from(Range.of(document.body, a).siblings()))
+    expect(() => Array.from(Range.of(document.body, x).siblings()))
       .toThrow(/containers do not match/);
   });
 
   it("toEqualRange matches range", () => {
-    expect(Range.of(a, b)).toEqualRange(Range.of(a, b));
-    expect(Range.of(b, c)).toEqualRange(Range.of(b, c));
+    expect(Range.of(x, y)).toEqualRange(Range.of(x, y));
+    expect(Range.of(y, z)).toEqualRange(Range.of(y, z));
   });
 
   it("toEqualRange matches not range", () => {
-    expect(Range.of(a, b)).not.toEqualRange(Range.of(b, b));
-    expect(Range.of(a, b)).not.toEqualRange(Range.of(a, c));
+    expect(Range.of(x, y)).not.toEqualRange(Range.of(y, y));
+    expect(Range.of(x, y)).not.toEqualRange(Range.of(x, z));
   });
 
   it("toEqualRange reports no match", () => {
-    const got = toEqualRange({ value: Range.of(a, b) }, Range.of(a, b));
+    const got = toEqualRange({ value: Range.of(x, y) }, Range.of(x, y));
     expect(got.message()).toContain("to not equal");
     expect(got.pass).toBe(true);
   });
 
   it("toEqualRange reports match", () => {
-    const got = toEqualRange({ value: Range.of(a, b) }, Range.of(a, c));
+    const got = toEqualRange({ value: Range.of(x, y) }, Range.of(x, z));
     expect(got.message()).toContain("to equal");
     expect(got.pass).toBe(false);
   });

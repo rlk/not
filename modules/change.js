@@ -74,12 +74,12 @@ function coalesce(command, node, range) {
     if (node.nodeType === 3) {
       if (range.start.container === next) {
         range = range.withStart(
-          Point.of(node, range.start.reference + node.nodeValue.length),
+          Point.of(range.start.reference + node.nodeValue.length, node),
         );
       }
       if (range.end.container === next) {
         range = range.withEnd(
-          Point.of(node, range.end.reference + node.nodeValue.length),
+          Point.of(range.end.reference + node.nodeValue.length, node),
         );
       }
       command.assign(node, node.nodeValue + next.nodeValue);
@@ -123,8 +123,8 @@ function trisectElementNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.of(
-    Point.of(parent, bNode || cNode || sibling),
-    Point.of(parent, cNode || sibling),
+    Point.of(bNode || cNode || sibling, parent),
+    Point.of(cNode || sibling, parent),
   );
 }
 
@@ -160,8 +160,8 @@ function trisectTextNode(document, command, { start, end }) {
   command.remove(parent, container);
 
   return Range.of(
-    Point.of(parent, bNode || cNode || sibling),
-    Point.of(parent, cNode || sibling),
+    Point.of(bNode || cNode || sibling, parent),
+    Point.of(cNode || sibling, parent),
   );
 }
 
@@ -226,8 +226,8 @@ function modify(document, command, range, base, action) {
   action(range);
 
   const result = Range.of(
-    Point.atLeaf(base, prev ? prev.nextSibling : base.firstChild),
-    Point.atLeaf(base, next),
+    Point.atLeaf(prev ? prev.nextSibling : base.firstChild, base),
+    Point.atLeaf(next, base),
   );
   return coalesce(command, range.start.container, result);
 }

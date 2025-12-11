@@ -101,7 +101,7 @@ export class Editor {
   doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
     this.renameAllHeadings(command);
-    return Range.of(Point.at(elements[0]), range.end);
+    return Range.of(Point.of(elements[0]), range.end);
   }
 
   // Deletes `range` and returns the range at `element`.
@@ -119,15 +119,15 @@ export class Editor {
       const element = this.createLI(this.createP(this.createTextNode("")));
       if (range.start.reference.childElementCount === 1) {
         return {
-          range: Range.of(Point.of(range.start.reference, null)),
+          range: Range.of(Point.of(null, range.start.reference)),
           element: this.createUL(element),
           target: element,
         };
       } else {
         return {
           range: Range.of(Point.of(
-            range.start.reference.children[1],
             range.start.reference.children[1].firstElementChild,
+            range.start.reference.children[1],
           )),
           element: element,
           target: element,
@@ -143,8 +143,8 @@ export class Editor {
       if (range.isEmpty()) {
         return {
           range: Range.of(Point.of(
-            range.start.container,
             range.start.reference.nextElementSibling,
+            range.start.container,
           )),
           element: element,
           target: element,
@@ -185,8 +185,8 @@ export class Editor {
     if (range.isEmpty()) {
       return {
         range: Range.of(Point.of(
-          range.start.container,
           range.start.reference.nextElementSibling,
+          range.start.container,
         )),
         elements: elements,
       };
@@ -233,8 +233,8 @@ export class Editor {
           this.renameAllHeadings(command);
 
           return Range.of(
-            Point.of(first.parentNode, first),
-            Point.of(first.parentNode, next),
+            Point.of(first, first.parentNode),
+            Point.of(next, first.parentNode),
           );
         },
       );
