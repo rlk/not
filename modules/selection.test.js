@@ -40,109 +40,203 @@ describe("Selection", () => {
           <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
           <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
           <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
+          <p id="xx"></p>
         </ul>
       </li>
     </ul>
   `;
   let document;
   let selection;
-
-  beforeAll(() => {
-    document = parse(html);
-    document.selection = new MockSelection();
-    document.createRange = function () {
-      return new MockRange();
-    };
-    document.getSelection = function () {
-      return document.selection;
-    };
-  });
+  let scrollOptions;
+  let focused;
+  let blurred;
 
   beforeEach(() => {
+    document = parse(html);
     selection = new Selection(document);
+    scrollOptions = undefined;
+    focused = undefined;
+    blurred = undefined;
+
+    document.selection = new MockSelection();
+    document.createRange = function() {
+      return new MockRange();
+    };
+    document.getSelection = function() {
+      return document.selection;
+    };
+
+    Array.from(document.querySelectorAll("[contenteditable]")).forEach((e) => {
+      e.scrollIntoView = function(options) {
+        scrollOptions = options;
+      }
+      e.focus = function() {
+        focused = e;
+      }
+      e.blur = function() {
+        blurred = e;
+      }
+  });
   });
 
-
   it("moves down", () => {
-    const got = selection.moveNext(Range.at("#aa").in(document));
-    expect(got).toEqualRange(Range.at("#ab").in(document));
+    expect(selection.moveNext(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
   });
 
   it("moves up", () => {
-    const got = selection.movePrevious(Range.at("#ab").in(document));
-    expect(got).toEqualRange(Range.at("#aa").in(document));
+    expect(selection.movePrevious(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
   });
 
   it("moves out", () => {
-    const got = selection.moveOut(Range.at("#ab").in(document));
-    expect(got).toEqualRange(Range.at("#a").in(document));
+    expect(selection.moveOut(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
   });
 
   it("jumps down", () => {
-    const got = selection.jumpNext(Range.at("#a").in(document));
-    expect(got).toEqualRange(Range.at("#b").in(document));
+    expect(selection.jumpNext(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#b").in(document));
   });
 
   it("jumps up", () => {
-    const got = selection.jumpPrevious(Range.at("#b").in(document));
-    expect(got).toEqualRange(Range.at("#a").in(document));
+    expect(selection.jumpPrevious(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
   });
 
   it("deselects down", () => {
-    const got = selection.moveNext(Range.at("#ab").to("#ac").in(document));
-    expect(got).toEqualRange(Range.at("#ab").in(document));
+    expect(selection.moveNext(Range.at("#ab").to("#ac").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
   });
 
   it("deselects up", () => {
-    const got = selection.movePrevious(Range.at("#ab").to("#ac").in(document));
-    expect(got).toEqualRange(Range.at("#aa").in(document));
+    expect(selection.movePrevious(Range.at("#ab").to("#ac").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
   });
 
   it("deselects out", () => {
-    const got = selection.moveOut(Range.at("#ab").to("#ac").in(document));
-    expect(got).toEqualRange(Range.at("#a").in(document));
+    expect(selection.moveOut(Range.at("#ab").to("#ac").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
   });
 
   it("selects down", () => {
-    const got = selection.selectNext(Range.at("#aa").in(document));
-    expect(got).toEqualRange(Range.at("#ab").to("#ac").in(document));
+    expect(selection.selectNext(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ab").to("#ac").in(document));
   });
 
   it("selects up", () => {
-    const got = selection.selectPrevious(Range.at("#ab").in(document));
-    expect(got).toEqualRange(Range.at("#ab").to("#ac").in(document));
+    expect(selection.selectPrevious(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#ab").to("#ac").in(document));
   });
 
   it("extends selection down", () => {
-    const got = selection.selectNext(Range.at("#aa").to("#ab").in(document));
-    expect(got).toEqualRange(Range.at("#aa").to("#ac").in(document));
+    expect(selection.selectNext(Range.at("#aa").to("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
   it("extends selection up", () => {
-    const got = selection.selectPrevious(Range.at("#ab").to("#ac").in(document));
-    expect(got).toEqualRange(Range.at("#aa").to("#ac").in(document));
+    expect(selection.selectPrevious(Range.at("#ab").to("#ac").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
-  it("getRange returns no selection", () => {
-    expect(selection.getInlineRange()).toBe(undefined);
+  it("scrolls", () => {
+    selection.scrollTo(document.querySelector("#aa"));
+    expect(scrollOptions.block).toBe("nearest");
   });
 
-  it("BlockRange works", () => {
+  it("centers", () => {
+    selection.center(Range.at("#aa").in(document));
+    expect(scrollOptions.block).toBe("center");
+  });
+
+  it("enters editable", () => {
+    const target = document.querySelector("#aa > p");
+    selection.enter(Range.at("#aa > p").in(document));
+    expect(focused).toBe(target);
+  });
+
+  it("enters selectable", () => {
+    const target = document.querySelector("#aa > p");
+    selection.enter(Range.at("#aa").in(document));
+    expect(focused).toBe(target);
+  });
+
+  it("leaves", () => {
+    const target = document.querySelector("#aa > p");
+    document.activeElement = target;
+    selection.leave();
+    expect(blurred).toBe(target);
+  });
+
+  it("focuses out on a selectable", () => {
+    selection.focusOut(document.querySelector("#aa"));
+    expect(selection.getBlockRange())
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("focuses in on an editable", () => {
+    selection.focusIn(document.querySelector("#aa > p"));
+    expect(selection.getInlineRange())
+      .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
+  });
+
+  it("set and getBlockRange work", () => {
     const range = Range.at("#ab").to("#ac").in(document);
     selection.setBlockRange(range);
     expect(selection.getBlockRange()).toEqual(range);
   });
 
-  it("InlineRange works", () => {
+  it("setBlockRange sets selected", () => {
+    selection.setBlockRange(Range.at("#aa").to("#ac").in(document));
+
+    const selected = document.querySelectorAll(".selected");
+    expect(selected.length).toBe(2);
+    expect(selected.item(0)).toEqual(document.getElementById("aa"));
+    expect(selected.item(1)).toEqual(document.getElementById("ab"));
+  });
+
+  it("setBlockRange clears selected", () => {
+    selection.setBlockRange(Range.at("#aa").to("#ac").in(document));
+    selection.setBlockRange(Range.at("#ba").to("#bc").in(document));
+
+    const selected = document.querySelectorAll(".selected");
+    expect(selected.length).toBe(2);
+    expect(selected.item(0)).toEqual(document.getElementById("ba"));
+    expect(selected.item(1)).toEqual(document.getElementById("bb"));
+  });
+
+  it("setBlockRange throws common container", () => {
+    const range = Range.at("#ab").to("#bb").in(document);
+    expect(() => selection.setBlockRange(range))
+      .toThrow(/range must have a common container/);
+  });
+
+  it("setBlockRange throws selectable start", () => {
+    const range = Range.at("#xx").in(document);
+    expect(() => selection.setBlockRange(range))
+      .toThrow(/range start must be selectable/);
+  });
+
+  it("setBlockRange throws selectable end", () => {
+    const range = Range.at("#ca").to("#xx").in(document);
+    expect(() => selection.setBlockRange(range))
+      .toThrow(/range end must be selectable/);
+  });
+
+  it("set and getInlineRange work", () => {
     const range = Range.at("#ab").to("#ac").in(document);
     selection.setInlineRange(range);
     expect(selection.getInlineRange()).toEqual(range);
   });
 
-  it("InlinePoint works", () => {
+  it("setInlinePoint works", () => {
     const range = Range.at("#ab").in(document);
     selection.setInlinePoint(range.to);
     expect(selection.getInlineRange()).toEqual(range);
+  });
+
+  it("getInlineRange returns no selection", () => {
+    expect(selection.getInlineRange()).toBe(undefined);
   });
 });
 

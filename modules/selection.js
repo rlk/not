@@ -6,6 +6,7 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   editableSelector,
+  isEditable,
   isSelectable,
   nextMatch,
   previousMatch,
@@ -17,15 +18,15 @@ function select(first, next) {
   if (first) {
     next = (next === undefined) ? first : next;
 
-    if (next !== null && first.parentElement != next.parentElement) {
-      throw new Error("state first and next elements must be siblings");
-    }
-    if (!isSelectable(first)) {
-      throw new Error("state first element must be selectable");
-    }
-    if (next !== null && !isSelectable(next)) {
-      throw new Error("state next element must be selectable (or null)");
-    }
+    // if (next !== null && first.parentElement != next.parentElement) {
+    //   throw new Error("state first and next elements must be siblings");
+    // }
+    // if (!isSelectable(first)) {
+    //   throw new Error("state first element must be selectable");
+    // }
+    // if (next !== null && !isSelectable(next)) {
+    //   throw new Error("state next element must be selectable (or null)");
+    // }
 
     return Range.of(
       Point.of(first, first.parentNode),
@@ -167,7 +168,7 @@ export class Selection {
 
   // Transitions out of editing an editable. Returns nothing.
   focusOut(target) {
-    document.getSelection().removeAllRanges();
+    this.document.getSelection().removeAllRanges();
     this.#setClasses();
     this.setBlockRange(Range.of(Point.of(target.closest(selectableSelector))));
   }
@@ -213,12 +214,6 @@ export class Selection {
         Point.of(this.next, this.first.parentNode),
       );
     }
-
-    const fallback = this.document.querySelector(selectableSelector);
-    if (fallback) {
-      return Range.of(Point.of(fallback));
-    }
-    return undefined;
   }
 
   // Returns a DOM Range from the given Point.
