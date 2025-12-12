@@ -11,6 +11,54 @@ import { Point } from "./point.js";
 
 const parser = new DOMParser();
 
+const point0 = Point.of(0, { nodeType: 3 });
+const point3 = Point.of(3, { nodeType: 3 });
+const point6 = Point.of(6, { nodeType: 3 });
+const point9 = Point.of(9, { nodeType: 3 });
+
+const rangeA = Range.of(point0, point3);
+const rangeB = Range.of(point3, point6);
+const rangeC = Range.of(point6, point9);
+
+describe("Command", () => {
+  it("creates Block mode", () => {
+    const command = Command.createBlock(rangeA, (_) => rangeB);
+    expect(command.isBlockMode()).toBe(true);
+    expect(command.getPreRange()).toEqual(rangeA);
+    expect(command.getPreRange()).not.toBe(rangeA);
+    expect(command.getPostRange()).toEqual(rangeB);
+    expect(command.getPostRange()).not.toBe(rangeB);
+  });
+
+  it("creates Inline mode", () => {
+    const command = Command.createInline(rangeA, (_) => rangeB);
+    expect(command.isBlockMode()).toBe(false);
+    expect(command.getPreRange()).toEqual(rangeA);
+    expect(command.getPreRange()).not.toBe(rangeA);
+    expect(command.getPostRange()).toEqual(rangeB);
+    expect(command.getPostRange()).not.toBe(rangeB);
+  });
+
+  it("merges", () => {
+    const last = Object.assign(new Command(), {
+      operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
+      preRange: Range.of(point0, point3),
+      postRange: Range.of(point0, point3),
+    });
+    const next = Object.assign(new Command(), {
+      operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
+      preRange: Range.of(point3, point6),
+      postRange: Range.of(point3, point6),
+    });
+    const both = Object.assign(new Command(), {
+      operations: [{ node: 1, oldValue: "JAN", newValue: "MAR" }],
+      preRange: Range.of(point0, point3),
+      postRange: Range.of(point0, point6),
+    });
+    expect(last.mergedWith(next)).toEqual(both);
+  });
+});
+
 const operationCommandTestCases = [
   {
     desc: "append",
@@ -66,7 +114,7 @@ const operationCommandTestCases = [
   },
 ];
 
-describe("Command", () => {
+describe("Command operations", () => {
   operationCommandTestCases.forEach(({ desc, html, want, make }) => {
     describe(desc, () => {
       let document;
@@ -93,15 +141,6 @@ describe("Command", () => {
     });
   });
 });
-
-const point0 = Point.of(0, { nodeType: 3 });
-const point3 = Point.of(3, { nodeType: 3 });
-const point6 = Point.of(6, { nodeType: 3 });
-const point9 = Point.of(9, { nodeType: 3 });
-
-const rangeA = Range.of(point0, point3);
-const rangeB = Range.of(point3, point6);
-const rangeC = Range.of(point6, point9);
 
 const mergesWithTestCases = [{
   desc: "true",
