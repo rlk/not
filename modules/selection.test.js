@@ -2,16 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
+import { beforeEach, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Range, toEqualRange } from "./range.js";
-import { Point, toEqualPoint } from "./point.js";
 import { Selection } from "./selection.js";
 
 expect.extend({
   toEqualRange,
-  toEqualPoint,
 });
 
 function parse(html) {
@@ -54,29 +52,29 @@ describe("Selection", () => {
   beforeEach(() => {
     document = parse(html);
     selection = new Selection(document);
-    scrollOptions = undefined;
     focused = undefined;
     blurred = undefined;
+    scrollOptions = undefined;
 
     document.selection = new MockSelection();
-    document.createRange = function() {
+    document.createRange = function () {
       return new MockRange();
     };
-    document.getSelection = function() {
+    document.getSelection = function () {
       return document.selection;
     };
 
     Array.from(document.querySelectorAll("[contenteditable]")).forEach((e) => {
-      e.scrollIntoView = function(options) {
-        scrollOptions = options;
-      }
-      e.focus = function() {
+      e.focus = function () {
         focused = e;
-      }
-      e.blur = function() {
+      };
+      e.blur = function () {
         blurred = e;
-      }
-  });
+      };
+      e.scrollIntoView = function (options) {
+        scrollOptions = options;
+      };
+    });
   });
 
   it("moves down", () => {

@@ -59,7 +59,7 @@ export function isList(element) {
 }
 
 export function isEditable(element) {
-  return element?.attributes?.getNamedItem("contenteditable");
+  return element?.attributes?.getNamedItem("contenteditable") !== null;
 }
 
 // Generates a sibling Node iterable from `first` ending before `last`.
@@ -165,6 +165,24 @@ export function previousMatch(element, matcher) {
   return current;
 }
 
+// Generates a list of the next matching elements.
+export function* nextMatches(element, matcher) {
+  let current = nextMatch(element, matcher);
+  while (current) {
+    yield current;
+    current = nextMatch(current, matcher);
+  }
+}
+
+// Generates a list of the previous matching elements.
+export function* previousMatches(element, matcher) {
+  let current = previousMatch(element, matcher);
+  while (current) {
+    yield current;
+    current = previousMatch(current, matcher);
+  }
+}
+
 function isGood(node) {
   if (node.nodeType === 1) {
     return allowedTags.has(node.tagName);
@@ -172,7 +190,6 @@ function isGood(node) {
   if (node.nodeType === 3) {
     return !node.nodeValue.match(/^\s*$/);
   }
-  return false;
 }
 
 function isBad(node) {
@@ -205,14 +222,15 @@ function sanitize(node) {
   return node;
 }
 
-// Filters and sanitizes the given node list.
+// Filters and sanitizes the given node list, returning a modified copy.
 export function normalizeNodes(nodes) {
   return Array.from(nodes).filter(isGood).map(clone).map(sanitize);
 }
 
-// Sanitizes the given document.
+// Sanitizes the given document in place.
 export function normalizeDocument(document) {
   sanitize(document.body);
+  return document;
 }
 
 // Custom matcher for use with Deno expect.extend. Compare documents as strings
