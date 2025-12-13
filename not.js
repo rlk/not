@@ -254,8 +254,11 @@ const selection = new Selection(document);
 const storage = new Storage();
 
 storage.put("JAN", 31, () => {
-  storage.get("JAN", (value) => console.log(value));
-});
-storage.put("FEB", 28, () => {
-  storage.get("FEB", (value) => console.log(value));
+  storage.put("FEB", 28, () => {
+    storage.get("JAN", (value1) => {
+      storage.get("FEB", (value2) => {
+        console.log(value1, value2);
+      });
+    });
+  });
 });

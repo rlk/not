@@ -8,13 +8,16 @@ import { Storage } from "./storage.js";
 
 class MockIDBObjectStore {
   static objects = new Map();
+  static putRequest = {};
+  static getRequest = {};
 
   static put(value, key) {
     this.objects.set(key, value);
-    return { };
+    return this.putRequest;
   }
   static get(key) {
-    return { result: this.objects.get(key) };
+    this.getRequest = { result: this.objects.get(key) };
+    return this.getRequest;
   }
 }
 
@@ -44,24 +47,73 @@ class MockIDBFactory {
 describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
 
-  it("put-get", () => {
+  let openDBEvent = { target: { result: MockIDBDatabase } };
+
+  it("put put get get", () => {
     const storage = new Storage();
-    let gotValue;
+    let gotValue1;
+    let gotValue2;
 
     storage.put("JAN", 31, () => {
-      storage.get("JAN", (value) => { gotValue = value; });
+      storage.put("FEB", 28, () => {
+        storage.get("JAN", (value1) => {
+          storage.get("FEB", (value2) => {
+            gotValue1 = value1;
+            gotValue2 = value2;
+          });
+        });
+      });
     });
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(
-      { target: { result: MockIDBDatabase } },
-    );
-    MockIDBFactory.openDBRequest.onsuccess(
-      { target: { result: MockIDBDatabase } },
-    );
+    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent);
+    MockIDBFactory.openDBRequest.onsuccess(openDBEvent);
+    MockIDBTransaction.oncomplete();
+    MockIDBTransaction.oncomplete();
     MockIDBTransaction.oncomplete();
     MockIDBTransaction.oncomplete();
 
-    expect(gotValue).toBe(31);
+    expect(gotValue1).toBe(31);
+    expect(gotValue2).toBe(28);
   });
 
+  it("error at get", () => {
+    const storage = new Storage();
+
+    storage.put("JAN", 31, () => {
+      storage.get("JAN", (_) => {
+      });
+    });
+    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent);
+    MockIDBFactory.openDBRequest.onsuccess(openDBEvent);
+    MockIDBTransaction.oncomplete();
+    MockIDBTransaction.oncomplete();
+
+    expect(() => MockIDBObjectStore.getRequest.onerror({ message: "sorry" }))
+      .toThrow(/Failed to get/);
+  });
+
+  it("error at put", () => {
+    const storage = new Storage();
+
+    storage.put("JAN", 31, () => {
+      storage.get("JAN", (_) => {
+      });
+    });
+    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent);
+    MockIDBFactory.openDBRequest.onsuccess(openDBEvent);
+
+    expect(() => MockIDBObjectStore.putRequest.onerror({ message: "sorry" }))
+      .toThrow(/Failed to put/);
+  });
+
+  it("error at open", () => {
+    const storage = new Storage();
+
+    storage.put("JAN", 31, () => {
+      storage.get("JAN", (_) => {
+      });
+    });
+
+    expect(() => MockIDBFactory.openDBRequest.onerror({ message: "sorry" }))
+      .toThrow(/Failed to open/);
+  });
 });

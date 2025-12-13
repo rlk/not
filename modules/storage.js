@@ -17,7 +17,7 @@ export class Storage {
       const request = globalThis.indexedDB.open(this.name, this.version);
 
       request.onerror = (event) => {
-        console.error("Failed to open database", event.target.errorCode);
+        throw new Error(`Failed to open DB ${this.name}: ${event.message}`);
       };
       request.onupgradeneeded = (event) => {
         event.target.result.createObjectStore(this.store);
@@ -44,7 +44,7 @@ export class Storage {
     this.withStore("readwrite", (store) => {
       request = store.put(value, key);
       request.onerror = (event) => {
-        console.error("Failed to put value", event.target.errorCode);
+        throw new Error(`Failed to put value ${key}: ${event.message}`);
       };
     }, () => {
       oncomplete();
@@ -56,7 +56,7 @@ export class Storage {
     this.withStore("readonly", (store) => {
       request = store.get(key);
       request.onerror = (event) => {
-        console.error("Failed to get value", event.target.errorCode);
+        throw new Error(`Failed to get value ${key}: ${event.message}`);
       };
     }, () => {
       oncomplete(request.result);
