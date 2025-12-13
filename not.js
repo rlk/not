@@ -163,6 +163,7 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  console.log("keydown", event);
   switch (event.key) {
     case "z": {
       const command = editor.undo();
@@ -244,8 +245,30 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
-// TODO: Integrate this into the initialization.
-normalizeDocument(document);
+bindings.setBlock("¡", META + ALT, (_) => {
+  storage.get("constitution", (text) => {
+    document.body.innerHTML = text;
+    normalizeDocument(document);
+    editor.setDocument(document);
+    selection.setDocument(document);
+  });
+});
+bindings.setBlock("™", META + ALT, (_) => {
+  storage.get("gatsby", (text) => {
+    document.body.innerHTML = text;
+    normalizeDocument(document);
+    editor.setDocument(document);
+    selection.setDocument(document);
+  });
+});
+bindings.setBlock("£", META + ALT, (_) => {
+  storage.get("test", (text) => {
+    document.body.innerHTML = text;
+    normalizeDocument(document);
+    editor.setDocument(document);
+    selection.setDocument(document);
+  });
+});
 
 const storage = new Storage();
 
@@ -258,6 +281,8 @@ globalThis.fetch("gatsby.html")
 globalThis.fetch("test.html")
   .then((response) => response.text())
   .then((text) => storage.put("test", text));
+
+normalizeDocument(document);
 
 let blockMode = true;
 
