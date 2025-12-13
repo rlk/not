@@ -5,45 +5,38 @@
 import { describe, it } from "@std/testing/bdd";
 import { Storage } from "./storage.js";
 
-class MockIDBFactory {
-  static openDBRequest = {};
+class MockIDBObjectStore {
+  static putRequest = {};
+  static getRequest = {};
 
-  static open() {
-    return this.openDBRequest;
+  static put(key, value) {
+    return this.putRequest;
   }
-}
-
-class MockIDBDatabase {
-  createObjectStore() {
-    this.objectStore = new MockIDBObjectStore();
-  }
-  transaction() {
-    return new MockIDBTransaction(this.objectStore);
+  static get(key) {
+    return this.getRequest;
   }
 }
 
 class MockIDBTransaction {
-  constructor(objectStore) {
-    this.currentObjectStore = objectStore;
-  }
-  objectStore() {
+  static currentObjectStore = MockIDBObjectStore;
+  static objectStore() {
     return this.currentObjectStore;
   }
 }
 
-class MockIDBObjectStore {
-  constructor() {
-    this.putRequest = {};
-    this.getRequest = {};
+class MockIDBDatabase {
+  static currentTransaction = MockIDBTransaction;
+  static createObjectStore() {
   }
+  static transaction() {
+    return this.currentTransaction;
+  }
+}
 
-  put(key, value) {
-    console.log("put", key, value);
-    return this.putRequest;
-  }
-  get(key) {
-    console.log("get", key);
-    return this.getRequest;
+class MockIDBFactory {
+  static openDBRequest = {};
+  static open() {
+    return this.openDBRequest;
   }
 }
 
@@ -52,21 +45,20 @@ describe("Storage", () => {
 
   it("do", () => {
     const storage = new Storage();
-    const database = new MockIDBDatabase();
+    // const database = new MockIDBDatabase();
 
     storage.put("JAN", 31, () => {
-      storage.get("JAN", (value) => console.log(value));
+      storage.get("JAN", (value) => console.log("WOO"));
     });
 
     MockIDBFactory.openDBRequest.onupgradeneeded(
-      { target: { result: database } },
+      { target: { result: MockIDBDatabase } },
     );
     MockIDBFactory.openDBRequest.onsuccess(
-      { target: { result: database } },
+      { target: { result: MockIDBDatabase } },
     );
-    MockIDBTransaction.onsuccess(
-      { target: { result: database } },
-    );
+    MockIDBTransaction.oncomplete();
+    MockIDBTransaction.oncomplete();
 
     // storage.put("FEB", 28, () => {
     //   storage.get("FEB", (value) => console.log(value));
