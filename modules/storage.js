@@ -2,8 +2,6 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-// import { indexedDB } from "@b-fuze/deno-dom";
-
 export class Storage {
   constructor() {
     this.name = "notStorage";
@@ -42,12 +40,15 @@ export class Storage {
   }
 
   put(key, value, oncomplete) {
+    let request;
     this.withStore("readwrite", (store) => {
-      const request = store.put(value, key);
+      request = store.put(value, key);
       request.onerror = (event) => {
-        console.error("Failed to put item", event.target.errorCode);
+        console.error("Failed to put value", event.target.errorCode);
       };
-    }, oncomplete);
+    }, () => {
+      oncomplete();
+    });
   }
 
   get(key, oncomplete) {
@@ -55,7 +56,7 @@ export class Storage {
     this.withStore("readonly", (store) => {
       request = store.get(key);
       request.onerror = (event) => {
-        console.error("Failed to get item", event.target.errorCode);
+        console.error("Failed to get value", event.target.errorCode);
       };
     }, () => {
       oncomplete(request.result);

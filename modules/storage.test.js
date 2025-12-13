@@ -2,21 +2,74 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeEach, describe, it } from "@std/testing/bdd";
+import { describe, it } from "@std/testing/bdd";
 import { Storage } from "./storage.js";
 
-describe("Storage", () => {
-  let storage;
+class MockIDBFactory {
+  static openDBRequest = {};
 
-  beforeEach(() => {
-    storage = new Storage();
-  });
+  static open() {
+    return this.openDBRequest;
+  }
+}
+
+class MockIDBDatabase {
+  createObjectStore() {
+    this.objectStore = new MockIDBObjectStore();
+  }
+  transaction() {
+    return new MockIDBTransaction(this.objectStore);
+  }
+}
+
+class MockIDBTransaction {
+  constructor(objectStore) {
+    this.currentObjectStore = objectStore;
+  }
+  objectStore() {
+    return this.currentObjectStore;
+  }
+}
+
+class MockIDBObjectStore {
+  constructor() {
+    this.putRequest = {};
+    this.getRequest = {};
+  }
+
+  put(key, value) {
+    console.log("put", key, value);
+    return this.putRequest;
+  }
+  get(key) {
+    console.log("get", key);
+    return this.getRequest;
+  }
+}
+
+describe("Storage", () => {
+  globalThis.indexedDB = MockIDBFactory;
 
   it("do", () => {
-    storage.put("JAN", 31);
-    storage.put("FEB", 28);
+    const storage = new Storage();
+    const database = new MockIDBDatabase();
 
-    storage.get("JAN", (value) => console.log(value));
-    storage.get("FEB", (value) => console.log(value));
+    storage.put("JAN", 31, () => {
+      storage.get("JAN", (value) => console.log(value));
+    });
+
+    MockIDBFactory.openDBRequest.onupgradeneeded(
+      { target: { result: database } },
+    );
+    MockIDBFactory.openDBRequest.onsuccess(
+      { target: { result: database } },
+    );
+    MockIDBTransaction.onsuccess(
+      { target: { result: database } },
+    );
+
+    // storage.put("FEB", 28, () => {
+    //   storage.get("FEB", (value) => console.log(value));
+    // });
   });
 });
