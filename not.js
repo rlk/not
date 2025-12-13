@@ -5,6 +5,7 @@
 import { normalizeDocument } from "./modules/document.js";
 import { Editor } from "./modules/editor.js";
 import { Selection } from "./modules/selection.js";
+import { Storage } from "./modules/storage.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
@@ -250,3 +251,11 @@ let blockMode = true;
 
 const editor = new Editor(document);
 const selection = new Selection(document);
+const storage = new Storage();
+
+storage.put("JAN", 31, () => {
+  storage.get("JAN", (value) => console.log(value));
+});
+storage.put("FEB", 28, () => {
+  storage.get("FEB", (value) => console.log(value));
+});
