@@ -47,7 +47,9 @@ export class Storage {
         throw new Error(`Failed to put value ${key}: ${event.message}`);
       };
     }, () => {
-      oncomplete();
+      if (oncomplete) {
+        oncomplete();
+      }
     });
   }
 
@@ -59,7 +61,9 @@ export class Storage {
         throw new Error(`Failed to get value ${key}: ${event.message}`);
       };
     }, () => {
-      oncomplete(request.result);
+      if (oncomplete) {
+        oncomplete(request.result);
+      }
     });
   }
 }

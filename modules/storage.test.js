@@ -47,7 +47,7 @@ class MockIDBFactory {
 describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
 
-  let openDBEvent = { target: { result: MockIDBDatabase } };
+  const openDBEvent = { target: { result: MockIDBDatabase } };
 
   it("put put get get", () => {
     const storage = new Storage();
@@ -88,7 +88,7 @@ describe("Storage", () => {
     MockIDBTransaction.oncomplete();
 
     expect(() => MockIDBObjectStore.getRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to get/);
+      .toThrow(/Failed to get.*JAN.*sorry/);
   });
 
   it("error at put", () => {
@@ -102,7 +102,7 @@ describe("Storage", () => {
     MockIDBFactory.openDBRequest.onsuccess(openDBEvent);
 
     expect(() => MockIDBObjectStore.putRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to put/);
+      .toThrow(/Failed to put.*JAN.*sorry/);
   });
 
   it("error at open", () => {
@@ -114,6 +114,6 @@ describe("Storage", () => {
     });
 
     expect(() => MockIDBFactory.openDBRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to open/);
+      .toThrow(/Failed to open.*sorry/);
   });
 });

@@ -247,18 +247,19 @@ bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 // TODO: Integrate this into the initialization.
 normalizeDocument(document);
 
+const storage = new Storage();
+
+globalThis.fetch("constitution.html")
+  .then((response) => response.text())
+  .then((text) => storage.put("constitution", text));
+globalThis.fetch("gatsby.html")
+  .then((response) => response.text())
+  .then((text) => storage.put("gatsby", text));
+globalThis.fetch("test.html")
+  .then((response) => response.text())
+  .then((text) => storage.put("test", text));
+
 let blockMode = true;
 
 const editor = new Editor(document);
 const selection = new Selection(document);
-const storage = new Storage();
-
-storage.put("JAN", 31, () => {
-  storage.put("FEB", 28, () => {
-    storage.get("JAN", (value1) => {
-      storage.get("FEB", (value2) => {
-        console.log(value1, value2);
-      });
-    });
-  });
-});
