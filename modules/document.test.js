@@ -12,7 +12,7 @@ import {
   nextMatch,
   nextMatches,
   nodeToString,
-  normalizeDocument,
+  normalizeNode,
   normalizeNodes,
   previousMatches,
   siblingNodes,
@@ -181,8 +181,8 @@ describe("normalization", () => {
       .toThrow(/to not equal/);
   });
 
-  it("normalizes document", () => {
-    expect(normalizeDocument(initialDocument).outerHTML)
+  it("normalizes a node", () => {
+    expect(normalizeNode(initialDocument).outerHTML)
       .toEqual(cleanedDocument.outerHTML);
   });
 

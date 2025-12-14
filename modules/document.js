@@ -204,12 +204,12 @@ function clone(node) {
   return node.cloneNode(true);
 }
 
-function sanitize(node) {
+function normalize(node) {
   Array.from(node.childNodes).filter(isBad).forEach((child) => {
     node.removeChild(child);
   });
   Array.from(node.childNodes).forEach((child) => {
-    sanitize(child);
+    normalize(child);
   });
 
   if (node.nodeType === 1) {
@@ -218,19 +218,17 @@ function sanitize(node) {
   if (node.nodeType === 1 && hasEditableTag(node)) {
     node.setAttribute("contenteditable", "plaintext-only");
   }
-
   return node;
 }
 
-// Filters and sanitizes the given node list, returning a modified copy.
-export function normalizeNodes(nodes) {
-  return Array.from(nodes).filter(isGood).map(clone).map(sanitize);
+// Normalizes the given node, returning a modified copy.
+export function normalizeNode(node) {
+  return normalize(clone(node));
 }
 
-// Sanitizes the given document in place.
-export function normalizeDocument(document) {
-  sanitize(document.body);
-  return document;
+// Filters and normalizes the given node list, returning a modified copy.
+export function normalizeNodes(nodes) {
+  return Array.from(nodes).filter(isGood).map(clone).map(normalize);
 }
 
 // Custom matcher for use with Deno expect.extend. Compare documents as strings

@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { normalizeDocument } from "./modules/document.js";
+import { normalizeNode } from "./modules/document.js";
 import { Editor } from "./modules/editor.js";
 import { Selection } from "./modules/selection.js";
 import { Storage } from "./modules/storage.js";
@@ -248,7 +248,7 @@ bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 bindings.setBlock("¡", META + ALT, (_) => {
   storage.get("constitution", (text) => {
     document.body.innerHTML = text;
-    normalizeDocument(document);
+    document.body = normalizeNode(document.body);
     editor.setDocument(document);
     selection.setDocument(document);
   });
@@ -256,7 +256,7 @@ bindings.setBlock("¡", META + ALT, (_) => {
 bindings.setBlock("™", META + ALT, (_) => {
   storage.get("gatsby", (text) => {
     document.body.innerHTML = text;
-    normalizeDocument(document);
+    document.body = normalizeNode(document.body);
     editor.setDocument(document);
     selection.setDocument(document);
   });
@@ -264,7 +264,7 @@ bindings.setBlock("™", META + ALT, (_) => {
 bindings.setBlock("£", META + ALT, (_) => {
   storage.get("test", (text) => {
     document.body.innerHTML = text;
-    normalizeDocument(document);
+    document.body = normalizeNode(document.body);
     editor.setDocument(document);
     selection.setDocument(document);
   });
@@ -282,7 +282,7 @@ globalThis.fetch("test.html")
   .then((response) => response.text())
   .then((text) => storage.put("test", text));
 
-normalizeDocument(document);
+// normalizeDocument(document);
 
 let blockMode = true;
 
