@@ -7,7 +7,7 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Note } from "./note.js";
 
-describe("Note word parser", () => {
+describe("Note words extractor", () => {
   Note.parser = new DOMParser();
 
   it("enumerates all editables", () => {
@@ -37,7 +37,27 @@ describe("Note word parser", () => {
 
   it("handles non-Latin characters", () => {
     const note = new Note("<p>Τι χρονιά είναι;</p>");
-    expect(note.words).toEqual(["είναι", "τι", "χρονιά" ]);
+    expect(note.words).toEqual(["είναι", "τι", "χρονιά"]);
+  });
+});
+
+describe("Note title extractor", () => {
+  Note.parser = new DOMParser();
+
+  it("chooses the heading", () => {
+    const note = new Note("<h1>H1</h1><p>P</p>");
+    expect(note.title).toEqual("H1");
   });
 
+  it("chooses the first heading", () => {
+    const note = new Note("<h2>H2</h2><h3>H3</h3>");
+    expect(note.title).toEqual("H2");
+  });
+
+  it("falls back on title", () => {
+    const note = new Note(
+      "<html><head><title>TITLE</title></head><body></body></html>",
+    );
+    expect(note.title).toEqual("TITLE");
+  });
 });
