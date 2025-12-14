@@ -7,6 +7,7 @@ import { Editor } from "./modules/editor.js";
 import { Selection } from "./modules/selection.js";
 import { Storage } from "./modules/storage.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
+import { Note } from "./modules/note.js";
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
@@ -163,7 +164,14 @@ document.addEventListener("beforeinput", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  console.log("keydown", event);
+  console.log(
+    "keydown: " +
+      (event.metaKey ? "Meta " : "") +
+      (event.altKey ? "Alt " : "") +
+      (event.ctrlKey ? "Control " : "") +
+      (event.shiftKey ? "Shift " : "") +
+      (`'${event.key}'`),
+  );
   switch (event.key) {
     case "z": {
       const command = editor.undo();
@@ -245,7 +253,7 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
-bindings.setBlock("¡", META + ALT, (_) => {
+bindings.setBlock("F1", META, (_) => {
   storage.get("constitution", (text) => {
     document.body.innerHTML = text;
     document.body = normalizeNode(document.body);
@@ -253,7 +261,7 @@ bindings.setBlock("¡", META + ALT, (_) => {
     selection.setDocument(document);
   });
 });
-bindings.setBlock("™", META + ALT, (_) => {
+bindings.setBlock("F2", META, (_) => {
   storage.get("gatsby", (text) => {
     document.body.innerHTML = text;
     document.body = normalizeNode(document.body);
@@ -261,7 +269,7 @@ bindings.setBlock("™", META + ALT, (_) => {
     selection.setDocument(document);
   });
 });
-bindings.setBlock("£", META + ALT, (_) => {
+bindings.setBlock("F3", META, (_) => {
   storage.get("test", (text) => {
     document.body.innerHTML = text;
     document.body = normalizeNode(document.body);
@@ -272,19 +280,21 @@ bindings.setBlock("£", META + ALT, (_) => {
 
 const storage = new Storage();
 
-globalThis.fetch("constitution.html")
+globalThis.fetch("etc/constitution.html")
   .then((response) => response.text())
   .then((text) => storage.put("constitution", text));
-globalThis.fetch("gatsby.html")
+globalThis.fetch("etc/gatsby.html")
   .then((response) => response.text())
   .then((text) => storage.put("gatsby", text));
-globalThis.fetch("test.html")
+globalThis.fetch("etc/test.html")
   .then((response) => response.text())
   .then((text) => storage.put("test", text));
-
-// normalizeDocument(document);
 
 let blockMode = true;
 
 const editor = new Editor(document);
 const selection = new Selection(document);
+
+Note.parser = new DOMParser();
+const note = new Note("<p>Bravo</p><p>Alpha</p><p>Charlie</p>");
+console.log(note);
