@@ -38,6 +38,15 @@ export const editableTags = new Set([
   "TD",
 ]);
 
+export const headingTags = new Set([
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+]);
+
 export const listTags = new Set([
   "OL",
   "UL",

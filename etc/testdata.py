@@ -14,7 +14,7 @@ def toHTML(lines):
 
 
 def toBODY(lines, i, j, k):
-    return f"<body><h1>K{i} S{j} M{k}</h1>{''.join(lines)}</body>"
+    return f"<body><h1>K{i}S{j}M{k}</h1>{''.join(lines)}</body>"
 
 
 def toUL(lines):

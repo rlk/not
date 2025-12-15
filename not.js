@@ -281,14 +281,26 @@ bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 const storage = new Storage();
 Note.parser = new DOMParser();
 
+function add(name) {
+  globalThis.fetch(name)
+    .then((response) => response.text())
+    .then((html) => storage.put(new Note(html)));
+}
+
 [0, 1, 2].forEach((i) => {
   [0, 1, 2].forEach((j) => {
     [0, 1, 2].forEach((k) => {
-      globalThis.fetch(`etc/note-K${i}-S${j}-M${k}.html`)
-        .then((response) => response.text())
-        .then((html) => storage.put(new Note(html)));
+      add(`etc/note-K${i}-S${j}-M${k}.html`);
     });
   });
+});
+
+add("etc/constitution.html");
+add("etc/gatsby.html");
+add("etc/test.html");
+
+storage.search("spock", (titles) => {
+  console.log(titles);
 });
 
 // globalThis.fetch("etc/constitution.html")

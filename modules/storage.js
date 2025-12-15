@@ -68,4 +68,23 @@ export class Storage {
       }
     });
   }
+
+  search(key, oncomplete) {
+    const results = [];
+    let request;
+    this.withStore("readonly", (store) => {
+      const index = store.index("words");
+      request = index.openKeyCursor(IDBKeyRange.only(key));
+      request.onsuccess = (event) => {
+        if (event.target.result) {
+          results.push(event.target.result.primaryKey);
+          event.target.result.continue();
+        }
+      };
+    }, () => {
+      if (oncomplete) {
+        oncomplete(results);
+      }
+    });
+  }
 }
