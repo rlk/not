@@ -20,7 +20,9 @@ export class Storage {
         throw new Error(`Failed to open DB ${this.name}: ${event.message}`);
       };
       request.onupgradeneeded = (event) => {
-        event.target.result.createObjectStore(this.store);
+        event.target.result
+          .createObjectStore(this.store, { keyPath: "title" })
+          .createIndex("words", "words", { multiEntry: true });
       };
       request.onsuccess = (event) => {
         this.database = event.target.result;
@@ -39,12 +41,12 @@ export class Storage {
     });
   }
 
-  put(key, value, oncomplete) {
+  put(value, oncomplete) {
     let request;
     this.withStore("readwrite", (store) => {
-      request = store.put(value, key);
+      request = store.put(value);
       request.onerror = (event) => {
-        throw new Error(`Failed to put value ${key}: ${event.message}`);
+        throw new Error(`Failed to put value ${value}: ${event.message}`);
       };
     }, () => {
       if (oncomplete) {

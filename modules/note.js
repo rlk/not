@@ -36,7 +36,7 @@ export class Note {
   static getWords(document) {
     const set = new Set();
     document.querySelectorAll(editableSelector).forEach((element) => {
-      element.textContent.match(/\p{L}+/gu).forEach((word) => {
+      element.textContent.match(/[\p{L}\p{N}]+/gu).forEach((word) => {
         set.add(word.toLowerCase());
       });
     });

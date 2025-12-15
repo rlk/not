@@ -253,48 +253,58 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
-bindings.setBlock("F1", META, (_) => {
-  storage.get("constitution", (text) => {
-    document.body.innerHTML = text;
-    document.body = normalizeNode(document.body);
-    editor.setDocument(document);
-    selection.setDocument(document);
-  });
-});
-bindings.setBlock("F2", META, (_) => {
-  storage.get("gatsby", (text) => {
-    document.body.innerHTML = text;
-    document.body = normalizeNode(document.body);
-    editor.setDocument(document);
-    selection.setDocument(document);
-  });
-});
-bindings.setBlock("F3", META, (_) => {
-  storage.get("test", (text) => {
-    document.body.innerHTML = text;
-    document.body = normalizeNode(document.body);
-    editor.setDocument(document);
-    selection.setDocument(document);
-  });
-});
+// bindings.setBlock("F1", META, (_) => {
+//   storage.get("constitution", (text) => {
+//     document.body.innerHTML = text;
+//     document.body = normalizeNode(document.body);
+//     editor.setDocument(document);
+//     selection.setDocument(document);
+//   });
+// });
+// bindings.setBlock("F2", META, (_) => {
+//   storage.get("gatsby", (text) => {
+//     document.body.innerHTML = text;
+//     document.body = normalizeNode(document.body);
+//     editor.setDocument(document);
+//     selection.setDocument(document);
+//   });
+// });
+// bindings.setBlock("F3", META, (_) => {
+//   storage.get("test", (text) => {
+//     document.body.innerHTML = text;
+//     document.body = normalizeNode(document.body);
+//     editor.setDocument(document);
+//     selection.setDocument(document);
+//   });
+// });
 
 const storage = new Storage();
+Note.parser = new DOMParser();
 
-globalThis.fetch("etc/constitution.html")
-  .then((response) => response.text())
-  .then((text) => storage.put("constitution", text));
-globalThis.fetch("etc/gatsby.html")
-  .then((response) => response.text())
-  .then((text) => storage.put("gatsby", text));
-globalThis.fetch("etc/test.html")
-  .then((response) => response.text())
-  .then((text) => storage.put("test", text));
+[0, 1, 2].forEach((i) => {
+  [0, 1, 2].forEach((j) => {
+    [0, 1, 2].forEach((k) => {
+      globalThis.fetch(`etc/note-K${i}-S${j}-M${k}.html`)
+        .then((response) => response.text())
+        .then((html) => storage.put(new Note(html)));
+    });
+  });
+});
+
+// globalThis.fetch("etc/constitution.html")
+//   .then((response) => response.text())
+//   .then((text) => storage.put("constitution", text));
+// globalThis.fetch("etc/gatsby.html")
+//   .then((response) => response.text())
+//   .then((text) => storage.put("gatsby", text));
+// globalThis.fetch("etc/test.html")
+//   .then((response) => response.text())
+//   .then((text) => storage.put("test", text));
 
 let blockMode = true;
 
 const editor = new Editor(document);
 const selection = new Selection(document);
 
-Note.parser = new DOMParser();
-const note = new Note("<p>Bravo</p><p>Alpha</p><p>Charlie</p>");
-console.log(note);
+// const note = new Note("<p>Bravo</p><p>Alpha</p><p>Charlie</p>");
+// console.log(note);

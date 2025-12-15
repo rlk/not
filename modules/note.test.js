@@ -30,6 +30,11 @@ describe("Note words extractor", () => {
     expect(note.words).toEqual(["alpha", "bravo", "charlie"]);
   });
 
+  it("handles digits", () => {
+    const note = new Note("<p>alpha1 bravo2 charlie3 456</p>");
+    expect(note.words).toEqual(["456", "alpha1", "bravo2", "charlie3"]);
+  });
+
   it("handles non-ASCII characters", () => {
     const note = new Note("<p>¿Qué año es?</p>");
     expect(note.words).toEqual(["año", "es", "qué"]);
