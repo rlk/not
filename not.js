@@ -300,10 +300,6 @@ add("etc/gatsby.html");
 add("etc/test.html");
 
 storage.search("spock", (results) => {
-  console.log(results);
-});
-
-storage.score("spock", (results) => {
   results.sort((a, b) => b.score - a.score);
   console.log(results);
 });
@@ -312,6 +308,3 @@ let blockMode = true;
 
 const editor = new Editor(document);
 const selection = new Selection(document);
-
-// const note = new Note("<p>Bravo</p><p>Alpha</p><p>Charlie</p>");
-// console.log(note);

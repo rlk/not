@@ -46,7 +46,7 @@ export class Storage {
     this.withStore("readwrite", (store) => {
       request = store.put(value);
       request.onerror = (event) => {
-        throw new Error(`Failed to put value ${value}: ${event.message}`);
+        throw new Error(`Failed to put value ${value.key}: ${event.message}`);
       };
     }, () => {
       if (oncomplete) {
@@ -70,27 +70,6 @@ export class Storage {
   }
 
   search(word, oncomplete) {
-    const results = [];
-    let request;
-
-    this.withStore("readonly", (store) => {
-      const index = store.index("words");
-
-      request = index.openKeyCursor(IDBKeyRange.only(word));
-      request.onsuccess = (event) => {
-        if (event.target.result) {
-          results.push(event.target.result.primaryKey);
-          event.target.result.continue();
-        }
-      };
-    }, () => {
-      if (oncomplete) {
-        oncomplete(results);
-      }
-    });
-  }
-
-  score(word, oncomplete) {
     const results = [];
     let request;
 

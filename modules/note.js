@@ -40,7 +40,6 @@ export class Note {
     if (editable) {
       return editable.textContent;
     }
-    return null;
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.
