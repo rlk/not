@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { describe, it } from "@std/testing/bdd";
+import { beforeEach, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { Storage } from "./storage.js";
 import { Note } from "./note.js";
@@ -15,12 +15,15 @@ class MockIDBObjectStore {
 
   static createIndex() {}
   static put(value) {
-    this.objects.set(value.title, value);
+    this.objects.set(value.key, value);
     return this.putRequest;
   }
   static get(key) {
     this.getRequest = { result: this.objects.get(key) };
     return this.getRequest;
+  }
+  static index() {
+
   }
 }
 
@@ -50,23 +53,24 @@ class MockIDBFactory {
 
 describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
-
   Note.parser = new DOMParser();
 
   const openDBEvent = { target: { result: MockIDBDatabase } };
+  let storage;
+
+  beforeEach(() => {
+    storage = new Storage();
+  });
 
   it("put get", () => {
-    const storage = new Storage();
     const key = `Title`;
     const html = `<h1>${key}</h1><p>Text</p>`;
-    const value = new Note(html);
 
     let got;
 
-    storage.put(value, () => {
+    storage.put(Note.of(html), () => {
       storage.get(key, (value) => {
         got = value;
-        console.log(value);
       });
     });
 
@@ -76,8 +80,33 @@ describe("Storage", () => {
     MockIDBTransaction.oncomplete();
 
     expect(got).not.toBe(undefined);
-    expect(got.title).toEqual(key);
+    expect(got.key).toEqual(key);
     expect(got.html).toEqual(html);
+  });
+
+  it("score", () => {
+    const html1 = "<h1>1</h1><p>alpha</p>";
+    const html2 = "<h1>2</h1><p>alpha alpha</p>";
+
+    let got;
+
+    storage.put(Note.of(html1), () => {
+      storage.put(Note.of(html2), () => {
+        storage.score("alpha", (results) => {
+          got = results;
+          console.log(got);
+        });
+      });
+    });
+
+    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent);
+    MockIDBFactory.openDBRequest.onsuccess(openDBEvent);
+    MockIDBTransaction.oncomplete();
+    MockIDBTransaction.oncomplete();
+
+    // expect(got).not.toBe(undefined);
+    // expect(got.key).toEqual(key);
+    // expect(got.html).toEqual(html);
   });
 
   // it("put put get get", () => {

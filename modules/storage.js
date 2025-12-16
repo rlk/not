@@ -21,7 +21,7 @@ export class Storage {
       };
       request.onupgradeneeded = (event) => {
         event.target.result
-          .createObjectStore(this.store, { keyPath: "title" })
+          .createObjectStore(this.store, { keyPath: "key" })
           .createIndex("words", "words", { multiEntry: true });
       };
       request.onsuccess = (event) => {
@@ -69,15 +69,40 @@ export class Storage {
     });
   }
 
-  search(key, oncomplete) {
+  search(word, oncomplete) {
     const results = [];
     let request;
+
     this.withStore("readonly", (store) => {
       const index = store.index("words");
-      request = index.openKeyCursor(IDBKeyRange.only(key));
+
+      request = index.openKeyCursor(IDBKeyRange.only(word));
       request.onsuccess = (event) => {
         if (event.target.result) {
           results.push(event.target.result.primaryKey);
+          event.target.result.continue();
+        }
+      };
+    }, () => {
+      if (oncomplete) {
+        oncomplete(results);
+      }
+    });
+  }
+
+  score(word, oncomplete) {
+    const results = [];
+    let request;
+
+    this.withStore("readonly", (store) => {
+      const index = store.index("words");
+
+      request = index.openCursor(IDBKeyRange.only(word));
+      request.onsuccess = (event) => {
+        if (event.target.result) {
+          const note = event.target.result.value;
+
+          results.push({ score: note.score.get(word), key: note.key });
           event.target.result.continue();
         }
       };

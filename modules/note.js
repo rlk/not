@@ -18,21 +18,27 @@ export class Note {
       Note.parser.parseFromString(html, "text/html"),
     );
 
-    this.title = Note.getTitle(document);
+    this.key = Note.getKey(document);
     this.words = Note.getWords(document);
     this.score = Note.getScore(document);
     this.html = html;
+
+    Object.freeze(this);
   }
 
-  // Returns the title of `document` to be used as the primary key.
-  static getTitle(document) {
+  static of(html) {
+    return new Note(html);
+  }
+
+  // Returns the key text of `document`.
+  static getKey(document) {
     const heading = document.body.querySelector(headingSelector);
     if (heading) {
       return heading.textContent;
     }
-    const title = document.head.querySelector("title");
-    if (title) {
-      return title.textContent;
+    const editable = document.body.querySelector(editableSelector);
+    if (editable) {
+      return editable.textContent;
     }
     return null;
   }
@@ -50,16 +56,20 @@ export class Note {
   }
 
   // Returns a map giving the score of `document` relative to each word in it.
-  // Each word appearance counts as 1 and each heading appearance counts as 3.
+  // Each word appearance counts as 1 with higher scores in larger headings.
   // This is used to sort the results of a keyword search by relevance.
   static getScore(document) {
     const map = new Map();
     document.querySelectorAll(editableSelector).forEach((element) => {
-      const value = headingTags.has(element.nodeName) ? 3 : 1;
+      const values = {
+        "H1": 9,
+        "H2": 6,
+        "H3": 3,
+      };
       element.textContent.match(this.regex).forEach((word) => {
         const key = word.toLowerCase();
         const score = map.get(key);
-        map.set(key, value + (score || 0));
+        map.set(key, (score || 0) + (values[element.nodeName] || 1));
       });
     });
     return map;

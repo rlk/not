@@ -299,19 +299,14 @@ add("etc/constitution.html");
 add("etc/gatsby.html");
 add("etc/test.html");
 
-storage.search("spock", (titles) => {
-  console.log(titles);
+storage.search("spock", (results) => {
+  console.log(results);
 });
 
-// globalThis.fetch("etc/constitution.html")
-//   .then((response) => response.text())
-//   .then((text) => storage.put("constitution", text));
-// globalThis.fetch("etc/gatsby.html")
-//   .then((response) => response.text())
-//   .then((text) => storage.put("gatsby", text));
-// globalThis.fetch("etc/test.html")
-//   .then((response) => response.text())
-//   .then((text) => storage.put("test", text));
+storage.score("spock", (results) => {
+  results.sort((a, b) => b.score - a.score);
+  console.log(results);
+});
 
 let blockMode = true;
 
