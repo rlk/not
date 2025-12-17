@@ -38,15 +38,15 @@ function select(first, next) {
 export class Selection {
   constructor(document) {
     this.document = document;
-    this.first = this.document.body;
-    this.next = this.document.body;
+    this.first = this.document.main;
+    this.next = this.document.main;
     this.#setClasses();
   }
 
   setDocument(document) {
     this.document = document;
-    this.first = this.document.body;
-    this.next = this.document.body;
+    this.first = this.document.main;
+    this.next = this.document.main;
   }
 
   #clearClasses() {

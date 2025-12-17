@@ -119,32 +119,40 @@ const editorTestCases = [
   {
     desc: "deleteBlock at point",
     assumeHTML: `
-      <ul>
-        <li><p>JAN</p></li>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>JAN</p></li>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     expectHTML: `
-      <ul>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li"),
-    expectRange: Range.at("body"),
+    expectRange: Range.at("main"),
   },
   {
     desc: "deleteBlock selection",
     assumeHTML: `
-      <ul>
-        <li><p>JAN</p></li>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>JAN</p></li>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     expectHTML: `
-      <ul>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li").toNext(),
-    expectRange: Range.at("body"),
+    expectRange: Range.at("main"),
   },
   {
     desc: "deleteBlock selection of all siblings",
@@ -207,17 +215,21 @@ const editorTestCases = [
   {
     desc: "cutBlock",
     assumeHTML: `
-      <ul>
-        <li><p>JAN</p></li>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>JAN</p></li>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     expectHTML: `
-      <ul>
-        <li><p>FEB</p></li>
-      </ul>`,
+      <main>
+        <ul>
+          <li><p>FEB</p></li>
+        </ul>
+      </main>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
     assumeRange: Range.at("ul > li").toNext(),
-    expectRange: Range.at("body"),
+    expectRange: Range.at("main"),
     test: (data) =>
       data.getData("text/html") ===
         '<li><p contenteditable="plaintext-only">JAN</p></li>',

@@ -13,8 +13,12 @@ def toHTML(lines):
     return f"<html>{''.join(lines)}</html>\n"
 
 
-def toBODY(lines, i, j, k):
-    return f"<body><h1>K{i}S{j}M{k}</h1>{''.join(lines)}</body>"
+def toBODY(lines):
+    return f"<body>{''.join(lines)}</body>"
+
+
+def toMAIN(lines, i, j, k):
+    return f"<main><h1>K{i}S{j}M{k}</h1>{''.join(lines)}</main>"
 
 
 def toUL(lines):
@@ -33,7 +37,7 @@ def generate(i, j, k):
     try:
         with open(f'note-K{i}-S{j}-M{k}.html', 'w') as file:
             file.write(
-                toHTML(toBODY(toUL(toLI(toP(["Kirk"] * i + ["Spock"] * j + ["McCoy"] * k))), i, j, k)))
+                toHTML(toBODY(toMAIN(toUL(toLI(toP(["Kirk"] * i + ["Spock"] * j + ["McCoy"] * k))), i, j, k))))
 
     except IOError as e:
         print(e)

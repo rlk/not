@@ -114,7 +114,7 @@ describe("document", () => {
       previousMatches(document.querySelector("#cc"), isSelectable),
     );
 
-    expect(elements.length).toBe(12);
+    expect(elements.length).toBe(11);
     expect(elements[0]).toBe(document.querySelector("#cb"));
     expect(elements[1]).toBe(document.querySelector("#ca"));
     expect(elements[2]).toBe(document.querySelector("#c"));

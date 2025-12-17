@@ -5,7 +5,6 @@
 import {
   editableSelector,
   headingSelector,
-  headingTags,
   normalizeNode,
 } from "./document.js";
 

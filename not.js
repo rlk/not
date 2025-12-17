@@ -253,31 +253,6 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
-// bindings.setBlock("F1", META, (_) => {
-//   storage.get("constitution", (text) => {
-//     document.body.innerHTML = text;
-//     document.body = normalizeNode(document.body);
-//     editor.setDocument(document);
-//     selection.setDocument(document);
-//   });
-// });
-// bindings.setBlock("F2", META, (_) => {
-//   storage.get("gatsby", (text) => {
-//     document.body.innerHTML = text;
-//     document.body = normalizeNode(document.body);
-//     editor.setDocument(document);
-//     selection.setDocument(document);
-//   });
-// });
-// bindings.setBlock("F3", META, (_) => {
-//   storage.get("test", (text) => {
-//     document.body.innerHTML = text;
-//     document.body = normalizeNode(document.body);
-//     editor.setDocument(document);
-//     selection.setDocument(document);
-//   });
-// });
-
 const storage = new Storage();
 Note.parser = new DOMParser();
 
