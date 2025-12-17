@@ -252,7 +252,7 @@ bindings.setBlock("ArrowUp", ALT, (range) => selection.jumpPrevious(range));
 bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
-
+/*
 const storage = new Storage();
 Note.parser = new DOMParser();
 
@@ -278,6 +278,9 @@ storage.search("spock", (results) => {
   results.sort((a, b) => b.score - a.score);
   console.log(results);
 });
+*/
+
+document.body = normalizeNode(document.body);
 
 let blockMode = true;
 
