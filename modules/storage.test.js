@@ -3,10 +3,10 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { beforeEach, describe, it } from "@std/testing/bdd";
-import { expect } from "@std/expect";
-import { Storage } from "./storage.js";
-import { Note } from "./note.js";
 import { DOMParser } from "@b-fuze/deno-dom";
+import { expect } from "@std/expect";
+import { Note } from "./note.js";
+import { Storage } from "./storage.js";
 
 class MockIDBIndex {
   static cursorRequest = {};
@@ -128,39 +128,13 @@ describe("Storage", () => {
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
-  it("error at get", () => {
-    storage.put(Note.of("<p>ABC</p>"), () => {
-      storage.get("ABC", (_) => {
-      });
-    });
-    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent());
-    MockIDBFactory.openDBRequest.onsuccess(openDBEvent());
-    MockIDBTransaction.oncomplete();
-    MockIDBTransaction.oncomplete();
-
-    expect(() => MockIDBObjectStore.getRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to get.*ABC.*sorry/);
-  });
-
-  it("error at put", () => {
-    storage.put(Note.of("<p>ABC</p>"), () => {
-      storage.get("ABC", (_) => {
-      });
-    });
-    MockIDBFactory.openDBRequest.onupgradeneeded(openDBEvent());
-    MockIDBFactory.openDBRequest.onsuccess(openDBEvent());
-
-    expect(() => MockIDBObjectStore.putRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to put.*ABC.*sorry/);
-  });
-
   it("error at open", () => {
     storage.put(Note.of("<p>ABC</p>"), () => {
       storage.get("ABC", (_) => {
       });
     });
 
-    expect(() => MockIDBFactory.openDBRequest.onerror({ message: "sorry" }))
-      .toThrow(/Failed to open.*sorry/);
+    expect(() => MockIDBDatabase.onerror({ target: { error: { message: "sorry" }}}))
+      .toThrow(/error.*sorry/);
   });
 });

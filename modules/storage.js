@@ -4,77 +4,71 @@
 
 export class Storage {
   constructor() {
-    this.name = "notStorage";
-    this.store = "notes";
-    this.version = 1;
-    this.database = null;
+    this.db = null;
+    this.dbName = "notStorage";
+    this.dbVersion = 1;
+    this.storeName = "notes";
   }
 
   withDatabase(func) {
-    if (this.database) {
+    if (this.db) {
       func();
-    } else {
-      const request = globalThis.indexedDB.open(this.name, this.version);
 
-      request.onerror = (event) => {
-        throw new Error(`Failed to open DB ${this.name}: ${event.message}`);
-      };
+    } else {
+      const request = globalThis.indexedDB.open(this.dbName, this.dbVersion);
+
       request.onupgradeneeded = (event) => {
         event.target.result
-          .createObjectStore(this.store, { keyPath: "key" })
+          .createObjectStore(this.storeName, { keyPath: "key" })
           .createIndex("words", "words", { multiEntry: true });
       };
       request.onsuccess = (event) => {
-        this.database = event.target.result;
+        this.db = event.target.result;
+        this.db.onerror = (event) => {
+          throw new Error(`DB error: ${event.target.error?.message}`);
+        };
         func();
       };
     }
   }
 
-  withStore(type, func, oncomplete) {
+  withObjectStore(type, func, oncomplete) {
     this.withDatabase(() => {
-      const transaction = this.database.transaction(this.store, type);
+      const transaction = this.db.transaction(this.storeName, type);
       if (oncomplete) {
         transaction.oncomplete = oncomplete;
       }
-      func(transaction.objectStore(this.store));
+      func(transaction.objectStore(this.storeName));
     });
   }
 
-  put(value, oncomplete) {
-    let request;
-    this.withStore("readwrite", (store) => {
-      request = store.put(value);
-      request.onerror = (event) => {
-        throw new Error(`Failed to put value ${value.key}: ${event.message}`);
-      };
+  put(value, then) {
+    this.withObjectStore("readwrite", (objectStore) => {
+      objectStore.put(value);
     }, () => {
-      if (oncomplete) {
-        oncomplete();
+      if (then) {
+        then();
       }
     });
   }
 
-  get(key, oncomplete) {
+  get(key, then) {
     let request;
-    this.withStore("readonly", (store) => {
-      request = store.get(key);
-      request.onerror = (event) => {
-        throw new Error(`Failed to get value ${key}: ${event.message}`);
-      };
+    this.withObjectStore("readonly", (objectStore) => {
+      request = objectStore.get(key);
     }, () => {
-      if (oncomplete) {
-        oncomplete(request.result);
+      if (then) {
+        then(request.result);
       }
     });
   }
 
-  search(word, oncomplete) {
+  search(word, then) {
     const results = [];
     let request;
 
-    this.withStore("readonly", (store) => {
-      const index = store.index("words");
+    this.withObjectStore("readonly", (objectStore) => {
+      const index = objectStore.index("words");
 
       request = index.openCursor(IDBKeyRange.only(word));
       request.onsuccess = (event) => {
@@ -86,8 +80,8 @@ export class Storage {
         }
       };
     }, () => {
-      if (oncomplete) {
-        oncomplete(results);
+      if (then) {
+        then(results);
       }
     });
   }
