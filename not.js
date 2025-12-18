@@ -50,17 +50,9 @@ document.addEventListener("drop", (event) => {
 
 // Focus handling
 
-document.addEventListener("blur", (event) => {
-  console.log("blur: ", event);
-});
-
 document.addEventListener("focusout", (event) => {
   selection.focusOut(event.target);
   blockMode = true;
-});
-
-document.addEventListener("focus", (event) => {
-  console.log("focus: ", event);
 });
 
 document.addEventListener("focusin", (event) => {
@@ -222,6 +214,23 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// Let the default search box event handlers work.
+
+const search = document.querySelector("#search");
+const stop = (event) => event.stopPropagation();
+
+search.addEventListener("compositionstart", stop);
+search.addEventListener("compositionend", stop);
+search.addEventListener("beforeinput", stop);
+search.addEventListener("keydown", stop);
+search.addEventListener("focusin", stop);
+search.addEventListener("focusout", stop);
+search.addEventListener("cut", stop);
+search.addEventListener("copy", stop);
+search.addEventListener("paste", stop);
+
+// Bind all key event handlers.
+
 const bindings = new Bindings();
 
 bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
@@ -280,7 +289,8 @@ storage.search("spock", (results) => {
 });
 */
 
-document.body = normalizeNode(document.body);
+const main = document.querySelector("main");
+main.replaceWith(normalizeNode(main));
 
 let blockMode = true;
 

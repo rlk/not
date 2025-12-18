@@ -42,7 +42,7 @@ h1, h2, h3, h4, h5, h6, p {
   margin: 0px;
 }
 
-body, li, td, tr {
+main, li, td, tr {
   border-color: transparent;
   border-style: solid;
   border-width: 2px 0px;
@@ -96,4 +96,12 @@ h6 {
 
 .selected {
   background: hsl(0, 0%, 85%);
+}
+
+input[type="search"] {
+  width: 100%;
+  margin: 0 0 4px 0;
+  padding: 4px;
+  font-size: 100%;
+  box-sizing: border-box;
 }
