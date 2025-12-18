@@ -105,3 +105,18 @@ input[type="search"] {
   font-size: 100%;
   box-sizing: border-box;
 }
+
+output#output > ol {
+  margin: 0px;
+  counter-reset: items;
+}
+
+output#output > ol > li {
+  counter-increment: items;
+}
+
+output#output > ol > li::marker {
+  color: #BBB;
+  font-size: 60%;
+  content: "F" counter(items) " ";
+}

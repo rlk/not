@@ -217,6 +217,7 @@ document.addEventListener("keydown", (event) => {
 // Let the default search box event handlers work.
 
 const search = document.querySelector("#search");
+const output = document.querySelector("#output");
 const stop = (event) => event.stopPropagation();
 
 search.addEventListener("compositionstart", stop);
@@ -228,6 +229,38 @@ search.addEventListener("focusout", stop);
 search.addEventListener("cut", stop);
 search.addEventListener("copy", stop);
 search.addEventListener("paste", stop);
+
+function searchResult(result) {
+  const item = document.createElement("li");
+  const text = document.createTextNode(`${result[0]} (${result[1]})`);
+  item.appendChild(text);
+  return item;
+}
+
+function setOutput(results) {
+  results.sort((a, b) => b[1] - a[1]);
+
+  output.firstElementChild.replaceChildren();
+  results.slice(0, 10).forEach((result) => {
+    output.firstElementChild.appendChild(searchResult(result));
+  });
+}
+
+search.addEventListener("input", (event) => {
+  const all = new Map();
+  event.target.value.split(/\s+/).forEach((word) => {
+    storage.search(word.toLowerCase(), (results) => {
+      results.forEach((result) => {
+        if (all.has(result.key)) {
+          all.set(result.key, result.score + all.get(result.key));
+        } else {
+          all.set(result.key, result.score);
+        }
+      });
+      setOutput([...all]);
+    });
+  });
+});
 
 // Bind all key event handlers.
 
@@ -261,7 +294,7 @@ bindings.setBlock("ArrowUp", ALT, (range) => selection.jumpPrevious(range));
 bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
-/*
+
 const storage = new Storage();
 Note.parser = new DOMParser();
 
@@ -283,6 +316,7 @@ add("etc/constitution.html");
 add("etc/gatsby.html");
 add("etc/test.html");
 
+/*
 storage.search("spock", (results) => {
   results.sort((a, b) => b.score - a.score);
   console.log(results);
