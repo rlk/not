@@ -51,6 +51,13 @@ export class Data {
     });
   }
 
+  // Activate the search bar.
+  focus() {
+    if (search) {
+      search.focus();
+    }
+  }
+
   // Creates a search result list item that can load its keyed data.
   createResult([key, _]) {
     const item = this.document.createElement("li");

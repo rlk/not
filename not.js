@@ -249,6 +249,8 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
+bindings.setBlock("s", META, (_) => data.focus());
+
 bindings.setBlock("F1", NONE, (_) => data.doSelect(0));
 bindings.setBlock("F2", NONE, (_) => data.doSelect(1));
 bindings.setBlock("F3", NONE, (_) => data.doSelect(2));

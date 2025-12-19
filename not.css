@@ -10,9 +10,21 @@
   outline: 2px solid hsl(0, 0%, 80%);
 }
 
+html {
+  overscroll-behavior: none;
+}
+
 body {
   font-family: sans-serif;
   line-height: 1.5;
+  margin: 0px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: white;
 }
 
 td {
@@ -98,25 +110,27 @@ h6 {
   background: hsl(0, 0%, 85%);
 }
 
-input[type="search"] {
-  width: 100%;
-  margin: 0 0 4px 0;
+search {
   padding: 4px;
-  font-size: 100%;
-  box-sizing: border-box;
 }
 
- ol#results {
+input[type="search"] {
+  width: 100%;
+  padding: 4px;
+  font-size: 100%;
+}
+
+ol#results {
   margin: 0px;
   counter-reset: items;
 }
 
- ol#results > li {
+ol#results > li {
   counter-increment: items;
 }
 
- ol#results > li::marker {
-  color: #BBB;
+ol#results > li::marker {
+  color: #bbb;
   font-size: 60%;
   content: "F" counter(items) " ";
 }
