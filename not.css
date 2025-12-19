@@ -25,6 +25,7 @@ header {
   top: 0;
   z-index: 1000;
   background: white;
+  margin-bottom: 2px;
 }
 
 td {
@@ -121,16 +122,33 @@ input[type="search"] {
 }
 
 ol#results {
-  margin: 0px;
   counter-reset: items;
+  margin: 0px;
+  padding-left: 1em;
 }
 
 ol#results > li {
   counter-increment: items;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
-ol#results > li::marker {
-  color: #bbb;
-  font-size: 60%;
+ol#results > li::before {
   content: "F" counter(items) " ";
+  font-size: 60%;
+  color: #bbb;
+  display: flex;
+  justify-content: flex-end;
+  width: 2em;
+  flex-shrink: 0;
+}
+
+ol#results > li:hover {
+  outline: 2px solid #eee;
+}
+
+ol#results > li:active {
+  background: #eee;
 }

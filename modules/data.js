@@ -40,7 +40,7 @@ export class Data {
 
     // But do allow Function key press events to bubble to the outliner.
     search.addEventListener("keydown", (event) => {
-      if (!event.key.match(/F\d/)) {
+      if (!event.key.match(/F\d+/)) {
         event.stopPropagation();
       }
     });
