@@ -43,10 +43,11 @@ export class Selection {
     this.#setClasses();
   }
 
-  setDocument(document) {
-    this.document = document;
+  reset() {
+    this.#clearClasses();
     this.first = this.document.querySelector("main");
     this.next = this.document.querySelector("main");
+    this.#setClasses();
   }
 
   #clearClasses() {

@@ -106,16 +106,16 @@ input[type="search"] {
   box-sizing: border-box;
 }
 
-output#output > ol {
+ ol#results {
   margin: 0px;
   counter-reset: items;
 }
 
-output#output > ol > li {
+ ol#results > li {
   counter-increment: items;
 }
 
-output#output > ol > li::marker {
+ ol#results > li::marker {
   color: #BBB;
   font-size: 60%;
   content: "F" counter(items) " ";

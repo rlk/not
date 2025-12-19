@@ -24,10 +24,6 @@ export class Editor {
     this.alert = new Alert();
   }
 
-  setDocument(document) {
-    this.document = document;
-  }
-
   // Pushes the `next` command onto the undo stack.
   push(next) {
     if (this.undoStack.length > 0) {

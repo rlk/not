@@ -2,12 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { normalizeNode } from "./modules/document.js";
+import { Data } from "./modules/data.js";
 import { Editor } from "./modules/editor.js";
+import { Note } from "./modules/note.js";
 import { Selection } from "./modules/selection.js";
 import { Storage } from "./modules/storage.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
-import { Note } from "./modules/note.js";
+
+let blockMode = true;
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
@@ -214,73 +216,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Let the default search box event handlers work.
-
-const search = document.querySelector("#search");
-const output = document.querySelector("#output");
-const stop = (event) => event.stopPropagation();
-
-search.addEventListener("compositionstart", stop);
-search.addEventListener("compositionend", stop);
-search.addEventListener("beforeinput", stop);
-search.addEventListener("focusout", stop);
-search.addEventListener("focusin", stop);
-search.addEventListener("cut", stop);
-search.addEventListener("copy", stop);
-search.addEventListener("paste", stop);
-
-search.addEventListener("keydown", (event) => {
-  if (!event.key.match(/F\d/)) {
-    event.stopPropagation();
-  }
-});
-
-function searchResult([key, score]) {
-  const item = document.createElement("li");
-  const text = document.createTextNode(key);
-  item.appendChild(text);
-  item.addEventListener("click", (_) => {
-    storage.get(key, (note) => {
-      Note.load(document, note);
-    });
-  });
-  return item;
-}
-
-function setOutput(results) {
-  results.sort((a, b) => b[1] - a[1]);
-
-  output.firstElementChild.replaceChildren();
-  results.slice(0, 10).forEach((result) => {
-    output.firstElementChild.appendChild(searchResult(result));
-  });
-}
-
-search.addEventListener("input", (event) => {
-  const all = new Map();
-  event.target.value.split(/\s+/).forEach((word) => {
-    storage.search(word.toLowerCase(), (results) => {
-      results.forEach((result) => {
-        if (all.has(result.key)) {
-          all.set(result.key, result.score + all.get(result.key));
-        } else {
-          all.set(result.key, result.score);
-        }
-      });
-      setOutput([...all]);
-    });
-  });
-});
-
-// TODO: remember the last selection and return it? Somehow?
-function load(index) {
-  if (output.firstElementChild.children[index]) {
-    output.firstElementChild.children[index].dispatchEvent(new Event("click"));
-    event.preventDefault();
-  }
-  event.stopPropagation();
-}
-
 // Bind all key event handlers.
 
 const bindings = new Bindings();
@@ -314,41 +249,38 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
-bindings.setBlock("F1", NONE, (_) => load(0));
-bindings.setBlock("F2", NONE, (_) => load(1));
-bindings.setBlock("F3", NONE, (_) => load(2));
-bindings.setBlock("F4", NONE, (_) => load(3));
-bindings.setBlock("F5", NONE, (_) => load(4));
-bindings.setBlock("F6", NONE, (_) => load(5));
-bindings.setBlock("F7", NONE, (_) => load(6));
-bindings.setBlock("F8", NONE, (_) => load(7));
-bindings.setBlock("F9", NONE, (_) => load(8));
+bindings.setBlock("F1", NONE, (_) => data.doSelect(0));
+bindings.setBlock("F2", NONE, (_) => data.doSelect(1));
+bindings.setBlock("F3", NONE, (_) => data.doSelect(2));
+bindings.setBlock("F4", NONE, (_) => data.doSelect(3));
+bindings.setBlock("F5", NONE, (_) => data.doSelect(4));
+bindings.setBlock("F6", NONE, (_) => data.doSelect(5));
+bindings.setBlock("F7", NONE, (_) => data.doSelect(6));
+bindings.setBlock("F8", NONE, (_) => data.doSelect(7));
+bindings.setBlock("F9", NONE, (_) => data.doSelect(8));
 
-const storage = new Storage();
+
+// function add(name) {
+//   globalThis.fetch(name)
+//     .then((response) => response.text())
+//     .then((html) => storage.put(new Note(html)));
+// }
+
+// [0, 1, 2].forEach((i) => {
+//   [0, 1, 2].forEach((j) => {
+//     [0, 1, 2].forEach((k) => {
+//       add(`etc/note-K${i}-S${j}-M${k}.html`);
+//     });
+//   });
+// });
+
+// add("etc/constitution.html");
+// add("etc/gatsby.html");
+// add("etc/test.html");
+
 Note.parser = new DOMParser();
 
-function add(name) {
-  globalThis.fetch(name)
-    .then((response) => response.text())
-    .then((html) => storage.put(new Note(html)));
-}
-
-[0, 1, 2].forEach((i) => {
-  [0, 1, 2].forEach((j) => {
-    [0, 1, 2].forEach((k) => {
-      add(`etc/note-K${i}-S${j}-M${k}.html`);
-    });
-  });
-});
-
-add("etc/constitution.html");
-add("etc/gatsby.html");
-add("etc/test.html");
-
-const main = document.querySelector("main");
-main.replaceWith(normalizeNode(main));
-
-let blockMode = true;
-
-const editor = new Editor(document);
+const storage = new Storage();
 const selection = new Selection(document);
+const editor = new Editor(document);
+const data = new Data(document, storage, selection);
