@@ -72,4 +72,16 @@ export class Note {
     });
     return map;
   }
+
+  static load(document, note) {
+    const loaded = normalizeNode(
+      Note.parser.parseFromString(note.html, "text/html"),
+    );
+    const dst = document.querySelector("main");
+    const src = loaded.querySelector("main");
+
+    if (dst && src) {
+      dst.replaceWith(src);
+    }
+  }
 }

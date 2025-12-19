@@ -223,17 +223,27 @@ const stop = (event) => event.stopPropagation();
 search.addEventListener("compositionstart", stop);
 search.addEventListener("compositionend", stop);
 search.addEventListener("beforeinput", stop);
-search.addEventListener("keydown", stop);
-search.addEventListener("focusin", stop);
 search.addEventListener("focusout", stop);
+search.addEventListener("focusin", stop);
 search.addEventListener("cut", stop);
 search.addEventListener("copy", stop);
 search.addEventListener("paste", stop);
 
-function searchResult(result) {
+search.addEventListener("keydown", (event) => {
+  if (!event.key.match(/F\d/)) {
+    event.stopPropagation();
+  }
+});
+
+function searchResult([key, score]) {
   const item = document.createElement("li");
-  const text = document.createTextNode(`${result[0]} (${result[1]})`);
+  const text = document.createTextNode(key);
   item.appendChild(text);
+  item.addEventListener("click", (_) => {
+    storage.get(key, (note) => {
+      Note.load(document, note);
+    });
+  });
   return item;
 }
 
@@ -261,6 +271,15 @@ search.addEventListener("input", (event) => {
     });
   });
 });
+
+// TODO: remember the last selection and return it? Somehow?
+function load(index) {
+  if (output.firstElementChild.children[index]) {
+    output.firstElementChild.children[index].dispatchEvent(new Event("click"));
+    event.preventDefault();
+  }
+  event.stopPropagation();
+}
 
 // Bind all key event handlers.
 
@@ -295,6 +314,16 @@ bindings.setBlock("ArrowUp", SHIFT, (range) => selection.selectPrevious(range));
 
 bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 
+bindings.setBlock("F1", NONE, (_) => load(0));
+bindings.setBlock("F2", NONE, (_) => load(1));
+bindings.setBlock("F3", NONE, (_) => load(2));
+bindings.setBlock("F4", NONE, (_) => load(3));
+bindings.setBlock("F5", NONE, (_) => load(4));
+bindings.setBlock("F6", NONE, (_) => load(5));
+bindings.setBlock("F7", NONE, (_) => load(6));
+bindings.setBlock("F8", NONE, (_) => load(7));
+bindings.setBlock("F9", NONE, (_) => load(8));
+
 const storage = new Storage();
 Note.parser = new DOMParser();
 
@@ -315,13 +344,6 @@ function add(name) {
 add("etc/constitution.html");
 add("etc/gatsby.html");
 add("etc/test.html");
-
-/*
-storage.search("spock", (results) => {
-  results.sort((a, b) => b.score - a.score);
-  console.log(results);
-});
-*/
 
 const main = document.querySelector("main");
 main.replaceWith(normalizeNode(main));
