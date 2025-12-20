@@ -121,13 +121,13 @@ input[type="search"] {
   font-size: 100%;
 }
 
-ol#results {
+output > ol {
   counter-reset: items;
   margin: 0px;
-  padding-left: 1em;
+  padding-left: 1.5em;
 }
 
-ol#results > li {
+output > ol > li {
   counter-increment: items;
   list-style: none;
   display: flex;
@@ -135,7 +135,33 @@ ol#results > li {
   gap: 0.5em;
 }
 
-ol#results > li::before {
+output > ol > li:hover {
+  outline: 2px solid #eee;
+}
+
+output > ol > li:active {
+  background: #eee;
+}
+
+output > ol#new > li::before {
+  content: "⌘Enter";
+  font-size: 60%;
+  color: #bbb;
+  display: flex;
+  justify-content: flex-end;
+  width: 2em;
+  flex-shrink: 0;
+}
+
+output > ol#new > li::after {
+  content: "as new Note";
+  color: #bbb;
+  display: flex;
+  justify-content: flex-start;
+  flex-shrink: 0;
+}
+
+output > ol#results > li::before {
   content: "F" counter(items) " ";
   font-size: 60%;
   color: #bbb;
@@ -145,10 +171,20 @@ ol#results > li::before {
   flex-shrink: 0;
 }
 
-ol#results > li:hover {
-  outline: 2px solid #eee;
+output > ol#edit > li::before {
+  content: "Enter";
+  font-size: 60%;
+  color: #bbb;
+  display: flex;
+  justify-content: flex-end;
+  width: 2em;
+  flex-shrink: 0;
 }
 
-ol#results > li:active {
-  background: #eee;
+output > ol#edit > li::after {
+  content: "return to editing";
+  color: #bbb;
+  display: flex;
+  justify-content: flex-start;
+  flex-shrink: 0;
 }

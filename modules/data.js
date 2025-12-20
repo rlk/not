@@ -43,18 +43,29 @@ export class Data {
       if (!event.key.match(/F\d+/)) {
         event.stopPropagation();
       }
+      if (event.key === "Enter") {
+        this.blur();
+      }
     });
 
     // Perform a search each time the search input changes.
     search.addEventListener("input", (event) => {
       this.doSearch(event.target.value.split(/\s+/));
     });
+
   }
 
   // Activate the search bar.
   focus() {
     if (search) {
       search.focus();
+    }
+  }
+
+  // Deactivate the search bar.
+  blur() {
+    if (search) {
+      search.blur();
     }
   }
 
@@ -68,6 +79,7 @@ export class Data {
       this.storage.get(key, (note) => {
         Note.load(this.document, note);
         this.selection.reset();
+        this.blur();
       });
     });
     return item;
