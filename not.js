@@ -168,28 +168,32 @@ document.addEventListener("keydown", (event) => {
   );
   switch (event.key) {
     case "z": {
-      const command = editor.undo();
-      if (command) {
-        if (command.isBlockMode()) {
-          selection.setBlockRange(command.getPreRange());
-        } else {
-          selection.setInlineRange(command.getPreRange());
+      if (event.metaKey) {
+        const command = editor.undo();
+        if (command) {
+          if (command.isBlockMode()) {
+            selection.setBlockRange(command.getPreRange());
+          } else {
+            selection.setInlineRange(command.getPreRange());
+          }
         }
+        event.preventDefault();
       }
-      event.preventDefault();
       break;
     }
 
     case "y": {
-      const command = editor.redo();
-      if (command) {
-        if (command.isBlockMode()) {
-          selection.setBlockRange(command.getPostRange());
-        } else {
-          selection.setInlineRange(command.getPostRange());
+      if (event.metaKey) {
+        const command = editor.redo();
+        if (command) {
+          if (command.isBlockMode()) {
+            selection.setBlockRange(command.getPostRange());
+          } else {
+            selection.setInlineRange(command.getPostRange());
+          }
         }
+        event.preventDefault();
       }
-      event.preventDefault();
       break;
     }
 
@@ -261,7 +265,6 @@ bindings.setBlock("F7", NONE, (_) => data.doSelect(6));
 bindings.setBlock("F8", NONE, (_) => data.doSelect(7));
 bindings.setBlock("F9", NONE, (_) => data.doSelect(8));
 bindings.setBlock("F10", NONE, (_) => data.doSelect(9));
-
 
 function add(name) {
   globalThis.fetch(name)
