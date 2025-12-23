@@ -123,15 +123,15 @@ input[type="search"] {
 
 output > ol {
   counter-reset: items;
-  margin: 0px;
-  padding-left: 1.5em;
+  margin: 0;
+  padding-left: 1em;
 }
 
 output > ol > li {
   counter-increment: items;
   list-style: none;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5em;
 }
 
@@ -143,48 +143,23 @@ output > ol > li:active {
   background: #eee;
 }
 
-output > ol#new > li::before {
-  content: "⌘Enter";
-  font-size: 60%;
+output > ol > li::before {
   color: #bbb;
   display: flex;
   justify-content: flex-end;
-  width: 2em;
+  width: 3em;
   flex-shrink: 0;
+}
+
+output > ol#new > li::before {
+  content: "⌘Enter";
+}
+
+output > ol#results > li::before {
+  content: "F" counter(items) " ";
 }
 
 output > ol#new > li::after {
   content: "as new Note";
   color: #bbb;
-  display: flex;
-  justify-content: flex-start;
-  flex-shrink: 0;
-}
-
-output > ol#results > li::before {
-  content: "F" counter(items) " ";
-  font-size: 60%;
-  color: #bbb;
-  display: flex;
-  justify-content: flex-end;
-  width: 2em;
-  flex-shrink: 0;
-}
-
-output > ol#edit > li::before {
-  content: "Enter";
-  font-size: 60%;
-  color: #bbb;
-  display: flex;
-  justify-content: flex-end;
-  width: 2em;
-  flex-shrink: 0;
-}
-
-output > ol#edit > li::after {
-  content: "return to editing";
-  color: #bbb;
-  display: flex;
-  justify-content: flex-start;
-  flex-shrink: 0;
 }
