@@ -27,6 +27,10 @@ export class Storage {
         this.db.onerror = (event) => {
           throw new Error(`DB error: ${event.target.error?.message}`);
         };
+        this.db.onversionchange = (_) => {
+          this.db.close();
+          this.db = null;
+        }
         func();
       };
     }
@@ -84,5 +88,10 @@ export class Storage {
         then(results);
       }
     });
+  }
+
+  delete() {
+    globalThis.indexedDB.deleteDatabase(this.dbName);
+    this.db = null;
   }
 }

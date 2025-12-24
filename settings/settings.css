@@ -1,0 +1,36 @@
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 11em;
+  min-height: 3em;
+  border-radius: 2em;
+  border-width: 0;
+  vertical-align: middle;
+  outline-width: 2px;
+  outline-style: none;
+  outline-color: #bbb;
+}
+
+button:hover {
+  outline-style: solid;
+}
+
+button:active {
+  background: #bbb;
+}
+
+.explanation {
+  vertical-align: middle;
+}
+
+.caution {
+  background-color: pink;
+  outline-color: red;
+  color: red;
+}
+
+button > .icon {
+  padding-right: 0.25em;
+  font-size: 150%;
+}

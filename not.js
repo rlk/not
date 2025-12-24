@@ -266,24 +266,6 @@ bindings.setBlock("F8", NONE, (_) => data.doSelect(7));
 bindings.setBlock("F9", NONE, (_) => data.doSelect(8));
 bindings.setBlock("F10", NONE, (_) => data.doSelect(9));
 
-function add(name) {
-  globalThis.fetch(name)
-    .then((response) => response.text())
-    .then((html) => storage.put(new Note(html)));
-}
-
-[0, 1, 2].forEach((i) => {
-  [0, 1, 2].forEach((j) => {
-    [0, 1, 2].forEach((k) => {
-      add(`etc/note-K${i}-S${j}-M${k}.html`);
-    });
-  });
-});
-
-add("etc/constitution.html");
-add("etc/gatsby.html");
-add("etc/test.html");
-
 Note.parser = new DOMParser();
 
 const storage = new Storage();
