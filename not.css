@@ -151,15 +151,15 @@ output > ol > li::before {
   flex-shrink: 0;
 }
 
-output > ol#new > li::before {
-  content: "⌘Enter";
-}
-
 output > ol#results > li::before {
   content: "F" counter(items) " ";
 }
 
-output > ol#new > li::after {
+output > ol#create > li::before {
+  content: "⌘Enter";
+}
+
+output > ol#create > li::after {
   content: "as new Note";
   color: #bbb;
 }

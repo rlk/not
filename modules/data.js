@@ -11,6 +11,7 @@ export class Data {
     this.selection = selection;
     this.search = undefined;
     this.results = undefined;
+    this.create = undefined;
 
     this.setup();
   }
@@ -30,7 +31,7 @@ export class Data {
   setup() {
     this.search = this.document.querySelector("#search");
     this.results = this.document.querySelector("#results");
-    this.new = this.document.querySelector("#new");
+    this.create = this.document.querySelector("#create");
 
     const stopEventTypes = [
       "compositionstart",
@@ -56,37 +57,43 @@ export class Data {
         event.stopPropagation();
       }
       if (event.key === "Enter") {
-        this.blur();
+        if (event.metaKey) {
+          this.doCreate();
+        } else {
+          this.blur();
+        }
       }
     });
 
-    // Perform a search each time the search input changes.
+    // Perform a search each time the Search bar changes.
     search.addEventListener("input", (event) => {
+      create.firstChild.textContent = event.target.value.trim();
+      this.showCreate();
       this.doSearch(event.target.value.split(/\s+/));
     });
-
   }
 
-  // Activate the search bar.
+  // Activate the Search bar.
   focus() {
     if (search) {
       search.focus();
     }
+    this.showCreate();
   }
 
-  // Deactivate the search bar.
+  // Deactivate the Search bar.
   blur() {
     if (search) {
       search.blur();
     }
+    this.hideCreate();
   }
 
   // Creates a search result list item that can load its keyed data.
   createResult([key, _]) {
     const item = this.document.createElement("li");
-    const text = this.document.createTextNode(key);
 
-    item.appendChild(text);
+    item.append(key);
     item.addEventListener("click", (_) => {
       this.storage.get(key, (note) => {
         Note.load(this.document, note);
@@ -101,10 +108,10 @@ export class Data {
   showResults(results) {
     results.sort((a, b) => b[1] - a[1]);
 
-    this.results.replaceChildren();
-    results.slice(0, 10).forEach((result) => {
-      this.results.appendChild(this.createResult(result));
-    });
+    const newChildren = results.slice(0, 10).map((result) =>
+      this.createResult(result)
+    );
+    this.results.replaceChildren(...newChildren);
   }
 
   // Searches the database for each given word and merges the scored results.
@@ -128,6 +135,23 @@ export class Data {
   doSelect(index) {
     if (this.results.children[index]) {
       this.results.children[index].dispatchEvent(new Event("click"));
+    }
+  }
+
+  // Creates a new Note with title taken from the Search bar.
+  doCreate() {
+    console.log(`"${this.create.firstChild.textContent}"`);
+  }
+
+  showCreate() {
+    if (this.create) {
+      this.create.hidden = this.create.textContent.length == 0;
+    }
+  }
+
+  hideCreate() {
+    if (this.create) {
+      this.create.hidden = true;
     }
   }
 }
