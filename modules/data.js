@@ -15,10 +15,22 @@ export class Data {
     this.setup();
   }
 
+  // Is this keydown event for the search box? Otherwise it's for the outliner.
+  searchKey(event) {
+    if (event.key.match(/F\d+/)) {
+      return false;
+    }
+    if (event.metaKey && event.key === "s") {
+      return false;
+    }
+    return true;
+  }
+
   // Configures data search and select event handling on the current DOM.
   setup() {
     this.search = this.document.querySelector("#search");
     this.results = this.document.querySelector("#results");
+    this.new = this.document.querySelector("#new");
 
     const stopEventTypes = [
       "compositionstart",
@@ -40,7 +52,7 @@ export class Data {
 
     // But do allow Function key press events to bubble to the outliner.
     search.addEventListener("keydown", (event) => {
-      if (!event.key.match(/F\d+/)) {
+      if (this.searchKey(event)) {
         event.stopPropagation();
       }
       if (event.key === "Enter") {
