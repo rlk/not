@@ -15,12 +15,64 @@ function add(name) {
     .then((html) => storage.put(new Note(html)));
 }
 
+function stressTest() {
+  const words = [
+    "alfa",
+    "bravo",
+    "charlie",
+    "delta",
+    "echo",
+    "foxtrot",
+    "golf",
+    "hotel",
+    "india",
+    "juliett",
+    "kilo",
+    "lima",
+    "mike",
+    "november",
+    "oscar",
+    "papa",
+    "quebec",
+    "romeo",
+    "sierra",
+    "tango",
+    "uniform",
+    "victor",
+    "whiskey",
+    "x-ray",
+    "yankee",
+    "zulu",
+  ];
+  const wordCount = Array.from({ length: 26 }, (_, i) => i);
+  const noteCount = 1000;
+  const itemCount = 100;
+
+  for (let i = 0; i < noteCount; i++) {
+    const num = String(Math.round(Math.random() * 1000000)).padStart(6, "0");
+    const key = `Test ${num}`;
+
+    shuffle(wordCount);
+    storage.put(generateNote(key, words, wordCount, itemCount), () => {
+      navigator.storage.estimate().then((estimate) => {
+        const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
+        console.log(`Generated ${key}. Total usage: ${usage}MB`);
+      });
+    });
+  }
+}
+
 function generateTestData() {
+  const words = ["Kirk", "Spock", "McCoy"];
+
   [0, 1, 2].forEach((i) => {
     [0, 1, 2].forEach((j) => {
       [0, 1, 2].forEach((k) => {
         if (i + j + k > 0) {
-          storage.put(generateNote([i, j, k]));
+          const counts = [i * 10, j * 10, k * 10];
+          const key = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
+
+          storage.put(generateNote(key.join(" ").trim(), words, counts, 1));
         }
       });
     });
@@ -36,43 +88,32 @@ function factoryReset() {
   location.reload();
 }
 
-document.querySelector("#generateTestData").addEventListener(
-  "click",
-  generateTestData,
-);
-
-document.querySelector("#factoryReset").addEventListener(
-  "click",
-  factoryReset,
-);
-
-function generateNote(counts) {
+function generateNote(key, words, counts, items) {
   const html = document.createElement("html");
   const body = document.createElement("body");
   const main = document.createElement("main");
   const h1 = document.createElement("h1");
   const ul = document.createElement("ul");
-  const li = document.createElement("li");
-  const p = document.createElement("p");
-
-  const words = ["Kirk", "Spock", "McCoy"];
-
-  const title = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
-  const text = counts.map((n, i) => Array(n * 10).fill(words[i])).flat();
-
-  shuffle(text);
-
-  h1.append(title.join(" ").trim());
-  p.append(text.join(" ").trim());
 
   html.append(body);
   body.append(main);
   main.append(h1);
   main.append(ul);
-  ul.append(li);
-  li.append(p);
+  h1.append(key);
 
-  p.setAttribute("contenteditable", "plaintext-only");
+  for (let i = 0; i < items; i++) {
+    const li = document.createElement("li");
+    const p = document.createElement("p");
+
+    const text = counts.map((n, i) => Array(n).fill(words[i])).flat();
+    shuffle(text);
+
+    ul.append(li);
+    li.append(p);
+
+    p.append(text.join(" ").trim());
+    p.setAttribute("contenteditable", "plaintext-only");
+  }
 
   return new Note(html.outerHTML);
 }
@@ -85,3 +126,18 @@ function shuffle(a) {
     [a[i], a[j]] = [a[j], a[i]];
   }
 }
+
+document.querySelector("#generateTestData").addEventListener(
+  "click",
+  generateTestData,
+);
+
+document.querySelector("#stressTest").addEventListener(
+  "click",
+  stressTest,
+);
+
+document.querySelector("#factoryReset").addEventListener(
+  "click",
+  factoryReset,
+);

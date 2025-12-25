@@ -108,7 +108,7 @@ export class Data {
   showResults(results) {
     results.sort((a, b) => b[1] - a[1]);
 
-    const newChildren = results.slice(0, 10).map((result) =>
+    const newChildren = results.slice(0, 9).map((result) =>
       this.createResult(result)
     );
     this.results.replaceChildren(...newChildren);

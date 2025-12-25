@@ -147,12 +147,12 @@ output > ol > li::before {
   color: #bbb;
   display: flex;
   justify-content: flex-end;
-  width: 3em;
+  width: 4em;
   flex-shrink: 0;
 }
 
 output > ol#results > li::before {
-  content: "F" counter(items) " ";
+  content: "F" counter(items);
 }
 
 output > ol#create > li::before {
@@ -160,6 +160,6 @@ output > ol#create > li::before {
 }
 
 output > ol#create > li::after {
-  content: "as new Note";
+  content: "as a new Note";
   color: #bbb;
 }
