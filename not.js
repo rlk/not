@@ -67,25 +67,30 @@ document.addEventListener("focusin", (event) => {
 
 document.addEventListener("cut", (event) => {
   if (blockMode) {
-    const data = event.clipboardData;
-    selection.setBlockRange(editor.cutBlock(selection.getBlockRange(), data));
+    selection.setBlockRange(
+      editor.cutBlock(selection.getBlockRange(), event.clipboardData),
+    );
     event.preventDefault();
+    data.store();
   }
 });
 
 document.addEventListener("copy", (event) => {
   if (blockMode) {
-    const data = event.clipboardData;
-    selection.setBlockRange(editor.copyBlock(selection.getBlockRange(), data));
+    selection.setBlockRange(
+      editor.copyBlock(selection.getBlockRange(), event.clipboardData),
+    );
     event.preventDefault();
   }
 });
 
 document.addEventListener("paste", (event) => {
   if (blockMode) {
-    const data = event.clipboardData;
-    selection.setBlockRange(editor.pasteBlock(selection.getBlockRange(), data));
+    selection.setBlockRange(
+      editor.pasteBlock(selection.getBlockRange(), event.clipboardData),
+    );
     event.preventDefault();
+    data.store();
   }
 });
 
@@ -179,6 +184,7 @@ document.addEventListener("keydown", (event) => {
           }
         }
         event.preventDefault();
+        data.store();
       }
       break;
     }
@@ -194,6 +200,7 @@ document.addEventListener("keydown", (event) => {
           }
         }
         event.preventDefault();
+        data.store();
       }
       break;
     }
@@ -207,14 +214,16 @@ document.addEventListener("keydown", (event) => {
       if (blockMode) {
         const func = bindings.getBlock(event.key, modifiers);
         if (func) {
-          event.preventDefault();
           selection.setBlockRange(func(selection.getBlockRange()));
+          event.preventDefault();
+          data.store();
         }
       } else {
         const func = bindings.getInline(event.key, modifiers);
         if (func) {
-          event.preventDefault();
           selection.setInlineRange(func(selection.getInlineRange()));
+          event.preventDefault();
+          // data.store() is NOT called for every inline edit.
         }
       }
     }
