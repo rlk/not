@@ -67,9 +67,13 @@ export class Data {
 
     // Perform a search each time the Search bar changes.
     search.addEventListener("input", (event) => {
-      create.firstChild.textContent = event.target.value.trim();
+      create.firstElementChild.textContent = event.target.value.trim();
       this.showCreate();
       this.doSearch(event.target.value.split(/\s+/));
+    });
+
+    create.firstElementChild.addEventListener("click", (_) => {
+      this.doCreate();
     });
   }
 
@@ -95,11 +99,7 @@ export class Data {
 
     item.append(key);
     item.addEventListener("click", (_) => {
-      this.storage.get(key, (note) => {
-        Note.load(this.document, note);
-        this.selection.reset();
-        this.blur();
-      });
+      this.storage.get(key, (note) => this.load(note));
     });
     return item;
   }
@@ -138,9 +138,12 @@ export class Data {
     }
   }
 
-  // Creates a new Note with title taken from the Search bar.
+  // Creates a new Note with heading taken from the Search bar.
   doCreate() {
-    console.log(`"${this.create.firstChild.textContent}"`);
+    if (this.create.firstElementChild.textContent.length > 0) {
+      const note = Note.newEmpty(this.create.firstElementChild.textContent);
+      this.storage.put(note, (note) => this.load(note));
+    }
   }
 
   showCreate() {
@@ -153,5 +156,11 @@ export class Data {
     if (this.create) {
       this.create.hidden = true;
     }
+  }
+
+  load(note) {
+    Note.load(this.document, note);
+    this.selection.reset();
+    this.blur();
   }
 }

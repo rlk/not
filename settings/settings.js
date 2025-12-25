@@ -49,14 +49,15 @@ function stressTest() {
   const itemCount = 100;
 
   for (let i = 0; i < noteCount; i++) {
-    const num = String(Math.round(Math.random() * 1000000)).padStart(6, "0");
+    const num = String(Math.round(Math.random() * 1e6)).padStart(6, "0");
     const key = `Test ${num}`;
 
     shuffle(wordCount);
+
     storage.put(generateNote(key, words, wordCount, itemCount), () => {
       navigator.storage.estimate().then((estimate) => {
         const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
-        console.log(`Generated ${key}. Total usage: ${usage}MB`);
+        console.log(`Generated ${key}. Total usage: ${usage} MB`);
       });
     });
   }

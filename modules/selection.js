@@ -182,6 +182,9 @@ export class Selection {
 
   // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
+    if (target.children.length === 0) {
+      target.appendChild(this.document.createTextNode(""));
+    }
     this.#clearClasses();
     this.setInlineRange(Range.of(
       Point.of(0, target.firstChild),

@@ -51,7 +51,7 @@ export class Storage {
       objectStore.put(value);
     }, () => {
       if (then) {
-        then();
+        then(value);
       }
     });
   }

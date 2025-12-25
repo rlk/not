@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import {
-  editableSelector,
+  editableTagSelector,
   headingSelector,
   normalizeNode,
 } from "./document.js";
@@ -29,13 +29,20 @@ export class Note {
     return new Note(html);
   }
 
+  static newEmpty(key) {
+    return new Note(
+      `<html><body><main><h1>${key}</h1><ul><li><p>` +
+        `</p></li></ul></main></body></html>`,
+    );
+  }
+
   // Returns the key text of `document`.
   static getKey(document) {
     const heading = document.body.querySelector(headingSelector);
     if (heading) {
       return heading.textContent;
     }
-    const editable = document.body.querySelector(editableSelector);
+    const editable = document.body.querySelector(editableTagSelector);
     if (editable) {
       return editable.textContent;
     }
@@ -45,8 +52,8 @@ export class Note {
   // This is the keyspace of a secondary index used to perform keyword search.
   static getWords(document) {
     const set = new Set();
-    document.querySelectorAll(editableSelector).forEach((element) => {
-      element.textContent.match(this.regex).forEach((word) => {
+    document.querySelectorAll(editableTagSelector)?.forEach((element) => {
+      element.textContent.match(this.regex)?.forEach((word) => {
         set.add(word.toLowerCase());
       });
     });
@@ -58,13 +65,13 @@ export class Note {
   // This is used to sort the results of a keyword search by relevance.
   static getScore(document) {
     const map = new Map();
-    document.querySelectorAll(editableSelector).forEach((element) => {
+    document.querySelectorAll(editableTagSelector)?.forEach((element) => {
       const values = {
         "H1": 9,
         "H2": 6,
         "H3": 3,
       };
-      element.textContent.match(this.regex).forEach((word) => {
+      element.textContent.match(this.regex)?.forEach((word) => {
         const key = word.toLowerCase();
         const score = map.get(key);
         map.set(key, (score || 0) + (values[element.nodeName] || 1));
