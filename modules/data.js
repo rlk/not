@@ -79,18 +79,16 @@ export class Data {
 
   // Activate the Search bar.
   focus() {
-    if (search) {
-      search.focus();
-    }
+    this.search.focus();
     this.showCreate();
+    this.selection.blur();
   }
 
   // Deactivate the Search bar.
   blur() {
-    if (search) {
-      search.blur();
-    }
+    this.search.blur();
     this.hideCreate();
+    this.selection.focus();
   }
 
   // Creates a search result list item that can load its keyed data.
@@ -162,5 +160,9 @@ export class Data {
     Note.load(this.document, note);
     this.selection.reset();
     this.blur();
+  }
+
+  store() {
+    this.storage.put(Note.of(this.document.body.outerHTML));
   }
 }

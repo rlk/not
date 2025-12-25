@@ -54,6 +54,7 @@ document.addEventListener("drop", (event) => {
 
 document.addEventListener("focusout", (event) => {
   selection.focusOut(event.target);
+  data.store();
   blockMode = true;
 });
 

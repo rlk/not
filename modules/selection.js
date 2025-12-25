@@ -173,6 +173,16 @@ export class Selection {
     }
   }
 
+  // Show the blockMode selection.
+  focus() {
+    this.#setClasses();
+  }
+
+  // Show the blockMode selection.
+  blur() {
+    this.#clearClasses();
+  }
+
   // Transitions out of editing an editable. Returns nothing.
   focusOut(target) {
     this.document.getSelection().removeAllRanges();
