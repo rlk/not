@@ -15,6 +15,7 @@ export class Note {
   constructor(html) {
     const document = normalizeNode(
       Note.parser.parseFromString(html, "text/html"),
+      true,
     );
 
     this.key = Note.getKey(document);
@@ -46,7 +47,6 @@ export class Note {
     if (editable) {
       return editable.textContent;
     }
-
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.

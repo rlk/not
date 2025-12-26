@@ -215,26 +215,26 @@ function clone(node) {
   return node.cloneNode(true);
 }
 
-function normalize(node) {
+function normalize(node, forStorage = false) {
   Array.from(node.childNodes).filter(isBad).forEach((child) => {
     node.removeChild(child);
   });
   Array.from(node.childNodes).forEach((child) => {
-    normalize(child);
+    normalize(child, forStorage);
   });
 
   if (node.nodeType === 1) {
     node.getAttributeNames().forEach((attr) => node.removeAttribute(attr));
   }
-  if (node.nodeType === 1 && hasEditableTag(node)) {
+  if (node.nodeType === 1 && hasEditableTag(node) && !forStorage) {
     node.setAttribute("contenteditable", "plaintext-only");
   }
   return node;
 }
 
 // Normalizes the given node, returning a modified copy.
-export function normalizeNode(node) {
-  return normalize(clone(node));
+export function normalizeNode(node, forStorage = false) {
+  return normalize(clone(node), forStorage);
 }
 
 // Filters and normalizes the given node list, returning a modified copy.
