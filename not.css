@@ -3,7 +3,7 @@
 }
 
 [contenteditable]:hover {
-  outline: 2px solid hsl(0, 0%, 90%);
+  background: #eee;
 }
 
 [contenteditable]:focus {
@@ -16,7 +16,7 @@ html {
 
 body {
   font-family: sans-serif;
-  line-height: 1.5;
+  line-height: 1.25;
   margin: 0px;
 }
 
@@ -136,11 +136,11 @@ output > ol > li {
 }
 
 output > ol > li:hover {
-  outline: 2px solid #eee;
+  background: #eee;
 }
 
 output > ol > li:active {
-  background: #eee;
+  background: #ddd;
 }
 
 output > ol > li::before {

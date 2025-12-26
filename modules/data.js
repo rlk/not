@@ -12,8 +12,11 @@ export class Data {
     this.search = undefined;
     this.results = undefined;
     this.create = undefined;
+    this.backKeyStack = [];
+    this.foreKeyStack = [];
 
     this.setup();
+    this.doLucky("Untitled"); // TODO: Recall the user's last-viewed note.
   }
 
   // Is this keydown event for the search box? Otherwise it's for the outliner.
@@ -69,7 +72,7 @@ export class Data {
     search.addEventListener("input", (event) => {
       create.firstElementChild.textContent = event.target.value.trim();
       this.showCreate();
-      this.doSearch(event.target.value.split(/\s+/));
+      this.doSearch(event.target.value.trim());
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
@@ -92,7 +95,7 @@ export class Data {
   }
 
   // Creates a search result list item that can load its keyed data.
-  createResult([key, _]) {
+  createResult(key) {
     const item = this.document.createElement("li");
 
     item.append(key);
@@ -102,31 +105,45 @@ export class Data {
     return item;
   }
 
-  // Creates a list of search results, sorted by decreasing score.
+  // Creates a list of search results.
   showResults(results) {
-    results.sort((a, b) => b[1] - a[1]);
-
     const newChildren = results.slice(0, 9).map((result) =>
       this.createResult(result)
     );
     this.results.replaceChildren(...newChildren);
   }
 
-  // Searches the database for each given word and merges the scored results.
-  doSearch(words) {
-    const merged = new Map();
+  // Searches the database for `text` and passes the ranked results to `update`.
+  searchAndRank(text, update) {
+    const words = text.split(/\s+/);
+    const total = words.length;
+    const score = new Map();
+
+    let count = 0;
     words.forEach((word) => {
       this.storage.search(word.toLowerCase(), (results) => {
         results.forEach((result) => {
-          if (merged.has(result.key)) {
-            merged.set(result.key, result.score + merged.get(result.key));
+          if (score.has(result.key)) {
+            score.set(result.key, result.score + score.get(result.key));
           } else {
-            merged.set(result.key, result.score);
+            score.set(result.key, result.score);
           }
         });
-        this.showResults([...merged]);
+        count++;
+        if (update) {
+          update(
+            [...score].sort((x, y) => y[1] - x[1]).map((x) => x[0]),
+            count,
+            total,
+          );
+        }
       });
     });
+  }
+
+  // Searches the database for `text` and displays the ranked results.
+  doSearch(text) {
+    this.searchAndRank(text, (results) => this.showResults(results));
   }
 
   // Triggers the loading of one of the items in the results list.
@@ -140,8 +157,30 @@ export class Data {
   doCreate() {
     if (this.create.firstElementChild.textContent.length > 0) {
       const note = Note.newEmpty(this.create.firstElementChild.textContent);
-      this.storage.put(note, (note) => this.load(note));
+      this.storage.put(note, (_) => this.load(note));
     }
+  }
+
+  // Searches the database for `text` and loads the highest ranking result.
+  // If no match exists then a new note is created with key `text`. (For now.)
+  doLucky(text) {
+    let lucky;
+    this.searchAndRank(text, (results, count, total) => {
+      if (results.length > 0) {
+        lucky = results[0];
+      }
+      if (lucky && count === total) {
+        this.storage.get(lucky, (note) => {
+          if (note) {
+            this.load(note);
+          } else {
+            this.load(Note.newEmpty(text));
+          }
+        });
+      } else {
+        this.load(Note.newEmpty(text));
+      }
+    });
   }
 
   showCreate() {
@@ -156,13 +195,54 @@ export class Data {
     }
   }
 
+  forward() {
+  }
+
+  // Pop the back stack and load that key. Visited keys may have been deleted.
+  back() {
+    if (this.backKeyStack.length > 0) {
+      const key = this.backKeyStack.pop();
+      this.storage.get(key, (note) => {
+        if (note) {
+          this.load(note);
+        } else {
+          this.back();
+        }
+      });
+    } else {
+      this.doLucky("Untitled");
+    }
+  }
+
   load(note) {
+    this.backKeyStack.push(note.key);
     Note.load(this.document, note);
     this.selection.reset();
     this.blur();
   }
 
   store() {
-    this.storage.put(Note.of(this.document.body.outerHTML));
+    if (this.document.querySelector("main").children.length > 0) {
+      this.storage.put(Note.of(this.document.body.outerHTML));
+    }
+  }
+
+  delete() {
+    const ok = confirm([
+      "Deleting the root item will delete this Note ‼️",
+      "This cannot be undone.",
+      "Proceed?",
+    ].join("\n"));
+
+    if (ok) {
+      this.document.querySelector("main").replaceChildren();
+
+      if (this.backKeyStack.length > 0) {
+        this.storage.delete(this.backKeyStack.pop(), () => this.back());
+
+        // TODO: Search again to purge the results of the deleted key.
+        // this.doSearch(this.search.value.trim());
+      }
+    }
   }
 }

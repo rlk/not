@@ -223,7 +223,6 @@ document.addEventListener("keydown", (event) => {
         if (func) {
           selection.setInlineRange(func(selection.getInlineRange()));
           event.preventDefault();
-          // data.store() is NOT called for every inline edit.
         }
       }
     }
@@ -237,7 +236,13 @@ const bindings = new Bindings();
 bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
 bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
 
-bindings.setBlock("Backspace", NONE, (range) => editor.deleteBlock(range));
+bindings.setBlock("Backspace", NONE, (range) => {
+  if (range.at.reference.tagName === "MAIN") {
+    data.delete();
+  } else {
+    editor.deleteBlock(range);
+  }
+});
 
 bindings.setBlock("1", META + SHIFT, (range) => editor.heading(range));
 bindings.setBlock("2", META + SHIFT, (range) => editor.paragraph(range));
@@ -281,5 +286,5 @@ Note.parser = new DOMParser();
 
 const storage = new Storage();
 const selection = new Selection(document);
-const editor = new Editor(document);
 const data = new Data(document, storage, selection);
+const editor = new Editor(document, data);

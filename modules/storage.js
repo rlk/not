@@ -13,7 +13,6 @@ export class Storage {
   withDatabase(func) {
     if (this.db) {
       func();
-
     } else {
       const request = globalThis.indexedDB.open(this.dbName, this.dbVersion);
 
@@ -30,7 +29,7 @@ export class Storage {
         this.db.onversionchange = (_) => {
           this.db.close();
           this.db = null;
-        }
+        };
         func();
       };
     }
@@ -47,24 +46,24 @@ export class Storage {
   }
 
   put(value, then) {
+    let request;
     this.withObjectStore("readwrite", (objectStore) => {
-      objectStore.put(value);
-    }, () => {
-      if (then) {
-        then(value);
-      }
-    });
+      request = objectStore.put(value);
+    }, () => then?.(request.result));
   }
 
   get(key, then) {
     let request;
     this.withObjectStore("readonly", (objectStore) => {
       request = objectStore.get(key);
-    }, () => {
-      if (then) {
-        then(request.result);
-      }
-    });
+    }, () => then?.(request.result));
+  }
+
+  delete(key, then) {
+    let request;
+    this.withObjectStore("readwrite", (objectStore) => {
+      request = objectStore.delete(key);
+    }, () => then?.(request.result));
   }
 
   search(word, then) {
@@ -90,7 +89,7 @@ export class Storage {
     });
   }
 
-  delete() {
+  purge() {
     globalThis.indexedDB.deleteDatabase(this.dbName);
     this.db = null;
   }

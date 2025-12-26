@@ -20,7 +20,7 @@ export class Note {
     this.key = Note.getKey(document);
     this.words = Note.getWords(document);
     this.score = Note.getScore(document);
-    this.html = html;
+    this.html = document.body.outerHTML;
 
     Object.freeze(this);
   }
@@ -46,6 +46,7 @@ export class Note {
     if (editable) {
       return editable.textContent;
     }
+
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.

@@ -85,7 +85,7 @@ function generateTestData() {
 }
 
 function factoryReset() {
-  storage.delete();
+  storage.purge();
   location.reload();
 }
 
