@@ -72,7 +72,7 @@ export class Data {
     search.addEventListener("input", (event) => {
       create.firstElementChild.textContent = event.target.value.trim();
       this.showCreate();
-      this.doSearch(event.target.value.trim());
+      this.doSearch();
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
@@ -141,9 +141,12 @@ export class Data {
     });
   }
 
-  // Searches the database for `text` and displays the ranked results.
-  doSearch(text) {
-    this.searchAndRank(text, (results) => this.showResults(results));
+  // Searches the database the search bar text and displays the ranked results.
+  doSearch() {
+    const text = this.search.value.trim();
+    if (text.length > 0) {
+      this.searchAndRank(text, (results) => this.showResults(results));
+    }
   }
 
   // Triggers the loading of one of the items in the results list.
@@ -198,13 +201,14 @@ export class Data {
   forward() {
   }
 
-  // Pop the back stack and load that key. Visited keys may have been deleted.
-  back() {
+  // Pops the back stack and loads that key. Visited keys may have been deleted.
+  back(then) {
     if (this.backKeyStack.length > 0) {
       const key = this.backKeyStack.pop();
       this.storage.get(key, (note) => {
         if (note) {
           this.load(note);
+          then?.();
         } else {
           this.back();
         }
@@ -238,10 +242,10 @@ export class Data {
       this.document.querySelector("main").replaceChildren();
 
       if (this.backKeyStack.length > 0) {
-        this.storage.delete(this.backKeyStack.pop(), () => this.back());
-
-        // TODO: Search again to purge the results of the deleted key.
-        // this.doSearch(this.search.value.trim());
+        this.storage.delete(
+          this.backKeyStack.pop(),
+          () => this.back(() => this.doSearch()),
+        );
       }
     }
   }
