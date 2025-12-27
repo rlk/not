@@ -225,20 +225,27 @@ export class Data {
     this.blur();
   }
 
-  store() {
+  store(then) {
     if (this.document.querySelector("main").children.length > 0) {
-      this.storage.put(Note.of(this.document.body.outerHTML));
+      this.storage.put(Note.of(this.document.body.outerHTML), then);
     }
   }
 
-  delete() {
-    const ok = confirm([
-      "Deleting the root item will delete this Note ‼️",
-      "This cannot be undone.",
-      "Proceed?",
-    ].join("\n"));
+  // Renames the Note in respons to a change to the root item text.
+  // TODO: confirm that no collision occurs (and that the note has a key)
+  // TODO: rerun the search
+  rename() {
+    if (this.backKeyStack.length > 0) {
+      this.storage.delete(
+        this.backKeyStack.pop(),
+        () => this.store((key) => this.backKeyStack.push(key)),
+      );
+    }
+  }
 
-    if (ok) {
+  // Deletes the Note in respons to a deletion of the root item.
+  delete() {
+    this.confirmDelete(() => {
       this.document.querySelector("main").replaceChildren();
 
       if (this.backKeyStack.length > 0) {
@@ -247,6 +254,19 @@ export class Data {
           () => this.back(() => this.doSearch()),
         );
       }
+    });
+  }
+
+  // Confirms a deletion.
+  confirmDelete(then) {
+    if (
+      confirm([
+        "Deleting the root item will delete this Note ‼️",
+        "This cannot be undone.",
+        "Proceed?",
+      ].join("\n"))
+    ) {
+      then();
     }
   }
 }

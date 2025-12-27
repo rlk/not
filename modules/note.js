@@ -47,6 +47,7 @@ export class Note {
     if (editable) {
       return editable.textContent;
     }
+    throw new Error("The document has no content, so the Note has no key.")
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.

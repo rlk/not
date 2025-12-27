@@ -54,8 +54,15 @@ document.addEventListener("drop", (event) => {
 
 document.addEventListener("focusout", (event) => {
   selection.focusOut(event.target);
-  data.store();
   blockMode = true;
+  if (
+    event.target.textContent.length > 0 &&
+    event.target.parentNode.tagName === "MAIN"
+  ) {
+    data.rename();
+  } else {
+    data.store();
+  }
 });
 
 document.addEventListener("focusin", (event) => {
