@@ -105,6 +105,7 @@ h6 {
 
 .current {
   outline: 2px dotted hsl(0, 0%, 70%);
+  outline-offset: -2px;
 }
 
 .selected {

@@ -61,7 +61,7 @@ document.addEventListener("focusout", (event) => {
   ) {
     data.rename();
   } else {
-    data.store();
+    data.storeAsync();
   }
 });
 
@@ -78,7 +78,7 @@ document.addEventListener("cut", (event) => {
       editor.cutBlock(selection.getBlockRange(), event.clipboardData),
     );
     event.preventDefault();
-    data.store();
+    data.storeAsync();
   }
 });
 
@@ -97,7 +97,7 @@ document.addEventListener("paste", (event) => {
       editor.pasteBlock(selection.getBlockRange(), event.clipboardData),
     );
     event.preventDefault();
-    data.store();
+    data.storeAsync();
   }
 });
 
@@ -191,7 +191,7 @@ document.addEventListener("keydown", (event) => {
           }
         }
         event.preventDefault();
-        data.store();
+        data.storeAsync();
       }
       break;
     }
@@ -207,7 +207,7 @@ document.addEventListener("keydown", (event) => {
           }
         }
         event.preventDefault();
-        data.store();
+        data.storeAsync();
       }
       break;
     }
@@ -223,7 +223,7 @@ document.addEventListener("keydown", (event) => {
         if (func) {
           selection.setBlockRange(func(selection.getBlockRange()));
           event.preventDefault();
-          data.store();
+          data.storeAsync();
         }
       } else {
         const func = bindings.getInline(event.key, modifiers);

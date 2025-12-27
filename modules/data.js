@@ -15,8 +15,8 @@ export class Data {
     this.backKeyStack = [];
     this.foreKeyStack = [];
 
-    this.setup();
-    this.doLucky("Untitled"); // TODO: Recall the user's last-viewed note.
+    this.#setup();
+    this.lucky("Untitled"); // TODO: Recall the user's last-viewed note.
   }
 
   // Is this keydown event for the search box? Otherwise it's for the outliner.
@@ -31,7 +31,7 @@ export class Data {
   }
 
   // Configures data search and select event handling on the current DOM.
-  setup() {
+  #setup() {
     this.searchElement = this.document.querySelector("#search");
     this.resultsElement = this.document.querySelector("#results");
     this.createElement = this.document.querySelector("#create");
@@ -61,7 +61,7 @@ export class Data {
       }
       if (event.key === "Enter") {
         if (event.metaKey) {
-          this.create();
+          this.createAsync();
         } else {
           this.blur();
         }
@@ -76,11 +76,28 @@ export class Data {
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
-      this.create();
+      this.createAsync();
     });
   }
 
-  // Activate the Search bar.
+  showCreate() {
+    this.createElement.hidden = this.createElement.textContent.length == 0;
+  }
+
+  hideCreate() {
+    this.createElement.hidden = true;
+  }
+
+  // Updates the document with the contents of the note and activates it.
+  #load(note) {
+    this.backKeyStack.push(note.key);
+    Note.load(this.document, note);
+    this.selection.reset();
+    this.blur();
+    return note;
+  }
+
+  // Activates the Search bar.
   focus() {
     this.searchElement.focus();
     this.showCreate();
@@ -100,7 +117,7 @@ export class Data {
 
     item.append(key);
     item.addEventListener("click", (_) => {
-      this.storage.get(key, (note) => this.load(note));
+      this.storage.getAsync(key).then((note) => this.#load(note));
     });
     return item;
   }
@@ -156,92 +173,67 @@ export class Data {
     }
   }
 
-  // Creates a new Note with heading taken from the Search bar.
-  create() {
+  // Promises to create a new Note with heading taken from the Search bar.
+  createAsync() {
     if (this.createElement.firstElementChild.textContent.length > 0) {
       const note = Note.newEmpty(
         this.createElement.firstElementChild.textContent,
       );
-      this.storage.put(note, (_) => this.load(note));
+      return this.storage.putAsync(note).then((_) => this.#load(note));
+    } else {
+      return Promise.resolve();
     }
   }
 
   // Searches the database for `text` and loads the highest ranking result.
   // If no match exists then a new note is created with key `text`. (For now.)
-  doLucky(text) {
+  lucky(text) {
     let lucky;
     this.searchAndRank(text, (results, count, total) => {
       if (results.length > 0) {
         lucky = results[0];
       }
       if (lucky && count === total) {
-        this.storage.get(lucky, (note) => {
+        this.storage.getAsync(lucky).then((note) => {
           if (note) {
-            this.load(note);
+            this.#load(note);
           } else {
-            this.load(Note.newEmpty(text));
+            this.#load(Note.newEmpty(text));
           }
         });
       } else {
-        this.load(Note.newEmpty(text));
+        this.#load(Note.newEmpty(text));
       }
     });
   }
 
-  showCreate() {
-    if (this.createElement) {
-      this.createElement.hidden = this.createElement.textContent.length == 0;
-    }
-  }
-
-  hideCreate() {
-    if (this.createElement) {
-      this.createElement.hidden = true;
-    }
-  }
-
-  forward() {
-  }
-
-  // Pops the back stack and loads that key. Visited keys may have been deleted.
-  back(then) {
+  // Promises to pop the back stack, load, and return the note given there.
+  goBackAsync() {
     if (this.backKeyStack.length > 0) {
-      const key = this.backKeyStack.pop();
-      this.storage.get(key, (note) => {
-        if (note) {
-          this.load(note);
-          then?.();
-        } else {
-          this.back();
-        }
-      });
+      return this.storage.getAsync(this.backKeyStack.pop())
+        .then((note) => this.#load(note));
     } else {
-      this.doLucky("Untitled");
+      return this.lucky("Untitled");
     }
   }
 
-  load(note) {
-    this.backKeyStack.push(note.key);
-    Note.load(this.document, note);
-    this.selection.reset();
-    this.blur();
-  }
-
-  store(then) {
+  // Promises to store the current Note.
+  storeAsync() {
     if (this.document.querySelector("main").children.length > 0) {
-      this.storage.put(Note.of(this.document.body.outerHTML), then);
+      return this.storage.putAsync(Note.of(this.document.body.outerHTML));
+    } else {
+      return Promise.resolve();
     }
   }
 
   // Renames the Note in respons to a change to the root item text.
   // TODO: confirm that no collision occurs (and that the note has a key)
-  // TODO: rerun the search
   rename() {
     if (this.backKeyStack.length > 0) {
-      this.storage.delete(
-        this.backKeyStack.pop(),
-        () => this.store((key) => this.backKeyStack.push(key)),
-      );
+      this.storage.deleteAsync(this.backKeyStack.pop())
+        .then(() => this.storeAsync())
+        .then((key) => key && this.backKeyStack.push(key))
+        .then(() => this.search());
     }
   }
 
@@ -251,10 +243,11 @@ export class Data {
       this.document.querySelector("main").replaceChildren();
 
       if (this.backKeyStack.length > 0) {
-        this.storage.delete(
-          this.backKeyStack.pop(),
-          () => this.back(() => this.search()),
-        );
+        const key = this.backKeyStack.pop();
+        this.storage.deleteAsync(key)
+          .then(() => this.purgeHistory(key))
+          .then(() => this.goBackAsync())
+          .then(() => this.search());
       }
     });
   }
@@ -270,5 +263,13 @@ export class Data {
     ) {
       then();
     }
+  }
+
+  // Removes all instances of `key` from the history and eleminates repeats.
+  purgeHistory(key) {
+    let a = this.backKeyStack;
+    a = a.filter((x) => x !== key);
+    a = a.filter((x, i) => i === 0 || x !== a[i - 1])
+    this.backKeyStack = a;
   }
 }

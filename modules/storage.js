@@ -10,7 +10,7 @@ export class Storage {
     this.storeName = "notes";
   }
 
-  withDatabase(func) {
+  #withDatabase(func) {
     if (this.db) {
       func();
     } else {
@@ -35,8 +35,8 @@ export class Storage {
     }
   }
 
-  withObjectStore(type, func, oncomplete) {
-    this.withDatabase(() => {
+  #withObjectStore(type, func, oncomplete) {
+    this.#withDatabase(() => {
       const transaction = this.db.transaction(this.storeName, type);
       if (oncomplete) {
         transaction.oncomplete = oncomplete;
@@ -45,23 +45,28 @@ export class Storage {
     });
   }
 
+  purge() {
+    globalThis.indexedDB.deleteDatabase(this.dbName);
+    this.db = null;
+  }
+
   put(value, then) {
     let request;
-    this.withObjectStore("readwrite", (objectStore) => {
+    this.#withObjectStore("readwrite", (objectStore) => {
       request = objectStore.put(value);
     }, () => then?.(request.result));
   }
 
   get(key, then) {
     let request;
-    this.withObjectStore("readonly", (objectStore) => {
+    this.#withObjectStore("readonly", (objectStore) => {
       request = objectStore.get(key);
     }, () => then?.(request.result));
   }
 
   delete(key, then) {
     let request;
-    this.withObjectStore("readwrite", (objectStore) => {
+    this.#withObjectStore("readwrite", (objectStore) => {
       request = objectStore.delete(key);
     }, () => then?.(request.result));
   }
@@ -70,7 +75,7 @@ export class Storage {
     const results = [];
     let request;
 
-    this.withObjectStore("readonly", (objectStore) => {
+    this.#withObjectStore("readonly", (objectStore) => {
       const index = objectStore.index("words");
 
       request = index.openCursor(IDBKeyRange.only(word));
@@ -89,8 +94,27 @@ export class Storage {
     });
   }
 
-  purge() {
-    globalThis.indexedDB.deleteDatabase(this.dbName);
-    this.db = null;
+  putAsync(value) {
+    return new Promise((resolve, _) => {
+      this.put(value, (result) => resolve(result));
+    });
+  }
+
+  getAsync(key) {
+    return new Promise((resolve, _) => {
+      this.get(key, (result) => resolve(result));
+    });
+  }
+
+  deleteAsync(key) {
+    return new Promise((resolve, _) => {
+      this.delete(key, (result) => resolve(result));
+    });
+  }
+
+  searchAsync(word) {
+    return new Promise((resolve, _) => {
+      this.search(word, (result) => resolve(result));
+    });
   }
 }
