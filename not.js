@@ -278,16 +278,15 @@ bindings.setBlock("ArrowLeft", NONE, (range) => selection.moveOut(range));
 bindings.setBlock("s", META, (_) => data.focus());
 bindings.setInline("s", META, (_) => data.focus());
 
-bindings.setBlock("F1", NONE, (_) => data.doSelect(0));
-bindings.setBlock("F2", NONE, (_) => data.doSelect(1));
-bindings.setBlock("F3", NONE, (_) => data.doSelect(2));
-bindings.setBlock("F4", NONE, (_) => data.doSelect(3));
-bindings.setBlock("F5", NONE, (_) => data.doSelect(4));
-bindings.setBlock("F6", NONE, (_) => data.doSelect(5));
-bindings.setBlock("F7", NONE, (_) => data.doSelect(6));
-bindings.setBlock("F8", NONE, (_) => data.doSelect(7));
-bindings.setBlock("F9", NONE, (_) => data.doSelect(8));
-bindings.setBlock("F10", NONE, (_) => data.doSelect(9));
+bindings.setBlock("F1", NONE, (_) => data.select(0));
+bindings.setBlock("F2", NONE, (_) => data.select(1));
+bindings.setBlock("F3", NONE, (_) => data.select(2));
+bindings.setBlock("F4", NONE, (_) => data.select(3));
+bindings.setBlock("F5", NONE, (_) => data.select(4));
+bindings.setBlock("F6", NONE, (_) => data.select(5));
+bindings.setBlock("F7", NONE, (_) => data.select(6));
+bindings.setBlock("F8", NONE, (_) => data.select(7));
+bindings.setBlock("F9", NONE, (_) => data.select(8));
 
 Note.parser = new DOMParser();
 

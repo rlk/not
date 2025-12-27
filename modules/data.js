@@ -9,9 +9,9 @@ export class Data {
     this.document = document;
     this.storage = storage;
     this.selection = selection;
-    this.search = undefined;
-    this.results = undefined;
-    this.create = undefined;
+    this.searchElement = undefined;
+    this.resultsElement = undefined;
+    this.createElement = undefined;
     this.backKeyStack = [];
     this.foreKeyStack = [];
 
@@ -32,9 +32,9 @@ export class Data {
 
   // Configures data search and select event handling on the current DOM.
   setup() {
-    this.search = this.document.querySelector("#search");
-    this.results = this.document.querySelector("#results");
-    this.create = this.document.querySelector("#create");
+    this.searchElement = this.document.querySelector("#search");
+    this.resultsElement = this.document.querySelector("#results");
+    this.createElement = this.document.querySelector("#create");
 
     const stopEventTypes = [
       "compositionstart",
@@ -61,7 +61,7 @@ export class Data {
       }
       if (event.key === "Enter") {
         if (event.metaKey) {
-          this.doCreate();
+          this.create();
         } else {
           this.blur();
         }
@@ -72,24 +72,24 @@ export class Data {
     search.addEventListener("input", (event) => {
       create.firstElementChild.textContent = event.target.value.trim();
       this.showCreate();
-      this.doSearch();
+      this.search();
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
-      this.doCreate();
+      this.create();
     });
   }
 
   // Activate the Search bar.
   focus() {
-    this.search.focus();
+    this.searchElement.focus();
     this.showCreate();
     this.selection.blur();
   }
 
   // Deactivate the Search bar.
   blur() {
-    this.search.blur();
+    this.searchElement.blur();
     this.hideCreate();
     this.selection.focus();
   }
@@ -110,7 +110,7 @@ export class Data {
     const newChildren = results.slice(0, 9).map((result) =>
       this.createResult(result)
     );
-    this.results.replaceChildren(...newChildren);
+    this.resultsElement.replaceChildren(...newChildren);
   }
 
   // Searches the database for `text` and passes the ranked results to `update`.
@@ -142,24 +142,26 @@ export class Data {
   }
 
   // Searches the database the search bar text and displays the ranked results.
-  doSearch() {
-    const text = this.search.value.trim();
+  search() {
+    const text = this.searchElement.value.trim();
     if (text.length > 0) {
       this.searchAndRank(text, (results) => this.showResults(results));
     }
   }
 
   // Triggers the loading of one of the items in the results list.
-  doSelect(index) {
-    if (this.results.children[index]) {
-      this.results.children[index].dispatchEvent(new Event("click"));
+  select(index) {
+    if (this.resultsElement.children[index]) {
+      this.resultsElement.children[index].dispatchEvent(new Event("click"));
     }
   }
 
   // Creates a new Note with heading taken from the Search bar.
-  doCreate() {
-    if (this.create.firstElementChild.textContent.length > 0) {
-      const note = Note.newEmpty(this.create.firstElementChild.textContent);
+  create() {
+    if (this.createElement.firstElementChild.textContent.length > 0) {
+      const note = Note.newEmpty(
+        this.createElement.firstElementChild.textContent,
+      );
       this.storage.put(note, (_) => this.load(note));
     }
   }
@@ -187,14 +189,14 @@ export class Data {
   }
 
   showCreate() {
-    if (this.create) {
-      this.create.hidden = this.create.textContent.length == 0;
+    if (this.createElement) {
+      this.createElement.hidden = this.createElement.textContent.length == 0;
     }
   }
 
   hideCreate() {
-    if (this.create) {
-      this.create.hidden = true;
+    if (this.createElement) {
+      this.createElement.hidden = true;
     }
   }
 
@@ -251,7 +253,7 @@ export class Data {
       if (this.backKeyStack.length > 0) {
         this.storage.delete(
           this.backKeyStack.pop(),
-          () => this.back(() => this.doSearch()),
+          () => this.back(() => this.search()),
         );
       }
     });
