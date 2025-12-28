@@ -10,6 +10,7 @@ export class Data {
     this.storage = storage;
     this.selection = selection;
     this.searchElement = undefined;
+    this.spinnerElement = undefined;
     this.resultsElement = undefined;
     this.createElement = undefined;
     this.backKeyStack = [];
@@ -33,6 +34,7 @@ export class Data {
   // Configures data search and select event handling on the current DOM.
   #setup() {
     this.searchElement = this.document.querySelector("#search");
+    this.spinnerElement = this.document.querySelector("#spinner");
     this.resultsElement = this.document.querySelector("#results");
     this.createElement = this.document.querySelector("#create");
 

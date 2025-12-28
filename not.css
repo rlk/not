@@ -114,10 +114,13 @@ h6 {
 
 search {
   padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 input[type="search"] {
-  width: 100%;
+  flex-grow: 1;
   padding: 4px;
   font-size: 100%;
 }
@@ -163,4 +166,27 @@ output > ol#create > li::before {
 output > ol#create > li::after {
   content: "as a new Note";
   color: #bbb;
+}
+
+#spinner {
+  width: 1em;
+  height: 1em;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+}
+
+#spinner.spinning {
+  border-top: 3px solid #3498db;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
