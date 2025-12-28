@@ -56,7 +56,7 @@ function fetchAndPutAsync(name) {
 
 function stressTest() {
   const words = [
-    "alfa",
+    "alpha",
     "bravo",
     "charlie",
     "delta",

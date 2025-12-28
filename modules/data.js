@@ -90,6 +90,14 @@ export class Data {
     this.createElement.hidden = true;
   }
 
+  #startSpinner() {
+    this.spinnerElement.classList.add("spinning");
+  }
+
+  #stopSpinner() {
+    this.spinnerElement.classList.remove("spinning");
+  }
+
   // Updates the document with the contents of the note and activates it.
   #load(note) {
     this.backKeyStack.push(note.key);
@@ -136,6 +144,8 @@ export class Data {
   // results and returns them sorted by descending score.
   searchAndRankAsync(text) {
     const words = text.split(/\s+/);
+    this.#startSpinner();
+
     return Promise.all(
       words.map((word) => this.storage.searchAsync(word.toLowerCase())),
     ).then((values) => {
@@ -145,7 +155,10 @@ export class Data {
           scores.set(result.key, result.score + scores.get(result.key) ?? 0);
         });
       });
-      return [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+      const ranking = [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+
+      this.#stopSpinner();
+      return ranking;
     });
   }
 

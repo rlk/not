@@ -169,17 +169,15 @@ output > ol#create > li::after {
 }
 
 #spinner {
-  width: 1em;
-  height: 1em;
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
+  width: 1.5em;
+  height: 1.5em;
   display: inline-block;
-  position: relative;
+  filter: opacity(30%);
 }
 
 #spinner.spinning {
-  border-top: 3px solid #3498db;
-  animation: spin 1s linear infinite;
+  animation: spin 0.5s linear infinite;
+  filter: opacity(50%);
 }
 
 @keyframes spin {
