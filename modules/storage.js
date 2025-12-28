@@ -10,28 +10,30 @@ export class Storage {
     this.storeName = "notes";
   }
 
+  onupgrade(db) {
+    db.createObjectStore(this.storeName, { keyPath: "key" })
+      .createIndex("words", "words", { multiEntry: true });
+  }
+
+  onsuccess(db, func) {
+    this.db = db;
+    this.db.onerror = (event) => {
+      throw new Error(`DB error: ${event.target.error?.message}`);
+    };
+    this.db.onversionchange = () => {
+      this.db.close();
+      this.db = null;
+    };
+    func?.();
+  }
+
   #withDatabase(func) {
     if (this.db) {
-      func();
+      func?.();
     } else {
       const request = globalThis.indexedDB.open(this.dbName, this.dbVersion);
-
-      request.onupgradeneeded = (event) => {
-        event.target.result
-          .createObjectStore(this.storeName, { keyPath: "key" })
-          .createIndex("words", "words", { multiEntry: true });
-      };
-      request.onsuccess = (event) => {
-        this.db = event.target.result;
-        this.db.onerror = (event) => {
-          throw new Error(`DB error: ${event.target.error?.message}`);
-        };
-        this.db.onversionchange = (_) => {
-          this.db.close();
-          this.db = null;
-        };
-        func();
-      };
+      request.onupgradeneeded = (event) => this.onupgrade(event.target.result);
+      request.onsuccess = (event) => this.onsuccess(event.target.result, func);
     }
   }
 

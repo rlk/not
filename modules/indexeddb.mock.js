@@ -1,0 +1,78 @@
+// Copyright 2025 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
+export class MockIDBIndex {
+  static cursorRequest = {};
+  static openCursor() {
+    return this.cursorRequest;
+  }
+}
+
+export class MockIDBKeyRange {
+  static only() {}
+}
+
+export class MockIDBObjectStore {
+  objects = new Map();
+  get(key) {
+    return { result: this.objects.get(key) };
+  }
+  put(value) {
+    this.objects.set(value.key, value);
+    return { result: value.key };
+  }
+  delete(key) {
+    this.objects.delete(key);
+    return { result: undefined };
+  }
+  index() {
+    return MockIDBIndex;
+  }
+  createIndex() {}
+}
+
+export class MockIDBTransaction {
+  constructor(name, type, currentObjectStore) {
+    this.name = name;
+    this.type = type;
+    this.currentObjectStore = currentObjectStore;
+  }
+  objectStore() {
+    return this.currentObjectStore;
+  }
+}
+
+export class MockIDBDatabase {
+  objectStores = new Map();
+  transactions = [];
+  createObjectStore(name) {
+    return this.objectStores.set(name, new MockIDBObjectStore()).get(name);
+  }
+  transaction(name, type) {
+    const tr = new MockIDBTransaction(name, type, this.objectStores.get(name));
+    this.transactions.push(tr);
+    return tr;
+  }
+  close() {}
+}
+
+export class MockIDBFactory {
+  static openDBRequest = {};
+  static open() {
+    return this.openDBRequest;
+  }
+  static deleteDatabase() {}
+}
+
+export function dbEvent(db) {
+  return { target: { result: db } };
+}
+
+export function cursorEvent(value) {
+  return { target: { result: { value: value, continue: () => undefined } } };
+}
+
+export function errorEvent(message) {
+  return { target: { error: { message: message } } };
+}
