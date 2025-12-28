@@ -59,7 +59,7 @@ document.addEventListener("focusout", (event) => {
     event.target.textContent.length > 0 &&
     event.target.parentNode.tagName === "MAIN"
   ) {
-    data.rename();
+    data.renameAsync();
   } else {
     data.storeAsync();
   }
@@ -245,7 +245,7 @@ bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
 
 bindings.setBlock("Backspace", NONE, (range) => {
   if (range.at.reference.tagName === "MAIN") {
-    data.delete();
+    data.deleteAsync();
   } else {
     editor.deleteBlock(range);
   }

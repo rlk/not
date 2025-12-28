@@ -16,11 +16,11 @@ export class Data {
     this.foreKeyStack = [];
 
     this.#setup();
-    this.lucky("Untitled"); // TODO: Recall the user's last-viewed note.
+    this.luckyAsync("Untitled"); // TODO: Recall the user's last-viewed note.
   }
 
   // Is this keydown event for the search box? Otherwise it's for the outliner.
-  searchKey(event) {
+  #searchKey(event) {
     if (event.key.match(/F\d+/)) {
       return false;
     }
@@ -56,7 +56,7 @@ export class Data {
 
     // But do allow Function key press events to bubble to the outliner.
     search.addEventListener("keydown", (event) => {
-      if (this.searchKey(event)) {
+      if (this.#searchKey(event)) {
         event.stopPropagation();
       }
       if (event.key === "Enter") {
@@ -71,8 +71,8 @@ export class Data {
     // Perform a search each time the Search bar changes.
     search.addEventListener("input", (event) => {
       create.firstElementChild.textContent = event.target.value.trim();
-      this.showCreate();
-      this.search();
+      this.#showCreate();
+      this.searchAsync();
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
@@ -80,11 +80,11 @@ export class Data {
     });
   }
 
-  showCreate() {
+  #showCreate() {
     this.createElement.hidden = this.createElement.textContent.length == 0;
   }
 
-  hideCreate() {
+  #hideCreate() {
     this.createElement.hidden = true;
   }
 
@@ -100,19 +100,19 @@ export class Data {
   // Activates the Search bar.
   focus() {
     this.searchElement.focus();
-    this.showCreate();
+    this.#showCreate();
     this.selection.blur();
   }
 
-  // Deactivate the Search bar.
+  // Deactivates the Search bar.
   blur() {
     this.searchElement.blur();
-    this.hideCreate();
+    this.#hideCreate();
     this.selection.focus();
   }
 
   // Creates a search result list item that can load its keyed data.
-  createResult(key) {
+  #createResult(key) {
     const item = this.document.createElement("li");
 
     item.append(key);
@@ -123,47 +123,50 @@ export class Data {
   }
 
   // Creates a list of search results.
-  showResults(results) {
+  #showResults(results) {
     const newChildren = results.slice(0, 9).map((result) =>
-      this.createResult(result)
+      this.#createResult(result)
     );
     this.resultsElement.replaceChildren(...newChildren);
   }
 
-  // Searches the database for `text` and passes the ranked results to `update`.
-  searchAndRank(text, update) {
+  // Promises to search the database for every word in `text`. Combines the
+  // results and returns them sorted by descending score.
+  searchAndRankAsync(text) {
     const words = text.split(/\s+/);
-    const total = words.length;
-    const score = new Map();
-
-    let count = 0;
-    words.forEach((word) => {
-      this.storage.search(word.toLowerCase(), (results) => {
+    return Promise.all(
+      words.map((word) => this.storage.searchAsync(word.toLowerCase())),
+    ).then((values) => {
+      const scores = new Map();
+      values.forEach((results) => {
         results.forEach((result) => {
-          if (score.has(result.key)) {
-            score.set(result.key, result.score + score.get(result.key));
-          } else {
-            score.set(result.key, result.score);
-          }
+          scores.set(result.key, result.score + scores.get(result.key) ?? 0);
         });
-        count++;
-        if (update) {
-          update(
-            [...score].sort((x, y) => y[1] - x[1]).map((x) => x[0]),
-            count,
-            total,
-          );
-        }
       });
+      return [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
     });
   }
 
   // Searches the database the search bar text and displays the ranked results.
-  search() {
+  searchAsync() {
     const text = this.searchElement.value.trim();
     if (text.length > 0) {
-      this.searchAndRank(text, (results) => this.showResults(results));
+      return this.searchAndRankAsync(text)
+        .then((results) => this.#showResults(results));
     }
+    return Promise.resolve();
+  }
+
+  // Promises to search the database for every word in `text` and load the
+  // highest ranking result. If no match, loads a new Note using `text`.
+  luckyAsync(text) {
+    return this.searchAndRankAsync(text)
+      .then((results) =>
+        (results.length > 0)
+          ? this.storage.getAsync(results[0])
+          : Note.newEmpty(text)
+      )
+      .then((note) => this.#load(note));
   }
 
   // Triggers the loading of one of the items in the results list.
@@ -185,91 +188,71 @@ export class Data {
     }
   }
 
-  // Searches the database for `text` and loads the highest ranking result.
-  // If no match exists then a new note is created with key `text`. (For now.)
-  lucky(text) {
-    let lucky;
-    this.searchAndRank(text, (results, count, total) => {
-      if (results.length > 0) {
-        lucky = results[0];
-      }
-      if (lucky && count === total) {
-        this.storage.getAsync(lucky).then((note) => {
-          if (note) {
-            this.#load(note);
-          } else {
-            this.#load(Note.newEmpty(text));
-          }
-        });
-      } else {
-        this.#load(Note.newEmpty(text));
-      }
-    });
-  }
-
   // Promises to pop the back stack, load, and return the note given there.
   goBackAsync() {
     if (this.backKeyStack.length > 0) {
       return this.storage.getAsync(this.backKeyStack.pop())
         .then((note) => this.#load(note));
-    } else {
-      return this.lucky("Untitled");
     }
+    return this.lucky("Untitled");
   }
 
   // Promises to store the current Note.
   storeAsync() {
     if (this.document.querySelector("main").children.length > 0) {
       return this.storage.putAsync(Note.of(this.document.body.outerHTML));
+    }
+    return Promise.resolve();
+  }
+
+  // Promises to rename the Note in respons to a change to the root item text.
+  // TODO: confirm that no collision occurs.
+  renameAsync() {
+    if (this.backKeyStack.length > 0) {
+      this.storage.deleteAsync(this.backKeyStack.pop())
+        .then(() => this.storeAsync())
+        .then((key) => key && this.backKeyStack.push(key))
+        .then(() => this.searchAsync());
     } else {
       return Promise.resolve();
     }
   }
 
-  // Renames the Note in respons to a change to the root item text.
-  // TODO: confirm that no collision occurs (and that the note has a key)
-  rename() {
-    if (this.backKeyStack.length > 0) {
-      this.storage.deleteAsync(this.backKeyStack.pop())
-        .then(() => this.storeAsync())
-        .then((key) => key && this.backKeyStack.push(key))
-        .then(() => this.search());
-    }
-  }
+  // Promises to delete the Note in respons to a deletion of the root item.
+  deleteAsync() {
+    this.confirmDeleteAsync()
+      .then((ok) => {
+        if (ok) {
+          this.document.querySelector("main").replaceChildren();
 
-  // Deletes the Note in respons to a deletion of the root item.
-  delete() {
-    this.confirmDelete(() => {
-      this.document.querySelector("main").replaceChildren();
-
-      if (this.backKeyStack.length > 0) {
-        const key = this.backKeyStack.pop();
-        this.storage.deleteAsync(key)
-          .then(() => this.purgeHistory(key))
-          .then(() => this.goBackAsync())
-          .then(() => this.search());
-      }
-    });
+          if (this.backKeyStack.length > 0) {
+            const key = this.backKeyStack.pop();
+            return this.storage.deleteAsync(key)
+              .then(() => this.purgeHistory(key))
+              .then(() => this.goBackAsync())
+              .then(() => this.searchAsync());
+          }
+        }
+        return Promise.resolve();
+      });
   }
 
   // Confirms a deletion.
-  confirmDelete(then) {
-    if (
-      confirm([
+  confirmDeleteAsync() {
+    return new Promise((resolve) => {
+      resolve(confirm([
         "Deleting the root item will delete this Note ‼️",
         "This cannot be undone.",
         "Proceed?",
-      ].join("\n"))
-    ) {
-      then();
-    }
+      ].join("\n")));
+    });
   }
 
   // Removes all instances of `key` from the history and eleminates repeats.
   purgeHistory(key) {
     let a = this.backKeyStack;
     a = a.filter((x) => x !== key);
-    a = a.filter((x, i) => i === 0 || x !== a[i - 1])
+    a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
     this.backKeyStack = a;
   }
 }
