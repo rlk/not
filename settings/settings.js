@@ -9,10 +9,49 @@ Note.parser = new DOMParser();
 
 const storage = new Storage();
 
-function add(name) {
-  globalThis.fetch(name)
+function shuffle(a) {
+  let i = a.length;
+  while (i != 0) {
+    let j = Math.floor(Math.random() * i);
+    i--;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+function generateNote(key, words, counts, items) {
+  const html = document.createElement("html");
+  const body = document.createElement("body");
+  const main = document.createElement("main");
+  const h1 = document.createElement("h1");
+  const ul = document.createElement("ul");
+
+  html.append(body);
+  body.append(main);
+  main.append(h1);
+  main.append(ul);
+  h1.append(key);
+
+  for (let i = 0; i < items; i++) {
+    const li = document.createElement("li");
+    const p = document.createElement("p");
+
+    const text = counts.map((n, i) => Array(n).fill(words[i])).flat();
+    shuffle(text);
+
+    ul.append(li);
+    li.append(p);
+
+    p.append(text.join(" ").trim());
+    p.setAttribute("contenteditable", "plaintext-only");
+  }
+
+  return new Note(html.outerHTML);
+}
+
+function fetchAndPutAsync(name) {
+  return globalThis.fetch(name)
     .then((response) => response.text())
-    .then((html) => storage.put(new Note(html)));
+    .then((html) => storage.putAsync(new Note(html)));
 }
 
 function stressTest() {
@@ -54,12 +93,13 @@ function stressTest() {
 
     shuffle(wordCount);
 
-    storage.put(generateNote(key, words, wordCount, itemCount), () => {
-      navigator.storage.estimate().then((estimate) => {
-        const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
-        console.log(`Generated ${key}. Total usage: ${usage} MB`);
+    storage.putAsync(generateNote(key, words, wordCount, itemCount))
+      .then(() => {
+        navigator.storage.estimate().then((estimate) => {
+          const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
+          console.log(`Generated ${key}. Total usage: ${usage} MB`);
+        });
       });
-    });
   }
 }
 
@@ -73,59 +113,22 @@ function generateTestData() {
           const counts = [i * 10, j * 10, k * 10];
           const key = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
 
-          storage.put(generateNote(key.join(" ").trim(), words, counts, 1));
+          storage.putAsync(
+            generateNote(key.join(" ").trim(), words, counts, 1),
+          );
         }
       });
     });
   });
 
-  add("../etc/constitution.html");
-  add("../etc/gatsby.html");
-  add("../etc/test.html");
+  fetchAndPutAsync("../etc/constitution.html");
+  fetchAndPutAsync("../etc/gatsby.html");
+  fetchAndPutAsync("../etc/test.html");
 }
 
 function factoryReset() {
   storage.purge();
   location.reload();
-}
-
-function generateNote(key, words, counts, items) {
-  const html = document.createElement("html");
-  const body = document.createElement("body");
-  const main = document.createElement("main");
-  const h1 = document.createElement("h1");
-  const ul = document.createElement("ul");
-
-  html.append(body);
-  body.append(main);
-  main.append(h1);
-  main.append(ul);
-  h1.append(key);
-
-  for (let i = 0; i < items; i++) {
-    const li = document.createElement("li");
-    const p = document.createElement("p");
-
-    const text = counts.map((n, i) => Array(n).fill(words[i])).flat();
-    shuffle(text);
-
-    ul.append(li);
-    li.append(p);
-
-    p.append(text.join(" ").trim());
-    p.setAttribute("contenteditable", "plaintext-only");
-  }
-
-  return new Note(html.outerHTML);
-}
-
-function shuffle(a) {
-  let i = a.length;
-  while (i != 0) {
-    let j = Math.floor(Math.random() * i);
-    i--;
-    [a[i], a[j]] = [a[j], a[i]];
-  }
 }
 
 document.querySelector("#generateTestData").addEventListener(
