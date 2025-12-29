@@ -24,6 +24,12 @@ export class Editor {
     this.alert = new Alert();
   }
 
+  // Purges the undo and redo stacks (e.g. when the document is replaced).
+  purge() {
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
   // Pushes the `next` command onto the undo stack.
   push(next) {
     if (this.undoStack.length > 0) {
@@ -106,7 +112,7 @@ export class Editor {
   }
 
   // Deletes `range` and returns the range at `element`.
-  doDeleteBlock(command, range, element, target) {
+  doDeleteBlock(command, range, _element, target) {
     replace(this.document, command, range);
     return Range.of(Point.of(target));
   }

@@ -5,14 +5,17 @@
 import { Note } from "./note.js";
 
 export class Data {
-  constructor(document, storage, selection) {
+  constructor(document, storage, selection, editor) {
     this.document = document;
     this.storage = storage;
     this.selection = selection;
+    this.editor = editor;
+
     this.searchElement = undefined;
     this.spinnerElement = undefined;
     this.resultsElement = undefined;
     this.createElement = undefined;
+
     this.backKeys = [];
     this.foreKeys = [];
 
@@ -205,14 +208,19 @@ export class Data {
     }
   }
 
-  // Promises to load the Note with the given key.
+  // Promises to load the Note with the given key (if it's not already loaded).
   loadAsync(key) {
-    return this.storage.getAsync(key).then((note) => {
-      this.backKeys.push(key);
-      Note.load(this.document, note);
-      this.selection.reset();
-      this.blur();
-    });
+    if (this.backKeys.at(-1) === key) {
+      Promise.resolve();
+    } else {
+      return this.storage.getAsync(key).then((note) => {
+        this.backKeys.push(key);
+        Note.load(this.document, note);
+        this.selection.reset();
+        this.editor.purge();
+        this.blur();
+      });
+    }
   }
 
   // Promises to store the current Note.

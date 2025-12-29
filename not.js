@@ -285,7 +285,7 @@ Note.parser = new DOMParser();
 
 const storage = new Storage();
 const selection = new Selection(document);
-const data = new Data(document, storage, selection);
-const editor = new Editor(document, data);
+const editor = new Editor(document);
+const data = new Data(document, storage, selection, editor);
 
 globalThis.GLOBAL_DATA = data;
