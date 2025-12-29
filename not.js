@@ -241,8 +241,9 @@ bindings.setBlock("Enter", META,
 bindings.setBlock("Backspace", NONE, (range) => {
   if (range.at.reference.tagName === "MAIN") {
     data.deleteAsync();
+    return range;
   } else {
-    editor.deleteBlock(range);
+    return editor.deleteBlock(range);
   }
 });
 
