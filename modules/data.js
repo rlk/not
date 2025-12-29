@@ -13,11 +13,12 @@ export class Data {
     this.spinnerElement = undefined;
     this.resultsElement = undefined;
     this.createElement = undefined;
-    this.backKeyStack = [];
-    this.foreKeyStack = [];
+    this.backKeys = [];
+    this.foreKeys = [];
 
     this.#setup();
-    this.luckyAsync("Untitled"); // TODO: Recall the user's last-viewed note.
+
+    this.luckyAsync("Untitled").catch(() => this.createAsync("Untitled"));
   }
 
   // Is this keydown event for the search box? Otherwise it's for the outliner.
@@ -63,7 +64,9 @@ export class Data {
       }
       if (event.key === "Enter") {
         if (event.metaKey) {
-          this.createAsync();
+          if (this.createElement.firstElementChild.textContent.length > 0) {
+            this.createAsync(this.createElement.firstElementChild.textContent);
+          }
         } else {
           this.blur();
         }
@@ -78,7 +81,9 @@ export class Data {
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
-      this.createAsync();
+      if (this.createElement.firstElementChild.textContent.length > 0) {
+        this.createAsync(this.createElement.firstElementChild.textContent);
+      }
     });
   }
 
@@ -96,15 +101,6 @@ export class Data {
 
   #stopSpinner() {
     this.spinnerElement.classList.remove("spinning");
-  }
-
-  // Updates the document with the contents of the note and activates it.
-  #load(note) {
-    this.backKeyStack.push(note.key);
-    Note.load(this.document, note);
-    this.selection.reset();
-    this.blur();
-    return note;
   }
 
   // Activates the Search bar.
@@ -127,7 +123,7 @@ export class Data {
 
     item.append(key);
     item.addEventListener("click", (_) => {
-      this.storage.getAsync(key).then((note) => this.#load(note));
+      this.loadAsync(key);
     });
     return item;
   }
@@ -141,7 +137,8 @@ export class Data {
   }
 
   // Promises to search the database for every word in `text`. Combines the
-  // results and returns them sorted by descending score.
+  // results and returns them sorted by descending score. If no results are
+  // found, reject the Promise (skipping any then and triggering any catch).
   searchAndRankAsync(text) {
     const words = text.split(/\s+/);
     this.#startSpinner();
@@ -155,11 +152,12 @@ export class Data {
           scores.set(result.key, result.score + scores.get(result.key) ?? 0);
         });
       });
-      const ranking = [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
 
-      this.#stopSpinner();
-      return ranking;
-    });
+      return (scores.size > 0)
+        ? [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0])
+        : Promise.reject([]);
+    })
+      .finally(() => this.#stopSpinner());
   }
 
   // Searches the database the search bar text and displays the ranked results.
@@ -167,21 +165,17 @@ export class Data {
     const text = this.searchElement.value.trim();
     if (text.length > 0) {
       return this.searchAndRankAsync(text)
-        .then((results) => this.#showResults(results));
+        .then((results) => this.#showResults(results))
+        .catch(() => this.#showResults([]));
     }
     return Promise.resolve();
   }
 
   // Promises to search the database for every word in `text` and load the
-  // highest ranking result. If no match, loads a new Note using `text`.
+  // highest ranking result.
   luckyAsync(text) {
     return this.searchAndRankAsync(text)
-      .then((results) =>
-        (results.length > 0)
-          ? this.storage.getAsync(results[0])
-          : Note.newEmpty(text)
-      )
-      .then((note) => this.#load(note));
+      .then((results) => this.loadAsync(results[0]));
   }
 
   // Triggers the loading of one of the items in the results list.
@@ -191,60 +185,34 @@ export class Data {
     }
   }
 
-  // Promises to create a new Note with heading taken from the Search bar.
-  createAsync() {
-    if (this.createElement.firstElementChild.textContent.length > 0) {
-      const note = Note.newEmpty(
-        this.createElement.firstElementChild.textContent,
-      );
-      return this.storage.putAsync(note).then((_) => this.#load(note));
-    } else {
-      return Promise.resolve();
-    }
+  // Promises to create a new Note with the given heading.
+  createAsync(heading) {
+    return this.storage.putAsync(Note.newEmpty(heading))
+      .then((key) => this.loadAsync(key));
   }
 
   // Promises to pop the back stack, load, and return the note given there.
   goBackAsync() {
-    if (this.backKeyStack.length > 0) {
-      return this.storage.getAsync(this.backKeyStack.pop())
-        .then((note) => this.#load(note));
-    }
-    return this.lucky("Untitled");
-  }
-
-  // Promises to store the current Note.
-  storeAsync() {
-    if (this.document.querySelector("main").children.length > 0) {
-      return this.storage.putAsync(Note.of(this.document.body.outerHTML));
+    if (this.backKeys.length > 0) {
+      return this.loadAsync(this.backKeys.pop());
     }
     return Promise.resolve();
   }
 
-  // Promises to rename the Note in respons to a change to the root item text.
-  // Returns the resulting name, which might not have changed.
-  renameAsync(newName) {
-    const oldName = this.backKeyStack.at(-1);
+  // Promises to load the Note with the given key.
+  loadAsync(key) {
+    return this.storage.getAsync(key).then((note) => {
+      this.backKeys.push(key);
+      Note.load(this.document, note);
+      this.selection.reset();
+      this.blur();
+    });
+  }
 
-    return this.storage.getAsync(newName)
-      .then((note) => {
-        if (note) {
-          return this.confirmRenameAsync(newName);
-        } else {
-          return newName;
-        }
-      })
-      .then((ok) => {
-        if (ok) {
-          if (this.backKeyStack.length > 0) {
-            return this.storage.deleteAsync(this.backKeyStack.pop())
-              .then(() => this.storeAsync())
-              .then((key) => key && this.backKeyStack.push(key))
-              .then(() => this.searchAsync())
-              .then(() => newName);
-          }
-        }
-        return oldName;
-      });
+  // Promises to store the current Note.
+  storeAsync() {
+    const key = (this.backKeys.length > 0) ? this.backKeys.at(-1) : undefined;
+    return this.storage.putAsync(Note.of(this.document.body.outerHTML), key);
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
@@ -254,8 +222,8 @@ export class Data {
         if (ok) {
           this.document.querySelector("main").replaceChildren();
 
-          if (this.backKeyStack.length > 0) {
-            const key = this.backKeyStack.pop();
+          if (this.backKeys.length > 0) {
+            const key = this.backKeys.pop();
             return this.storage.deleteAsync(key)
               .then(() => this.purgeHistory(key))
               .then(() => this.goBackAsync())
@@ -290,9 +258,9 @@ export class Data {
 
   // Removes all instances of `key` from the history and eleminates repeats.
   purgeHistory(key) {
-    let a = this.backKeyStack;
+    let a = this.backKeys;
     a = a.filter((x) => x !== key);
     a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
-    this.backKeyStack = a;
+    this.backKeys = a;
   }
 }

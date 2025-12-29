@@ -11,7 +11,7 @@ export class Storage {
   }
 
   onupgrade(db) {
-    db.createObjectStore(this.storeName, { keyPath: "key" })
+    db.createObjectStore(this.storeName, { autoIncrement: true })
       .createIndex("words", "words", { multiEntry: true });
   }
 
@@ -52,10 +52,10 @@ export class Storage {
     this.db = null;
   }
 
-  put(value, then) {
+  put(value, key, then) {
     let request;
     this.#withObjectStore("readwrite", (objectStore) => {
-      request = objectStore.put(value);
+      request = objectStore.put(value, key);
     }, () => then?.(request.result));
   }
 
@@ -83,9 +83,10 @@ export class Storage {
       request = index.openCursor(IDBKeyRange.only(word));
       request.onsuccess = (event) => {
         if (event.target.result) {
-          const note = event.target.result.value;
+          const key = event.target.result.primaryKey;
+          const value = event.target.result.value;
 
-          results.push({ score: note.score.get(word), key: note.key });
+          results.push({ score: value.score.get(word), key: key });
           event.target.result.continue();
         }
       };
@@ -96,9 +97,9 @@ export class Storage {
     });
   }
 
-  putAsync(value) {
+  putAsync(value, key) {
     return new Promise((resolve, _) => {
-      this.put(value, (result) => resolve(result));
+      this.put(value, key, (result) => resolve(result));
     });
   }
 

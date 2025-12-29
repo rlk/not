@@ -4,7 +4,6 @@
 
 import {
   editableTagSelector,
-  headingSelector,
   normalizeNode,
 } from "./document.js";
 
@@ -18,7 +17,6 @@ export class Note {
       true,
     );
 
-    this.key = Note.getKey(document);
     this.words = Note.getWords(document);
     this.score = Note.getScore(document);
     this.html = document.body.outerHTML;
@@ -30,28 +28,11 @@ export class Note {
     return new Note(html);
   }
 
-  static newEmpty(key) {
+  static newEmpty(heading) {
     return new Note(
-      `<html><body><main><h1>${key}</h1><ul><li><p>` +
+      `<html><body><main><h1>${heading}</h1><ul><li><p>` +
         `</p></li></ul></main></body></html>`,
     );
-  }
-
-  // Returns the key text of `document`.
-  static getKey(document) {
-    const main = document.body.querySelector("main");
-    if (main?.firstChild?.textContent?.length > 0) {
-      return main.firstChild.textContent;
-    }
-    const heading = document.body.querySelector(headingSelector);
-    if (heading?.firstChild?.textContent?.length > 0) {
-      return heading.textContent;
-    }
-    const editable = document.body.querySelector(editableTagSelector);
-    if (editable?.firstChild?.textContent?.length > 0) {
-      return editable.textContent;
-    }
-    throw new Error("The document has no content, so the Note has no key.")
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.
@@ -78,9 +59,9 @@ export class Note {
         "H3": 3,
       };
       element.textContent.match(this.regex)?.forEach((word) => {
-        const key = word.toLowerCase();
-        const score = map.get(key);
-        map.set(key, (score || 0) + (values[element.nodeName] || 1));
+        const lower = word.toLowerCase();
+        const score = map.get(lower);
+        map.set(lower, (score || 0) + (values[element.nodeName] || 1));
       });
     });
     return map;

@@ -50,24 +50,12 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
 });
 
-// When leaving focus on the title element, we might be renaming the Note.
-// Rename checks for overwrite and confirms with the user if detected.
-// If denied, returns the original name, so reset the title element text.
+// Focus handling.
 
 document.addEventListener("focusout", (event) => {
   selection.focusOut(event.target);
   blockMode = true;
-  if (
-    event.target.textContent.length > 0 &&
-    event.target.parentNode.tagName === "MAIN"
-  ) {
-    data.renameAsync(event.target.textContent)
-      .then((name) => {
-        event.target.textContent = name;
-      });
-  } else {
-    data.storeAsync();
-  }
+  data.storeAsync();
 });
 
 document.addEventListener("focusin", (event) => {
@@ -299,3 +287,5 @@ const storage = new Storage();
 const selection = new Selection(document);
 const data = new Data(document, storage, selection);
 const editor = new Editor(document, data);
+
+globalThis.GLOBAL_DATA = data;
