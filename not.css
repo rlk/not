@@ -137,6 +137,8 @@ output > ol > li {
   display: flex;
   align-items: baseline;
   gap: 0.5em;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 output > ol > li:hover {

@@ -17,6 +17,7 @@ export class Note {
       true,
     );
 
+    this.blurb = Note.getBlurb(document);
     this.words = Note.getWords(document);
     this.score = Note.getScore(document);
     this.html = document.body.outerHTML;
@@ -33,6 +34,15 @@ export class Note {
       `<html><body><main><h1>${heading}</h1><ul><li><p>` +
         `</p></li></ul></main></body></html>`,
     );
+  }
+
+  // Returns a brief text identifying the content of the document.
+  static getBlurb(document) {
+    const main = document.querySelector("main");
+    if (main && main.firstElementChild) {
+      return main.firstElementChild.textContent.slice(0, 256);
+    }
+    return "(empty)"
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.

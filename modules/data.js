@@ -121,9 +121,12 @@ export class Data {
   #createResult(key) {
     const item = this.document.createElement("li");
 
-    item.append(key);
+    item.append("...");
     item.addEventListener("click", (_) => {
       this.loadAsync(key);
+    });
+    this.storage.getAsync(key).then((note) => {
+      item.textContent = note.blurb;
     });
     return item;
   }
