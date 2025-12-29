@@ -184,10 +184,16 @@ export class Selection {
   }
 
   // Transitions out of editing an editable. Returns nothing.
-  focusOut(target) {
+  focusOut(target, setRangeOver) {
     this.document.getSelection().removeAllRanges();
     this.#setClasses();
-    this.setBlockRange(Range.of(Point.of(target.closest(selectableSelector))));
+
+    const selectable = target.closest(selectableSelector);
+    if (setRangeOver) {
+      this.setBlockRange(Range.over(selectable));
+    } else {
+      this.setBlockRange(Range.of(Point.of(selectable)));
+    }
   }
 
   // Transitions into to editing an editable. Returns nothing.

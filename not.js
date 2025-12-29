@@ -10,6 +10,7 @@ import { Storage } from "./modules/storage.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
 
 let blockMode = true;
+let modifiers = 0;
 
 // insertCompositionText is not cancelable, so we can't intercept it and add it
 // to the undo stack. It's going to hit the DOM, so just let it. When it starts,
@@ -53,7 +54,7 @@ document.addEventListener("drop", (event) => {
 // Focus handling.
 
 document.addEventListener("focusout", (event) => {
-  selection.focusOut(event.target);
+  selection.focusOut(event.target, modifiers === SHIFT);
   blockMode = true;
   data.storeAsync();
 });
@@ -206,7 +207,7 @@ document.addEventListener("keydown", (event) => {
     }
 
     default: {
-      const modifiers = //
+      modifiers = //
         (event.altKey ? ALT : 0) +
         (event.metaKey ? META : 0) +
         (event.shiftKey ? SHIFT : 0);
@@ -257,6 +258,7 @@ bindings.setInline("i", META, (range) => editor.em(range));
 
 bindings.setBlock("Enter", NONE, (range) => selection.enter(range));
 bindings.setInline("Enter", NONE, (range) => selection.leave(range));
+bindings.setInline("Enter", SHIFT, (range) => selection.leave(range));
 bindings.setInline("Escape", NONE, (range) => selection.leave(range));
 
 bindings.setBlock(" ", NONE, (range) => selection.center(range));
