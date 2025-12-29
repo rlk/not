@@ -195,11 +195,14 @@ export class Data {
   }
 
   // Promises to pop the back stack, load, and return the note given there.
+  // If the stack is empty, go to the Untitled Note.
   goBackAsync() {
     if (this.backKeys.length > 0) {
       return this.loadAsync(this.backKeys.pop());
+    } else {
+      return this.luckyAsync("Untitled")
+        .catch(() => this.createAsync("Untitled"));
     }
-    return Promise.resolve();
   }
 
   // Promises to load the Note with the given key.
