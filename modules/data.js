@@ -221,21 +221,35 @@ export class Data {
   }
 
   // Promises to rename the Note in respons to a change to the root item text.
-  // TODO: confirm that no collision occurs.
-  renameAsync() {
-    if (this.backKeyStack.length > 0) {
-      this.storage.deleteAsync(this.backKeyStack.pop())
-        .then(() => this.storeAsync())
-        .then((key) => key && this.backKeyStack.push(key))
-        .then(() => this.searchAsync());
-    } else {
-      return Promise.resolve();
-    }
+  // Returns the resulting name, which might not have changed.
+  renameAsync(newName) {
+    const oldName = this.backKeyStack.at(-1);
+
+    return this.storage.getAsync(newName)
+      .then((note) => {
+        if (note) {
+          return this.confirmRenameAsync(newName);
+        } else {
+          return newName;
+        }
+      })
+      .then((ok) => {
+        if (ok) {
+          if (this.backKeyStack.length > 0) {
+            return this.storage.deleteAsync(this.backKeyStack.pop())
+              .then(() => this.storeAsync())
+              .then((key) => key && this.backKeyStack.push(key))
+              .then(() => this.searchAsync())
+              .then(() => newName);
+          }
+        }
+        return oldName;
+      });
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
   deleteAsync() {
-    this.confirmDeleteAsync()
+    return this.confirmDeleteAsync()
       .then((ok) => {
         if (ok) {
           this.document.querySelector("main").replaceChildren();
@@ -252,13 +266,24 @@ export class Data {
       });
   }
 
+  // Confirms a renaming.
+  confirmRenameAsync(name) {
+    return new Promise((resolve) => {
+      resolve(confirm([
+        `"${name}" already exists and will be overwritten ‼️`,
+        `This cannot be undone.`,
+        `Proceed?`,
+      ].join("\n")));
+    });
+  }
+
   // Confirms a deletion.
   confirmDeleteAsync() {
     return new Promise((resolve) => {
       resolve(confirm([
-        "Deleting the root item will delete this Note ‼️",
-        "This cannot be undone.",
-        "Proceed?",
+        `Deleting the title will delete this Note ‼️`,
+        `This cannot be undone.`,
+        `Proceed?`,
       ].join("\n")));
     });
   }

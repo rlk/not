@@ -141,6 +141,22 @@ describe("Storage", () => {
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
+  it("get not present", () => {
+    const key = "Title";
+
+    storage.onupgrade(db);
+    storage.onsuccess(db);
+
+    let got;
+    storage.get(key, (result) => {
+      got = result;
+    });
+
+    db.transactions[0].oncomplete();
+
+    expect(got).toBeUndefined(key);
+  });
+
   it("putAsync", async () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
     const key = "Title";

@@ -39,12 +39,16 @@ export class Note {
 
   // Returns the key text of `document`.
   static getKey(document) {
+    const main = document.body.querySelector("main");
+    if (main?.firstChild?.textContent?.length > 0) {
+      return main.firstChild.textContent;
+    }
     const heading = document.body.querySelector(headingSelector);
-    if (heading) {
+    if (heading?.firstChild?.textContent?.length > 0) {
       return heading.textContent;
     }
     const editable = document.body.querySelector(editableTagSelector);
-    if (editable) {
+    if (editable?.firstChild?.textContent?.length > 0) {
       return editable.textContent;
     }
     throw new Error("The document has no content, so the Note has no key.")
