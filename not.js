@@ -88,7 +88,8 @@ document.addEventListener("copy", (event) => {
 document.addEventListener("paste", (event) => {
   if (blockMode) {
     selection.setBlockRange(
-      editor.pasteBlock(selection.getBlockRange(), event.clipboardData),
+      editor.pasteBlock(selection.getBlockRange(), event.clipboardData)
+        .collapse(),
     );
     event.preventDefault();
     data.storeAsync();
@@ -234,10 +235,12 @@ document.addEventListener("keydown", (event) => {
 
 const bindings = new Bindings();
 
-bindings.setBlock("Enter", ALT,
-  (range) => selection.enter(editor.createChild(range)));
-bindings.setBlock("Enter", META,
-  (range) => selection.enter(editor.createSibling(range)));
+bindings.setBlock("Enter", ALT, (range) => {
+  return selection.enter(editor.createChild(range));
+});
+bindings.setBlock("Enter", META, (range) => {
+  return selection.enter(editor.createSibling(range));
+});
 
 bindings.setBlock("Backspace", NONE, (range) => {
   if (range.at.reference.tagName === "MAIN") {

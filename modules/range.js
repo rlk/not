@@ -18,6 +18,10 @@ export class Range {
     return new Range(this.at.copy(), this.to.copy());
   }
 
+  collapse() {
+    return new Range(this.at.copy(), this.at.copy());
+  }
+
   static of(at, to) {
     if (to) {
       return new Range(at, to);
