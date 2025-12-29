@@ -233,8 +233,10 @@ document.addEventListener("keydown", (event) => {
 
 const bindings = new Bindings();
 
-bindings.setBlock("Enter", ALT, (range) => editor.createChild(range));
-bindings.setBlock("Enter", META, (range) => editor.createSibling(range));
+bindings.setBlock("Enter", ALT,
+  (range) => selection.enter(editor.createChild(range)));
+bindings.setBlock("Enter", META,
+  (range) => selection.enter(editor.createSibling(range)));
 
 bindings.setBlock("Backspace", NONE, (range) => {
   if (range.at.reference.tagName === "MAIN") {
