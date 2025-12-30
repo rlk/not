@@ -78,6 +78,11 @@ export class Data {
           this.searchAsync();
         }
       }
+      if (event.key === "s" && event.metaKey) {
+        event.stopPropagation();
+        event.preventDefault();
+        this.blur();
+      }
     });
 
     search.addEventListener("input", (event) => {
@@ -126,7 +131,7 @@ export class Data {
   #createResult(key) {
     const item = this.document.createElement("li");
 
-    item.append("...");
+    item.append("…");
     item.addEventListener("click", (_) => {
       this.loadAsync(key);
     });
