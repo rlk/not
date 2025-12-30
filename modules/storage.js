@@ -80,8 +80,8 @@ export class Storage {
     this.#withObjectStore("readonly", (objectStore) => {
       const index = objectStore.index("words");
 
-      // Searching from "abc" to "abcz" returns all hits with prefix "abc".
-      request = index.openCursor(IDBKeyRange.bound(word, word + "z"));
+      // Searching from "abc" to "abcZ" returns all hits with prefix "abc".
+      request = index.openCursor(IDBKeyRange.bound(word, word + "\uFFFF"));
       request.onsuccess = (event) => {
         if (event.target.result) {
           const hit = event.target.result.key;

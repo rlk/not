@@ -71,16 +71,14 @@ export class Data {
             this.createAsync(this.createElement.firstElementChild.textContent);
           }
         } else {
-          this.blur();
+          this.searchAsync();
         }
       }
     });
 
-    // Perform a search each time the Search bar changes.
     search.addEventListener("input", (event) => {
       create.firstElementChild.textContent = event.target.value.trim();
       this.#showCreate();
-      this.searchAsync();
     });
 
     create.firstElementChild.addEventListener("click", (_) => {
