@@ -80,13 +80,20 @@ export class Storage {
     this.#withObjectStore("readonly", (objectStore) => {
       const index = objectStore.index("words");
 
-      request = index.openCursor(IDBKeyRange.only(word));
+      // Searching from "abc" to "abcz" returns all hits with prefix "abc".
+      request = index.openCursor(IDBKeyRange.bound(word, word + "z"));
       request.onsuccess = (event) => {
         if (event.target.result) {
+          const hit = event.target.result.key;
           const key = event.target.result.primaryKey;
           const value = event.target.result.value;
 
-          results.push({ score: value.score.get(word), key: key });
+          // A prefix hit scores half as much as a full-word hit.
+          if (hit === word) {
+            results.push({ score: value.score.get(hit), key: key });
+          } else if (hit.startsWith(word)) {
+            results.push({ score: value.score.get(hit) * 0.5, key: key });
+          }
           event.target.result.continue();
         }
       };

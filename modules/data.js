@@ -155,10 +155,9 @@ export class Data {
       const scores = new Map();
       values.forEach((results) => {
         results.forEach((result) => {
-          scores.set(result.key, result.score + scores.get(result.key) ?? 0);
+          scores.set(result.key, result.score + (scores.get(result.key) ?? 0));
         });
       });
-
       return (scores.size > 0)
         ? [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0])
         : Promise.reject([]);
