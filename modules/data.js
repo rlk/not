@@ -4,6 +4,8 @@
 
 import { Note } from "./note.js";
 
+const LAST_USED_KEY_ITEM = "notStorageLastKey";
+
 export class Data {
   constructor(document, storage, selection, editor) {
     this.document = document;
@@ -21,7 +23,9 @@ export class Data {
 
     this.#setup();
 
-    this.luckyAsync("Untitled").catch(() => this.createAsync("Untitled"));
+    this.loadAsync(+localStorage.getItem(LAST_USED_KEY_ITEM) || 0)
+      .catch(() => this.luckyAsync("Untitled"))
+      .catch(() => this.createAsync("Untitled"));
   }
 
   // Is this keydown event for the search box? Otherwise it's for the outliner.
@@ -216,6 +220,7 @@ export class Data {
         this.selection.reset();
         this.editor.purge();
         this.blur();
+        localStorage.setItem(LAST_USED_KEY_ITEM, key);
       });
     }
   }
