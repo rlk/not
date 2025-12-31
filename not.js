@@ -7,6 +7,7 @@ import { Editor } from "./modules/editor.js";
 import { Note } from "./modules/note.js";
 import { Selection } from "./modules/selection.js";
 import { Storage } from "./modules/storage.js";
+import { rootTag } from "./modules/document.js";
 import { ALT, Bindings, META, NONE, SHIFT } from "./modules/bindings.js";
 
 let blockMode = true;
@@ -243,7 +244,7 @@ bindings.setBlock("Enter", META, (range) => {
 });
 
 bindings.setBlock("Backspace", NONE, (range) => {
-  if (range.at.reference.tagName === "MAIN") {
+  if (range.at.reference.tagName === rootTag) {
     data.deleteAsync();
     return range;
   } else {

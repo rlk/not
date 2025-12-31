@@ -3,6 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Note } from "./note.js";
+import { rootSelector } from "./document.js";
 
 const LAST_USED_KEY_ITEM = "notStorageLastKey";
 
@@ -241,7 +242,7 @@ export class Data {
     return this.confirmDeleteAsync()
       .then((ok) => {
         if (ok) {
-          this.document.querySelector("main").replaceChildren();
+          this.document.querySelector(rootSelector).replaceChildren();
 
           if (this.backKeys.length > 0) {
             const key = this.backKeys.pop();

@@ -5,11 +5,12 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
-  editableSelector,
+  contenteditableSelector,
   isEditable,
   isSelectable,
   nextMatch,
   previousMatch,
+  rootSelector,
   selectableSelector,
   siblings,
 } from "./document.js";
@@ -38,15 +39,15 @@ function select(first, next) {
 export class Selection {
   constructor(document) {
     this.document = document;
-    this.first = this.document.querySelector("main");
-    this.next = this.document.querySelector("main");
+    this.first = this.document.querySelector(rootSelector);
+    this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
   }
 
   reset() {
     this.#clearClasses();
-    this.first = this.document.querySelector("main");
-    this.next = this.document.querySelector("main");
+    this.first = this.document.querySelector(rootSelector);
+    this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
   }
 
@@ -65,7 +66,7 @@ export class Selection {
   #setClasses() {
     if (this.first) {
       if (this.first === this.next) {
-        const editable = this.first.querySelector(editableSelector);
+        const editable = this.first.querySelector(contenteditableSelector);
         if (editable) {
           editable.classList.add("editable");
         }
@@ -157,7 +158,7 @@ export class Selection {
   enter(range) {
     const editable = isEditable(range.at.reference)
       ? range.at.reference
-      : range.at.reference.querySelector(editableSelector);
+      : range.at.reference.querySelector(contenteditableSelector);
 
     if (editable) {
       editable.focus();

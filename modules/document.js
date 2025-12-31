@@ -4,9 +4,11 @@
 
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
 export const selectableSelector = "main, li, td, tr";
-export const editableSelector = "[contenteditable]";
-export const editableTagSelector = "h1, h2, h3, h4, h5, h6, p, td";
+export const contenteditableSelector = "[contenteditable]";
+export const editableSelector = "h1, h2, h3, h4, h5, h6, p, td";
 export const rootSelector = "main";
+
+export const rootTag = "MAIN";
 
 export const allowedTags = new Set([
   "BODY",

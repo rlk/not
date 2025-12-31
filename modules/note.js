@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import {
-  editableTagSelector,
+  editableSelector,
   normalizeNode,
   rootSelector,
 } from "./document.js";
@@ -43,7 +43,7 @@ export class Note {
     if (root && root.firstElementChild) {
       return root.firstElementChild.textContent.slice(0, 256);
     }
-    const editable = document.querySelector(editableTagSelector);
+    const editable = document.querySelector(editableSelector);
     if (editable) {
       return editable.textContent.slice(0, 256);
     }
@@ -54,7 +54,7 @@ export class Note {
   // This is the keyspace of a secondary index used to perform keyword search.
   static getWords(document) {
     const set = new Set();
-    document.querySelectorAll(editableTagSelector)?.forEach((element) => {
+    document.querySelectorAll(editableSelector)?.forEach((element) => {
       element.textContent.match(this.regex)?.forEach((word) => {
         set.add(word.toLowerCase());
       });
@@ -67,7 +67,7 @@ export class Note {
   // This is used to sort the results of a keyword search by relevance.
   static getScore(document) {
     const map = new Map();
-    document.querySelectorAll(editableTagSelector)?.forEach((element) => {
+    document.querySelectorAll(editableSelector)?.forEach((element) => {
       const values = {
         "H1": 9,
         "H2": 6,
@@ -86,8 +86,8 @@ export class Note {
     const loaded = normalizeNode(
       Note.parser.parseFromString(note.html, "text/html"),
     );
-    const dst = document.querySelector("main");
-    const src = loaded.querySelector("main");
+    const dst = document.querySelector(rootSelector);
+    const src = loaded.querySelector(rootSelector);
 
     if (dst && src) {
       dst.replaceWith(src);
