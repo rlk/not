@@ -18,7 +18,7 @@ function shuffle(a) {
   }
 }
 
-function generateNote(key, words, counts, items) {
+function generateNote(title, words, counts, items) {
   const html = document.createElement("html");
   const body = document.createElement("body");
   const main = document.createElement("main");
@@ -29,7 +29,7 @@ function generateNote(key, words, counts, items) {
   body.append(main);
   main.append(h1);
   main.append(ul);
-  h1.append(key);
+  h1.append(title);
 
   for (let i = 0; i < items; i++) {
     const li = document.createElement("li");
@@ -88,16 +88,16 @@ function stressTest() {
   const itemCount = 100;
 
   for (let i = 0; i < noteCount; i++) {
-    const num = String(Math.round(Math.random() * 1e6)).padStart(6, "0");
-    const key = `Test ${num}`;
+    const id = String(Math.round(Math.random() * 1e6)).padStart(6, "0");
+    const title = `Test ${id}`;
 
     shuffle(wordCount);
 
-    storage.putAsync(generateNote(key, words, wordCount, itemCount))
+    storage.putAsync(generateNote(title, words, wordCount, itemCount))
       .then(() => {
         navigator.storage.estimate().then((estimate) => {
           const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
-          console.log(`Generated ${key}. Total usage: ${usage} MB`);
+          console.log(`Generated ${title}. Total usage: ${usage} MB`);
         });
       });
   }
@@ -111,10 +111,10 @@ function generateTestData() {
       [0, 1, 2].forEach((k) => {
         if (i + j + k > 0) {
           const counts = [i * 10, j * 10, k * 10];
-          const key = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
+          const title = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
 
           storage.putAsync(
-            generateNote(key.join(" ").trim(), words, counts, 1),
+            generateNote(title.join(" ").trim(), words, counts, 1),
           );
         }
       });
