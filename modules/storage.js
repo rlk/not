@@ -52,10 +52,10 @@ export class Storage {
     this.db = null;
   }
 
-  put(value, then) {
+  put(value, key, then) {
     let request;
     this.#withObjectStore("readwrite", (objectStore) => {
-      request = objectStore.put(value);
+      request = objectStore.put(value, key);
     }, () => then?.(request.result));
   }
 
@@ -97,9 +97,9 @@ export class Storage {
     });
   }
 
-  putAsync(value) {
+  putAsync(value, key) {
     return new Promise((resolve, _) => {
-      this.put(value, (result) => resolve(result));
+      this.put(value, key, (result) => resolve(result));
     });
   }
 
