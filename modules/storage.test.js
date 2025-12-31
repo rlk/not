@@ -66,7 +66,7 @@ describe("Storage", () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
 
     let key;
-    storage.put(Note.of(html), (result) => {
+    storage.put(Note.of(html), undefined, (result) => {
       key = result;
     });
 
@@ -74,6 +74,23 @@ describe("Storage", () => {
     MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
     db.transactions[0].oncomplete();
 
+    expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
+  });
+
+  it("put with key", () => {
+    const html = "<body><h1>Title</h1><p>Text</p></body>";
+    const key = 9;
+
+    let got;
+    storage.put(Note.of(html), key, (result) => {
+      got = result;
+    });
+
+    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
+    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
+    db.transactions[0].oncomplete();
+
+    expect(got).toBe(key);
     expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
   });
 
@@ -161,7 +178,22 @@ describe("Storage", () => {
     const promise = storage.putAsync(Note.of(html));
     db.transactions[0].oncomplete();
 
-    const key = await promise;
+    const got = await promise;
+    expect(db.transactions[0].objectStore().get(got).result.html).toEqual(html);
+  });
+
+  it("putAsync with key", async () => {
+    const html = "<body><h1>Title</h1><p>Text</p></body>";
+    const key = 99;
+
+    storage.onupgrade(db);
+    storage.onsuccess(db);
+
+    const promise = storage.putAsync(Note.of(html), key);
+    db.transactions[0].oncomplete();
+
+    const got = await promise;
+    expect(got).toBe(key);
     expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
   });
 

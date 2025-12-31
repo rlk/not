@@ -19,8 +19,8 @@ export class MockIDBObjectStore {
   get(key) {
     return { result: this.objects.get(key) };
   }
-  put(value) {
-    const key = MockIDBObjectStore.key++;
+  put(value, key) {
+    key = key ?? MockIDBObjectStore.key++;
     this.objects.set(key, value);
     return { result: key };
   }
