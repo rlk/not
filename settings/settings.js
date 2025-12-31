@@ -22,13 +22,15 @@ function generateNote(title, words, counts, items) {
   const html = document.createElement("html");
   const body = document.createElement("body");
   const main = document.createElement("main");
+  const article = document.createElement("article");
   const h1 = document.createElement("h1");
   const ul = document.createElement("ul");
 
   html.append(body);
   body.append(main);
-  main.append(h1);
-  main.append(ul);
+  main.append(article);
+  article.append(h1);
+  article.append(ul);
   h1.append(title);
 
   for (let i = 0; i < items; i++) {

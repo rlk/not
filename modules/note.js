@@ -32,8 +32,8 @@ export class Note {
 
   static newEmpty(heading) {
     return new Note(
-      `<html><body><main><h1>${heading}</h1><ul><li><p>` +
-        `</p></li></ul></main></body></html>`,
+      `<html><body><main><article><h1>${heading}</h1><ul><li><p>` +
+        `</p></li></ul></article></main></body></html>`,
     );
   }
 

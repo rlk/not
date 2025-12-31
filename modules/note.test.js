@@ -11,7 +11,7 @@ describe("Note blurb extractor", () => {
   Note.parser = new DOMParser();
 
   it("chooses the root text", () => {
-    const note = new Note("<main><h1>H1</h1><p>P</p></main>");
+    const note = new Note("<article><h1>H1</h1><p>P</p></article>");
     expect(note.blurb).toEqual("H1");
   });
 

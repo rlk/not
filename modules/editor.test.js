@@ -119,40 +119,40 @@ const editorTestCases = [
   {
     desc: "deleteBlock at point",
     assumeHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     expectHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li"),
-    expectRange: Range.at("main"),
+    expectRange: Range.at("article"),
   },
   {
     desc: "deleteBlock selection",
     assumeHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     expectHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li").toNext(),
-    expectRange: Range.at("main"),
+    expectRange: Range.at("article"),
   },
   {
     desc: "deleteBlock selection of all siblings",
@@ -215,21 +215,21 @@ const editorTestCases = [
   {
     desc: "cutBlock",
     assumeHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     expectHTML: `
-      <main>
+      <article>
         <ul>
           <li><p>FEB</p></li>
         </ul>
-      </main>`,
+      </article>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
     assumeRange: Range.at("ul > li").toNext(),
-    expectRange: Range.at("main"),
+    expectRange: Range.at("article"),
     test: (data) =>
       data.getData("text/html") ===
         '<li><p contenteditable="plaintext-only">JAN</p></li>',
