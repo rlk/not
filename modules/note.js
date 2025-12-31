@@ -5,6 +5,7 @@
 import {
   editableTagSelector,
   normalizeNode,
+  rootSelector,
 } from "./document.js";
 
 export class Note {
@@ -38,11 +39,15 @@ export class Note {
 
   // Returns a brief text identifying the content of the document.
   static getBlurb(document) {
-    const main = document.querySelector("main");
-    if (main && main.firstElementChild) {
-      return main.firstElementChild.textContent.slice(0, 256);
+    const root = document.querySelector(rootSelector);
+    if (root && root.firstElementChild) {
+      return root.firstElementChild.textContent.slice(0, 256);
     }
-    return "(empty)"
+    const editable = document.querySelector(editableTagSelector);
+    if (editable) {
+      return editable.textContent.slice(0, 256);
+    }
+    return ""
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.

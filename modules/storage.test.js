@@ -64,47 +64,42 @@ describe("Storage", () => {
 
   it("put", () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
-    let got;
+    let key;
     storage.put(Note.of(html), (result) => {
-      got = result;
+      key = result;
     });
 
     MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
     MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
     db.transactions[0].oncomplete();
 
-    expect(got).toEqual(key);
     expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
   });
 
   it("get", () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(Note.of(html));
+    const key = db.objectStores.get("notes").put(Note.of(html)).result;
 
-    let got;
+    let value;
     storage.get(key, (result) => {
-      got = result;
+      value = result;
     });
 
     db.transactions[0].oncomplete();
 
-    expect(got.key).toEqual(key);
-    expect(got.html).toEqual(html);
+    expect(value.html).toEqual(html);
   });
 
   it("delete", () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(Note.of(html));
+    const key = db.objectStores.get("notes").put(Note.of(html)).result;
 
     let got;
     storage.delete(key, (result) => {
@@ -123,26 +118,26 @@ describe("Storage", () => {
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(note1);
-    db.objectStores.get("notes").put(note2);
+    const key1 = db.objectStores.get("notes").put(note1).result;
+    const key2 = db.objectStores.get("notes").put(note2).result;
 
     let got;
     storage.search("alpha", (results) => {
       got = results;
     });
 
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(note1));
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(note2));
+    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key1, note1));
+    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key2, note2));
     db.transactions[0].oncomplete();
 
     expect(got.length).toBe(2);
-    expect(got[0].key).toBe("1");
-    expect(got[1].key).toBe("2");
+    expect(got[0].key).toBe(key1);
+    expect(got[1].key).toBe(key2);
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
   it("get not present", () => {
-    const key = "Title";
+    const key = 99999;
 
     storage.onupgrade(db);
     storage.onsuccess(db);
@@ -154,12 +149,11 @@ describe("Storage", () => {
 
     db.transactions[0].oncomplete();
 
-    expect(got).toBeUndefined(key);
+    expect(got).toBeUndefined();
   });
 
   it("putAsync", async () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
     storage.onupgrade(db);
     storage.onsuccess(db);
@@ -167,34 +161,30 @@ describe("Storage", () => {
     const promise = storage.putAsync(Note.of(html));
     db.transactions[0].oncomplete();
 
-    const got = await promise;
-    expect(got).toEqual(key);
+    const key = await promise;
     expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
   });
 
   it("getAsync", async () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(Note.of(html));
+    const key = db.objectStores.get("notes").put(Note.of(html)).result;
 
     const promise = storage.getAsync(key);
     db.transactions[0].oncomplete();
 
     const got = await promise;
-    expect(got.key).toEqual(key);
     expect(got.html).toEqual(html);
   });
 
   it("deleteAsync", async () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = "Title";
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(Note.of(html));
+    const key = db.objectStores.get("notes").put(Note.of(html)).result;
 
     const promise = storage.deleteAsync(key);
     db.transactions[0].oncomplete();
@@ -210,19 +200,19 @@ describe("Storage", () => {
 
     storage.onupgrade(db);
     storage.onsuccess(db);
-    db.objectStores.get("notes").put(note1);
-    db.objectStores.get("notes").put(note2);
+    const key1 = db.objectStores.get("notes").put(note1).result;
+    const key2 = db.objectStores.get("notes").put(note2).result;
 
     const promise = storage.searchAsync("alpha");
 
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(note1));
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(note2));
+    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key1, note1));
+    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key2, note2));
     db.transactions[0].oncomplete();
 
     const got = await promise;
     expect(got.length).toBe(2);
-    expect(got[0].key).toBe("1");
-    expect(got[1].key).toBe("2");
+    expect(got[0].key).toBe(key1);
+    expect(got[1].key).toBe(key2);
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 });

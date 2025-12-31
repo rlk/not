@@ -52,10 +52,10 @@ export class Storage {
     this.db = null;
   }
 
-  put(value, key, then) {
+  put(value, then) {
     let request;
     this.#withObjectStore("readwrite", (objectStore) => {
-      request = objectStore.put(value, key);
+      request = objectStore.put(value);
     }, () => then?.(request.result));
   }
 
@@ -80,20 +80,13 @@ export class Storage {
     this.#withObjectStore("readonly", (objectStore) => {
       const index = objectStore.index("words");
 
-      // Searching from "abc" to "abcZ" returns all hits with prefix "abc".
-      request = index.openCursor(IDBKeyRange.bound(word, word + "\uFFFF"));
+      request = index.openCursor(IDBKeyRange.only(word));
       request.onsuccess = (event) => {
         if (event.target.result) {
-          const hit = event.target.result.key;
           const key = event.target.result.primaryKey;
           const value = event.target.result.value;
 
-          // A prefix hit scores half as much as a full-word hit.
-          if (hit === word) {
-            results.push({ score: value.score.get(hit), key: key });
-          } else if (hit.startsWith(word)) {
-            results.push({ score: value.score.get(hit) * 0.5, key: key });
-          }
+          results.push({ score: value.score.get(word), key: key });
           event.target.result.continue();
         }
       };
@@ -104,9 +97,9 @@ export class Storage {
     });
   }
 
-  putAsync(value, key) {
+  putAsync(value) {
     return new Promise((resolve, _) => {
-      this.put(value, key, (result) => resolve(result));
+      this.put(value, (result) => resolve(result));
     });
   }
 

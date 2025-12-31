@@ -7,22 +7,22 @@ import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { Note } from "./note.js";
 
-describe("Note key extractor", () => {
+describe("Note blurb extractor", () => {
   Note.parser = new DOMParser();
 
-  it("chooses the heading", () => {
-    const note = new Note("<h1>H1</h1><p>P</p>");
-    expect(note.key).toEqual("H1");
+  it("chooses the root text", () => {
+    const note = new Note("<main><h1>H1</h1><p>P</p></main>");
+    expect(note.blurb).toEqual("H1");
   });
 
-  it("chooses the first heading", () => {
+  it("chooses the first editable", () => {
     const note = new Note("<h2>H2</h2><h3>H3</h3>");
-    expect(note.key).toEqual("H2");
+    expect(note.blurb).toEqual("H2");
   });
 
-  it("falls back on text", () => {
-    const note = new Note("<p>one</p><p>two</p><p>three</p>");
-    expect(note.key).toEqual("one");
+  it("falls back to empty", () => {
+    const note = new Note("<div>one</div><div>two</div><div>three</div>");
+    expect(note.blurb).toEqual("");
   });
 });
 

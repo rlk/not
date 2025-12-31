@@ -14,13 +14,15 @@ export class MockIDBKeyRange {
 }
 
 export class MockIDBObjectStore {
+  static key = 1;
   objects = new Map();
   get(key) {
     return { result: this.objects.get(key) };
   }
   put(value) {
-    this.objects.set(value.key, value);
-    return { result: value.key };
+    const key = MockIDBObjectStore.key++;
+    this.objects.set(key, value);
+    return { result: key };
   }
   delete(key) {
     this.objects.delete(key);
@@ -69,8 +71,9 @@ export function dbEvent(db) {
   return { target: { result: db } };
 }
 
-export function cursorEvent(value) {
-  return { target: { result: { value: value, continue: () => undefined } } };
+export function cursorEvent(key, value) {
+  const result = { primaryKey: key, value: value, continue: () => undefined };
+  return { target: { result: result } };
 }
 
 export function errorEvent(message) {
