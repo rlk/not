@@ -29,74 +29,75 @@ export class Data {
       .catch(() => this.createAsync("Untitled"));
   }
 
-  // Is this keydown event for the search bar? Otherwise it's for the outliner.
-  #searchKey(event) {
-    if (event.key.match(/F\d+/)) {
-      return false;
-    }
-    if (event.metaKey && event.key === "s") {
-      return false;
-    }
-    return true;
-  }
-
-  // Configures data search and select event handling on the current DOM.
   #setup() {
     this.searchElement = this.document.querySelector("#search");
     this.spinnerElement = this.document.querySelector("#spinner");
     this.resultsElement = this.document.querySelector("#results");
     this.createElement = this.document.querySelector("#create");
 
-    const stopEventTypes = [
-      "compositionstart",
-      "compositionend",
-      "beforeinput",
-      "focusout",
-      "focusin",
-      "cut",
-      "copy",
-      "paste",
-    ];
+    this.searchElement.addEventListener("compositionstart", this);
+    this.searchElement.addEventListener("compositionend", this);
+    this.searchElement.addEventListener("beforeinput", this);
+    this.searchElement.addEventListener("focusout", this);
+    this.searchElement.addEventListener("focusin", this);
+    this.searchElement.addEventListener("cut", this);
+    this.searchElement.addEventListener("copy", this);
+    this.searchElement.addEventListener("paste", this);
+    this.searchElement.addEventListener("keydown", this);
+    this.searchElement.addEventListener("input", this);
+    this.createElement.addEventListener("click", this);
+  }
 
-    // Search has default behavior. Stop events from bubbling to the outliner.
-    stopEventTypes.forEach((type) => {
-      this.searchElement.addEventListener(type, (event) => {
-        event.stopPropagation();
-      });
-    });
+  handleEvent(event) {
+    switch (event.type) {
+      case "compositionstart": return this.stop(event);
+      case "compositionend": return this.stop(event);
+      case "beforeinput": return this.stop(event);
+      case "focusout": return this.stop(event);
+      case "focusin": return this.stop(event);
+      case "cut": return this.stop(event);
+      case "copy": return this.stop(event);
+      case "paste": return this.stop(event);
+      case "keydown": return this.keydown(event);
+      case "input": return this.input(event);
+      case "click": return this.click(event);
+    }
+  }
 
-    // But do allow Function key press events to bubble to the outliner.
-    this.searchElement.addEventListener("keydown", (event) => {
-      if (this.#searchKey(event)) {
-        event.stopPropagation();
-      }
-      if (event.key === "Enter") {
-        if (event.metaKey) {
-          if (this.createElement.firstElementChild.textContent.length > 0) {
-            this.createAsync(this.createElement.firstElementChild.textContent);
-          }
-        } else {
-          this.searchAsync();
+  stop(event) {
+    event.stopPropagation();
+  }
+
+  keydown(event) {
+    if (event.key.match(/F\d+/) === null) {
+      event.stopPropagation();
+    }
+    if (event.key === "Enter") {
+      if (event.metaKey) {
+        if (this.createElement.firstElementChild.textContent.length > 0) {
+          this.createAsync(this.createElement.firstElementChild.textContent);
         }
+      } else {
+        this.searchAsync();
       }
-      if (event.key === "s" && event.metaKey) {
-        event.stopPropagation();
-        event.preventDefault();
-        this.blur();
-      }
-    });
+    }
+    if (event.key === "s" && event.metaKey) {
+      event.stopPropagation();
+      event.preventDefault();
+      this.blur();
+    }
+  }
 
-    this.searchElement.addEventListener("input", (event) => {
-      this.createElement.firstElementChild.textContent = event.target.value
-        .trim();
-      this.#showCreate();
-    });
+  input(event) {
+    this.createElement.firstElementChild.textContent = event.target.value
+      .trim();
+    this.#showCreate();
+  }
 
-    this.createElement.firstElementChild.addEventListener("click", (_) => {
-      if (this.createElement.firstElementChild.textContent.length > 0) {
-        this.createAsync(this.createElement.firstElementChild.textContent);
-      }
-    });
+  click(_) {
+    if (this.createElement.firstElementChild.textContent.length > 0) {
+      this.createAsync(this.createElement.firstElementChild.textContent);
+    }
   }
 
   #showCreate() {
