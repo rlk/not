@@ -7,9 +7,68 @@ import { ALT, META, NONE, SHIFT } from "./bindings.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, data) {
+    this.document = document;
+    this.bindings = bindings;
+    this.selection = selection;
+    this.editor = editor;
+    this.data = data;
+
     this.blockMode = true;
     this.modifiers = 0;
 
+    document.addEventListener(
+      "dragenter",
+      (e) => this.dragenter(e),
+    );
+    document.addEventListener(
+      "dragover",
+      (e) => this.dragover(e),
+    );
+    document.addEventListener(
+      "drop",
+      (e) => this.drop(e),
+    );
+    document.addEventListener(
+      "focusout",
+      (e) => this.focusout(e),
+    );
+    document.addEventListener(
+      "focusin",
+      (e) => this.focusin(e),
+    );
+    document.addEventListener(
+      "cut",
+      (e) => this.cut(e),
+    );
+    document.addEventListener(
+      "copy",
+      (e) => this.copy(e),
+    );
+    document.addEventListener(
+      "paste",
+      (e) => this.paste(e),
+    );
+    document.addEventListener(
+      "compositionstart",
+      (e) => this.compositionstart(e),
+    );
+    document.addEventListener(
+      "compositionend",
+      (e) => this.compositionend(e),
+    );
+    document.addEventListener(
+      "beforeinput",
+      (e) => this.beforeinput(e),
+    );
+    document.addEventListener(
+      "keydown",
+      (e) => this.keydown(e),
+    );
+
+    this.addBindings(bindings, selection, editor, data);
+  }
+
+  addBindings(bindings, selection, editor, data) {
     bindings.setBlock("Enter", ALT, (range) => {
       return selection.enter(editor.createChild(range));
     });
@@ -97,265 +156,243 @@ export class Controller {
     bindings.setBlock("F7", NONE, (_) => data.select(6));
     bindings.setBlock("F8", NONE, (_) => data.select(7));
     bindings.setBlock("F9", NONE, (_) => data.select(8));
+  }
 
-    // insertCompositionText is not cancelable, so we can't intercept it and
-    // add it to the undo stack. It's going to hit the DOM, so just let it.
-    // When it starts, grab the text node contents. When it ends, put it back.
-    // Then do the insert.
+  // Drag-and-drop is entirely omitted, as the position of the drop target
+  // can't be reliably inferred cross-browser.
 
-    document.addEventListener("compositionstart", (event) => {
-      this.compositionStartValue = event.target.firstChild.nodeValue;
-      this.compositionStartRange = selection.getInlineRange();
-    });
+  dragenter(event) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "none";
+  }
 
-    document.addEventListener("compositionend", (event) => {
-      if (this.compositionStartValue) {
-        event.target.firstChild.nodeValue = this.compositionStartValue;
-        selection.setInlinePoint(
-          editor.insert(this.compositionStartRange, event.data).to,
-        );
-      }
-      this.compositionStartValue = undefined;
-    });
+  dragover(event) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "none";
+  }
 
-    // Drag-and-drop is entirely omitted, as the position of the drop target
-    // can't be reliably inferred cross-browser.
+  drop(event) {
+    event.preventDefault();
+  }
 
-    document.addEventListener("dragenter", (event) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "none";
-    });
+  // Focus change transitions between inline and block mode.
 
-    document.addEventListener("dragover", (event) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "none";
-    });
+  focusout(event) {
+    this.selection.focusOut(event.target, this.modifiers === SHIFT);
+    this.blockMode = true;
+    this.data.storeAsync();
+  }
 
-    document.addEventListener("drop", (event) => {
-      event.preventDefault();
-    });
+  focusin(event) {
+    this.selection.focusIn(event.target);
+    this.blockMode = false;
+  }
 
-    // Focus handling.
+  // Clipboard event interception in block mode.
 
-    document.addEventListener("focusout", (event) => {
-      selection.focusOut(event.target, this.modifiers === SHIFT);
-      this.blockMode = true;
-      data.storeAsync();
-    });
-
-    document.addEventListener("focusin", (event) => {
-      selection.focusIn(event.target);
-      this.blockMode = false;
-    });
-
-    // Clipboard handling
-
-    document.addEventListener("cut", (event) => {
-      if (this.blockMode) {
-        selection.setBlockRange(
-          editor.cutBlock(
-            selection.getBlockRange(),
-            event.clipboardData,
-          ),
-        );
-        data.storeAsync();
-        event.preventDefault();
-      }
-    });
-
-    document.addEventListener("copy", (event) => {
-      if (this.blockMode) {
-        selection.setBlockRange(
-          editor.copyBlock(
-            selection.getBlockRange(),
-            event.clipboardData,
-          ),
-        );
-        event.preventDefault();
-      }
-    });
-
-    document.addEventListener("paste", (event) => {
-      if (this.blockMode) {
-        selection.setBlockRange(
-          editor.pasteBlock(
-            selection.getBlockRange(),
-            event.clipboardData,
-          )
-            .collapse(),
-        );
-        data.storeAsync();
-        event.preventDefault();
-      }
-    });
-
-    // Intercept all insert and delete events and add them to the undo stack.
-    // All input (except insertCompositionText) is cancelled, so any input type
-    // not handled here is effectively disabled.
-
-    document.addEventListener("beforeinput", (event) => {
-      switch (event.inputType) {
-        case "insertCompositionText": {
-          return;
-        }
-        case "insertFromPaste": {
-          const data = event.dataTransfer?.getData("text") || event.data;
-          selection.setInlinePoint(
-            editor.insert(selection.getInlineRange(), data).to,
-          );
-          break;
-        }
-        case "insertReplacementText":
-        case "insertText": {
-          const data = event.data;
-          selection.setInlinePoint(
-            editor.insert(selection.getInlineRange(), data).to,
-          );
-          break;
-        }
-        case "deleteByCut":
-        case "deleteContent": {
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteContentBackward": {
-          if (document.getSelection().isCollapsed) {
-            document.getSelection().modify(
-              "extend",
-              "backward",
-              "character",
-            );
-          }
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteContentForward": {
-          if (document.getSelection().isCollapsed) {
-            document.getSelection().modify(
-              "extend",
-              "forward",
-              "character",
-            );
-          }
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteWordBackward": {
-          document.getSelection().modify("extend", "backward", "word");
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteWordForward": {
-          document.getSelection().modify("extend", "forward", "word");
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteHardLineBackward":
-        case "deleteSoftLineBackward": {
-          document.getSelection().modify(
-            "extend",
-            "backward",
-            "lineboundary",
-          );
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-        case "deleteHardLineForward":
-        case "deleteSoftLineForward": {
-          document.getSelection().modify(
-            "extend",
-            "forward",
-            "lineboundary",
-          );
-          selection.setInlineRange(
-            editor.delete(selection.getInlineRange()),
-          );
-          break;
-        }
-      }
-      event.preventDefault();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      console.log(
-        "keydown: " +
-          (event.metaKey ? "Meta " : "") +
-          (event.altKey ? "Alt " : "") +
-          (event.ctrlKey ? "Control " : "") +
-          (event.shiftKey ? "Shift " : "") +
-          (`'${event.key}'`),
+  cut(event) {
+    if (this.blockMode) {
+      this.selection.setBlockRange(
+        this.editor
+          .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      switch (event.key) {
-        case "z": {
-          if (event.metaKey) {
-            const command = editor.undo();
-            if (command) {
-              if (command.isBlockMode()) {
-                selection.setBlockRange(command.getPreRange());
-              } else {
-                selection.setInlineRange(command.getPreRange());
-              }
-            }
-            event.preventDefault();
-            data.storeAsync();
-          }
-          break;
+      this.data.storeAsync();
+      event.preventDefault();
+    }
+  }
+
+  copy(event) {
+    if (this.blockMode) {
+      this.selection.setBlockRange(
+        this.editor
+          .copyBlock(this.selection.getBlockRange(), event.clipboardData),
+      );
+      event.preventDefault();
+    }
+  }
+
+  paste(event) {
+    if (this.blockMode) {
+      this.selection.setBlockRange(
+        this.editor
+          .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
+          .collapse(),
+      );
+      this.data.storeAsync();
+      event.preventDefault();
+    }
+  }
+
+  // insertCompositionText is not cancelable, so we can't intercept it and
+  // add it to the undo stack. It's going to hit the DOM, so just let it.
+  // When it starts, grab the text node contents. When it ends, put it back.
+  // Then do the insert.
+
+  compositionstart(event) {
+    this.compositionStartValue = event.target.firstChild.nodeValue;
+    this.compositionStartRange = this.selection.getInlineRange();
+  }
+
+  compositionend(event) {
+    if (this.compositionStartValue) {
+      event.target.firstChild.nodeValue = this.compositionStartValue;
+      this.selection.setInlinePoint(
+        this.editor.insert(this.compositionStartRange, event.data).to,
+      );
+    }
+    this.compositionStartValue = undefined;
+  }
+
+  // Intercept all insert and delete events and add them to the undo stack.
+  // All input (except insertCompositionText) is cancelled, so any input type
+  // not handled here is effectively disabled.
+
+  beforeinput(event) {
+    switch (event.inputType) {
+      case "insertCompositionText": {
+        return;
+      }
+      case "insertFromPaste": {
+        const data = event.dataTransfer?.getData("text") || event.data;
+        this.selection.setInlinePoint(
+          this.editor.insert(this.selection.getInlineRange(), data).to,
+        );
+        break;
+      }
+      case "insertReplacementText":
+      case "insertText": {
+        const data = event.data;
+        this.selection.setInlinePoint(
+          this.editor.insert(this.selection.getInlineRange(), data).to,
+        );
+        break;
+      }
+      case "deleteByCut":
+      case "deleteContent": {
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteContentBackward": {
+        if (document.getSelection().isCollapsed) {
+          document.getSelection().modify("extend", "backward", "character");
         }
-
-        case "y": {
-          if (event.metaKey) {
-            const command = editor.redo();
-            if (command) {
-              if (command.isBlockMode()) {
-                selection.setBlockRange(command.getPostRange());
-              } else {
-                selection.setInlineRange(command.getPostRange());
-              }
-            }
-            event.preventDefault();
-            data.storeAsync();
-          }
-          break;
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteContentForward": {
+        if (document.getSelection().isCollapsed) {
+          document.getSelection().modify("extend", "forward", "character");
         }
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteWordBackward": {
+        document.getSelection().modify("extend", "backward", "word");
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteWordForward": {
+        document.getSelection().modify("extend", "forward", "word");
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteHardLineBackward":
+      case "deleteSoftLineBackward": {
+        document.getSelection().modify("extend", "backward", "lineboundary");
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+      case "deleteHardLineForward":
+      case "deleteSoftLineForward": {
+        document.getSelection().modify("extend", "forward", "lineboundary");
+        this.selection.setInlineRange(
+          this.editor.delete(this.selection.getInlineRange()),
+        );
+        break;
+      }
+    }
+    event.preventDefault();
+  }
 
-        default: {
-          this.modifiers = //
-            (event.altKey ? ALT : 0) +
-            (event.metaKey ? META : 0) +
-            (event.shiftKey ? SHIFT : 0);
+  keydown(event) {
+    console.log(
+      "keydown: " +
+        (event.metaKey ? "Meta " : "") +
+        (event.altKey ? "Alt " : "") +
+        (event.ctrlKey ? "Control " : "") +
+        (event.shiftKey ? "Shift " : "") +
+        (`'${event.key}'`),
+    );
+    this.modifiers = //
+      (event.altKey ? ALT : 0) +
+      (event.metaKey ? META : 0) +
+      (event.shiftKey ? SHIFT : 0);
 
-          if (this.blockMode) {
-            const func = bindings.getBlock(event.key, this.modifiers);
-            if (func) {
-              selection.setBlockRange(
-                func(selection.getBlockRange()),
-              );
-              event.preventDefault();
-              data.storeAsync();
+    switch (event.key) {
+      case "z": {
+        if (event.metaKey) {
+          const command = this.editor.undo();
+          if (command) {
+            if (command.isBlockMode()) {
+              this.selection.setBlockRange(command.getPreRange());
+            } else {
+              this.selection.setInlineRange(command.getPreRange());
             }
-          } else {
-            const func = bindings.getInline(event.key, this.modifiers);
-            if (func) {
-              selection.setInlineRange(
-                func(selection.getInlineRange()),
-              );
-              event.preventDefault();
+          }
+          event.preventDefault();
+          this.data.storeAsync();
+        }
+        break;
+      }
+
+      case "y": {
+        if (event.metaKey) {
+          const command = this.editor.redo();
+          if (command) {
+            if (command.isBlockMode()) {
+              this.selection.setBlockRange(command.getPostRange());
+            } else {
+              this.selection.setInlineRange(command.getPostRange());
             }
+          }
+          event.preventDefault();
+          this.data.storeAsync();
+        }
+        break;
+      }
+
+      default: {
+        if (this.blockMode) {
+          const func = this.bindings.getBlock(event.key, this.modifiers);
+          if (func) {
+            this.selection.setBlockRange(
+              func(this.selection.getBlockRange()),
+            );
+            event.preventDefault();
+            this.data.storeAsync();
+          }
+        } else {
+          const func = this.bindings.getInline(event.key, this.modifiers);
+          if (func) {
+            this.selection.setInlineRange(
+              func(this.selection.getInlineRange()),
+            );
+            event.preventDefault();
           }
         }
       }
-    });
+    }
   }
 }
