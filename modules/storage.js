@@ -99,25 +99,41 @@ export class Storage {
 
   putAsync(value, key) {
     return new Promise((resolve, _) => {
-      this.put(value, key, (result) => resolve(result));
+      this.put(value, key, (result) => {
+        resolve(result);
+      });
     });
   }
 
   getAsync(key) {
-    return new Promise((resolve, _) => {
-      this.get(key, (result) => resolve(result));
+    return new Promise((resolve, reject) => {
+      this.get(key, (result) => {
+        if (result) {
+          resolve(result);
+        } else {
+          reject();
+        }
+      });
     });
   }
 
   deleteAsync(key) {
     return new Promise((resolve, _) => {
-      this.delete(key, (result) => resolve(result));
+      this.delete(key, (result) => {
+        resolve(result);
+      });
     });
   }
 
   searchAsync(word) {
-    return new Promise((resolve, _) => {
-      this.search(word, (result) => resolve(result));
+    return new Promise((resolve, reject) => {
+      this.search(word, (result) => {
+        if (result.length > 0) {
+          resolve(result);
+        } else {
+          reject();
+        }
+      });
     });
   }
 }

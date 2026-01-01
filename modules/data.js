@@ -29,7 +29,7 @@ export class Data {
       .catch(() => this.createAsync("Untitled"));
   }
 
-  // Is this keydown event for the search box? Otherwise it's for the outliner.
+  // Is this keydown event for the search bar? Otherwise it's for the outliner.
   #searchKey(event) {
     if (event.key.match(/F\d+/)) {
       return false;
@@ -60,13 +60,13 @@ export class Data {
 
     // Search has default behavior. Stop events from bubbling to the outliner.
     stopEventTypes.forEach((type) => {
-      search.addEventListener(type, (event) => {
+      this.searchElement.addEventListener(type, (event) => {
         event.stopPropagation();
       });
     });
 
     // But do allow Function key press events to bubble to the outliner.
-    search.addEventListener("keydown", (event) => {
+    this.searchElement.addEventListener("keydown", (event) => {
       if (this.#searchKey(event)) {
         event.stopPropagation();
       }
@@ -86,12 +86,13 @@ export class Data {
       }
     });
 
-    search.addEventListener("input", (event) => {
-      create.firstElementChild.textContent = event.target.value.trim();
+    this.searchElement.addEventListener("input", (event) => {
+      this.createElement.firstElementChild.textContent = event.target.value
+        .trim();
       this.#showCreate();
     });
 
-    create.firstElementChild.addEventListener("click", (_) => {
+    this.createElement.firstElementChild.addEventListener("click", (_) => {
       if (this.createElement.firstElementChild.textContent.length > 0) {
         this.createAsync(this.createElement.firstElementChild.textContent);
       }
@@ -114,16 +115,16 @@ export class Data {
     this.spinnerElement.classList.remove("spinning");
   }
 
-  // Activates the Search bar.
+  // Activates the search bar.
   focus() {
-    this.searchElement.focus();
+    this.searchElement.focus?.();
     this.#showCreate();
     this.selection.blur();
   }
 
-  // Deactivates the Search bar.
+  // Deactivates the search bar.
   blur() {
-    this.searchElement.blur();
+    this.searchElement.blur?.();
     this.#hideCreate();
     this.selection.focus();
   }
@@ -166,9 +167,7 @@ export class Data {
           scores.set(result.key, result.score + (scores.get(result.key) ?? 0));
         });
       });
-      return (scores.size > 0)
-        ? [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0])
-        : Promise.reject([]);
+      return [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
     })
       .finally(() => this.#stopSpinner());
   }
@@ -254,17 +253,6 @@ export class Data {
         }
         return Promise.resolve();
       });
-  }
-
-  // Confirms a renaming.
-  confirmRenameAsync(name) {
-    return new Promise((resolve) => {
-      resolve(confirm([
-        `"${name}" already exists and will be overwritten ‼️`,
-        `This cannot be undone.`,
-        `Proceed?`,
-      ].join("\n")));
-    });
   }
 
   // Confirms a deletion.
