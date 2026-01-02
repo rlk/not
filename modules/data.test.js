@@ -52,8 +52,61 @@ describe("data", () => {
 
   it("initializes", () => {
     expect(data.searchElement).toBeDefined();
+    expect(data.spinnerElement).toBeDefined();
+    expect(data.resultsElement).toBeDefined();
+    expect(data.createElement).toBeDefined();
+  });
+
+  it("creates", () => {
+    const title = "create";
+
+    expect(storage.map.size).toBe(0);
+
+    data.createElement.firstChild.textContent = title;
+    data.handleEvent(keydownEvent({ key: "Enter", metaKey: true }));
+
+    expect(storage.map.size).toBe(1);
+
+    const got = storage.map.values().next().value;
+    expect(got.blurb).toEqual(title);
+  });
+
+  it("searches", async () => {
+    const note1 = Note.newEmpty("keyword");
+    const note2 = Note.newEmpty("keyword keyword");
+
+    storage.map.set(1, note1);
+    storage.map.set(2, note2);
+
+    data.searchElement.value = "keyword";
+    data.handleEvent(keydownEvent({ key: "Enter" }));
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const got1 = data.resultsElement.children[0];
+    const got2 = data.resultsElement.children[1];
+
+    expect(got1.textContent).toEqual("keyword keyword");
+    expect(got2.textContent).toEqual("keyword");
   });
 });
+
+function keydownEvent(entries) {
+  return {
+    type: "keydown",
+    stopPropagation: () => {},
+    preventDefault: () => {},
+    ...entries,
+  };
+}
+
+function event(entries) {
+  return {
+    ...entries,
+    stopPropagation: () => {},
+    preventDefault: () => {},
+  };
+}
 
 class MockSelection {
   blur() {}

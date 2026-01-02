@@ -43,29 +43,46 @@ export class Data {
     this.searchElement.addEventListener("cut", this);
     this.searchElement.addEventListener("copy", this);
     this.searchElement.addEventListener("paste", this);
-    this.searchElement.addEventListener("keydown", this);
     this.searchElement.addEventListener("input", this);
+    this.searchElement.addEventListener("keydown", this);
     this.createElement.addEventListener("click", this);
   }
 
   handleEvent(event) {
     switch (event.type) {
-      case "compositionstart": return this.stop(event);
-      case "compositionend": return this.stop(event);
-      case "beforeinput": return this.stop(event);
-      case "focusout": return this.stop(event);
-      case "focusin": return this.stop(event);
-      case "cut": return this.stop(event);
-      case "copy": return this.stop(event);
-      case "paste": return this.stop(event);
-      case "keydown": return this.keydown(event);
-      case "input": return this.input(event);
-      case "click": return this.click(event);
+      case "compositionstart":
+        return this.stop(event);
+      case "compositionend":
+        return this.stop(event);
+      case "beforeinput":
+        return this.stop(event);
+      case "focusout":
+        return this.stop(event);
+      case "focusin":
+        return this.stop(event);
+      case "cut":
+        return this.stop(event);
+      case "copy":
+        return this.stop(event);
+      case "paste":
+        return this.stop(event);
+      case "input":
+        return this.input(event);
+      case "keydown":
+        return this.keydown(event);
+      case "click":
+        return this.click(event);
     }
   }
 
   stop(event) {
     event.stopPropagation();
+  }
+
+  input(event) {
+    this.createElement.firstElementChild.textContent = event.target.value
+      .trim();
+    this.#showCreate();
   }
 
   keydown(event) {
@@ -86,12 +103,6 @@ export class Data {
       event.preventDefault();
       this.blur();
     }
-  }
-
-  input(event) {
-    this.createElement.firstElementChild.textContent = event.target.value
-      .trim();
-    this.#showCreate();
   }
 
   click(_) {
@@ -146,10 +157,16 @@ export class Data {
 
   // Creates a list of search results.
   #showResults(results) {
-    const newChildren = results.slice(0, 9).map((result) =>
-      this.#createResult(result)
-    );
-    this.resultsElement.replaceChildren(...newChildren);
+    // const newChildren = results.slice(0, 9).map((result) =>
+    //   this.#createResult(result)
+    // );
+    // this.resultsElement.replaceChildren(...newChildren);
+
+    // TODO: delete the children
+
+    results.slice(0, 9).forEach((result) => {
+      this.resultsElement.append(this.#createResult(result));
+    });
   }
 
   // Promises to search the database for every word in `text`. Combines the
