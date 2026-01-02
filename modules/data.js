@@ -8,11 +8,14 @@ import { rootSelector } from "./document.js";
 const LAST_USED_KEY_ITEM = "notStorageLastKey";
 
 export class Data {
-  constructor(document, storage, selection, editor) {
+  static confirm;
+
+  constructor(document, storage, selection, editor, confirm) {
     this.document = document;
     this.storage = storage;
     this.selection = selection;
     this.editor = editor;
+    this.confirm = confirm;
 
     this.searchElement = undefined;
     this.spinnerElement = undefined;
@@ -82,13 +85,14 @@ export class Data {
   input(event) {
     this.createElement.firstElementChild.textContent = event.target.value
       .trim();
-    this.#showCreate();
+    this.showCreate();
   }
 
   keydown(event) {
     if (event.key.match(/F\d+/) === null) {
       event.stopPropagation();
     }
+
     if (event.key === "Enter") {
       if (event.metaKey) {
         if (this.createElement.firstElementChild.textContent.length > 0) {
@@ -98,8 +102,8 @@ export class Data {
         this.searchAsync();
       }
     }
+
     if (event.key === "s" && event.metaKey) {
-      event.stopPropagation();
       event.preventDefault();
       this.blur();
     }
@@ -111,11 +115,11 @@ export class Data {
     }
   }
 
-  #showCreate() {
+  showCreate() {
     this.createElement.hidden = this.createElement.textContent.length == 0;
   }
 
-  #hideCreate() {
+  hideCreate() {
     this.createElement.hidden = true;
   }
 
@@ -129,15 +133,15 @@ export class Data {
 
   // Activates the search bar.
   focus() {
-    this.searchElement.focus?.();
-    this.#showCreate();
+    this.searchElement.focus();
+    this.showCreate();
     this.selection.blur();
   }
 
   // Deactivates the search bar.
   blur() {
-    this.searchElement.blur?.();
-    this.#hideCreate();
+    this.searchElement.blur();
+    this.hideCreate();
     this.selection.focus();
   }
 
@@ -157,13 +161,9 @@ export class Data {
 
   // Creates a list of search results.
   #showResults(results) {
-    // const newChildren = results.slice(0, 9).map((result) =>
-    //   this.#createResult(result)
-    // );
-    // this.resultsElement.replaceChildren(...newChildren);
-
-    // TODO: delete the children
-
+    while (this.resultsElement.hasChildNodes()) {
+      this.resultsElement.removeChild(this.resultsElement.lastChild);
+    }
     results.slice(0, 9).forEach((result) => {
       this.resultsElement.append(this.#createResult(result));
     });
@@ -192,8 +192,8 @@ export class Data {
 
   // Searches the database the search bar text and displays the ranked results.
   searchAsync() {
-    const text = this.searchElement.value.trim();
-    if (text.length > 0) {
+    const text = this.searchElement.value?.trim();
+    if (text?.length > 0) {
       return this.searchAndRankAsync(text)
         .then((results) => this.#showResults(results))
         .catch(() => this.#showResults([]));
@@ -250,7 +250,7 @@ export class Data {
 
   // Promises to store the current Note.
   storeAsync() {
-    const key = (this.backKeys.length > 0) ? this.backKeys.at(-1) : undefined;
+    const key = this.backKeys.at(-1);
     return this.storage.putAsync(Note.of(this.document.body.outerHTML), key);
   }
 
@@ -259,7 +259,10 @@ export class Data {
     return this.confirmDeleteAsync()
       .then((ok) => {
         if (ok) {
-          this.document.querySelector(rootSelector).replaceChildren();
+          const root = this.document.querySelector(rootSelector);
+          while (root.hasChildNodes()) {
+            root.removeChild(root.lastChild);
+          }
 
           if (this.backKeys.length > 0) {
             const key = this.backKeys.pop();
@@ -276,7 +279,7 @@ export class Data {
   // Confirms a deletion.
   confirmDeleteAsync() {
     return new Promise((resolve) => {
-      resolve(confirm([
+      resolve(this.confirm([
         `Deleting the title will delete this Note ‼️`,
         `This cannot be undone.`,
         `Proceed?`,

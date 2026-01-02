@@ -7,7 +7,7 @@ export class MockStorage {
   key = 1;
 
   getKey(key) {
-    return key && this.key++;
+    return key ?? this.key++;
   }
 
   // Put generates a key if not given one.
