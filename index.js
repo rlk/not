@@ -16,6 +16,12 @@ const bindings = new Bindings();
 const storage = new Storage();
 const selection = new Selection(document);
 const editor = new Editor(document);
-const data = new Data(document, storage, selection, editor, globalThis.confirm);
+const data = new Data(
+  document,
+  storage,
+  selection,
+  editor,
+  (message) => globalThis.confirm(message),
+);
 
-const _ = new Controller(document, bindings, selection, editor, data);
+globalThis.NOT = new Controller(document, bindings, selection, editor, data);
