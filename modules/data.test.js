@@ -57,9 +57,6 @@ describe("data", () => {
     editor = new MockEditor();
     data = new Data(document, storage, selection, editor);
 
-    data.searchElement.focus ??= () => {};
-    data.searchElement.blur ??= () => {};
-
     await flush();
   });
 
@@ -210,9 +207,6 @@ describe("data with stored notes", () => {
     selection = new MockSelection();
     editor = new MockEditor();
     data = new Data(document, storage, selection, editor);
-
-    data.searchElement.focus ??= () => {};
-    data.searchElement.blur ??= () => {};
 
     await flush();
 

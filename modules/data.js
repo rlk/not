@@ -49,6 +49,10 @@ export class Data {
     this.searchElement.addEventListener("input", this);
     this.searchElement.addEventListener("keydown", this);
     this.createElement.addEventListener("click", this);
+
+    // These are unfortunately missing from deno-dom.
+    this.searchElement.focus ??= () => {};
+    this.searchElement.blur ??= () => {};
   }
 
   handleEvent(event) {

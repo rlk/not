@@ -16,59 +16,10 @@ export class Controller {
     this.blockMode = true;
     this.modifiers = 0;
 
-    document.addEventListener(
-      "dragenter",
-      (e) => this.dragenter(e),
-    );
-    document.addEventListener(
-      "dragover",
-      (e) => this.dragover(e),
-    );
-    document.addEventListener(
-      "drop",
-      (e) => this.drop(e),
-    );
-    document.addEventListener(
-      "focusout",
-      (e) => this.focusout(e),
-    );
-    document.addEventListener(
-      "focusin",
-      (e) => this.focusin(e),
-    );
-    document.addEventListener(
-      "cut",
-      (e) => this.cut(e),
-    );
-    document.addEventListener(
-      "copy",
-      (e) => this.copy(e),
-    );
-    document.addEventListener(
-      "paste",
-      (e) => this.paste(e),
-    );
-    document.addEventListener(
-      "compositionstart",
-      (e) => this.compositionstart(e),
-    );
-    document.addEventListener(
-      "compositionend",
-      (e) => this.compositionend(e),
-    );
-    document.addEventListener(
-      "beforeinput",
-      (e) => this.beforeinput(e),
-    );
-    document.addEventListener(
-      "keydown",
-      (e) => this.keydown(e),
-    );
-
-    this.addBindings(bindings, selection, editor, data);
+    this.#setup(bindings, selection, editor, data);
   }
 
-  addBindings(bindings, selection, editor, data) {
+  #setup(bindings, selection, editor, data) {
     bindings.setBlock("Enter", ALT, (range) => {
       return selection.enter(editor.createChild(range));
     });
@@ -156,6 +107,35 @@ export class Controller {
     bindings.setBlock("F7", NONE, (_) => data.select(6));
     bindings.setBlock("F8", NONE, (_) => data.select(7));
     bindings.setBlock("F9", NONE, (_) => data.select(8));
+  }
+
+  handleEvent(event) {
+    switch (event.type) {
+      case "dragenter":
+        return this.dragenter(event);
+      case "dragover":
+        return this.dragover(event);
+      case "drop":
+        return this.drop(event);
+      case "focusout":
+        return this.focusout(event);
+      case "focusin":
+        return this.focusin(event);
+      case "cut":
+        return this.cut(event);
+      case "copy":
+        return this.copy(event);
+      case "paste":
+        return this.paste(event);
+      case "compositionstart":
+        return this.compositionstart(event);
+      case "compositionend":
+        return this.compositionend(event);
+      case "beforeinput":
+        return this.beforeinput(event);
+      case "keydown":
+        return this.keydown(event);
+    }
   }
 
   // Drag-and-drop is entirely omitted, as the position of the drop target
