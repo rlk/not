@@ -293,4 +293,16 @@ export class Selection {
       return undefined;
     }
   }
+
+  // Sets the offsets of the current DOM Range (for testing).
+  setInlineOffsets(startOffset, endOffset) {
+    const selection = this.document.getSelection();
+    const range = selection.getRangeAt(0);
+
+    range.setStart(range.startContainer, startOffset);
+    range.setEnd(range.endContainer, endOffset);
+
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
 }

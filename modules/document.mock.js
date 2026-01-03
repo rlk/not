@@ -29,7 +29,8 @@ export class MockDOMParser {
     document.createElementWrapped = document.createElement;
     document.createElement = function (tagName) {
       return this.fixElement(
-        document, document.createElementWrapped.call(document, tagName),
+        document,
+        document.createElementWrapped.call(document, tagName),
       );
     };
     return document;
@@ -60,10 +61,16 @@ class MockRange {
   setStart(container, offset) {
     this.startContainer = container;
     this.startOffset = offset;
+    this.collapsed = this.#collapsed();
   }
   setEnd(container, offset) {
     this.endContainer = container;
     this.endOffset = offset;
+    this.collapsed = this.#collapsed();
+  }
+  #collapsed() {
+    return this.startOffset === this.endOffset &&
+      this.startContainer === this.endContainer;
   }
 }
 
@@ -75,12 +82,28 @@ class MockSelection {
   removeAllRanges() {
     this.ranges = [];
     this.rangeCount = 0;
+    this.isCollapsed = true;
   }
   addRange(range) {
     this.ranges.push(range);
     this.rangeCount = this.ranges.length;
+    this.isCollapsed = range.collapsed;
   }
   getRangeAt(i) {
     return this.ranges[i];
+  }
+  modify(alter, direction, granularity) {
+    if (alter === "extend") {
+      if (direction === "forward") {
+        if (granularity === "character") {
+          this.ranges[0].endOffset++;
+        }
+      }
+      if (direction === "backward") {
+        if (granularity === "character") {
+          this.ranges[0].startOffset--;
+        }
+      }
+    }
   }
 }

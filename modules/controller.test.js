@@ -51,6 +51,18 @@ function event(entries) {
   };
 }
 
+function beforeinput(entries) {
+  return event({ type: "beforeinput", ...entries });
+}
+
+function keydown(entries) {
+  return event({ type: "keydown", ...entries });
+}
+
+function select(entries) {
+  return event({ type: "select", ...entries });
+}
+
 function setup() {
   localStorage.removeItem("notStorageLastKey");
 
@@ -66,27 +78,57 @@ function setup() {
   return new Controller(document, bindings, selection, editor, data);
 }
 
-async function session(events) {
+async function modifiedDocument(events) {
   const controller = setup();
 
   await flush();
-
   for (const event of events) {
     controller.handleEvent(event);
   }
-
   await flush();
 
   return normalize(controller.document.body, true).outerHTML;
 }
 
+const enterFirstItem = [
+  keydown({ key: "ArrowDown" }),
+  keydown({ key: "Enter" }),
+];
+
+const insertAlphaBravoCharlie = [
+  beforeinput({ inputType: "insertText", data: "alpha bravo charlie" }),
+];
+
+const leave = [
+  keydown({ key: "Enter" }),
+];
+
 describe("controller", () => {
-  it("works", async () => {
-    await expect(session([
-      event({ type: "keydown", key: "ArrowDown" }),
-      event({ type: "keydown", key: "Enter" }),
-      event({ type: "beforeinput", inputType: "insertText", data: "alpha" }),
-      event({ type: "keydown", key: "Enter" }),
-    ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
+  it("inserts text", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha bravo charlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a character", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+      select({ detail: { start: 11, end: 11 } }),
+      beforeinput({ inputType: "deleteContentBackward" }),
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha brav charlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a selection", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+      select({ detail: { start: 6, end: 12 } }),
+      beforeinput({ inputType: "deleteContentBackward" }),
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
   });
 });

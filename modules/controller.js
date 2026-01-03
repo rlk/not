@@ -148,6 +148,8 @@ export class Controller {
         return this.beforeinput(event);
       case "keydown":
         return this.keydown(event);
+      case "select":
+        return this.select(event);
     }
   }
 
@@ -268,8 +270,8 @@ export class Controller {
         break;
       }
       case "deleteContentBackward": {
-        if (document.getSelection().isCollapsed) {
-          document.getSelection().modify("extend", "backward", "character");
+        if (this.document.getSelection().isCollapsed) {
+          this.document.getSelection().modify("extend", "backward", "character");
         }
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
@@ -277,8 +279,8 @@ export class Controller {
         break;
       }
       case "deleteContentForward": {
-        if (document.getSelection().isCollapsed) {
-          document.getSelection().modify("extend", "forward", "character");
+        if (this.document.getSelection().isCollapsed) {
+          this.document.getSelection().modify("extend", "forward", "character");
         }
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
@@ -286,14 +288,14 @@ export class Controller {
         break;
       }
       case "deleteWordBackward": {
-        document.getSelection().modify("extend", "backward", "word");
+        this.document.getSelection().modify("extend", "backward", "word");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
         break;
       }
       case "deleteWordForward": {
-        document.getSelection().modify("extend", "forward", "word");
+        this.document.getSelection().modify("extend", "forward", "word");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -301,7 +303,7 @@ export class Controller {
       }
       case "deleteHardLineBackward":
       case "deleteSoftLineBackward": {
-        document.getSelection().modify("extend", "backward", "lineboundary");
+        this.document.getSelection().modify("extend", "backward", "lineboundary");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -309,7 +311,7 @@ export class Controller {
       }
       case "deleteHardLineForward":
       case "deleteSoftLineForward": {
-        document.getSelection().modify("extend", "forward", "lineboundary");
+        this.document.getSelection().modify("extend", "forward", "lineboundary");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -387,5 +389,10 @@ export class Controller {
         }
       }
     }
+  }
+
+  // A CustomEvent that sets the offsets of the current Selection Range.
+  select(event) {
+    this.selection.setInlineOffsets(event.detail.start, event.detail.end);
   }
 }
