@@ -194,8 +194,6 @@ describe("data with stored notes", () => {
   let editor;
   let key1;
   let key2;
-  let key3;
-  let key4;
 
   Note.parser = new DOMParser();
 
@@ -212,8 +210,9 @@ describe("data with stored notes", () => {
 
     key1 = await storage.putAsync(Note.newEmpty("alpha"));
     key2 = await storage.putAsync(Note.newEmpty("alpha alpha"));
-    key3 = await storage.putAsync(Note.newEmpty("bravo"));
-    key4 = await storage.putAsync(Note.newEmpty("bravo bravo"));
+
+    await storage.putAsync(Note.newEmpty("bravo"));
+    await storage.putAsync(Note.newEmpty("bravo bravo"));
   });
 
   it("gets lucky", async () => {

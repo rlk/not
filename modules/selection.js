@@ -199,7 +199,7 @@ export class Selection {
 
   // Transitions into to editing an editable. Returns nothing.
   focusIn(target) {
-    if (target.children.length === 0) {
+    if (target.children === undefined || target.children.length === 0) {
       target.appendChild(this.document.createTextNode(""));
     }
     this.#clearClasses();

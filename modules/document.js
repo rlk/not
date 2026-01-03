@@ -219,7 +219,7 @@ function clone(node) {
   return node.cloneNode(true);
 }
 
-function normalize(node, forStorage = false) {
+export function normalize(node, forStorage = false) {
   Array.from(node.childNodes).filter(isBad).forEach((child) => {
     node.removeChild(child);
   });

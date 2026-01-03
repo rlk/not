@@ -16,10 +16,23 @@ export class Controller {
     this.blockMode = true;
     this.modifiers = 0;
 
-    this.#setup(bindings, selection, editor, data);
+    this.#setup(document, bindings, selection, editor, data);
   }
 
-  #setup(bindings, selection, editor, data) {
+  #setup(document, bindings, selection, editor, data) {
+    document.addEventListener("dragenter", this);
+    document.addEventListener("dragover", this);
+    document.addEventListener("drop", this);
+    document.addEventListener("focusout", this);
+    document.addEventListener("focusin", this);
+    document.addEventListener("cut", this);
+    document.addEventListener("copy", this);
+    document.addEventListener("paste", this);
+    document.addEventListener("compositionstart", this);
+    document.addEventListener("compositionend", this);
+    document.addEventListener("beforeinput", this);
+    document.addEventListener("keydown", this);
+
     bindings.setBlock("Enter", ALT, (range) => {
       return selection.enter(editor.createChild(range));
     });

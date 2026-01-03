@@ -4,7 +4,7 @@
 
 import {
   editableSelector,
-  normalizeNode,
+  normalize,
   rootSelector,
 } from "./document.js";
 
@@ -13,7 +13,7 @@ export class Note {
   static parser;
 
   constructor(html) {
-    const document = normalizeNode(
+    const document = normalize(
       Note.parser.parseFromString(html, "text/html"),
       true,
     );
@@ -83,7 +83,7 @@ export class Note {
   }
 
   static load(document, note) {
-    const loaded = normalizeNode(
+    const loaded = normalize(
       Note.parser.parseFromString(note.html, "text/html"),
     );
     const dst = document.querySelector(rootSelector);
