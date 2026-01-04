@@ -22,7 +22,6 @@ export class Controller {
   #setup(document, bindings, selection, editor, data) {
     document.addEventListener("dragenter", this);
     document.addEventListener("dragover", this);
-    document.addEventListener("drop", this);
     document.addEventListener("focusout", this);
     document.addEventListener("focusin", this);
     document.addEventListener("cut", this);
@@ -124,8 +123,6 @@ export class Controller {
 
   handleEvent(event) {
     switch (event.type) {
-      case "dragenter":
-        return this.dragenter(event);
       case "dragover":
         return this.dragover(event);
       case "drop":
@@ -153,17 +150,11 @@ export class Controller {
     }
   }
 
-  // Drag-and-drop is entirely omitted, as the position of the drop target
-  // can't be reliably inferred cross-browser.
-
-  dragenter(event) {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "none";
-  }
+  // Drag-and-drop is prevented, as the position of the drop target can't be
+  // reliably inferred cross-browser.
 
   dragover(event) {
     event.preventDefault();
-    event.dataTransfer.dropEffect = "none";
   }
 
   drop(event) {

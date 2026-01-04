@@ -4,6 +4,7 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
+import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { Bindings } from "./bindings.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
@@ -43,7 +44,7 @@ const initHTML = `
   </body>
 `;
 
-function event(entries) {
+function createEvent(entries) {
   return {
     ...entries,
     stopPropagation: () => {},
@@ -52,15 +53,15 @@ function event(entries) {
 }
 
 function beforeinput(entries) {
-  return event({ type: "beforeinput", ...entries });
+  return createEvent({ type: "beforeinput", ...entries });
 }
 
 function keydown(entries) {
-  return event({ type: "keydown", ...entries });
+  return createEvent({ type: "keydown", ...entries });
 }
 
 function select(entries) {
-  return event({ type: "select", ...entries });
+  return createEvent({ type: "select", ...entries });
 }
 
 function setup() {
@@ -107,28 +108,118 @@ describe("controller", () => {
   it("inserts text", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-      ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha bravo charlie<.p><.li><.ul>/);
-  });
 
-  it("deletes a character", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-      select({ detail: { start: 11, end: 11 } }),
-      beforeinput({ inputType: "deleteContentBackward" }),
+      beforeinput({ inputType: "insertText", data: "alpha" }),
+
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha brav charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
   });
 
   it("deletes a selection", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
+
       select({ detail: { start: 6, end: 12 } }),
       beforeinput({ inputType: "deleteContentBackward" }),
+
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
   });
+
+  it("deletes a character backward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select({ detail: { start: 11, end: 11 } }),
+      beforeinput({ inputType: "deleteContentBackward" }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha brav charlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a character forward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select({ detail: { start: 6, end: 6 } }),
+      beforeinput({ inputType: "deleteContentForward" }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha ravo charlie<.p><.li><.ul>/);
+  });
+
 });
+
+describe("event handler", () => {
+  let controller;
+
+  beforeEach(() => {
+    controller = setup();
+  });
+
+  it("stops dragover", () => {
+    const event = createEvent({ type: "dragover", dataTransfer: {} });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("stops drop", () => {
+    const event = createEvent({ type: "drop", dataTransfer: {} });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("sets blockMode with focus", () => {
+    const target = controller.document.querySelector("p");
+    const focusin = createEvent({ type: "focusin", target: target });
+    const focusout = createEvent({ type: "focusout", target: target });
+
+    expect(controller.blockMode).toBe(true);
+    controller.handleEvent(focusin);
+    expect(controller.blockMode).toBe(false);
+    controller.handleEvent(focusout);
+    expect(controller.blockMode).toBe(true);
+  });
+});
+
+describe("function key binding", () => {
+  it("selects data", () => {
+    const controller = setup();
+    using selectSpy = spy(controller.data, "select");
+
+    controller.handleEvent(keydown({ key: "F1" }));
+    assertSpyCall(selectSpy, 0, { args: [0] });
+
+    controller.handleEvent(keydown({ key: "F2" }));
+    assertSpyCall(selectSpy, 1, { args: [1] });
+
+    controller.handleEvent(keydown({ key: "F3" }));
+    assertSpyCall(selectSpy, 2, { args: [2] });
+
+    controller.handleEvent(keydown({ key: "F4" }));
+    assertSpyCall(selectSpy, 3, { args: [3] });
+
+    controller.handleEvent(keydown({ key: "F5" }));
+    assertSpyCall(selectSpy, 4, { args: [4] });
+
+    controller.handleEvent(keydown({ key: "F6" }));
+    assertSpyCall(selectSpy, 5, { args: [5] });
+
+    controller.handleEvent(keydown({ key: "F7" }));
+    assertSpyCall(selectSpy, 6, { args: [6] });
+
+    controller.handleEvent(keydown({ key: "F8" }));
+    assertSpyCall(selectSpy, 7, { args: [7] });
+
+    controller.handleEvent(keydown({ key: "F9" }));
+    assertSpyCall(selectSpy, 8, { args: [8] });
+  });
+});
+

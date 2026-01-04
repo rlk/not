@@ -48,8 +48,8 @@ export class MockDOMParser {
       document.activeElement = element;
     };
     element.blur = () => {
+      document.activeElement = element;
       element.dispatchEvent(new Event("focusout", { bubbles: true }));
-      document.activeElement = document.body;
     };
 
     return element;

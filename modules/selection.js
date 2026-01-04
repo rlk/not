@@ -166,6 +166,7 @@ export class Selection {
   }
 
   leave(_) {
+    // console.log(this.document.activeElement.outerHTML);
     if (
       this.document.activeElement != this.document.body &&
       this.document.activeElemert != this.document.documentElement
