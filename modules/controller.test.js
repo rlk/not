@@ -313,8 +313,8 @@ describe("event handler", () => {
   });
 
   it("sets blockMode with focus", () => {
-    using inSpy = spy(controller.selection, "focusIn");
-    using outSpy = spy(controller.selection, "focusOut");
+    using inSpy = spy(controller.selection, "activate");
+    using outSpy = spy(controller.selection, "deactivate");
 
     const target = controller.document.querySelector("p");
     const focusin = createEvent({ type: "focusin", target: target });

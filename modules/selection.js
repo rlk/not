@@ -184,8 +184,20 @@ export class Selection {
     this.#clearClasses();
   }
 
+  // Transitions into to editing an editable. Returns nothing.
+  activate(target) {
+    if (target.children === undefined || target.children.length === 0) {
+      target.appendChild(this.document.createTextNode(""));
+    }
+    this.#clearClasses();
+    this.setInlineRange(Range.of(
+      Point.of(0, target.firstChild),
+      Point.of(target.firstChild.nodeValue.length, target.firstChild),
+    ));
+  }
+
   // Transitions out of editing an editable. Returns nothing.
-  focusOut(target, setRangeOver) {
+  deactivate(target, setRangeOver) {
     this.document.getSelection().removeAllRanges();
     this.#setClasses();
 
@@ -195,18 +207,6 @@ export class Selection {
     } else {
       this.setBlockRange(Range.of(Point.of(selectable)));
     }
-  }
-
-  // Transitions into to editing an editable. Returns nothing.
-  focusIn(target) {
-    if (target.children === undefined || target.children.length === 0) {
-      target.appendChild(this.document.createTextNode(""));
-    }
-    this.#clearClasses();
-    this.setInlineRange(Range.of(
-      Point.of(0, target.firstChild),
-      Point.of(target.firstChild.nodeValue.length, target.firstChild),
-    ));
   }
 
   // Sets the block selection from the given Range.

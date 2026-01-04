@@ -163,15 +163,17 @@ export class Controller {
 
   // Focus change transitions between inline and block mode.
 
-  focusout(event) {
-    this.selection.focusOut(event.target, this.modifiers === SHIFT);
-    this.blockMode = true;
-    this.data.storeAsync();
+  focusin(event) {
+    console.log("focusin", event);
+    this.selection.activate(event.target);
+    this.blockMode = false;
   }
 
-  focusin(event) {
-    this.selection.focusIn(event.target);
-    this.blockMode = false;
+  focusout(event) {
+    console.log("focusout", event);
+    this.selection.deactivate(event.target, this.modifiers === SHIFT);
+    this.blockMode = true;
+    this.data.storeAsync();
   }
 
   // Clipboard event interception in block mode.

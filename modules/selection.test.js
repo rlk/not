@@ -167,13 +167,13 @@ describe("Selection", () => {
   });
 
   it("focuses out on a selectable", () => {
-    selection.focusOut(document.querySelector("#aa"));
+    selection.deactivate(document.querySelector("#aa"));
     expect(selection.getBlockRange())
       .toEqualRange(Range.at("#aa").in(document));
   });
 
   it("focuses in on an editable", () => {
-    selection.focusIn(document.querySelector("#aa > p"));
+    selection.activate(document.querySelector("#aa > p"));
     expect(selection.getInlineRange())
       .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
   });
