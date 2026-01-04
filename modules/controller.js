@@ -214,19 +214,21 @@ export class Controller {
   // When it starts, grab the text node contents. When it ends, put it back.
   // Then do the insert.
 
-  compositionstart(event) {
-    this.compositionStartValue = event.target.firstChild.nodeValue;
-    this.compositionStartRange = this.selection.getInlineRange();
+  compositionstart(_) {
+    this.compositionSession = true;
+    this.compositionRange = this.selection.getInlineRange();
+    this.compositionValue = this.compositionRange.to.container.nodeValue;
   }
 
   compositionend(event) {
-    if (this.compositionStartValue) {
-      event.target.firstChild.nodeValue = this.compositionStartValue;
+    if (this.compositionValue) {
+      this.compositionRange.to.container.nodeValue = this.compositionValue;
       this.selection.setInlinePoint(
-        this.editor.insert(this.compositionStartRange, event.data).to,
+        this.editor.insert(this.compositionRange, event.data).to,
       );
     }
-    this.compositionStartValue = undefined;
+    this.compositionSession = false;
+    this.compositionValue = undefined;
   }
 
   // Intercept all insert and delete events and add them to the undo stack.
@@ -234,6 +236,7 @@ export class Controller {
   // not handled here is effectively disabled.
 
   beforeinput(event) {
+    const documentSelection = this.document.getSelection();
     switch (event.inputType) {
       case "insertCompositionText": {
         return;
@@ -261,8 +264,8 @@ export class Controller {
         break;
       }
       case "deleteContentBackward": {
-        if (this.document.getSelection().isCollapsed) {
-          this.document.getSelection().modify("extend", "backward", "character");
+        if (documentSelection.isCollapsed) {
+          documentSelection.modify("extend", "backward", "character");
         }
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
@@ -270,8 +273,8 @@ export class Controller {
         break;
       }
       case "deleteContentForward": {
-        if (this.document.getSelection().isCollapsed) {
-          this.document.getSelection().modify("extend", "forward", "character");
+        if (documentSelection.isCollapsed) {
+          documentSelection.modify("extend", "forward", "character");
         }
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
@@ -279,14 +282,14 @@ export class Controller {
         break;
       }
       case "deleteWordBackward": {
-        this.document.getSelection().modify("extend", "backward", "word");
+        documentSelection.modify("extend", "backward", "word");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
         break;
       }
       case "deleteWordForward": {
-        this.document.getSelection().modify("extend", "forward", "word");
+        documentSelection.modify("extend", "forward", "word");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -294,7 +297,7 @@ export class Controller {
       }
       case "deleteHardLineBackward":
       case "deleteSoftLineBackward": {
-        this.document.getSelection().modify("extend", "backward", "lineboundary");
+        documentSelection.modify("extend", "backward", "lineboundary");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -302,7 +305,7 @@ export class Controller {
       }
       case "deleteHardLineForward":
       case "deleteSoftLineForward": {
-        this.document.getSelection().modify("extend", "forward", "lineboundary");
+        documentSelection.modify("extend", "forward", "lineboundary");
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),
         );
@@ -326,6 +329,9 @@ export class Controller {
       (event.metaKey ? META : 0) +
       (event.shiftKey ? SHIFT : 0);
 
+    if (this.compositionSession) {
+      return;
+    }
     switch (event.key) {
       case "z": {
         if (event.metaKey) {

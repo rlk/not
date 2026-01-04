@@ -52,16 +52,16 @@ function createEvent(entries) {
   };
 }
 
-function beforeinput(entries) {
-  return createEvent({ type: "beforeinput", ...entries });
+function beforeinput(inputType, entries) {
+  return createEvent({ type: "beforeinput", inputType: inputType, ...entries });
 }
 
 function keydown(entries) {
   return createEvent({ type: "keydown", ...entries });
 }
 
-function select(entries) {
-  return createEvent({ type: "select", ...entries });
+function select(start, end) {
+  return createEvent({ type: "select", detail: { start: start, end: end } });
 }
 
 function setup() {
@@ -97,22 +97,89 @@ const enterFirstItem = [
 ];
 
 const insertAlphaBravoCharlie = [
-  beforeinput({ inputType: "insertText", data: "alpha bravo charlie" }),
+  beforeinput("insertText", { data: "alpha bravo charlie" }),
 ];
 
 const leave = [
   keydown({ key: "Enter" }),
 ];
 
+const dataTransfer = { getData: (_) => "data" };
+
 describe("controller", () => {
   it("inserts text", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
 
-      beforeinput({ inputType: "insertText", data: "alpha" }),
+      beforeinput("insertText", { data: "alpha" }),
 
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
+  });
+
+  it("inserts composition", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      createEvent({ type: "compositionstart" }),
+      createEvent({ type: "compositionupdate" }),
+
+      beforeinput("insertCompositionText", { data: "?" }),
+      keydown({ key: "?" }),
+
+      createEvent({ type: "compositionend", data: "!" }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha bravo charlie!<.p><.li><.ul>/);
+  });
+
+  it("inserts replacement", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      beforeinput("insertReplacementText", { data: "data" }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+  });
+
+  it("inserts from paste data", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      beforeinput("insertFromPaste", { data: "data" }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+  });
+
+  it("inserts from paste dataTransfer", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      beforeinput("insertFromPaste", { dataTransfer: dataTransfer }),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+  });
+
+  it("deletes by cut", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 12),
+      beforeinput("deleteByCut"),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
   });
 
   it("deletes a selection", async () => {
@@ -120,8 +187,8 @@ describe("controller", () => {
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
 
-      select({ detail: { start: 6, end: 12 } }),
-      beforeinput({ inputType: "deleteContentBackward" }),
+      select(6, 12),
+      beforeinput("deleteContentBackward"),
 
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
@@ -132,11 +199,35 @@ describe("controller", () => {
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
 
-      select({ detail: { start: 11, end: 11 } }),
-      beforeinput({ inputType: "deleteContentBackward" }),
+      select(11, 11),
+      beforeinput("deleteContentBackward"),
 
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha brav charlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a word backward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(11, 11),
+      beforeinput("deleteWordBackward"),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a line backward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(11, 11),
+      beforeinput("deleteHardLineBackward"),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p> charlie<.p><.li><.ul>/);
   });
 
   it("deletes a character forward", async () => {
@@ -144,13 +235,36 @@ describe("controller", () => {
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
 
-      select({ detail: { start: 6, end: 6 } }),
-      beforeinput({ inputType: "deleteContentForward" }),
+      select(6, 6),
+      beforeinput("deleteContentForward"),
 
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha ravo charlie<.p><.li><.ul>/);
   });
 
+  it("deletes a word forward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 6),
+      beforeinput("deleteWordForward"),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/);
+  });
+
+  it("deletes a line forward", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 6),
+      beforeinput("deleteHardLineForward"),
+
+      ...leave,
+    ])).resolves.toMatch(/<ul><li><p>alpha <.p><.li><.ul>/);
+  });
 });
 
 describe("event handler", () => {
@@ -177,14 +291,19 @@ describe("event handler", () => {
   });
 
   it("sets blockMode with focus", () => {
+    using inSpy = spy(controller.selection, "focusIn");
+    using outSpy = spy(controller.selection, "focusOut");
+
     const target = controller.document.querySelector("p");
     const focusin = createEvent({ type: "focusin", target: target });
     const focusout = createEvent({ type: "focusout", target: target });
 
-    expect(controller.blockMode).toBe(true);
     controller.handleEvent(focusin);
+    assertSpyCalls(inSpy, 1);
     expect(controller.blockMode).toBe(false);
+
     controller.handleEvent(focusout);
+    assertSpyCalls(outSpy, 1);
     expect(controller.blockMode).toBe(true);
   });
 });
@@ -222,4 +341,3 @@ describe("function key binding", () => {
     assertSpyCall(selectSpy, 8, { args: [8] });
   });
 });
-

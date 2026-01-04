@@ -92,18 +92,40 @@ class MockSelection {
   getRangeAt(i) {
     return this.ranges[i];
   }
-  modify(alter, direction, granularity) {
-    if (alter === "extend") {
-      if (direction === "forward") {
-        if (granularity === "character") {
-          this.ranges[0].endOffset++;
-        }
-      }
-      if (direction === "backward") {
-        if (granularity === "character") {
-          this.ranges[0].startOffset--;
-        }
-      }
+  modify(_, direction, granularity) {
+    const toend = (text, offset) => {
+      return Math.max(text.slice(offset).search(/\W/), 0);
+    };
+    const tostart = (text, offset) => {
+      return toend(text.split("").reverse().join(""), text.length - offset);
+    };
+    const range = this.ranges[0];
+
+    switch (true) {
+      case direction === "forward" && granularity === "character":
+        range.endOffset += 1;
+        break;
+      case direction === "backward" && granularity === "character":
+        range.startOffset -= 1;
+        break;
+      case direction === "forward" && granularity === "word":
+        range.endOffset += toend(
+          range.endContainer.textContent,
+          range.endOffset,
+        );
+        break;
+      case direction === "backward" && granularity === "word":
+        range.startOffset -= tostart(
+          range.endContainer.textContent,
+          range.endOffset,
+        );
+        break;
+      case direction === "forward" && granularity === "lineboundary":
+        range.endOffset = range.endContainer.textContent.length;
+        break;
+      case direction === "backward" && granularity === "lineboundary":
+        range.startOffset = 0;
+        break;
     }
   }
 }
