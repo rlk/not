@@ -56,8 +56,8 @@ function beforeinput(inputType, entries) {
   return createEvent({ type: "beforeinput", inputType: inputType, ...entries });
 }
 
-function keydown(entries) {
-  return createEvent({ type: "keydown", ...entries });
+function keydown(key, entries) {
+  return createEvent({ type: "keydown", key: key, ...entries });
 }
 
 function select(start, end) {
@@ -92,8 +92,8 @@ async function modifiedDocument(events) {
 }
 
 const enterFirstItem = [
-  keydown({ key: "ArrowDown" }),
-  keydown({ key: "Enter" }),
+  keydown("ArrowDown"),
+  keydown("Enter"),
 ];
 
 const insertAlphaBravoCharlie = [
@@ -101,12 +101,19 @@ const insertAlphaBravoCharlie = [
 ];
 
 const leave = [
-  keydown({ key: "Enter" }),
+  keydown("Enter"),
 ];
 
 const dataTransfer = { getData: (_) => "data" };
 
 describe("controller", () => {
+  let clipboardData;
+
+  beforeEach(() => {
+    clipboardData = new MockClipboardData();
+    clipboardData.setData("text/html", "<li><p>pasted</p></li>")
+  });
+
   it("inserts text", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
@@ -126,7 +133,7 @@ describe("controller", () => {
       createEvent({ type: "compositionupdate" }),
 
       beforeinput("insertCompositionText", { data: "?" }),
-      keydown({ key: "?" }),
+      keydown("?"),
 
       createEvent({ type: "compositionend", data: "!" }),
 
@@ -265,6 +272,21 @@ describe("controller", () => {
       ...leave,
     ])).resolves.toMatch(/<ul><li><p>alpha <.p><.li><.ul>/);
   });
+
+  it("pastes", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown", { shiftKey: true}),
+      createEvent({ type: "paste", clipboardData: clipboardData }),
+    ])).resolves.toMatch(/<ul><li><p>pasted<.p><.li><.ul>/);
+  });
+
+  it("pastes a sibling", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown", { shiftKey: true}),
+      createEvent({ type: "paste", clipboardData: clipboardData }),
+      createEvent({ type: "paste", clipboardData: clipboardData }),
+    ])).resolves.toMatch(/<ul><li><p.*p><.li><li><p.*p><.li><.ul>/);
+  });
 });
 
 describe("event handler", () => {
@@ -313,31 +335,44 @@ describe("function key binding", () => {
     const controller = setup();
     using selectSpy = spy(controller.data, "select");
 
-    controller.handleEvent(keydown({ key: "F1" }));
+    controller.handleEvent(keydown("F1"));
     assertSpyCall(selectSpy, 0, { args: [0] });
 
-    controller.handleEvent(keydown({ key: "F2" }));
+    controller.handleEvent(keydown("F2"));
     assertSpyCall(selectSpy, 1, { args: [1] });
 
-    controller.handleEvent(keydown({ key: "F3" }));
+    controller.handleEvent(keydown("F3"));
     assertSpyCall(selectSpy, 2, { args: [2] });
 
-    controller.handleEvent(keydown({ key: "F4" }));
+    controller.handleEvent(keydown("F4"));
     assertSpyCall(selectSpy, 3, { args: [3] });
 
-    controller.handleEvent(keydown({ key: "F5" }));
+    controller.handleEvent(keydown("F5"));
     assertSpyCall(selectSpy, 4, { args: [4] });
 
-    controller.handleEvent(keydown({ key: "F6" }));
+    controller.handleEvent(keydown("F6"));
     assertSpyCall(selectSpy, 5, { args: [5] });
 
-    controller.handleEvent(keydown({ key: "F7" }));
+    controller.handleEvent(keydown("F7"));
     assertSpyCall(selectSpy, 6, { args: [6] });
 
-    controller.handleEvent(keydown({ key: "F8" }));
+    controller.handleEvent(keydown("F8"));
     assertSpyCall(selectSpy, 7, { args: [7] });
 
-    controller.handleEvent(keydown({ key: "F9" }));
+    controller.handleEvent(keydown("F9"));
     assertSpyCall(selectSpy, 8, { args: [8] });
   });
 });
+
+class MockClipboardData {
+  clearData() {
+    this.data.clear();
+  }
+  setData(key, value) {
+    this.data.set(key, value);
+  }
+  getData(key) {
+    return this.data.get(key);
+  }
+  data = new Map();
+}

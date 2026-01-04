@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { DOMParser } from "@b-fuze/deno-dom";
+import { DOMParser, DocumentFragment } from "@b-fuze/deno-dom";
 
 // A MockDOMParser uses a real DOMParser but alters the document after parsing.
 export class MockDOMParser {
@@ -58,6 +58,10 @@ export class MockDOMParser {
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Range
 class MockRange {
+  #collapsed() {
+    return this.startOffset === this.endOffset &&
+      this.startContainer === this.endContainer;
+  }
   setStart(container, offset) {
     this.startContainer = container;
     this.startOffset = offset;
@@ -68,10 +72,15 @@ class MockRange {
     this.endOffset = offset;
     this.collapsed = this.#collapsed();
   }
-  #collapsed() {
-    return this.startOffset === this.endOffset &&
-      this.startContainer === this.endContainer;
+  createContextualFragment(html) {
+    const fragment = new DocumentFragment();
+    const pastable = new DOMParser().parseFromString(html, "text/html");
+    Array.from(pastable.body.childNodes).forEach((node) => {
+      fragment.appendChild(node);
+    });
+    return fragment;
   }
+  selectNode() {}
 }
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Selection
