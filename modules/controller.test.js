@@ -294,6 +294,34 @@ describe("controller", () => {
     ])).resolves.toMatch(/<ul><li><p>alpha <.p><.li><.ul>/);
   });
 
+  it("styles strong", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("b", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha <strong>bravo<.strong> charlie<.p><.li><.ul>/,
+    );
+  });
+
+  it("styles em", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("i", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ul>/,
+    );
+  });
+
   it("creates a sibling", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
