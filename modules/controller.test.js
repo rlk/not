@@ -64,6 +64,14 @@ function select(start, end) {
   return createEvent({ type: "select", detail: { start: start, end: end } });
 }
 
+function cut(clipboardData) {
+  return createEvent({ type: "cut", clipboardData: clipboardData });
+}
+
+function copy(clipboardData) {
+  return createEvent({ type: "copy", clipboardData: clipboardData });
+}
+
 function paste(clipboardData) {
   return createEvent({ type: "paste", clipboardData: clipboardData });
 }
@@ -277,11 +285,45 @@ describe("controller", () => {
     ])).resolves.toMatch(/<ul><li><p>alpha <.p><.li><.ul>/);
   });
 
+  it("creates a sibling", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+
+      keydown("Enter"),
+      beforeinput("insertText", { data: "alpha" }),
+      keydown("Enter"),
+
+      keydown("Enter", { metaKey: true }),
+      beforeinput("insertText", { data: "bravo" }),
+      keydown("Enter"),
+    ])).resolves.toMatch(
+      /<li><p>alpha<.p><.li><li><p>bravo<.p><.li>/,
+    );
+  });
+
+  it("creates a child", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+
+      keydown("Enter"),
+      beforeinput("insertText", { data: "alpha" }),
+      keydown("Enter"),
+
+      keydown("Enter", { altKey: true }),
+      beforeinput("insertText", { data: "bravo" }),
+      keydown("Enter"),
+    ])).resolves.toMatch(
+      /<li><p>alpha<.p><ul><li><p>bravo<.p><.li><.ul><.li><.ul>/,
+    );
+  });
+
   it("pastes", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
-    ])).resolves.toMatch(/<ul><li><p>pasted<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>pasted<.p><.li><.ul>/,
+    );
   });
 
   it("pastes a sibling", async () => {
@@ -289,16 +331,68 @@ describe("controller", () => {
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
       paste(clipboardData),
-    ])).resolves.toMatch(/<ul><li><p.*p><.li><li><p.*p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ul>/,
+    );
   });
 
   it("pastes a child", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
+
       keydown("Enter", { altKey: true, shiftKey: true }),
       paste(clipboardData),
-    ])).resolves.toMatch(/<ul><li><p.*p><ul><li><p.*p><.li><.ul><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>pasted<.p><ul><li><p>pasted<.p><.li><.ul><.li><.ul>/,
+    );
+  });
+
+  it("copies and pastes a block", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+
+      keydown("Enter"),
+      beforeinput("insertText", { data: "alpha" }),
+      keydown("Enter"),
+
+      keydown("Enter", { metaKey: true }),
+      beforeinput("insertText", { data: "bravo" }),
+      keydown("Enter"),
+
+      keydown("ArrowUp"),
+      keydown("ArrowUp", { shiftKey: true }),
+      copy(clipboardData),
+
+      keydown("ArrowDown"),
+      keydown("ArrowDown"),
+      paste(clipboardData),
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha<.p><.li><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ul>/,
+    );
+  });
+
+  it("cuts and pastes a block", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+
+      keydown("Enter"),
+      beforeinput("insertText", { data: "alpha" }),
+      keydown("Enter"),
+
+      keydown("Enter", { metaKey: true }),
+      beforeinput("insertText", { data: "bravo" }),
+      keydown("Enter"),
+
+      keydown("ArrowUp"),
+      keydown("ArrowUp", { shiftKey: true }),
+      cut(clipboardData),
+
+      keydown("ArrowDown"),
+      paste(clipboardData),
+    ])).resolves.toMatch(
+      /<ul><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ul>/,
+    );
   });
 });
 
