@@ -348,14 +348,6 @@ export class Controller {
   }
 
   keydown(event) {
-    console.log(
-      "keydown: " +
-        (event.metaKey ? "Meta " : "") +
-        (event.altKey ? "Alt " : "") +
-        (event.ctrlKey ? "Control " : "") +
-        (event.shiftKey ? "Shift " : "") +
-        (`'${event.key}'`),
-    );
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +

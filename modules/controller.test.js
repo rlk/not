@@ -108,6 +108,10 @@ const enterFirstItem = [
   keydown("Enter"),
 ];
 
+const insertAlpha = [
+  beforeinput("insertText", { data: "alpha" }),
+];
+
 const insertAlphaBravoCharlie = [
   beforeinput("insertText", { data: "alpha bravo charlie" }),
 ];
@@ -393,6 +397,44 @@ describe("controller", () => {
     ])).resolves.toMatch(
       /<ul><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ul>/,
     );
+  });
+
+  it("undoes a block command", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("Enter", { metaKey: true }),
+      keydown("z", { metaKey: true }),
+    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+  });
+
+  it("redoes a block command", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("Enter", { metaKey: true }),
+      keydown("z", { metaKey: true }),
+      keydown("y", { metaKey: true }),
+    ])).resolves.toMatch(/<ul><li><p><.p><.li><li><p><.p><.li><.ul>/);
+  });
+
+  it("undoes an inline command", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlpha,
+      ...leave,
+
+      keydown("z", { metaKey: true }),
+    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+  });
+
+  it("redoes an inline command", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlpha,
+      ...leave,
+
+      keydown("z", { metaKey: true }),
+      keydown("y", { metaKey: true }),
+    ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
   });
 });
 
