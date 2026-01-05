@@ -322,6 +322,46 @@ describe("controller", () => {
     );
   });
 
+  it("makes heading", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlpha,
+      ...leave,
+
+      keydown("1", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ul><li><h2>alpha<.h2><.li><.ul>/,
+    );
+  });
+
+  it("makes paragraph", async () => {
+    await expect(modifiedDocument([
+      keydown("2", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<article><p>Untitled<.p>/,
+    );
+  });
+
+  it("makes ordered list", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("7", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ol><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes unordered list", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("7", { metaKey: true, shiftKey: true }),
+      keydown("8", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><.ul>/,
+    );
+  });
+
   it("creates a sibling", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
