@@ -436,6 +436,39 @@ describe("controller", () => {
       keydown("y", { metaKey: true }),
     ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
   });
+
+  it("renames the root", async () => {
+    await expect(modifiedDocument([
+      keydown("Enter"),
+      beforeinput("insertText", { data: "Renamed" }),
+      keydown("Enter"),
+    ])).resolves.toMatch(/<h1>Renamed<.h1>/);
+  });
+
+  it("deletes the root", async () => {
+    await expect(modifiedDocument([
+      keydown("Enter"),
+      beforeinput("insertText", { data: "Renamed" }),
+      keydown("Enter"),
+      keydown("Backspace"),
+    ])).resolves.toMatch(/<h1>Untitled<.h1>/);
+  });
+
+  it("deletes a sibling", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("Enter", { metaKey: true, shiftKey: true}),
+      keydown("Backspace"),
+    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+  });
+
+  it("deletes a child", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("Enter", { altKey: true, shiftKey: true}),
+      keydown("Backspace"),
+    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+  });
 });
 
 describe("event handler", () => {
