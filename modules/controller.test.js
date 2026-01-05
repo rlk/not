@@ -81,7 +81,7 @@ function paste(clipboardData) {
   return createEvent({ type: "paste", clipboardData: clipboardData });
 }
 
-function setup() {
+async function setup() {
   localStorage.removeItem("notStorageLastKey");
 
   Note.parser = new MockDOMParser();
@@ -93,18 +93,26 @@ function setup() {
   const editor = new Editor(document);
   const data = new Data(document, storage, selection, editor, (_) => true);
 
-  return new Controller(document, bindings, selection, editor, data);
+  const controller = new Controller(
+    document,
+    bindings,
+    selection,
+    editor,
+    data,
+  );
+
+  await flush();
+  return controller;
 }
 
 async function modifiedDocument(events) {
-  const controller = setup();
+  const controller = await setup();
 
-  await flush();
   for (const event of events) {
     controller.handleEvent(event);
   }
-  await flush();
 
+  await flush();
   return normalize(controller.document.body, true).outerHTML;
 }
 
@@ -142,7 +150,9 @@ describe("controller", () => {
       beforeinput("insertText", { data: "alpha" }),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha<.p><.li><.ul>/,
+    );
   });
 
   it("inserts composition", async () => {
@@ -159,7 +169,9 @@ describe("controller", () => {
       createEvent({ type: "compositionend", data: "!" }),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha bravo charlie!<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha bravo charlie!<.p><.li><.ul>/,
+    );
   });
 
   it("inserts replacement", async () => {
@@ -171,7 +183,9 @@ describe("controller", () => {
       beforeinput("insertReplacementText", { data: "data" }),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+    );
   });
 
   it("inserts from paste data", async () => {
@@ -183,7 +197,9 @@ describe("controller", () => {
       beforeinput("insertFromPaste", { data: "data" }),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+    );
   });
 
   it("inserts from paste dataTransfer", async () => {
@@ -195,7 +211,9 @@ describe("controller", () => {
       beforeinput("insertFromPaste", { dataTransfer: dataTransfer }),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha data charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes by cut", async () => {
@@ -207,7 +225,9 @@ describe("controller", () => {
       beforeinput("deleteByCut"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a selection", async () => {
@@ -219,7 +239,9 @@ describe("controller", () => {
       beforeinput("deleteContentBackward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a character backward", async () => {
@@ -231,7 +253,9 @@ describe("controller", () => {
       beforeinput("deleteContentBackward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha brav charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha brav charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a word backward", async () => {
@@ -243,7 +267,9 @@ describe("controller", () => {
       beforeinput("deleteWordBackward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a line backward", async () => {
@@ -255,7 +281,9 @@ describe("controller", () => {
       beforeinput("deleteHardLineBackward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p> charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p> charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a character forward", async () => {
@@ -267,7 +295,9 @@ describe("controller", () => {
       beforeinput("deleteContentForward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha ravo charlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha ravo charlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a word forward", async () => {
@@ -279,7 +309,9 @@ describe("controller", () => {
       beforeinput("deleteWordForward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/,
+    );
   });
 
   it("deletes a line forward", async () => {
@@ -291,7 +323,9 @@ describe("controller", () => {
       beforeinput("deleteHardLineForward"),
 
       ...leave,
-    ])).resolves.toMatch(/<ul><li><p>alpha <.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha <.p><.li><.ul>/,
+    );
   });
 
   it("styles strong", async () => {
@@ -477,7 +511,9 @@ describe("controller", () => {
       keydown("ArrowDown"),
       keydown("Enter", { metaKey: true }),
       keydown("z", { metaKey: true }),
-    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><.ul>/,
+    );
   });
 
   it("redoes a block command", async () => {
@@ -486,7 +522,9 @@ describe("controller", () => {
       keydown("Enter", { metaKey: true }),
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
-    ])).resolves.toMatch(/<ul><li><p><.p><.li><li><p><.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><li><p><.p><.li><.ul>/,
+    );
   });
 
   it("undoes an inline command", async () => {
@@ -496,7 +534,9 @@ describe("controller", () => {
       ...leave,
 
       keydown("z", { metaKey: true }),
-    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><.ul>/,
+    );
   });
 
   it("redoes an inline command", async () => {
@@ -507,7 +547,9 @@ describe("controller", () => {
 
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
-    ])).resolves.toMatch(/<ul><li><p>alpha<.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p>alpha<.p><.li><.ul>/,
+    );
   });
 
   it("renames the root", async () => {
@@ -515,7 +557,9 @@ describe("controller", () => {
       keydown("Enter"),
       beforeinput("insertText", { data: "Renamed" }),
       keydown("Enter"),
-    ])).resolves.toMatch(/<h1>Renamed<.h1>/);
+    ])).resolves.toMatch(
+      /<h1>Renamed<.h1>/,
+    );
   });
 
   it("deletes the root", async () => {
@@ -524,7 +568,9 @@ describe("controller", () => {
       beforeinput("insertText", { data: "Renamed" }),
       keydown("Enter"),
       keydown("Backspace"),
-    ])).resolves.toMatch(/<h1>Untitled<.h1>/);
+    ])).resolves.toMatch(
+      /<h1>Untitled<.h1>/,
+    );
   });
 
   it("deletes a sibling", async () => {
@@ -532,7 +578,9 @@ describe("controller", () => {
       keydown("ArrowDown"),
       keydown("Enter", { metaKey: true, shiftKey: true }),
       keydown("Backspace"),
-    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><.ul>/,
+    );
   });
 
   it("deletes a child", async () => {
@@ -540,7 +588,9 @@ describe("controller", () => {
       keydown("ArrowDown"),
       keydown("Enter", { altKey: true, shiftKey: true }),
       keydown("Backspace"),
-    ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
+    ])).resolves.toMatch(
+      /<ul><li><p><.p><.li><.ul>/,
+    );
   });
 });
 
@@ -553,8 +603,7 @@ describe("event handler", () => {
   let blurSpy;
 
   beforeEach(async () => {
-    controller = setup();
-    await flush();
+    controller = await setup();
 
     activateSpy = spy(controller.selection, "activate");
     deactivateSpy = spy(controller.selection, "deactivate");
@@ -581,21 +630,6 @@ describe("event handler", () => {
 
     controller.handleEvent(event);
     assertSpyCalls(preventDefaultSpy, 1);
-  });
-
-  it("sets blockMode with focus", () => {
-    const focusin = createEvent({ type: "focusin", target: target });
-    const focusout = createEvent({ type: "focusout", target: target });
-
-    controller.handleEvent(focusin);
-    expect(controller.blockMode).toBe(false);
-    assertSpyCalls(activateSpy, 1);
-    assertSpyCalls(focusSpy, 0);
-
-    controller.handleEvent(focusout);
-    expect(controller.blockMode).toBe(true);
-    assertSpyCalls(deactivateSpy, 1);
-    assertSpyCalls(blurSpy, 0);
   });
 
   it("starts in block mode", () => {
@@ -639,6 +673,21 @@ describe("event handler", () => {
     assertSpyCalls(blurSpy, 1);
   });
 
+  it("sets block mode with focus", () => {
+    const focusin = createEvent({ type: "focusin", target: target });
+    const focusout = createEvent({ type: "focusout", target: target });
+
+    controller.handleEvent(focusin);
+    expect(controller.blockMode).toBe(false);
+    assertSpyCalls(activateSpy, 1);
+    assertSpyCalls(focusSpy, 0);
+
+    controller.handleEvent(focusout);
+    expect(controller.blockMode).toBe(true);
+    assertSpyCalls(deactivateSpy, 1);
+    assertSpyCalls(blurSpy, 0);
+  });
+
   it("centers the view", () => {
     using centerSpy = spy(controller.selection, "center");
 
@@ -651,8 +700,8 @@ describe("cursor control", () => {
   let controller;
 
   beforeEach(async () => {
-    controller = setup();
-    await flush();
+    controller = await setup();
+
     await controller.data.storage.putAsync(Note.of(`
       <body>
         <main>
@@ -696,7 +745,7 @@ describe("cursor control", () => {
     );
   });
 
-  it("moves up first child to parent", () => {
+  it("moves up from first child to parent", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowUp"));
 
@@ -762,9 +811,8 @@ describe("data bindings", () => {
   let controller;
 
   beforeEach(async () => {
-    controller = setup();
-    await flush();
-  })
+    controller = await setup();
+  });
 
   it("selects data", () => {
     using selectSpy = spy(controller.data, "select");
