@@ -546,9 +546,25 @@ describe("controller", () => {
 
 describe("event handler", () => {
   let controller;
+  let target;
+  let activateSpy;
+  let deactivateSpy;
+  let focusSpy;
+  let blurSpy;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     controller = setup();
+    await flush();
+
+    activateSpy = spy(controller.selection, "activate");
+    deactivateSpy = spy(controller.selection, "deactivate");
+
+    target = controller.document.querySelector("h1");
+    target.focus = () => {};
+    target.blur = () => {};
+
+    focusSpy = spy(target, "focus");
+    blurSpy = spy(target, "blur");
   });
 
   it("stops dragover", () => {
@@ -568,27 +584,18 @@ describe("event handler", () => {
   });
 
   it("sets blockMode with focus", () => {
-    using inSpy = spy(controller.selection, "activate");
-    using outSpy = spy(controller.selection, "deactivate");
-
-    const target = controller.document.querySelector("p");
     const focusin = createEvent({ type: "focusin", target: target });
     const focusout = createEvent({ type: "focusout", target: target });
 
     controller.handleEvent(focusin);
-    assertSpyCalls(inSpy, 1);
     expect(controller.blockMode).toBe(false);
+    assertSpyCalls(activateSpy, 1);
+    assertSpyCalls(focusSpy, 0);
 
     controller.handleEvent(focusout);
-    assertSpyCalls(outSpy, 1);
     expect(controller.blockMode).toBe(true);
-  });
-
-  it("centers the view", () => {
-    using centerSpy = spy(controller.selection, "center");
-
-    controller.handleEvent(keydown(" "));
-    assertSpyCalls(centerSpy, 1);
+    assertSpyCalls(deactivateSpy, 1);
+    assertSpyCalls(blurSpy, 0);
   });
 
   it("starts in block mode", () => {
@@ -597,28 +604,46 @@ describe("event handler", () => {
 
   it("enters inline mode", () => {
     controller.handleEvent(keydown("Enter"));
+
     expect(controller.blockMode).toBe(false);
+    assertSpyCalls(focusSpy, 1);
   });
 
   it("returns to block mode on Enter", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Enter"));
+
     expect(controller.blockMode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+    assertSpyCalls(focusSpy, 1);
+    assertSpyCalls(blurSpy, 1);
   });
 
   it("returns to block mode on Escape", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Escape"));
+
     expect(controller.blockMode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+    assertSpyCalls(focusSpy, 1);
+    assertSpyCalls(blurSpy, 1);
   });
 
   it("returns to block with selection", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Enter", { shiftKey: true }));
+
     expect(controller.blockMode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
+    assertSpyCalls(focusSpy, 1);
+    assertSpyCalls(blurSpy, 1);
+  });
+
+  it("centers the view", () => {
+    using centerSpy = spy(controller.selection, "center");
+
+    controller.handleEvent(keydown(" "));
+    assertSpyCalls(centerSpy, 1);
   });
 });
 
