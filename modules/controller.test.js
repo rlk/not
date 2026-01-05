@@ -575,7 +575,7 @@ describe("cursor control", () => {
     );
   });
 
-  it("moves down across children to sibling", () => {
+  it("jumps down to sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
 
@@ -584,7 +584,7 @@ describe("cursor control", () => {
     );
   });
 
-  it("moves up across children to sibling", () => {
+  it("jumps up to sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
     controller.handleEvent(keydown("ArrowUp", { altKey: true }));
@@ -594,13 +594,36 @@ describe("cursor control", () => {
     );
   });
 
-  it("moves from arbitraty child to parent", () => {
+  it("moves from arbitrary child to parent", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
     controller.handleEvent(keydown("ArrowLeft"));
 
     expect(controller.selection.getBlockRange()).toEqualRange(
       Range.at("article").in(controller.document),
+    );
+  });
+
+  it("selects down", () => {
+    controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range
+        .at("article > ul > li")
+        .to("article > ul > li + li")
+        .in(controller.document),
+    );
+  });
+
+  it("selects up", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("ArrowUp", { shiftKey: true }));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range
+        .at("article > ul > li")
+        .to("article > ul > li + li")
+        .in(controller.document),
     );
   });
 });
