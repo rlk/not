@@ -584,6 +584,13 @@ describe("event handler", () => {
     expect(controller.blockMode).toBe(true);
   });
 
+  it("centers the view", () => {
+    using centerSpy = spy(controller.selection, "center");
+
+    controller.handleEvent(keydown(" "));
+    assertSpyCalls(centerSpy, 1);
+  });
+
   it("starts in block mode", () => {
     expect(controller.blockMode).toBe(true);
   });
@@ -726,9 +733,15 @@ describe("cursor control", () => {
   });
 });
 
-describe("function key binding", () => {
+describe("data bindings", () => {
+  let controller;
+
+  beforeEach(async () => {
+    controller = setup();
+    await flush();
+  })
+
   it("selects data", () => {
-    const controller = setup();
     using selectSpy = spy(controller.data, "select");
 
     controller.handleEvent(keydown("F1"));
@@ -757,6 +770,21 @@ describe("function key binding", () => {
 
     controller.handleEvent(keydown("F9"));
     assertSpyCall(selectSpy, 8, { args: [8] });
+  });
+
+  it("focuses the search bar in block mode", () => {
+    using focusSpy = spy(controller.data, "focus");
+
+    controller.handleEvent(keydown("s", { metaKey: true }));
+    assertSpyCalls(focusSpy, 1);
+  });
+
+  it("focuses the search bar in inline mode", () => {
+    using focusSpy = spy(controller.data, "focus");
+
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(keydown("s", { metaKey: true }));
+    assertSpyCalls(focusSpy, 1);
   });
 });
 
