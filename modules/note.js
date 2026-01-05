@@ -17,6 +17,7 @@ export class Note {
       Note.parser.parseFromString(html, "text/html"),
       true,
     );
+    console.log("DOCUMENT:", document.body.outerHTML);
 
     this.blurb = Note.getBlurb(document);
     this.words = Note.getWords(document);

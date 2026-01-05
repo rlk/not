@@ -14,6 +14,11 @@ import { Selection } from "./selection.js";
 import { MockStorage } from "./storage.mock.js";
 import { MockDOMParser } from "./document.mock.js";
 import { normalize } from "./document.js";
+import { Range, toEqualRange } from "./range.js";
+
+expect.extend({
+  toEqualRange,
+});
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -457,7 +462,7 @@ describe("controller", () => {
   it("deletes a sibling", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
-      keydown("Enter", { metaKey: true, shiftKey: true}),
+      keydown("Enter", { metaKey: true, shiftKey: true }),
       keydown("Backspace"),
     ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
   });
@@ -465,7 +470,7 @@ describe("controller", () => {
   it("deletes a child", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
-      keydown("Enter", { altKey: true, shiftKey: true}),
+      keydown("Enter", { altKey: true, shiftKey: true }),
       keydown("Backspace"),
     ])).resolves.toMatch(/<ul><li><p><.p><.li><.ul>/);
   });
@@ -509,6 +514,94 @@ describe("event handler", () => {
     controller.handleEvent(focusout);
     assertSpyCalls(outSpy, 1);
     expect(controller.blockMode).toBe(true);
+  });
+});
+
+describe("cursor control", () => {
+  let controller;
+
+  beforeEach(async () => {
+    controller = setup();
+    await flush();
+    await controller.data.storage.putAsync(Note.of(`
+      <body>
+        <main>
+          <article>
+            <h1>Title</h1>
+            <ul>
+              <li>
+                <p>alpha</p>
+                <ul>
+                  <li><p>alpha alpha</p></li>
+                  <li><p>alpha bravo</p></li>
+                  <li><p>alpha charlie</p></li>
+                </ul>
+              </li>
+              <li>
+                <p>bravo</p>
+                <ul>
+                  <li><p>bravo alpha</p></li>
+                  <li><p>bravo bravo</p></li>
+                  <li><p>bravo charlie</p></li>
+                </ul>
+              </li>
+            </ul>
+          </article>
+        </main>
+      </body>
+    `)).then((key) => controller.data.loadAsync(key));
+  });
+
+  it("starts at the root", () => {
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article").in(controller.document),
+    );
+  });
+
+  it("moves down from parent to first child", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article > ul > li").in(controller.document),
+    );
+  });
+
+  it("moves up first child to parent", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("ArrowUp"));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article").in(controller.document),
+    );
+  });
+
+  it("moves down across children to sibling", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article > ul > li + li").in(controller.document),
+    );
+  });
+
+  it("moves up across children to sibling", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+    controller.handleEvent(keydown("ArrowUp", { altKey: true }));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article > ul > li").in(controller.document),
+    );
+  });
+
+  it("moves from arbitraty child to parent", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+    controller.handleEvent(keydown("ArrowLeft"));
+
+    expect(controller.selection.getBlockRange()).toEqualRange(
+      Range.at("article").in(controller.document),
+    );
   });
 });
 
