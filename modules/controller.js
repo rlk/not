@@ -2,8 +2,9 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { rootTag } from "./document.js";
+import { contenteditableSelector, isEditable, rootTag } from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
+import { Range } from "./range.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, data) {
@@ -17,6 +18,34 @@ export class Controller {
     this.modifiers = 0;
 
     this.#setup(document, bindings, selection, editor, data);
+  }
+
+  activate(range, focus) {
+    const editable = isEditable(range.at.reference)
+      ? range.at.reference
+      : range.at.reference.querySelector(contenteditableSelector);
+
+    this.selection.activate(editable);
+    this.blockMode = false;
+
+    if (focus && editable.focus) {
+      editable.focus();
+    }
+  }
+
+  deactivate(range, blur, select) {
+    const editable = range.isInText()
+      ? range.at.container.parentNode
+      : range.at.reference;
+
+    this.selection.deactivate(editable, select);
+    this.blockMode = true;
+
+    this.data.storeAsync();
+
+    if (blur && editable.blur) {
+      editable.blur();
+    }
   }
 
   #setup(document, bindings, selection, editor, data) {
@@ -69,16 +98,16 @@ export class Controller {
     });
 
     bindings.setBlock("Enter", NONE, (range) => {
-      return selection.enter(range);
+      return this.activate(range, true);
     });
     bindings.setInline("Enter", NONE, (range) => {
-      return selection.leave(range);
+      return this.deactivate(range, true, false);
     });
     bindings.setInline("Enter", SHIFT, (range) => {
-      return selection.leave(range);
+      return this.deactivate(range, true, true);
     });
     bindings.setInline("Escape", NONE, (range) => {
-      return selection.leave(range);
+      return this.deactivate(range, true, false);
     });
 
     bindings.setBlock(" ", NONE, (range) => {
@@ -164,16 +193,11 @@ export class Controller {
   // Focus change transitions between inline and block mode.
 
   focusin(event) {
-    console.log("focusin", event);
-    this.selection.activate(event.target);
-    this.blockMode = false;
+    this.activate(Range.over(event.target), false);
   }
 
   focusout(event) {
-    console.log("focusout", event);
-    this.selection.deactivate(event.target, this.modifiers === SHIFT);
-    this.blockMode = true;
-    this.data.storeAsync();
+    this.deactivate(Range.over(event.target), false, false);
   }
 
   // Clipboard event interception in block mode.

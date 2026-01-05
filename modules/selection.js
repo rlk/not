@@ -42,6 +42,7 @@ export class Selection {
     this.first = this.document.querySelector(rootSelector);
     this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
+    this.activeEditable = undefined;
   }
 
   reset() {
@@ -49,6 +50,7 @@ export class Selection {
     this.first = this.document.querySelector(rootSelector);
     this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
+    this.activeEditable = undefined;
   }
 
   #clearClasses() {
@@ -155,25 +157,6 @@ export class Selection {
     this.scrollTo(range.at.reference, "center");
   }
 
-  enter(range) {
-    const editable = isEditable(range.at.reference)
-      ? range.at.reference
-      : range.at.reference.querySelector(contenteditableSelector);
-
-    if (editable) {
-      editable.focus();
-    }
-  }
-
-  leave(_) {
-    if (
-      this.document.activeElement != this.document.body &&
-      this.document.activeElemert != this.document.documentElement
-    ) {
-      this.document.activeElement.blur();
-    }
-  }
-
   // Show the blockMode selection.
   focus() {
     this.#setClasses();
@@ -184,28 +167,41 @@ export class Selection {
     this.#clearClasses();
   }
 
-  // Transitions into to editing an editable. Returns nothing.
+  // Transitions in to editing an editable.
+  // Depending on the event, this may be invoked twice. Protect against this.
   activate(target) {
-    if (target.children === undefined || target.children.length === 0) {
-      target.appendChild(this.document.createTextNode(""));
+    if (this.activeEditable !== target) {
+      this.activeEditable = target;
+
+      this.#clearClasses();
+
+      if (target.children === undefined || target.children.length === 0) {
+        target.appendChild(this.document.createTextNode(""));
+      }
+
+      this.setInlineRange(Range.of(
+        Point.of(0, target.firstChild),
+        Point.of(target.firstChild.nodeValue.length, target.firstChild),
+      ));
     }
-    this.#clearClasses();
-    this.setInlineRange(Range.of(
-      Point.of(0, target.firstChild),
-      Point.of(target.firstChild.nodeValue.length, target.firstChild),
-    ));
   }
 
-  // Transitions out of editing an editable. Returns nothing.
-  deactivate(target, setRangeOver) {
-    this.document.getSelection().removeAllRanges();
-    this.#setClasses();
+  // Transitions out of editing an editable.
+  // Depending on the event, this may be invoked twice. Protect against this.
+  deactivate(target, select) {
+    if (this.activeEditable === target) {
+      this.activeEditable = undefined;
 
-    const selectable = target.closest(selectableSelector);
-    if (setRangeOver) {
-      this.setBlockRange(Range.over(selectable));
-    } else {
-      this.setBlockRange(Range.of(Point.of(selectable)));
+      this.#setClasses();
+
+      const selectable = target.closest(selectableSelector);
+      if (select) {
+        this.setBlockRange(Range.over(selectable));
+      } else {
+        this.setBlockRange(Range.of(Point.of(selectable)));
+      }
+
+      this.document.getSelection().removeAllRanges();
     }
   }
 

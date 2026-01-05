@@ -20,39 +20,7 @@ export class MockDOMParser {
       return document.selection;
     };
 
-    // Add focus and blur to all parsed Elements.
-    document.body.querySelectorAll("*").forEach((element) => {
-      this.fixElement(document, element);
-    });
-
-    // Add focus and blur to any new Elements as well.
-    document.createElementWrapped = document.createElement;
-    document.createElement = function (tagName) {
-      return this.fixElement(
-        document,
-        document.createElementWrapped.call(document, tagName),
-      );
-    };
     return document;
-  }
-
-  // deno-dom's dispatchEvent only dispatches the event if the EventTarget has
-  // a listener for the given event type. This is unexpected, and the event
-  // should instead bubble. Adding empty listeners works around this.
-  fixElement(document, element) {
-    element.addEventListener("focusin", (_) => {});
-    element.addEventListener("focusout", (_) => {});
-
-    element.focus = () => {
-      element.dispatchEvent(new Event("focusin", { bubbles: true }));
-      document.activeElement = element;
-    };
-    element.blur = () => {
-      document.activeElement = element;
-      element.dispatchEvent(new Event("focusout", { bubbles: true }));
-    };
-
-    return element;
   }
 }
 
