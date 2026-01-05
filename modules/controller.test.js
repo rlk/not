@@ -111,7 +111,7 @@ describe("controller", () => {
 
   beforeEach(() => {
     clipboardData = new MockClipboardData();
-    clipboardData.setData("text/html", "<li><p>pasted</p></li>")
+    clipboardData.setData("text/html", "<li><p>pasted</p></li>");
   });
 
   it("inserts text", async () => {
@@ -275,17 +275,26 @@ describe("controller", () => {
 
   it("pastes", async () => {
     await expect(modifiedDocument([
-      keydown("ArrowDown", { shiftKey: true}),
+      keydown("ArrowDown", { shiftKey: true }),
       createEvent({ type: "paste", clipboardData: clipboardData }),
     ])).resolves.toMatch(/<ul><li><p>pasted<.p><.li><.ul>/);
   });
 
   it("pastes a sibling", async () => {
     await expect(modifiedDocument([
-      keydown("ArrowDown", { shiftKey: true}),
+      keydown("ArrowDown", { shiftKey: true }),
       createEvent({ type: "paste", clipboardData: clipboardData }),
       createEvent({ type: "paste", clipboardData: clipboardData }),
     ])).resolves.toMatch(/<ul><li><p.*p><.li><li><p.*p><.li><.ul>/);
+  });
+
+  it("pastes a child", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown", { shiftKey: true }),
+      createEvent({ type: "paste", clipboardData: clipboardData }),
+      keydown("Enter", { altKey: true, shiftKey: true }),
+      createEvent({ type: "paste", clipboardData: clipboardData }),
+    ])).resolves.toMatch(/<ul><li><p.*p><ul><li><p.*p><.li><.ul><.li><.ul>/);
   });
 });
 

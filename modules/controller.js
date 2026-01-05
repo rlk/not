@@ -61,11 +61,17 @@ export class Controller {
     document.addEventListener("beforeinput", this);
     document.addEventListener("keydown", this);
 
-    bindings.setBlock("Enter", ALT, (range) => {
-      return selection.enter(editor.createChild(range));
-    });
     bindings.setBlock("Enter", META, (range) => {
-      return selection.enter(editor.createSibling(range));
+      return this.activate(editor.createSibling(range));
+    });
+    bindings.setBlock("Enter", ALT, (range) => {
+      return this.activate(editor.createChild(range));
+    });
+    bindings.setBlock("Enter", META + SHIFT, (range) => {
+      return editor.createSibling(range);
+    });
+    bindings.setBlock("Enter", ALT + SHIFT, (range) => {
+      return editor.createChild(range);
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {
