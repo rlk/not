@@ -64,6 +64,10 @@ function select(start, end) {
   return createEvent({ type: "select", detail: { start: start, end: end } });
 }
 
+function paste(clipboardData) {
+  return createEvent({ type: "paste", clipboardData: clipboardData });
+}
+
 function setup() {
   localStorage.removeItem("notStorageLastKey");
 
@@ -276,24 +280,24 @@ describe("controller", () => {
   it("pastes", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown", { shiftKey: true }),
-      createEvent({ type: "paste", clipboardData: clipboardData }),
+      paste(clipboardData),
     ])).resolves.toMatch(/<ul><li><p>pasted<.p><.li><.ul>/);
   });
 
   it("pastes a sibling", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown", { shiftKey: true }),
-      createEvent({ type: "paste", clipboardData: clipboardData }),
-      createEvent({ type: "paste", clipboardData: clipboardData }),
+      paste(clipboardData),
+      paste(clipboardData),
     ])).resolves.toMatch(/<ul><li><p.*p><.li><li><p.*p><.li><.ul>/);
   });
 
   it("pastes a child", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown", { shiftKey: true }),
-      createEvent({ type: "paste", clipboardData: clipboardData }),
+      paste(clipboardData),
       keydown("Enter", { altKey: true, shiftKey: true }),
-      createEvent({ type: "paste", clipboardData: clipboardData }),
+      paste(clipboardData),
     ])).resolves.toMatch(/<ul><li><p.*p><ul><li><p.*p><.li><.ul><.li><.ul>/);
   });
 });
