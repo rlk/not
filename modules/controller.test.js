@@ -583,6 +583,36 @@ describe("event handler", () => {
     assertSpyCalls(outSpy, 1);
     expect(controller.blockMode).toBe(true);
   });
+
+  it("starts in block mode", () => {
+    expect(controller.blockMode).toBe(true);
+  });
+
+  it("enters inline mode", () => {
+    controller.handleEvent(keydown("Enter"));
+    expect(controller.blockMode).toBe(false);
+  });
+
+  it("returns to block mode on Enter", () => {
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(keydown("Enter"));
+    expect(controller.blockMode).toBe(true);
+    expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+  });
+
+  it("returns to block mode on Escape", () => {
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(keydown("Escape"));
+    expect(controller.blockMode).toBe(true);
+    expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+  });
+
+  it("returns to block with selection", () => {
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(keydown("Enter", { shiftKey: true }));
+    expect(controller.blockMode).toBe(true);
+    expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
+  });
 });
 
 describe("cursor control", () => {

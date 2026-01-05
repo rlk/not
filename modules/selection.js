@@ -193,7 +193,6 @@ export class Selection {
       this.activeEditable = undefined;
 
       this.#setClasses();
-
       const selectable = target.closest(selectableSelector);
       if (select) {
         this.setBlockRange(Range.over(selectable));
