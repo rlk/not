@@ -4,7 +4,8 @@
 
 import { DOMParser, DocumentFragment } from "@b-fuze/deno-dom";
 
-// A MockDOMParser uses a real DOMParser but alters the document after parsing.
+// MockDOMParser is not strictly a mock as it uses a real DOMParser. However,
+// it attaches mocks to the resulting document.
 export class MockDOMParser {
   parseFromString(html, mimeType) {
     const document = new DOMParser().parseFromString(html, mimeType);

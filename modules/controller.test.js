@@ -8,13 +8,14 @@ import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { Bindings } from "./bindings.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
+import { MockDataTransfer } from "./datatransfer.mock.js";
+import { normalize } from "./document.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
 import { Note } from "./note.js";
+import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
 import { MockStorage } from "./storage.mock.js";
-import { MockDOMParser } from "./document.mock.js";
-import { normalize } from "./document.js";
-import { Range, toEqualRange } from "./range.js";
 
 expect.extend({
   toEqualRange,
@@ -139,8 +140,7 @@ describe("controller", () => {
   let clipboardData;
 
   beforeEach(() => {
-    clipboardData = new MockClipboardData();
-    clipboardData.setData("text/html", "<li><p>pasted</p></li>");
+    clipboardData = new MockDataTransfer("<li><p>pasted</p></li>");
   });
 
   it("inserts text", async () => {
@@ -860,16 +860,3 @@ describe("data bindings", () => {
     assertSpyCalls(focusSpy, 1);
   });
 });
-
-class MockClipboardData {
-  clearData() {
-    this.data.clear();
-  }
-  setData(key, value) {
-    this.data.set(key, value);
-  }
-  getData(key) {
-    return this.data.get(key);
-  }
-  data = new Map();
-}

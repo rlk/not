@@ -2,14 +2,15 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { assertSpyCalls, spy } from "@std/testing/mock";
-import { beforeAll, describe, it } from "@std/testing/bdd";
 import { DOMParser } from "@b-fuze/deno-dom";
-import { Editor } from "./editor.js";
 import { expect } from "@std/expect";
+import { beforeAll, describe, it } from "@std/testing/bdd";
+import { assertSpyCalls, spy } from "@std/testing/mock";
+import { MockDataTransfer } from "./datatransfer.mock.js";
+import { toEqualDocument } from "./document.js";
+import { Editor } from "./editor.js";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
-import { toEqualDocument } from "./document.js";
 
 const parser = new DOMParser();
 
@@ -359,7 +360,7 @@ describe("editor", () => {
           document = parser.parseFromString(assumeHTML, "text/html");
           document.createRange = createRangeWithFragment(document);
           editor = new Editor(document);
-          data = new MockData(clipboard);
+          data = new MockDataTransfer(clipboard);
         });
 
         it(`performs ${desc}`, () => {
@@ -510,21 +511,4 @@ function createRangeWithFragment(document) {
       },
     };
   };
-}
-
-// https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
-class MockData {
-  constructor(html) {
-    this.data = new Map();
-    this.data.set("text/html", html);
-  }
-  getData(type) {
-    return this.data.get(type);
-  }
-  setData(type, data) {
-    this.data.set(type, data);
-  }
-  clearData() {
-    this.data.clear();
-  }
 }
