@@ -2,13 +2,13 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
+import { MockDOMParser } from "./document.mock.js";
 import { Note } from "./note.js";
 
 describe("Note blurb extractor", () => {
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   it("chooses the root text", () => {
     const note = new Note("<article><h1>H1</h1><p>P</p></article>");
@@ -27,7 +27,7 @@ describe("Note blurb extractor", () => {
 });
 
 describe("Note words extractor", () => {
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   it("enumerates all editables", () => {
     const note = new Note("<p>alpha</p><p>bravo</p><p>charlie</p>");
@@ -66,7 +66,7 @@ describe("Note words extractor", () => {
 });
 
 describe("Note score extractor", () => {
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   it("scores equal count equally", () => {
     const note = new Note("<p>alpha alpha bravo bravo</p>");

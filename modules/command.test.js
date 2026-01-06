@@ -2,14 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeAll, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
+import { beforeAll, describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
-import { Range } from "./range.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Point } from "./point.js";
+import { Range } from "./range.js";
 
-const parser = new DOMParser();
+const parser = new MockDOMParser();
 
 const point0 = Point.of(0, { nodeType: 3 });
 const point3 = Point.of(3, { nodeType: 3 });

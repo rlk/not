@@ -31,24 +31,29 @@ class MockRange {
     return this.startOffset === this.endOffset &&
       this.startContainer === this.endContainer;
   }
+
   setStart(container, offset) {
     this.startContainer = container;
     this.startOffset = offset;
     this.collapsed = this.#collapsed();
   }
+
   setEnd(container, offset) {
     this.endContainer = container;
     this.endOffset = offset;
     this.collapsed = this.#collapsed();
   }
+
   createContextualFragment(html) {
     const fragment = new DocumentFragment();
-    const pastable = new DOMParser().parseFromString(html, "text/html");
+    const pastable = new MockDOMParser().parseFromString(html, "text/html");
+
     Array.from(pastable.body.childNodes).forEach((node) => {
       fragment.appendChild(node);
     });
     return fragment;
   }
+
   selectNode() {}
 }
 
@@ -57,19 +62,23 @@ class MockSelection {
   constructor() {
     this.removeAllRanges();
   }
+
   removeAllRanges() {
     this.ranges = [];
     this.rangeCount = 0;
     this.isCollapsed = true;
   }
+
   addRange(range) {
     this.ranges.push(range);
     this.rangeCount = this.ranges.length;
     this.isCollapsed = range.collapsed;
   }
+
   getRangeAt(i) {
     return this.ranges[i];
   }
+
   modify(_, direction, granularity) {
     const toend = (text, offset) => {
       return Math.max(text.slice(offset).search(/\W/), 0);

@@ -2,19 +2,15 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeEach, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
+import { beforeEach, describe, it } from "@std/testing/bdd";
+import { MockDOMParser } from "./document.mock.js";
 import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
 
 expect.extend({
   toEqualRange,
 });
-
-function parse(html) {
-  return new DOMParser().parseFromString(html, "text/html");
-}
 
 describe("Selection", () => {
   const html = `
@@ -50,7 +46,7 @@ describe("Selection", () => {
   let blurred;
 
   beforeEach(() => {
-    document = parse(html);
+    document = new MockDOMParser().parseFromString(html, "text/html");
     selection = new Selection(document);
     focused = undefined;
     blurred = undefined;

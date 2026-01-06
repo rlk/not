@@ -2,15 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeAll, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
+import { beforeAll, describe, it } from "@std/testing/bdd";
 import { release } from "./change.js";
 import { Command } from "./command.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
-import { Point } from "./point.js";
 
-const parser = new DOMParser();
+const parser = new MockDOMParser();
 
 const releaseTestCases = [
   {

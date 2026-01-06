@@ -2,11 +2,9 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeEach, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
-import { Note } from "./note.js";
-import { Storage } from "./storage.js";
+import { beforeEach, describe, it } from "@std/testing/bdd";
+import { MockDOMParser } from "./document.mock.js";
 import {
   cursorEvent,
   dbEvent,
@@ -16,11 +14,13 @@ import {
   MockIDBIndex,
   MockIDBKeyRange,
 } from "./indexeddb.mock.js";
+import { Note } from "./note.js";
+import { Storage } from "./storage.js";
 
 describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
   globalThis.IDBKeyRange = MockIDBKeyRange;
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   let storage;
   let db;

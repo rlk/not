@@ -4,7 +4,7 @@
 
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import { DOMParser } from "@b-fuze/deno-dom";
+import { MockDOMParser } from "./document.mock.js";
 import {
   isEditable,
   isList,
@@ -24,10 +24,10 @@ expect.extend({
   toEqualDocument,
 });
 
-const parser = new DOMParser();
+const parser = new MockDOMParser();
 
 function parse(html) {
-  return new DOMParser().parseFromString(html, "text/html");
+  return new MockDOMParser().parseFromString(html, "text/html");
 }
 
 describe("document", () => {

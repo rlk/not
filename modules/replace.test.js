@@ -3,13 +3,13 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { beforeAll, describe, it } from "@std/testing/bdd";
-import { DOMParser } from "@b-fuze/deno-dom";
+import { MockDOMParser } from "./document.mock.js";
 import { expect } from "@std/expect";
 import { replace } from "./change.js";
 import { Command } from "./command.js";
 import { Range } from "./range.js";
 
-const parser = new DOMParser();
+const parser = new MockDOMParser();
 
 function createTextElement(document, name, text) {
   const element = document.createElement(name);

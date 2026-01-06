@@ -2,11 +2,11 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
-import { expect } from "@std/expect";
-import { DOMParser } from "@b-fuze/deno-dom";
 import { Data } from "./data.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Note } from "./note.js";
 import { MockStorage } from "./storage.mock.js";
 
@@ -46,12 +46,12 @@ describe("data", () => {
   let selection;
   let editor;
 
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new DOMParser().parseFromString(initialHTML, "text/html");
+    document = new MockDOMParser().parseFromString(initialHTML, "text/html");
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
@@ -195,12 +195,12 @@ describe("data with stored notes", () => {
   let key1;
   let key2;
 
-  Note.parser = new DOMParser();
+  Note.parser = new MockDOMParser();
 
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new DOMParser().parseFromString(initialHTML, "text/html");
+    document = new MockDOMParser().parseFromString(initialHTML, "text/html");
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();

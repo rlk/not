@@ -2,17 +2,17 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { DOMParser } from "@b-fuze/deno-dom";
 import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { MockDataTransfer } from "./datatransfer.mock.js";
 import { toEqualDocument } from "./document.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
 
-const parser = new DOMParser();
+const parser = new MockDOMParser();
 
 expect.extend({
   toEqualDocument,
