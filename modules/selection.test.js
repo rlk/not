@@ -52,14 +52,6 @@ describe("Selection", () => {
     blurred = undefined;
     scrollOptions = undefined;
 
-    document.selection = new MockSelection();
-    document.createRange = function () {
-      return new MockRange();
-    };
-    document.getSelection = function () {
-      return document.selection;
-    };
-
     Array.from(document.querySelectorAll("[contenteditable]")).forEach((e) => {
       e.focus = function () {
         focused = e;
@@ -218,33 +210,3 @@ describe("Selection", () => {
     expect(selection.getInlineRange()).toBe(undefined);
   });
 });
-
-// https://developer.mozilla.org/en-US/docs/Web/API/Range
-class MockRange {
-  setStart(container, offset) {
-    this.startContainer = container;
-    this.startOffset = offset;
-  }
-  setEnd(container, offset) {
-    this.endContainer = container;
-    this.endOffset = offset;
-  }
-}
-
-// https://developer.mozilla.org/en-US/docs/Web/API/Selection
-class MockSelection {
-  constructor() {
-    this.removeAllRanges();
-  }
-  removeAllRanges() {
-    this.ranges = [];
-    this.rangeCount = 0;
-  }
-  addRange(range) {
-    this.ranges.push(range);
-    this.rangeCount = this.ranges.length;
-  }
-  getRangeAt(i) {
-    return this.ranges[i];
-  }
-}
