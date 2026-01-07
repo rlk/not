@@ -14,30 +14,35 @@ expect.extend({
 
 describe("Selection", () => {
   const html = `
-    <ul>
-      <li id="a"><p contenteditable="plaintext-only">a</p>
+    <main>
+      <article id="root">
+        <p contenteditable="plaintext-only">a</p>
         <ul>
-          <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
-          <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
-          <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
+          <li id="a"><p contenteditable="plaintext-only">a</p>
+            <ul>
+              <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
+              <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
+              <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
+            </ul>
+          </li>
+          <li id="b"><p contenteditable="plaintext-only">b</p>
+            <ul>
+              <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
+              <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
+              <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
+            </ul>
+          </li>
+          <li id="c"><p contenteditable="plaintext-only">c</p>
+            <ul>
+              <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
+              <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
+              <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
+              <p id="xx"></p>
+            </ul>
+          </li>
         </ul>
-      </li>
-      <li id="b"><p contenteditable="plaintext-only">b</p>
-        <ul>
-          <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
-          <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
-          <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
-        </ul>
-      </li>
-      <li id="c"><p contenteditable="plaintext-only">c</p>
-        <ul>
-          <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
-          <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
-          <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
-          <p id="xx"></p>
-        </ul>
-      </li>
-    </ul>
+      </article>
+    </main>
   `;
   let document;
   let selection;
@@ -78,6 +83,16 @@ describe("Selection", () => {
   it("moves out", () => {
     expect(selection.moveOut(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("does not move down past the end", () => {
+    expect(selection.moveNext(Range.at("#cc").in(document)))
+      .toEqualRange(Range.at("#cc").in(document));
+  });
+
+  it("does not move up past the start", () => {
+    expect(selection.movePrevious(Range.at("#root").in(document)))
+      .toEqualRange(Range.at("#root").in(document));
   });
 
   it("jumps down", () => {

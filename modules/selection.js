@@ -7,6 +7,7 @@ import { Range } from "./range.js";
 import {
   contenteditableSelector,
   isEditable,
+  isInMain,
   isSelectable,
   nextMatch,
   previousMatch,
@@ -22,10 +23,10 @@ function select(first, next) {
     // if (next !== null && first.parentElement != next.parentElement) {
     //   throw new Error("state first and next elements must be siblings");
     // }
-    // if (!isSelectable(first)) {
+    // if (!isSelectableInMain(first)) {
     //   throw new Error("state first element must be selectable");
     // }
-    // if (next !== null && !isSelectable(next)) {
+    // if (next !== null && !isSelectableInMain(next)) {
     //   throw new Error("state next element must be selectable (or null)");
     // }
 
@@ -33,7 +34,13 @@ function select(first, next) {
       Point.of(first, first.parentNode),
       Point.of(next, first.parentNode),
     );
+  } else {
+    console.log("FALSY");
   }
+}
+
+function isSelectableInMain(element) {
+  return isSelectable(element) && isInMain(element);
 }
 
 export class Selection {
@@ -82,19 +89,21 @@ export class Selection {
   }
 
   moveNext(range) {
+    const current = range.at.reference;
     if (range.isEmpty()) {
-      return select(nextMatch(range.at.reference, isSelectable));
+      return select(nextMatch(current, isSelectableInMain) ?? current);
     } else {
       return select(Array.from(range.siblings()).at(-1));
     }
   }
 
   movePrevious(range) {
-    return select(previousMatch(range.at.reference, isSelectable));
+    const current = range.at.reference;
+    return select(previousMatch(current, isSelectableInMain) ?? current);
   }
 
   moveOut(range) {
-    const jump = previousMatch(range.at.container, isSelectable);
+    const jump = previousMatch(range.at.container, isSelectableInMain);
     if (jump) {
       return select(jump);
     }
@@ -120,7 +129,7 @@ export class Selection {
 
     if (next) {
       if (range.isEmpty()) {
-        const selectable = nextMatch(first, isSelectable);
+        const selectable = nextMatch(first, isSelectableInMain);
         return select(
           selectable,
           selectable.nextElementSibling,
@@ -210,10 +219,12 @@ export class Selection {
       if (range.at.container !== range.to.container) {
         throw new Error("selection range must have a common container");
       }
-      if (!isSelectable(range.at.reference)) {
+      if (!isSelectableInMain(range.at.reference)) {
         throw new Error("selection range start must be selectable");
       }
-      if (range.to.reference !== null && !isSelectable(range.to.reference)) {
+      if (
+        range.to.reference !== null && !isSelectableInMain(range.to.reference)
+      ) {
         throw new Error("selection range end must be selectable (or null)");
       }
 

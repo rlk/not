@@ -65,6 +65,10 @@ export const selectableTags = new Set([
   "TR",
 ]);
 
+export function isInMain(element) {
+  return element?.closest("main");
+}
+
 export function isSelectable(element) {
   return selectableTags.has(element?.nodeName);
 }
