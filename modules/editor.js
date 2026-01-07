@@ -120,7 +120,7 @@ export class Editor {
   // Context-aware function to add a new LI as a child at `range`.
   createChildLI(range) {
     if (
-      range.at.reference.nodeName === "BODY" ||
+      range.at.reference.nodeName === "ARTICLE" ||
       range.at.reference.nodeName === "LI"
     ) {
       const element = this.createLI(this.createP(this.createTextNode("")));
@@ -164,6 +164,7 @@ export class Editor {
         };
       }
     }
+    return {};
   }
 
   // Context-aware function to delete all blocks in `range`.
@@ -183,26 +184,31 @@ export class Editor {
 
   // Context-aware function to paste clipboard `data` over `range`.
   pasteBlockAll(range, data) {
-    const start = this.document.createRange();
-    start.selectNode(range.at.container);
+    if (range.at.reference.nodeName === "LI") {
+      const start = this.document.createRange();
+      start.selectNode(range.at.container);
 
-    const fragment = start.createContextualFragment(data.getData("text/html"));
-    const elements = normalizeNodes(fragment.children);
+      const fragment = start.createContextualFragment(
+        data.getData("text/html"),
+      );
+      const elements = normalizeNodes(fragment.children);
 
-    if (range.isEmpty()) {
-      return {
-        range: Range.of(Point.of(
-          range.at.reference.nextElementSibling,
-          range.at.container,
-        )),
-        elements: elements,
-      };
-    } else {
-      return {
-        range: range,
-        elements: elements,
-      };
+      if (range.isEmpty()) {
+        return {
+          range: Range.of(Point.of(
+            range.at.reference.nextElementSibling,
+            range.at.container,
+          )),
+          elements: elements,
+        };
+      } else {
+        return {
+          range: range,
+          elements: elements,
+        };
+      }
     }
+    return {};
   }
 
   // Renaming function for a single heading element.

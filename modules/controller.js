@@ -21,30 +21,34 @@ export class Controller {
   }
 
   activate(range, focus) {
-    const editable = isEditable(range.at.reference)
-      ? range.at.reference
-      : range.at.reference.querySelector(contenteditableSelector);
+    if (range) {
+      const editable = isEditable(range.at.reference)
+        ? range.at.reference
+        : range.at.reference.querySelector(contenteditableSelector);
 
-    this.selection.activate(editable);
-    this.blockMode = false;
+      this.selection.activate(editable);
+      this.blockMode = false;
 
-    if (focus && editable.focus) {
-      editable.focus();
+      if (focus && editable.focus) {
+        editable.focus();
+      }
     }
   }
 
   deactivate(range, blur, select) {
-    const editable = range.isInText()
-      ? range.at.container.parentNode
-      : range.at.reference;
+    if (range) {
+      const editable = range.isInText()
+        ? range.at.container.parentNode
+        : range.at.reference;
 
-    this.selection.deactivate(editable, select);
-    this.blockMode = true;
+      this.selection.deactivate(editable, select);
+      this.blockMode = true;
 
-    this.data.storeAsync();
+      this.data.storeAsync();
 
-    if (blur && editable.blur) {
-      editable.blur();
+      if (blur && editable.blur) {
+        editable.blur();
+      }
     }
   }
 
@@ -234,7 +238,7 @@ export class Controller {
       this.selection.setBlockRange(
         this.editor
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
-          .collapse(),
+          ?.collapse(),
       );
       this.data.storeAsync();
       event.preventDefault();
