@@ -552,6 +552,14 @@ describe("controller", () => {
     );
   });
 
+  it("doesn't create a sibling of the root", async () => {
+    await expect(modifiedDocument([
+      keydown("Enter", { metaKey: true }),
+    ])).resolves.toMatch(
+      /<main><article><h1>.*<.h1><ul><li><p><.p><.li><.ul><.article><.main>/,
+    );
+  });
+
   it("renames the root", async () => {
     await expect(modifiedDocument([
       keydown("Enter"),
