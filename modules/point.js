@@ -102,6 +102,18 @@ export class Point {
     }
   }
 
+  toElement() {
+    if (this.container.nodeType === 1) {
+      if (this.reference && this.reference.nodeType === 1) {
+        return this.reference;
+      } else {
+        return this.container;
+      }
+    } else {
+      return this.container.parentElement;
+    }
+  }
+
   isInText() {
     return this.container.nodeType === 3 && typeof this.reference === "number";
   }

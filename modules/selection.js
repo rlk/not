@@ -34,8 +34,6 @@ function select(first, next) {
       Point.of(first, first.parentNode),
       Point.of(next, first.parentNode),
     );
-  } else {
-    console.log("FALSY");
   }
 }
 
@@ -189,8 +187,8 @@ export class Selection {
       }
 
       this.setInlineRange(Range.of(
-        Point.of(0, target.firstChild),
-        Point.of(target.firstChild.nodeValue.length, target.firstChild),
+        Point.atLeaf(target.firstChild, target),
+        Point.atLeaf(null, target),
       ));
     }
   }

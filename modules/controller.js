@@ -37,9 +37,9 @@ export class Controller {
 
   deactivate(range, blur, select) {
     if (range) {
-      const editable = range.isInText()
-        ? range.at.container.parentNode
-        : range.at.reference;
+      const editable = isEditable(range.at.toElement())
+        ? range.at.toElement()
+        : range.at.toElement().closest(contenteditableSelector);
 
       this.selection.deactivate(editable, select);
       this.blockMode = true;
