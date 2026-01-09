@@ -202,21 +202,27 @@ export function* previousMatches(element, matcher) {
   }
 }
 
+function hasEditableTag(node) {
+  return editableTags.has(node.tagName);
+}
+
+function hasEditableAncestor(node) {
+  return (node.nodeType === 1)
+    ? node.closest(editableSelector) !== null
+    : hasEditableAncestor(node.parentElement);
+}
+
 function isGood(node) {
   if (node.nodeType === 1) {
     return allowedTags.has(node.tagName);
   }
   if (node.nodeType === 3) {
-    return !node.nodeValue.match(/^\s*$/);
+    return hasEditableAncestor(node) || !node.nodeValue.match(/^\s*$/);
   }
 }
 
 function isBad(node) {
   return !isGood(node);
-}
-
-function hasEditableTag(node) {
-  return editableTags.has(node.tagName);
 }
 
 function clone(node) {
