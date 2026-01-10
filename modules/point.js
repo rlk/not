@@ -129,7 +129,7 @@ export class Point {
     const s = (x) => x?.outerHTML || x?.nodeValue || x;
     const c = s(this.container);
     const r = s(this.reference);
-    return `${i}container: ${c}\n${i}reference: ${r}\n`;
+    return `${i}reference: ${r}\n${i}container: ${c}\n`;
   }
 }
 

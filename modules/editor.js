@@ -14,6 +14,7 @@ import {
   isSelectable,
   normalizeNodes,
   previousMatch,
+  selectableSelector,
 } from "./document.js";
 
 export class Editor {
@@ -68,7 +69,11 @@ export class Editor {
     return this.#createElement("UL", ...children);
   }
 
-  // Inserts `element` after `range` and returns the range at `element`.
+  #replace(command, range, ...nodes) {
+    return replace(this.document, command, range, ...nodes);
+  }
+
+  // Inserts `element` after `range` and returns the range at `target`.
   #doInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
     return Range.over(target);
@@ -305,7 +310,7 @@ export class Editor {
   }
 
   // Bindable function to create a sibling of the first selected element.
-  createChild(beforeRange) {
+  createChildOrig(beforeRange) {
     const { range, element, target } = this.#createChildLI(beforeRange);
 
     if (range) {
@@ -319,7 +324,7 @@ export class Editor {
   }
 
   // Bindable function to create a sibling of the first selected element.
-  createSibling(beforeRange) {
+  createSiblingOrig(beforeRange) {
     const { range, element, target } = this.#createSiblingLI(beforeRange);
 
     if (range) {
@@ -329,6 +334,70 @@ export class Editor {
       );
       this.#push(command);
       return command.getPostRange();
+    }
+  }
+
+  #toSelectable(range) {
+    return Range.over(range.at.toElement().closest(selectableSelector));
+  }
+
+  #createChild(command, range) {
+    const target = range.at.reference;
+
+    if (target.nodeName === "LI" || target.nodeName === "ARTICLE") {
+      let element = this.#createLI(this.#createP(this.#createTextNode("")));
+
+      if (target.childElementCount === 1) {
+        element = this.#createUL(element);
+        range = Range.of(Point.of(null, target));
+      } else {
+        range = Range.of(Point.of(target.children[1].firstElementChild));
+      }
+      return this.#toSelectable(this.#replace(command, range, element));
+    }
+    throw new Error(`Can't create child at ${target.nodeName}`);
+  }
+
+  #createSibling(command, range) {
+    const target = range.at.reference;
+    const parent = range.at.container;
+
+    if (target.nodeName === "LI") {
+      const element = this.#createLI(this.#createP(this.#createTextNode("")));
+
+      if (range.isEmpty()) {
+        range = Range.of(Point.of(target.nextElementSibling, parent));
+      }
+      return this.#toSelectable(this.#replace(command, range, element));
+    }
+    throw new Error(`Can't create sibling at ${target.nodeName}`);
+  }
+
+  // Bindable function to create a child block.
+  createChild(preRange) {
+    try {
+      const command = Command.createBlock(
+        preRange,
+        (command) => this.#createChild(command, preRange),
+      );
+      this.#push(command);
+      return command.getPostRange();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Bindable function to create a sibling block.
+  createSibling(preRange) {
+    try {
+      const command = Command.createBlock(
+        preRange,
+        (command) => this.#createSibling(command, preRange),
+      );
+      this.#push(command);
+      return command.getPostRange();
+    } catch (e) {
+      console.error(e);
     }
   }
 

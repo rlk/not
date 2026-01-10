@@ -20,15 +20,15 @@ function select(first, next) {
   if (first) {
     next = (next === undefined) ? first : next;
 
-    // if (next !== null && first.parentElement != next.parentElement) {
-    //   throw new Error("state first and next elements must be siblings");
-    // }
-    // if (!isSelectableInMain(first)) {
-    //   throw new Error("state first element must be selectable");
-    // }
-    // if (next !== null && !isSelectableInMain(next)) {
-    //   throw new Error("state next element must be selectable (or null)");
-    // }
+    if (next !== null && first.parentElement != next.parentElement) {
+      throw new Error("state first and next elements must be siblings");
+    }
+    if (!isSelectableInMain(first)) {
+      throw new Error("state first element must be selectable");
+    }
+    if (next !== null && !isSelectableInMain(next)) {
+      throw new Error("state next element must be selectable (or null)");
+    }
 
     return Range.of(
       Point.of(first, first.parentNode),
