@@ -182,14 +182,16 @@ export class Selection {
 
       this.#clearClasses();
 
-      if (target.children === undefined || target.children.length === 0) {
-        target.appendChild(this.document.createTextNode(""));
+      if (target?.childNodes?.length > 0) {
+        this.setInlineRange(Range.of(
+          Point.atLeaf(target.firstChild, target),
+          Point.atLeaf(null, target),
+        ));
+      } else {
+        const text = this.document.createTextNode("");
+        target.appendChild(text);
+        this.setInlineRange(Range.of(Point.of(0, text)));
       }
-
-      this.setInlineRange(Range.of(
-        Point.atLeaf(target.firstChild, target),
-        Point.atLeaf(null, target),
-      ));
     }
   }
 
