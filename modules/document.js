@@ -12,6 +12,7 @@ export const rootTag = "ARTICLE";
 
 export const allowedTags = new Set([
   "ARTICLE",
+  "B",
   "BODY",
   "EM",
   "H1",
@@ -21,6 +22,7 @@ export const allowedTags = new Set([
   "H5",
   "H6",
   "HTML",
+  "I",
   "LI",
   "MAIN",
   "OL",

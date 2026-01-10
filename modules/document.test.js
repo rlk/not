@@ -148,15 +148,15 @@ describe("document", () => {
 describe("normalization", () => {
   const initialHTML = `
     <ul>
-      <li><p style="mid">GOOD</p></li>
+      <li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li>
       <div>BAD</div>
     </ul>
   `;
   const similarHTML = `
-    <ul><li><p style="mid">GOOD</p></li><div>BAD</div></ul>
+    <ul><li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li><div>BAD</div></ul>
   `;
   const cleanedHTML = `
-    <ul><li><p contenteditable="plaintext-only">GOOD</p></li></ul>
+    <ul><li><p contenteditable="plaintext-only"><i>NICE</i> <b>GOOD</b></p></li></ul>
   `;
 
   let initialDocument;
