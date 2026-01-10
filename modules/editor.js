@@ -41,6 +41,19 @@ export class Editor {
     this.redoStack = [];
   }
 
+  // Move this to document?
+  #toSelectable(range) {
+    return Range.over(range.at.toElement().closest(selectableSelector));
+  }
+
+  #createElementsFromData(parent, data) {
+    const range = this.document.createRange();
+    range.selectNode(parent);
+
+    const fragment = range.createContextualFragment(data.getData("text/html"));
+    return normalizeNodes(fragment.children);
+  }
+
   #createTextNode(text = "") {
     return this.document.createTextNode(text);
   }
@@ -73,117 +86,69 @@ export class Editor {
     return replace(this.document, command, range, ...nodes);
   }
 
-  // Inserts `element` after `range` and returns the range at `target`.
-  #doInsertBlock(command, range, element, target) {
-    replace(this.document, command, range, element);
-    return Range.over(target);
-  }
+  #createChild(command, range) {
+    const target = range.at.reference;
 
-  // Replaces `range` with `elements` and returns the range at `elements`.
-  #doReplaceBlock(command, range, elements) {
-    replace(this.document, command, range, ...elements);
-    this.#renameAllHeadings(command);
-    return Range.of(Point.of(elements[0]), range.to);
-  }
+    if (target.nodeName === "LI" || target.nodeName === "ARTICLE") {
+      let element = this.#createLI(this.#createP(this.#createTextNode("")));
 
-  // Deletes `range` and returns the range at `element`.
-  #doDeleteBlock(command, range, _element, target) {
-    replace(this.document, command, range);
-    return Range.of(Point.of(target));
-  }
-
-  // Context-aware function to add a new LI as a child at `range`.
-  #createChildLI(range) {
-    if (
-      range.at.reference.nodeName === "ARTICLE" ||
-      range.at.reference.nodeName === "LI"
-    ) {
-      const element = this.#createLI(this.#createP(this.#createTextNode("")));
-      if (range.at.reference.childElementCount === 1) {
-        return {
-          range: Range.of(Point.of(null, range.at.reference)),
-          element: this.#createUL(element),
-          target: element,
-        };
+      if (target.childElementCount === 1) {
+        element = this.#createUL(element);
+        range = Range.of(Point.of(null, target));
       } else {
-        return {
-          range: Range.of(Point.of(
-            range.at.reference.children[1].firstElementChild,
-            range.at.reference.children[1],
-          )),
-          element: element,
-          target: element,
-        };
+        range = Range.of(Point.of(target.children[1].firstElementChild));
       }
+      return this.#toSelectable(this.#replace(command, range, element));
     }
+    throw new Error(`Can't create a child at ${target.nodeName}`);
   }
 
-  // Context-aware function to add a new LI as a sibling at `range`.
-  #createSiblingLI(range) {
-    if (range.at.reference.nodeName === "LI") {
+  #createSibling(command, range) {
+    const target = range.at.reference;
+    const parent = range.at.container;
+
+    if (target.nodeName === "LI") {
       const element = this.#createLI(this.#createP(this.#createTextNode("")));
-      if (range.isEmpty()) {
-        return {
-          range: Range.of(Point.of(
-            range.at.reference.nextElementSibling,
-            range.at.container,
-          )),
-          element: element,
-          target: element,
-        };
-      } else {
-        return {
-          range: range,
-          element: element,
-          target: element,
-        };
-      }
-    }
-    return {};
-  }
-
-  // Context-aware function to delete all blocks in `range`.
-  #deleteBlockAll(range) {
-    if (range.isEmpty()) {
-      return this.#deleteBlockAll(Range.over(range.at.reference));
-    }
-    if (range.isAllSiblings(range)) {
-      return this.#deleteBlockAll(Range.over(range.at.container));
-    }
-    return {
-      range: range,
-      element: null,
-      target: previousMatch(range.at.reference, isSelectable),
-    };
-  }
-
-  // Context-aware function to paste clipboard `data` over `range`.
-  #pasteBlockAll(range, data) {
-    if (range.at.reference.nodeName === "LI") {
-      const start = this.document.createRange();
-      start.selectNode(range.at.container);
-
-      const fragment = start.createContextualFragment(
-        data.getData("text/html"),
-      );
-      const elements = normalizeNodes(fragment.children);
 
       if (range.isEmpty()) {
-        return {
-          range: Range.of(Point.of(
-            range.at.reference.nextElementSibling,
-            range.at.container,
-          )),
-          elements: elements,
-        };
-      } else {
-        return {
-          range: range,
-          elements: elements,
-        };
+        range = Range.of(Point.of(target.nextElementSibling, parent));
       }
+      return this.#toSelectable(this.#replace(command, range, element));
     }
-    return {};
+    throw new Error(`Can't create a sibling at ${target.nodeName}`);
+  }
+
+  #deleteBlock(command, range) {
+    const target = range.at.reference;
+    const parent = range.at.container;
+    const result = Range.of(Point.of(previousMatch(target, isSelectable)));
+
+    if (target.nodeName === "LI") {
+      if (range.isEmpty()) {
+        range = Range.over(target);
+      }
+      if (range.isAllSiblings()) {
+        range = Range.over(parent);
+      }
+      this.#toSelectable(this.#replace(command, range));
+      return result;
+    }
+    throw new Error(`Can't paste a block at ${target.nodeName}`);
+  }
+
+  #pasteBlock(command, range, data) {
+    const target = range.at.reference;
+    const parent = range.at.container;
+
+    if (target.nodeName === "LI") {
+      const elements = this.#createElementsFromData(parent, data);
+
+      if (range.isEmpty()) {
+        range = Range.of(Point.of(target.nextElementSibling, parent));
+      }
+      return this.#toSelectable(this.#replace(command, range, ...elements));
+    }
+    throw new Error(`Can't paste a block at ${target.nodeName}`);
   }
 
   // Renaming function for a single heading element.
@@ -309,70 +274,6 @@ export class Editor {
     }
   }
 
-  // Bindable function to create a sibling of the first selected element.
-  createChildOrig(beforeRange) {
-    const { range, element, target } = this.#createChildLI(beforeRange);
-
-    if (range) {
-      const command = Command.createBlock(
-        beforeRange,
-        (command) => this.#doInsertBlock(command, range, element, target),
-      );
-      this.#push(command);
-      return command.getPostRange();
-    }
-  }
-
-  // Bindable function to create a sibling of the first selected element.
-  createSiblingOrig(beforeRange) {
-    const { range, element, target } = this.#createSiblingLI(beforeRange);
-
-    if (range) {
-      const command = Command.createBlock(
-        beforeRange,
-        (command) => this.#doInsertBlock(command, range, element, target),
-      );
-      this.#push(command);
-      return command.getPostRange();
-    }
-  }
-
-  #toSelectable(range) {
-    return Range.over(range.at.toElement().closest(selectableSelector));
-  }
-
-  #createChild(command, range) {
-    const target = range.at.reference;
-
-    if (target.nodeName === "LI" || target.nodeName === "ARTICLE") {
-      let element = this.#createLI(this.#createP(this.#createTextNode("")));
-
-      if (target.childElementCount === 1) {
-        element = this.#createUL(element);
-        range = Range.of(Point.of(null, target));
-      } else {
-        range = Range.of(Point.of(target.children[1].firstElementChild));
-      }
-      return this.#toSelectable(this.#replace(command, range, element));
-    }
-    throw new Error(`Can't create child at ${target.nodeName}`);
-  }
-
-  #createSibling(command, range) {
-    const target = range.at.reference;
-    const parent = range.at.container;
-
-    if (target.nodeName === "LI") {
-      const element = this.#createLI(this.#createP(this.#createTextNode("")));
-
-      if (range.isEmpty()) {
-        range = Range.of(Point.of(target.nextElementSibling, parent));
-      }
-      return this.#toSelectable(this.#replace(command, range, element));
-    }
-    throw new Error(`Can't create sibling at ${target.nodeName}`);
-  }
-
   // Bindable function to create a child block.
   createChild(preRange) {
     try {
@@ -402,30 +303,30 @@ export class Editor {
   }
 
   // Bindable function to delete selected elements.
-  deleteBlock(beforeRange) {
-    const { range, element, target } = this.#deleteBlockAll(beforeRange);
-
-    if (range) {
+  deleteBlock(preRange) {
+    try {
       const command = Command.createBlock(
-        beforeRange,
-        (command) => this.#doDeleteBlock(command, range, element, target),
+        preRange,
+        (command) => this.#deleteBlock(command, preRange),
       );
       this.#push(command);
       return command.getPostRange();
+    } catch (e) {
+      console.error(e);
     }
   }
 
   // Bindable function to replace selected elements with clipboard contents.
-  pasteBlock(beforeRange, data) {
-    const { range, elements } = this.#pasteBlockAll(beforeRange, data);
-
-    if (range && elements.length > 0) {
+  pasteBlock(preRange, data) {
+    try {
       const command = Command.createBlock(
-        beforeRange,
-        (command) => this.#doReplaceBlock(command, range, elements),
+        preRange,
+        (command) => this.#pasteBlock(command, preRange, data),
       );
       this.#push(command);
       return command.getPostRange();
+    } catch (e) {
+      console.error(e);
     }
   }
 
