@@ -24,14 +24,8 @@ export class Editor {
     this.alert = new Alert();
   }
 
-  // Purges the undo and redo stacks (e.g. when the document is replaced).
-  purge() {
-    this.undoStack = [];
-    this.redoStack = [];
-  }
-
   // Pushes the `next` command onto the undo stack.
-  push(next) {
+  #push(next) {
     if (this.undoStack.length > 0) {
       const last = this.undoStack.pop();
       if (last.mergesWith(next)) {
@@ -46,88 +40,64 @@ export class Editor {
     this.redoStack = [];
   }
 
-  // Pops an undo command, applies it, and pushes it onto the redo stack.
-  undo() {
-    if (this.undoStack.length > 0) {
-      const command = this.undoStack.pop();
-      command.undo();
-      this.redoStack.push(command);
-      return command;
-    } else {
-      this.bell();
-    }
-  }
-
-  // Pops a redo command, applies it, and pushes it onto the undo stack.
-  redo() {
-    if (this.redoStack.length > 0) {
-      const command = this.redoStack.pop();
-      command.do();
-      this.undoStack.push(command);
-      return command;
-    } else {
-      this.bell();
-    }
-  }
-
-  createTextNode(text = "") {
+  #createTextNode(text = "") {
     return this.document.createTextNode(text);
   }
 
-  createElement(localName, ...children) {
+  #createElement(localName, ...children) {
     const element = this.document.createElement(localName);
     element.append(...children);
     return element;
   }
 
-  createEditableElement(localName, ...children) {
-    const element = this.createElement(localName, ...children);
+  #createEditableElement(localName, ...children) {
+    const element = this.#createElement(localName, ...children);
     element.setAttribute("contenteditable", "plaintext-only");
     return element;
   }
 
-  createP(...children) {
-    return this.createEditableElement("P", ...children);
+  #createP(...children) {
+    return this.#createEditableElement("P", ...children);
   }
 
-  createLI(...children) {
-    return this.createElement("LI", ...children);
+  #createLI(...children) {
+    return this.#createElement("LI", ...children);
   }
 
-  createUL(...children) {
-    return this.createElement("UL", ...children);
+  #createUL(...children) {
+    return this.#createElement("UL", ...children);
   }
 
   // Inserts `element` after `range` and returns the range at `element`.
-  doInsertBlock(command, range, element, target) {
+  #doInsertBlock(command, range, element, target) {
     replace(this.document, command, range, element);
     return Range.over(target);
   }
 
   // Replaces `range` with `elements` and returns the range at `elements`.
-  doReplaceBlock(command, range, elements) {
+  #doReplaceBlock(command, range, elements) {
     replace(this.document, command, range, ...elements);
-    this.renameAllHeadings(command);
+    this.#renameAllHeadings(command);
     return Range.of(Point.of(elements[0]), range.to);
   }
 
   // Deletes `range` and returns the range at `element`.
-  doDeleteBlock(command, range, _element, target) {
+  #doDeleteBlock(command, range, _element, target) {
     replace(this.document, command, range);
     return Range.of(Point.of(target));
   }
 
   // Context-aware function to add a new LI as a child at `range`.
-  createChildLI(range) {
+  #createChildLI(range) {
     if (
       range.at.reference.nodeName === "ARTICLE" ||
       range.at.reference.nodeName === "LI"
     ) {
-      const element = this.createLI(this.createP(this.createTextNode("")));
+      const element = this.#createLI(this.#createP(this.#createTextNode("")));
       if (range.at.reference.childElementCount === 1) {
         return {
           range: Range.of(Point.of(null, range.at.reference)),
-          element: this.createUL(element),
+          element: this.#createUL(element),
           target: element,
         };
       } else {
@@ -144,9 +114,9 @@ export class Editor {
   }
 
   // Context-aware function to add a new LI as a sibling at `range`.
-  createSiblingLI(range) {
+  #createSiblingLI(range) {
     if (range.at.reference.nodeName === "LI") {
-      const element = this.createLI(this.createP(this.createTextNode("")));
+      const element = this.#createLI(this.#createP(this.#createTextNode("")));
       if (range.isEmpty()) {
         return {
           range: Range.of(Point.of(
@@ -168,12 +138,12 @@ export class Editor {
   }
 
   // Context-aware function to delete all blocks in `range`.
-  deleteBlockAll(range) {
+  #deleteBlockAll(range) {
     if (range.isEmpty()) {
-      return this.deleteBlockAll(Range.over(range.at.reference));
+      return this.#deleteBlockAll(Range.over(range.at.reference));
     }
     if (range.isAllSiblings(range)) {
-      return this.deleteBlockAll(Range.over(range.at.container));
+      return this.#deleteBlockAll(Range.over(range.at.container));
     }
     return {
       range: range,
@@ -183,7 +153,7 @@ export class Editor {
   }
 
   // Context-aware function to paste clipboard `data` over `range`.
-  pasteBlockAll(range, data) {
+  #pasteBlockAll(range, data) {
     if (range.at.reference.nodeName === "LI") {
       const start = this.document.createRange();
       start.selectNode(range.at.container);
@@ -212,7 +182,7 @@ export class Editor {
   }
 
   // Renaming function for a single heading element.
-  renameHeading(command, element) {
+  #renameHeading(command, element) {
     let depth = 1;
     for (let parent = element; parent; parent = parent.parentNode) {
       if (isList(parent)) {
@@ -226,14 +196,14 @@ export class Editor {
   }
 
   // Renaming function for all heading elements.
-  renameAllHeadings(command) {
+  #renameAllHeadings(command) {
     this.document.querySelectorAll(headingSelector).forEach((element) =>
-      this.renameHeading(command, element)
+      this.#renameHeading(command, element)
     );
   }
 
   // Renaming function for a list of elements.
-  renameElements(range, name, elements) {
+  #renameElements(range, name, elements) {
     if (elements.length > 0) {
       const first = range.at.reference;
       const next = range.to.reference;
@@ -243,7 +213,7 @@ export class Editor {
           elements.forEach((element) => {
             rename(this.document, command, element, name);
           });
-          this.renameAllHeadings(command);
+          this.#renameAllHeadings(command);
 
           return Range.of(
             Point.of(first, first.parentNode),
@@ -251,17 +221,17 @@ export class Editor {
           );
         },
       );
-      this.push(command);
+      this.#push(command);
       return command.getPostRange();
     }
   }
 
   // Renaming function for content elements.
-  renameContained(range, name) {
+  #renameContained(range, name) {
     const elements = range.isEmpty()
       ? [range.at.reference]
       : Array.from(range.siblings());
-    return this.renameElements(
+    return this.#renameElements(
       range,
       name,
       elements
@@ -275,9 +245,9 @@ export class Editor {
   }
 
   // Renaming function for list elements.
-  renameContainer(range, name) {
+  #renameContainer(range, name) {
     const elements = [range.at.container];
-    return this.renameElements(
+    return this.#renameElements(
       range,
       name,
       elements.filter((element) => isList(element)),
@@ -286,12 +256,12 @@ export class Editor {
 
   // Bindable function to insert `text` over a `range` in inline mode.
   insert(range, text) {
-    const node = this.createTextNode(text);
+    const node = this.#createTextNode(text);
     const command = Command.createInline(
       range,
       (command) => replace(this.document, command, range, node),
     );
-    this.push(command);
+    this.#push(command);
     return command.getPostRange();
   }
 
@@ -301,7 +271,7 @@ export class Editor {
       range,
       (command) => replace(this.document, command, range),
     );
-    this.push(command);
+    this.#push(command);
     return command.getPostRange();
   }
 
@@ -311,7 +281,7 @@ export class Editor {
       range,
       (command) => capture(this.document, command, range, name),
     );
-    this.push(command);
+    this.#push(command);
     return command.getPostRange();
   }
 
@@ -321,7 +291,7 @@ export class Editor {
       range,
       (command) => release(this.document, command, range, name),
     );
-    this.push(command);
+    this.#push(command);
     return command.getPostRange();
   }
 
@@ -336,56 +306,56 @@ export class Editor {
 
   // Bindable function to create a sibling of the first selected element.
   createChild(beforeRange) {
-    const { range, element, target } = this.createChildLI(beforeRange);
+    const { range, element, target } = this.#createChildLI(beforeRange);
 
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.doInsertBlock(command, range, element, target),
+        (command) => this.#doInsertBlock(command, range, element, target),
       );
-      this.push(command);
+      this.#push(command);
       return command.getPostRange();
     }
   }
 
   // Bindable function to create a sibling of the first selected element.
   createSibling(beforeRange) {
-    const { range, element, target } = this.createSiblingLI(beforeRange);
+    const { range, element, target } = this.#createSiblingLI(beforeRange);
 
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.doInsertBlock(command, range, element, target),
+        (command) => this.#doInsertBlock(command, range, element, target),
       );
-      this.push(command);
+      this.#push(command);
       return command.getPostRange();
     }
   }
 
   // Bindable function to delete selected elements.
   deleteBlock(beforeRange) {
-    const { range, element, target } = this.deleteBlockAll(beforeRange);
+    const { range, element, target } = this.#deleteBlockAll(beforeRange);
 
     if (range) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.doDeleteBlock(command, range, element, target),
+        (command) => this.#doDeleteBlock(command, range, element, target),
       );
-      this.push(command);
+      this.#push(command);
       return command.getPostRange();
     }
   }
 
   // Bindable function to replace selected elements with clipboard contents.
   pasteBlock(beforeRange, data) {
-    const { range, elements } = this.pasteBlockAll(beforeRange, data);
+    const { range, elements } = this.#pasteBlockAll(beforeRange, data);
 
     if (range && elements.length > 0) {
       const command = Command.createBlock(
         beforeRange,
-        (command) => this.doReplaceBlock(command, range, elements),
+        (command) => this.#doReplaceBlock(command, range, elements),
       );
-      this.push(command);
+      this.#push(command);
       return command.getPostRange();
     }
   }
@@ -409,22 +379,22 @@ export class Editor {
 
   // Bindable function to set selected elements to headings.
   heading(range) {
-    return this.renameContained(range, "H1");
+    return this.#renameContained(range, "H1");
   }
 
   // Bindable function to set selected elements to body text.
   paragraph(range) {
-    return this.renameContained(range, "P");
+    return this.#renameContained(range, "P");
   }
 
   // Bindable function to set the containing list to OL.
   ordered(range) {
-    return this.renameContainer(range, "OL");
+    return this.#renameContainer(range, "OL");
   }
 
   // Bindable function to set the containing list to UL.
   unordered(range) {
-    return this.renameContainer(range, "UL");
+    return this.#renameContainer(range, "UL");
   }
 
   // Bindable function to style inline text CODE.
@@ -440,6 +410,36 @@ export class Editor {
   // Bindable function to style inline text STRONG.
   strong(range) {
     return this.style(range, "STRONG");
+  }
+
+  // Pops an undo command, applies it, and pushes it onto the redo stack.
+  undo() {
+    if (this.undoStack.length > 0) {
+      const command = this.undoStack.pop();
+      command.undo();
+      this.redoStack.push(command);
+      return command;
+    } else {
+      this.bell();
+    }
+  }
+
+  // Pops a redo command, applies it, and pushes it onto the undo stack.
+  redo() {
+    if (this.redoStack.length > 0) {
+      const command = this.redoStack.pop();
+      command.do();
+      this.undoStack.push(command);
+      return command;
+    } else {
+      this.bell();
+    }
+  }
+
+  // Purges the undo and redo stacks (e.g. when the document is replaced).
+  purge() {
+    this.undoStack = [];
+    this.redoStack = [];
   }
 
   // Alert sound.
