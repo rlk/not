@@ -203,13 +203,19 @@ export function* previousMatches(element, matcher) {
 }
 
 function hasEditableTag(node) {
-  return editableTags.has(node.tagName);
+  return node.nodeType === 1 && editableTags.has(node.tagName);
 }
 
 function hasEditableAncestor(node) {
-  return (node.nodeType === 1)
-    ? node.closest(editableSelector) !== null
-    : hasEditableAncestor(node.parentElement);
+  if (node) {
+    if (hasEditableTag(node)) {
+      return true;
+    } else {
+      return hasEditableAncestor(node.parentElement);
+    }
+  } else {
+    return false;
+  }
 }
 
 function isGood(node) {
