@@ -35,10 +35,10 @@ export function createArrayFromElement(element) {
       return createArrayFromList(element);
     case "UL":
       return createArrayFromList(element);
-    case "TR":
-      return createArrayFromRow(element);
     case "TABLE":
       return createArrayFromTable(element);
+    case "TR":
+      return createArrayFromRow(element);
   }
   throw new Error(`Can't create an array from a ${element.tagName}`);
 }
@@ -59,7 +59,7 @@ function createItemFromArray(document, array, listName, itemName) {
   return item;
 }
 
-// Returns an OL (or equivalent).
+// Returns a list element.
 export function createListFromArray(document, array, listName) {
   const list = document.createElement(listName);
 
@@ -67,6 +67,16 @@ export function createListFromArray(document, array, listName) {
     list.append(createItemFromArray(document, element, listName, "li"));
   });
   return list;
+}
+
+// Returns an OL.
+export function createOrderedListFromArray(document, array) {
+  return createListFromArray(document, array, "ol");
+}
+
+// Returns a UL.
+export function createUnorderedListFromArray(document, array) {
+  return createListFromArray(document, array, "ul");
 }
 
 // Returns a TR.

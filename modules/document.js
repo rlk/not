@@ -6,6 +6,7 @@ export const headingSelector = "h1, h2, h3, h4, h5, h6";
 export const selectableSelector = "article, li, td, th, tr";
 export const contenteditableSelector = "[contenteditable]";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
+export const structureSelector = "ol, ul, table";
 export const rootSelector = "article";
 
 export const rootTag = "ARTICLE";

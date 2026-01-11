@@ -8,6 +8,12 @@ import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
+  createArrayFromElement,
+  createOrderedListFromArray,
+  createTableFromArray,
+  createUnorderedListFromArray,
+} from "./array.js";
+import {
   findNamedAncestor,
   headingSelector,
   isList,
@@ -15,6 +21,7 @@ import {
   normalizeNodes,
   previousMatch,
   selectableSelector,
+  structureSelector,
 } from "./document.js";
 
 export class Editor {
@@ -224,6 +231,19 @@ export class Editor {
     );
   }
 
+  #restructure(range, createElementFromArray) {
+    const target = range.at.reference.closest(structureSelector);
+    const array = createArrayFromElement(target);
+    const element = createElementFromArray(this.document, array);
+    const command = Command.createBlock(
+      range,
+      (command) =>
+        this.#toSelectable(this.#replace(command, Range.over(target), element)),
+    );
+    this.#push(command);
+    return command.getPostRange();
+  }
+
   // Bindable function to insert `text` over a `range` in inline mode.
   insert(range, text) {
     const node = this.#createTextNode(text);
@@ -357,14 +377,19 @@ export class Editor {
     return this.#renameContained(range, "P");
   }
 
-  // Bindable function to set the containing list to OL.
+  // Bindable function to set the container to OL.
   ordered(range) {
-    return this.#renameContainer(range, "OL");
+    return this.#restructure(range, createOrderedListFromArray);
   }
 
-  // Bindable function to set the containing list to UL.
+  // Bindable function to set the container to UL.
   unordered(range) {
-    return this.#renameContainer(range, "UL");
+    return this.#restructure(range, createUnorderedListFromArray);
+  }
+
+  // Bindable function to set the container to TABLE.
+  table(range) {
+    return this.#restructure(range, createTableFromArray);
   }
 
   // Bindable function to style inline text CODE.
