@@ -28,6 +28,21 @@ export function createArrayFromTable(table) {
   return Array.from(table.firstElementChild.children).map(createArrayFromRow);
 }
 
+// Dispatches array creation depending on tag.
+export function createArrayFromElement(element) {
+  switch (element.tagName) {
+    case "OL":
+      return createArrayFromList(element);
+    case "UL":
+      return createArrayFromList(element);
+    case "TR":
+      return createArrayFromRow(element);
+    case "TABLE":
+      return createArrayFromTable(element);
+  }
+  throw new Error(`Can't create an array from a ${element.tagName}`);
+}
+
 // Returns an LI (or equivalent).
 function createItemFromArray(document, array, listName, itemName) {
   const item = document.createElement(itemName);

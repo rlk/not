@@ -7,9 +7,7 @@ import { expect } from "@std/expect";
 import { MockDOMParser } from "./document.mock.js";
 import { toEqualHTML } from "./document.js";
 import {
-  createArrayFromList,
-  createArrayFromRow,
-  createArrayFromTable,
+  createArrayFromElement,
   createListFromArray,
   createRowFromArray,
   createTableFromArray,
@@ -21,12 +19,20 @@ expect.extend({
   toEqualHTML,
 });
 
-const listHTML = `
+const orderedHTML = `
   <ol>
     <li><p>A</p></li>
     <li><p>B</p></li>
     <li><p>C</p></li>
   </ol>
+`;
+
+const unorderedHTML = `
+  <ul>
+    <li><p>A</p></li>
+    <li><p>B</p></li>
+    <li><p>C</p></li>
+  </ul>
 `;
 
 const outlineHTML = `
@@ -87,24 +93,43 @@ const tableHTML = `
 `;
 
 describe("array", () => {
-  it("creates a 1D array from a list", () => {
-    const document = parser.parseFromString(listHTML, "text/html");
+  it("throws on a non-array element", () => {
+    const html = "<body><p>Text</p></body>";
+    const document = parser.parseFromString(html, "text/html");
+    const p = document.querySelector("p");
+
+    expect(() => createArrayFromElement(p)).toThrow(/Can't/);
+  });
+
+  it("creates a 1D array from an ordered list", () => {
+    const document = parser.parseFromString(orderedHTML, "text/html");
     const ol = document.querySelector("ol");
     const ps = document.querySelectorAll("p");
     const wants = Array.from(ps);
 
-    const array = createArrayFromList(ol);
+    const array = createArrayFromElement(ol);
 
     expect(compareElementArrays(array, wants)).toBe(true);
   });
 
-  it("creates a 2D array from a list", () => {
+  it("creates a 1D array from an unordered list", () => {
+    const document = parser.parseFromString(unorderedHTML, "text/html");
+    const ul = document.querySelector("ul");
+    const ps = document.querySelectorAll("p");
+    const wants = Array.from(ps);
+
+    const array = createArrayFromElement(ul);
+
+    expect(compareElementArrays(array, wants)).toBe(true);
+  });
+
+  it("creates a 2D array from a list of lists", () => {
     const document = parser.parseFromString(outlineHTML, "text/html");
     const ol = document.querySelector("ol");
     const ps = document.querySelectorAll("p");
     const wants = Array.from(ps);
 
-    const array = createArrayFromList(ol);
+    const array = createArrayFromElement(ol);
 
     expect(compareElementArrays(array, [
       wants.slice(0, 4),
@@ -119,7 +144,7 @@ describe("array", () => {
     const ps = document.querySelectorAll("p");
     const wants = Array.from(ps);
 
-    const array = createArrayFromRow(tr);
+    const array = createArrayFromElement(tr);
 
     expect(compareElementArrays(array, wants)).toBe(true);
   });
@@ -130,7 +155,7 @@ describe("array", () => {
     const ps = document.querySelectorAll("p");
     const wants = Array.from(ps);
 
-    const array = createArrayFromTable(table);
+    const array = createArrayFromElement(table);
 
     expect(compareElementArrays(array, [
       wants.slice(0, 4),
@@ -140,7 +165,7 @@ describe("array", () => {
   });
 
   it("creates a list from a 1D array", () => {
-    const document = parser.parseFromString(listHTML, "text/html");
+    const document = parser.parseFromString(orderedHTML, "text/html");
     const want = document.querySelector("ol").outerHTML;
     const ps = document.querySelectorAll("p");
     const array = Array.from(ps);
@@ -196,7 +221,7 @@ describe("array", () => {
     const ol = document.querySelector("ol");
     const want = ol.outerHTML;
 
-    const got = createListFromArray(document, createArrayFromList(ol), "ol");
+    const got = createListFromArray(document, createArrayFromElement(ol), "ol");
 
     expect(got.outerHTML).toEqualHTML(want);
   });
@@ -206,7 +231,7 @@ describe("array", () => {
     const table = document.querySelector("table");
     const want = table.outerHTML;
 
-    const got = createTableFromArray(document, createArrayFromTable(table));
+    const got = createTableFromArray(document, createArrayFromElement(table));
 
     expect(got.outerHTML).toEqualHTML(want);
   });
