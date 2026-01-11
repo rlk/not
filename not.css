@@ -1,6 +1,6 @@
 :root {
   --hue: 210;
-  --saturation: 70%;
+  --saturation: 50%;
 
   --soft-background: hsl(var(--hue), var(--saturation), 93%);
   --hard-background: hsl(var(--hue), var(--saturation), 86%);
@@ -126,7 +126,7 @@ h6 {
 }
 
 .selected {
-  background: var(--soft-background);
+  background: var(--hard-background);
 }
 
 search {

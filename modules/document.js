@@ -279,6 +279,20 @@ export function toEqualDocument(context, want) {
   }
 }
 
+// Custom matcher for use with Deno expect.extend. Compare HTML strings with
+// inter-element whitespace removed to give actionable messages.
+export function toEqualHTML(context, want) {
+  const a = context.value
+    .replace(/>\s+</g, "><");
+  const b = want
+    .replace(/>\s+</g, "><");
+  if (a === b) {
+    return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
+  } else {
+    return { message: () => `Expected\n${a}\nto equal\n${b}`, pass: false };
+  }
+}
+
 export function nodeToString(n, i = "") {
   return !n
     ? `${i}${n}\n`

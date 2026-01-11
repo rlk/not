@@ -31,14 +31,62 @@ export function createArrayFromTable(table) {
   return Array.from(table.firstElementChild.children).map(createArrayFromRow);
 }
 
-// Returns an OL or UL.
-export function createListFromArray(array, name) {
+// Returns an LI (or equivalent).
+export function createItemFromArray(document, array, listName, itemName) {
+  const item = document.createElement(itemName);
+
+  if (Array.isArray(array)) {
+    const head = array.at(0);
+    const tail = array.slice(1);
+
+    item.append(head);
+    item.append(createListFromArray(document, tail, listName, itemName));
+  } else {
+    item.append(array);
+  }
+  return item;
+}
+
+// Returns an OL (or equivalent).
+export function createListFromArray(document, array, listName) {
+  const list = document.createElement(listName);
+
+  if (Array.isArray(array)) {
+    array.forEach((element) => {
+      list.append(createItemFromArray(document, element, listName, "li"));
+    });
+  } else {
+    list.append(createItemFromArray(document, array, listName, "li"));
+  }
+  return list;
 }
 
 // Returns a TR.
-export function createRowFromArray(array) {
+export function createRowFromArray(document, array) {
+  const row = document.createElement("tr");
+
+  if (Array.isArray(array)) {
+    array.forEach((element) => {
+      row.append(createItemFromArray(document, element, "tr", "td"));
+    });
+  } else {
+    row.append(createItemFromArray(document, array, "tr", "td"));
+  }
+  return row;
 }
 
 // Returns a TABLE.
-export function createTableFromArray(array) {
+export function createTableFromArray(document, array) {
+  const table = document.createElement("table");
+  const tbody = document.createElement("tbody");
+
+  if (Array.isArray(array)) {
+    array.forEach((element) => {
+      tbody.append(createRowFromArray(document, element));
+    });
+  } else {
+    tbody.append(createRowFromArray(document, array));
+  }
+  table.append(tbody);
+  return table;
 }
