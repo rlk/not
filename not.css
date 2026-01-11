@@ -1,13 +1,23 @@
+:root {
+  --hue: 210;
+  --saturation: 70%;
+
+  --soft-background: hsl(var(--hue), var(--saturation), 93%);
+  --hard-background: hsl(var(--hue), var(--saturation), 86%);
+  --outline: hsl(var(--hue), var(--saturation), 80%);
+  --muted-text: hsl(var(--hue), var(--saturation), 73%);
+}
+
 [contenteditable] {
   white-space: pre-wrap;
 }
 
 [contenteditable]:hover {
-  background: #eee;
+  background: var(--soft-background);
 }
 
 [contenteditable]:focus {
-  outline: 2px solid hsl(0, 0%, 80%);
+  outline: 2px solid var(--outline);
 }
 
 body {
@@ -106,17 +116,17 @@ h6 {
 }
 
 .editable {
-  border-bottom-color: hsl(0, 0%, 70%);
+  border-bottom-color: var(--outline);
   border-bottom-style: solid;
 }
 
 .current {
-  outline: 2px dotted hsl(0, 0%, 70%);
+  outline: 2px dotted var(--outline);
   outline-offset: -2px;
 }
 
 .selected {
-  background: hsl(0, 0%, 85%);
+  background: var(--soft-background);
 }
 
 search {
@@ -149,15 +159,15 @@ output > ol > li {
 }
 
 output > ol > li:hover {
-  background: #eee;
+  background: var(--soft-background);
 }
 
 output > ol > li:active {
-  background: #ddd;
+  background: var(--hard-background);
 }
 
 output > ol > li::before {
-  color: #bbb;
+  color: var(--muted-text);
   display: flex;
   justify-content: flex-end;
   width: 4em;
@@ -174,7 +184,7 @@ output > ol#create > li::before {
 
 output > ol#create > li::after {
   content: "as a new Note";
-  color: #bbb;
+  color: var(--muted-text);
 }
 
 #spinner {
