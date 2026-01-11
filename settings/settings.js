@@ -125,6 +125,7 @@ function generateTestData() {
 
   fetchAndPutAsync("../etc/constitution.html");
   fetchAndPutAsync("../etc/gatsby.html");
+  fetchAndPutAsync("../etc/table.html");
   fetchAndPutAsync("../etc/test.html");
 }
 

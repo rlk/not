@@ -3,9 +3,9 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
-export const selectableSelector = "article, li, td, tr";
+export const selectableSelector = "article, li, td, th, tr";
 export const contenteditableSelector = "[contenteditable]";
-export const editableSelector = "h1, h2, h3, h4, h5, h6, p, td";
+export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
 export const rootSelector = "article";
 
 export const rootTag = "ARTICLE";
@@ -31,6 +31,7 @@ export const allowedTags = new Set([
   "TABLE",
   "TBODY",
   "TD",
+  "TH",
   "TR",
   "UL",
 ]);
@@ -43,7 +44,6 @@ export const editableTags = new Set([
   "H5",
   "H6",
   "P",
-  "TD",
 ]);
 
 export const headingTags = new Set([
@@ -64,6 +64,7 @@ export const selectableTags = new Set([
   "ARTICLE",
   "LI",
   "TD",
+  "TH",
   "TR",
 ]);
 
