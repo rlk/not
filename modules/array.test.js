@@ -10,7 +10,6 @@ import {
   createArrayFromList,
   createArrayFromRow,
   createArrayFromTable,
-  createItemFromArray,
   createListFromArray,
   createRowFromArray,
   createTableFromArray,

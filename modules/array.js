@@ -3,17 +3,14 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 function createArrayFromChildren(element) {
-  if (element) {
-    return Array.from(element.children).map((child) => {
-      const head = child.children[0].cloneNode(true);
-      const tail = child.children[1];
+  return Array.from(element.children).map((child) => {
+    const head = child.children[0].cloneNode(true);
+    const tail = child.children[1];
 
-      return (child.childElementCount === 1)
-        ? head
-        : [head, ...createArrayFromChildren(tail)];
-    });
-  }
-  return [];
+    return (child.childElementCount === 1)
+      ? head
+      : [head, ...createArrayFromChildren(tail)];
+  });
 }
 
 // Receives an OL or UL.
@@ -32,7 +29,7 @@ export function createArrayFromTable(table) {
 }
 
 // Returns an LI (or equivalent).
-export function createItemFromArray(document, array, listName, itemName) {
+function createItemFromArray(document, array, listName, itemName) {
   const item = document.createElement(itemName);
 
   if (Array.isArray(array)) {
@@ -51,13 +48,9 @@ export function createItemFromArray(document, array, listName, itemName) {
 export function createListFromArray(document, array, listName) {
   const list = document.createElement(listName);
 
-  if (Array.isArray(array)) {
-    array.forEach((element) => {
-      list.append(createItemFromArray(document, element, listName, "li"));
-    });
-  } else {
-    list.append(createItemFromArray(document, array, listName, "li"));
-  }
+  array.forEach((element) => {
+    list.append(createItemFromArray(document, element, listName, "li"));
+  });
   return list;
 }
 
@@ -65,13 +58,9 @@ export function createListFromArray(document, array, listName) {
 export function createRowFromArray(document, array) {
   const row = document.createElement("tr");
 
-  if (Array.isArray(array)) {
-    array.forEach((element) => {
-      row.append(createItemFromArray(document, element, "tr", "td"));
-    });
-  } else {
-    row.append(createItemFromArray(document, array, "tr", "td"));
-  }
+  array.forEach((element) => {
+    row.append(createItemFromArray(document, element, "tr", "td"));
+  });
   return row;
 }
 
@@ -80,13 +69,9 @@ export function createTableFromArray(document, array) {
   const table = document.createElement("table");
   const tbody = document.createElement("tbody");
 
-  if (Array.isArray(array)) {
-    array.forEach((element) => {
-      tbody.append(createRowFromArray(document, element));
-    });
-  } else {
-    tbody.append(createRowFromArray(document, array));
-  }
+  array.forEach((element) => {
+    tbody.append(createRowFromArray(document, element));
+  });
   table.append(tbody);
   return table;
 }
