@@ -234,17 +234,21 @@ export class Editor {
     );
   }
 
-  #restructure(range, createElementFromArray) {
+  #restructure(range, tagName, createElementFromArray) {
     const target = range.at.reference.closest(structureSelector);
-    const array = createArrayFromElement(target);
-    const element = createElementFromArray(this.document, array);
-    const command = Command.createBlock(
-      range,
-      (command) =>
-        this.#atSelectable(this.#replace(command, Range.over(target), element)),
-    );
-    this.#push(command);
-    return command.getPostRange();
+    if (target.tagName !== tagName) {
+      const array = createArrayFromElement(target);
+      const element = createElementFromArray(this.document, array);
+      const command = Command.createBlock(
+        range,
+        (command) =>
+          this.#atSelectable(
+            this.#replace(command, Range.over(target), element),
+          ),
+      );
+      this.#push(command);
+      return command.getPostRange();
+    }
   }
 
   // Bindable function to insert `text` over a `range` in inline mode.
@@ -382,17 +386,17 @@ export class Editor {
 
   // Bindable function to set the container to OL.
   ordered(range) {
-    return this.#restructure(range, createOrderedListFromArray);
+    return this.#restructure(range, "OL", createOrderedListFromArray);
   }
 
   // Bindable function to set the container to UL.
   unordered(range) {
-    return this.#restructure(range, createUnorderedListFromArray);
+    return this.#restructure(range, "UL", createUnorderedListFromArray);
   }
 
   // Bindable function to set the container to TABLE.
   table(range) {
-    return this.#restructure(range, createTableFromArray);
+    return this.#restructure(range, "TABLE", createTableFromArray);
   }
 
   // Bindable function to style inline text CODE.
