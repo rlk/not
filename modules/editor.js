@@ -48,9 +48,12 @@ export class Editor {
     this.redoStack = [];
   }
 
-  // Move this to document?
-  #toSelectable(range) {
+  #overSelectable(range) {
     return Range.over(range.at.toElement().closest(selectableSelector));
+  }
+
+  #atSelectable(range) {
+    return Range.of(Point.of(range.at.toElement().closest(selectableSelector)));
   }
 
   #createElementsFromData(parent, data) {
@@ -105,7 +108,7 @@ export class Editor {
       } else {
         range = Range.of(Point.of(target.children[1].firstElementChild));
       }
-      return this.#toSelectable(this.#replace(command, range, element));
+      return this.#overSelectable(this.#replace(command, range, element));
     }
     throw new Error(`Can't create a child at ${target.nodeName}`);
   }
@@ -120,7 +123,7 @@ export class Editor {
       if (range.isEmpty()) {
         range = Range.of(Point.of(target.nextElementSibling, parent));
       }
-      return this.#toSelectable(this.#replace(command, range, element));
+      return this.#overSelectable(this.#replace(command, range, element));
     }
     throw new Error(`Can't create a sibling at ${target.nodeName}`);
   }
@@ -137,7 +140,7 @@ export class Editor {
       if (range.isAllSiblings()) {
         range = Range.over(parent);
       }
-      this.#toSelectable(this.#replace(command, range));
+      this.#overSelectable(this.#replace(command, range));
       return result;
     }
     throw new Error(`Can't paste a block at ${target.nodeName}`);
@@ -153,7 +156,7 @@ export class Editor {
       if (range.isEmpty()) {
         range = Range.of(Point.of(target.nextElementSibling, parent));
       }
-      return this.#toSelectable(this.#replace(command, range, ...elements));
+      return this.#overSelectable(this.#replace(command, range, ...elements));
     }
     throw new Error(`Can't paste a block at ${target.nodeName}`);
   }
@@ -231,10 +234,6 @@ export class Editor {
     );
   }
 
-  #restructured(range) {
-    return Range.of(Point.of(range.at.toElement().closest(selectableSelector)));
-  }
-
   #restructure(range, createElementFromArray) {
     const target = range.at.reference.closest(structureSelector);
     const array = createArrayFromElement(target);
@@ -242,7 +241,7 @@ export class Editor {
     const command = Command.createBlock(
       range,
       (command) =>
-        this.#restructured(this.#replace(command, Range.over(target), element)),
+        this.#atSelectable(this.#replace(command, Range.over(target), element)),
     );
     this.#push(command);
     return command.getPostRange();

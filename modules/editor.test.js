@@ -289,7 +289,7 @@ const editorTestCases = [
     expectHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.ordered(range),
     assumeRange: Range.at("ul > li"),
-    expectRange: Range.at("ol > li").toNext(),
+    expectRange: Range.at("ol > li"),
   },
   {
     desc: "make unordered",
@@ -297,7 +297,7 @@ const editorTestCases = [
     expectHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
     edit: (editor, range) => editor.unordered(range),
     assumeRange: Range.at("ol > li"),
-    expectRange: Range.at("ul > li").toNext(),
+    expectRange: Range.at("ul > li"),
   },
   {
     desc: "make code",
