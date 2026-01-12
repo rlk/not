@@ -231,6 +231,10 @@ export class Editor {
     );
   }
 
+  #restructured(range) {
+    return Range.of(Point.of(range.at.toElement().closest(selectableSelector)));
+  }
+
   #restructure(range, createElementFromArray) {
     const target = range.at.reference.closest(structureSelector);
     const array = createArrayFromElement(target);
@@ -238,7 +242,7 @@ export class Editor {
     const command = Command.createBlock(
       range,
       (command) =>
-        this.#toSelectable(this.#replace(command, Range.over(target), element)),
+        this.#restructured(this.#replace(command, Range.over(target), element)),
     );
     this.#push(command);
     return command.getPostRange();
