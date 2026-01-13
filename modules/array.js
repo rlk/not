@@ -2,25 +2,29 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-function createArrayFromChildren(element) {
-  return Array.from(element.children).map((child) => {
-    const head = child.children[0].cloneNode(true);
-    const tail = child.children[1];
+function createArrayFromChildren(element, depth) {
+  if (depth > 0) {
+    return Array.from(element.children).map((child) => {
+      const head = child.children[0].cloneNode(true);
+      const tail = child.children[1];
 
-    return (child.childElementCount === 1)
+      return (child.childElementCount === 1)
       ? head
-      : [head, ...createArrayFromChildren(tail)];
-  });
+      : [head, ...createArrayFromChildren(tail, depth - 1)];
+    });
+  } else {
+    return [ element ];
+  }
 }
 
 // Receives an OL or UL.
-export function createArrayFromList(ol) {
-  return createArrayFromChildren(ol);
+export function createArrayFromList(ol, depth = 2) {
+  return createArrayFromChildren(ol, depth);
 }
 
 // Receives a TR.
 export function createArrayFromRow(tr) {
-  return createArrayFromChildren(tr);
+  return createArrayFromChildren(tr, 1);
 }
 
 // Receives a TABLE.
@@ -99,4 +103,12 @@ export function createTableFromArray(document, array) {
   });
   table.append(tbody);
   return table;
+}
+
+export function mapArray(array, fn) {
+  if (Array.isArray(array)) {
+    return array.map((element) => mapArray(element, fn));
+  } else {
+    return fn(array);
+  }
 }

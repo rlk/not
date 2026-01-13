@@ -8,9 +8,11 @@ import { MockDOMParser } from "./document.mock.js";
 import { toEqualHTML } from "./document.js";
 import {
   createArrayFromElement,
+  createArrayFromList,
   createListFromArray,
   createRowFromArray,
   createTableFromArray,
+  mapArray,
 } from "./array.js";
 
 const parser = new MockDOMParser();
@@ -55,6 +57,31 @@ const outlineHTML = `
   </ol>
 `;
 
+const treeHTML = `
+  <ol>
+    <li><p>A</p><ol>
+      <li><p>A A</p><ol>
+        <li><p>A A A</p></li>
+        <li><p>A A B</p></li>
+      </ol></li>
+      <li><p>A B</p><ol>
+        <li><p>A B A</p></li>
+        <li><p>A B B</p></li>
+      </ol></li>
+    </ol></li>
+    <li><p>B</p><ol>
+      <li><p>B A</p><ol>
+        <li><p>B A A</p></li>
+        <li><p>B A B</p></li>
+      </ol></li>
+      <li><p>B B</p><ol>
+        <li><p>B B A</p></li>
+        <li><p>B B B</p></li>
+      </ol></li>
+    </ol></li>
+  </ol>
+`;
+
 const rowHTML = `
  <table>
    <tbody>
@@ -92,6 +119,14 @@ const tableHTML = `
   </table>
 `;
 
+function textOf(element) {
+  if (element.childNodes.length === 1) {
+    return element.childNodes[0].nodeValue;
+  } else {
+    return "...";
+  }
+}
+
 describe("array", () => {
   it("throws on a non-array element", () => {
     const html = "<body><p>Text</p></body>";
@@ -104,64 +139,102 @@ describe("array", () => {
   it("creates a 1D array from an ordered list", () => {
     const document = parser.parseFromString(orderedHTML, "text/html");
     const ol = document.querySelector("ol");
-    const ps = document.querySelectorAll("p");
-    const wants = Array.from(ps);
 
     const array = createArrayFromElement(ol);
 
-    expect(compareElementArrays(array, wants)).toBe(true);
+    expect(mapArray(array, textOf)).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
   });
 
   it("creates a 1D array from an unordered list", () => {
     const document = parser.parseFromString(unorderedHTML, "text/html");
     const ul = document.querySelector("ul");
-    const ps = document.querySelectorAll("p");
-    const wants = Array.from(ps);
 
     const array = createArrayFromElement(ul);
 
-    expect(compareElementArrays(array, wants)).toBe(true);
+    expect(mapArray(array, textOf)).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
   });
 
   it("creates a 2D array from a list of lists", () => {
     const document = parser.parseFromString(outlineHTML, "text/html");
     const ol = document.querySelector("ol");
-    const ps = document.querySelectorAll("p");
-    const wants = Array.from(ps);
 
     const array = createArrayFromElement(ol);
 
-    expect(compareElementArrays(array, [
-      wants.slice(0, 4),
-      wants.slice(4, 8),
-      wants.slice(8),
-    ])).toBe(true);
+    expect(mapArray(array, textOf)).toEqual([
+      ["A", "A A", "A B", "A C"],
+      ["B", "B A", "B B", "B C"],
+      ["C", "C A", "C B", "C C"],
+    ]);
+  });
+
+  it("creates a 1D array from a tree", () => {
+    const document = parser.parseFromString(treeHTML, "text/html");
+    const ol = document.querySelector("ol");
+
+    const array = createArrayFromList(ol, 1);
+
+    expect(mapArray(array, textOf)).toEqual([
+      ["A", "..."],
+      ["B", "..."],
+    ]);
+  });
+
+  it("creates a 2D array from a tree", () => {
+    const document = parser.parseFromString(treeHTML, "text/html");
+    const ol = document.querySelector("ol");
+
+    const array = createArrayFromList(ol, 2);
+
+    expect(mapArray(array, textOf)).toEqual([
+      ["A", ["A A", "..."], ["A B", "..."]],
+      ["B", ["B A", "..."], ["B B", "..."]],
+    ]);
+  });
+
+  it("creates a 3D array from a tree", () => {
+    const document = parser.parseFromString(treeHTML, "text/html");
+    const ol = document.querySelector("ol");
+
+    const array = createArrayFromList(ol, 3);
+
+    expect(mapArray(array, textOf)).toEqual([
+      ["A", ["A A", "A A A", "A A B"], ["A B", "A B A", "A B B"]],
+      ["B", ["B A", "B A A", "B A B"], ["B B", "B B A", "B B B"]],
+    ]);
   });
 
   it("creates a 1D array from a row", () => {
     const document = parser.parseFromString(rowHTML, "text/html");
     const tr = document.querySelector("tr");
-    const ps = document.querySelectorAll("p");
-    const wants = Array.from(ps);
 
     const array = createArrayFromElement(tr);
 
-    expect(compareElementArrays(array, wants)).toBe(true);
+    expect(mapArray(array, textOf)).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
   });
 
   it("creates a 2D array from a table", () => {
     const document = parser.parseFromString(tableHTML, "text/html");
     const table = document.querySelector("table");
-    const ps = document.querySelectorAll("p");
-    const wants = Array.from(ps);
 
     const array = createArrayFromElement(table);
 
-    expect(compareElementArrays(array, [
-      wants.slice(0, 4),
-      wants.slice(4, 8),
-      wants.slice(8),
-    ])).toBe(true);
+    expect(mapArray(array, textOf)).toEqual([
+      ["A", "A A", "A B", "A C"],
+      ["B", "B A", "B B", "B C"],
+      ["C", "C A", "C B", "C C"],
+    ]);
   });
 
   it("creates a list from a 1D array", () => {
@@ -214,6 +287,19 @@ describe("array", () => {
     const got = createTableFromArray(document, array);
 
     expect(got.outerHTML).toEqualHTML(want);
+  });
+
+  it("creates a table of lists from a tree", () => {
+    const document = parser.parseFromString(treeHTML, "text/html");
+    const ol = document.querySelector("ol");
+
+    const got = createTableFromArray(document, createArrayFromList(ol, 1));
+    const trs = Array.from(got.querySelectorAll("tr"));
+
+    expect(trs[0].outerHTML)
+      .toMatch(/<tr><td><p>A<.p><.td><td><ol>.*<.ol><.td><.tr>/s);
+    expect(trs[1].outerHTML)
+      .toMatch(/<tr><td><p>B<.p><.td><td><ol>.*<.ol><.td><.tr>/s);
   });
 
   it("makes a round trip with a list", () => {
