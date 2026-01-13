@@ -10,6 +10,8 @@ import {
   createArrayFromElement,
   createArrayFromList,
   createListFromArray,
+  createOrderedListFromArray,
+  createUnorderedListFromArray,
   createRowFromArray,
   createTableFromArray,
   mapArray,
@@ -127,15 +129,7 @@ function textOf(element) {
   }
 }
 
-describe("array", () => {
-  it("throws on a non-array element", () => {
-    const html = "<body><p>Text</p></body>";
-    const document = parser.parseFromString(html, "text/html");
-    const p = document.querySelector("p");
-
-    expect(() => createArrayFromElement(p)).toThrow(/Can't/);
-  });
-
+describe("to array", () => {
   it("creates a 1D array from an ordered list", () => {
     const document = parser.parseFromString(orderedHTML, "text/html");
     const ol = document.querySelector("ol");
@@ -237,6 +231,16 @@ describe("array", () => {
     ]);
   });
 
+  it("throws on a non-array element", () => {
+    const html = "<body><p>Text</p></body>";
+    const document = parser.parseFromString(html, "text/html");
+    const p = document.querySelector("p");
+
+    expect(() => createArrayFromElement(p)).toThrow(/Can't/);
+  });
+});
+
+describe("from array", () => {
   it("creates a list from a 1D array", () => {
     const document = parser.parseFromString(orderedHTML, "text/html");
     const want = document.querySelector("ol").outerHTML;
@@ -302,7 +306,29 @@ describe("array", () => {
       .toMatch(/<tr><td><p>B<.p><.td><td><ol>.*<.ol><.td><.tr>/s);
   });
 
-  it("makes a round trip with a list", () => {
+  it("throws creating a list", () => {
+    expect(() => createListFromArray(false)).toThrow(/list/);
+  });
+
+  it("throws creating an ordered list", () => {
+    expect(() => createOrderedListFromArray(false)).toThrow(/list/);
+  });
+
+  it("throws creating an unordered list", () => {
+    expect(() => createUnorderedListFromArray(false)).toThrow(/list/);
+  });
+
+  it("throws creating a row", () => {
+    expect(() => createRowFromArray(false)).toThrow(/row/);
+  });
+
+  it("throws creating a table", () => {
+    expect(() => createTableFromArray(false)).toThrow(/table/);
+  });
+});
+
+describe("round trip", () => {
+  it("succeeds with a list", () => {
     const document = parser.parseFromString(outlineHTML, "text/html");
     const ol = document.querySelector("ol");
     const want = ol.outerHTML;
@@ -312,7 +338,7 @@ describe("array", () => {
     expect(got.outerHTML).toEqualHTML(want);
   });
 
-  it("makes a round trip with a table", () => {
+  it("succeeds with a table", () => {
     const document = parser.parseFromString(tableHTML, "text/html");
     const table = document.querySelector("table");
     const want = table.outerHTML;
@@ -322,15 +348,3 @@ describe("array", () => {
     expect(got.outerHTML).toEqualHTML(want);
   });
 });
-
-function compareElementArrays(a, b) {
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length === b.length) {
-      return a.map((_, i) => compareElementArrays(a[i], b[i])).every(Boolean);
-    } else {
-      return false;
-    }
-  } else {
-    return a.outerHTML === b.outerHTML;
-  }
-}

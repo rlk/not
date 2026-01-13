@@ -2,6 +2,16 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+// Maps function `fn` over all elements of multi-dimensional `array`.
+export function mapArray(array, fn) {
+  if (Array.isArray(array)) {
+    return array.map((element) => mapArray(element, fn));
+  } else {
+    return fn(array);
+  }
+}
+
+// Creates a multi-dimensional array from the children of `element`.
 function createArrayFromChildren(element, depth) {
   if (depth > 0) {
     return Array.from(element.children).map((child) => {
@@ -65,6 +75,10 @@ function createItemFromArray(document, array, listName, itemName) {
 
 // Returns a list element.
 export function createListFromArray(document, array, listName) {
+  if (!Array.isArray(array)) {
+    throw new Error("Create list must receive an array");
+  }
+
   const list = document.createElement(listName);
 
   array.forEach((element) => {
@@ -85,6 +99,10 @@ export function createUnorderedListFromArray(document, array) {
 
 // Returns a TR.
 export function createRowFromArray(document, array) {
+  if (!Array.isArray(array)) {
+    throw new Error("Create row must receive an array");
+  }
+
   const row = document.createElement("tr");
 
   array.forEach((element) => {
@@ -95,6 +113,10 @@ export function createRowFromArray(document, array) {
 
 // Returns a TABLE.
 export function createTableFromArray(document, array) {
+  if (!Array.isArray(array)) {
+    throw new Error("Create table must receive an array");
+  }
+
   const table = document.createElement("table");
   const tbody = document.createElement("tbody");
 
@@ -103,12 +125,4 @@ export function createTableFromArray(document, array) {
   });
   table.append(tbody);
   return table;
-}
-
-export function mapArray(array, fn) {
-  if (Array.isArray(array)) {
-    return array.map((element) => mapArray(element, fn));
-  } else {
-    return fn(array);
-  }
 }
