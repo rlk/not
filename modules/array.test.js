@@ -8,8 +8,8 @@ import { MockDOMParser } from "./document.mock.js";
 import { toEqualHTML } from "./document.js";
 import {
   createArrayFromElement,
-  createListItemFromArray,
   createTableFromArray,
+  createUnorderedListFromArray,
   mapArray,
 } from "./array.js";
 
@@ -27,13 +27,13 @@ function createP(document, text) {
 
 function list(document) {
   const p = (text) => createP(document, text);
-  return [p("X"), [p("A")], [p("B")], [p("C")]];
+  return [undefined, [p("A")], [p("B")], [p("C")]];
 }
 
 function table(document) {
   const p = (text) => createP(document, text);
   return [
-    p("X"),
+    undefined,
     [p("A"), [p("AA")], [p("AB")], [p("AC")]],
     [p("B"), [p("BA")], [p("BB")], [p("BC")]],
     [p("C"), [p("CA")], [p("CB")], [p("CC")]],
@@ -43,7 +43,7 @@ function table(document) {
 function tree(document) {
   const p = (text) => createP(document, text);
   return [
-    p("X"),
+    undefined,
     [
       p("A"),
       [p("AA"), [p("AAA")], [p("AAB")], [p("AAC")]],
@@ -89,22 +89,31 @@ describe("array", () => {
 
   it("makes a round trip with a list", () => {
     const array = list(document);
-    const element = createListItemFromArray(document, array);
+    console.log(mapArray(array, (e) => e?.innerHTML));
+    const element = createUnorderedListFromArray(document, array);
+    console.log(element.outerHTML);
     const result = createArrayFromElement(element);
+    console.log(mapArray(result, (e) => e?.innerHTML));
     expect(result).toEqual(array);
   });
 
   it("makes a round trip with a table", () => {
     const array = table(document);
+    console.log(mapArray(array, (e) => e?.innerHTML));
     const element = createTableFromArray(document, array);
+    console.log(element.outerHTML);
     const result = createArrayFromElement(element);
+    console.log(mapArray(result, (e) => e?.innerHTML));
     expect(result).toEqual(array);
   });
 
   it("makes a round trip with a tree", () => {
     const array = tree(document);
+    console.log(mapArray(array, (e) => e?.innerHTML));
     const element = createTableFromArray(document, array);
+    console.log(element.outerHTML);
     const result = createArrayFromElement(element);
+    console.log(mapArray(result, (e) => e?.innerHTML));
     expect(result).toEqual(array);
   });
 });

@@ -27,13 +27,7 @@ function isElement(element, tagName) {
   return element instanceof Element && element.tagName === tagName;
 }
 
-export function mapArray(array, fn) {
-  if (Array.isArray(array)) {
-    return array.map((element) => mapArray(element, fn));
-  } else {
-    return fn(array);
-  }
-}
+//------------------------------------------------------------------------------
 
 // Assumes an LI with one Element child and one optional container child.
 function createArrayFromListItem(li) {
@@ -43,14 +37,14 @@ function createArrayFromListItem(li) {
   const tail = li.children[1];
 
   if (tail) {
-    return [head, ...createArrayFromElement(tail)];
+    return [head, ...createTailFromElement(tail)];
   } else {
     return [head];
   }
 }
 
 // Returns the tail of an array as given by a UL.
-function createArrayTailFromUnorderedList(ul) {
+function createTailFromUnorderedList(ul) {
   assert(isElement(ul, "UL"), "Array from UL must receive a UL");
 
   return Array.from(ul.querySelectorAll(":scope > LI")).map((li) =>
@@ -66,14 +60,14 @@ function createArrayFromTableData(td) {
   const tail = td.children[1];
 
   if (tail) {
-    return [head, ...createArrayFromElement(tail)]
+    return [head, ...createTailFromElement(tail)]
   } else {
     return [head];
   }
 }
 
 // Returns the head of an array as given by a TR (and its TH).
-function createArrayHeadFromTableRow(tr) {
+function createHeadFromTableRow(tr) {
   assert(isElement(tr, "TR"), "Array from TR must receive a TR");
 
   const th = tr.querySelector(":scope > TH");
@@ -82,7 +76,7 @@ function createArrayHeadFromTableRow(tr) {
 }
 
 // Returns the tail of an array as given by a TR (and its TDs).
-function createArrayTailFromTableRow(tr) {
+function createTailFromTableRow(tr) {
   assert(isElement(tr, "TR"), "Array from TR must receive a TR");
 
   return Array.from(tr.querySelectorAll(":scope > TD")).map((td) =>
@@ -94,23 +88,14 @@ function createArrayTailFromTableRow(tr) {
 function createArrayFromRow(tr) {
   assert(isElement(tr, "TR"), "Array from TR must receive a TR");
 
-  const head = createArrayHeadFromTableRow(tr);
-  const tail = createArrayTailFromTableRow(tr);
+  const head = createHeadFromTableRow(tr);
+  const tail = createTailFromTableRow(tr);
 
   return [head, ...tail];
 }
 
-// Returns the head of an array as given by a THEAD.
-function createArrayHeadFromTHead(thead) {
-  assert(isElement(thead, "THEAD"), "Array from THEAD must receive a THEAD");
-
-  const th = thead.querySelector(":scope > TR > TH");
-
-  return th.firstChild;
-}
-
 // Returns the tail of an array as given by a TBODY.
-function createArrayTailFromTBody(tbody) {
+function createTailFromTBody(tbody) {
   assert(isElement(tbody, "TBODY"), "Array from TBODY must receive a TBODY");
 
   return Array.from(tbody.querySelectorAll(":scope > TR")).map((tr) =>
@@ -118,43 +103,40 @@ function createArrayTailFromTBody(tbody) {
   );
 }
 
-// Assumes a TABLE that has one THEAD child and one TBODY child.
-function createArrayFromTable(table) {
+// Returns teh tail of an array as given by a TABLE.
+function createTailFromTable(table) {
   assert(isElement(table, "TABLE"), "Array from TABLE must receive a TABLE");
 
-  const head = createArrayHeadFromTHead(table.querySelector(":scope > THEAD"));
-  const tail = createArrayTailFromTBody(table.querySelector(":scope > TBODY"));
-
-  return [head, ...tail];
+  return createTailFromTBody(table.querySelector(":scope > TBODY"));
 }
 
-export function createArrayFromElement(element) {
+function createTailFromElement(element) {
   switch (element.tagName) {
-    case "LI":
-      return createArrayFromListItem(element);
     case "UL":
-      return createArrayTailFromUnorderedList(element);
+      return createTailFromUnorderedList(element);
     case "TABLE":
-      return createArrayFromTable(element);
+      return createTailFromTable(element);
     default:
       return [element];
   }
 }
 
-export function createListItemFromArray(document, array) {
+//------------------------------------------------------------------------------
+
+function createListItemFromArray(document, array) {
   assert(isNonEmptyArray(array), "Create LI must receive a non-empty array");
 
   const li = document.createElement("li");
 
   li.append(array.at(0));
   if (array.length > 1) {
-    li.append(createUnorderedListFromArrayTail(document, array));
+    li.append(createUnorderedListFromTail(document, array));
   }
 
   return li;
 }
 
-export function createUnorderedListFromArrayTail(document, array) {
+function createUnorderedListFromTail(document, array) {
   assert(isNonEmptyArray(array), "Create UL must receive a non-empty array");
 
   const ul = document.createElement("ul");
@@ -173,7 +155,7 @@ function createDataFromArray(document, array) {
 
   td.append(array.at(0));
   if (array.length > 1) {
-    td.append(createUnorderedListFromArrayTail(document, array));
+    td.append(createUnorderedListFromTail(document, array));
   }
 
   return td;
@@ -198,21 +180,7 @@ function createRowFromArray(document, array) {
   return tr;
 }
 
-function createTableHeadFromArrayHead(document, array) {
-  assert(isNonEmptyArray(array), "Create THEAD must receive a non-empty array");
-
-  const thead = document.createElement("thead");
-  const tr = document.createElement("tr");
-  const th = document.createElement("th");
-
-  thead.append(tr);
-  tr.append(th);
-  th.append(array.at(0));
-
-  return thead;
-}
-
-function createTableBodyFromArrayTail(document, array) {
+function createTableBodyFromTail(document, array) {
   assert(isNonEmptyArray(array), "Create TBODY must receive a non-empty array");
 
   const tbody = document.createElement("tbody");
@@ -224,13 +192,34 @@ function createTableBodyFromArrayTail(document, array) {
   return tbody;
 }
 
-export function createTableFromArray(document, array) {
+function createTableFromTail(document, array) {
   assert(isNonEmptyArray(array), "Create TABLE must receive a non-empty array");
 
   const table = document.createElement("table");
 
-  table.append(createTableHeadFromArrayHead(document, array));
-  table.append(createTableBodyFromArrayTail(document, array));
+  table.append(createTableBodyFromTail(document, array));
 
   return table;
+}
+
+//------------------------------------------------------------------------------
+
+export function createArrayFromElement(element) {
+  return [undefined, ...createTailFromElement(element)];
+}
+
+export function createUnorderedListFromArray(document, array) {
+  return createUnorderedListFromTail(document, array);
+}
+
+export function createTableFromArray(document, array) {
+  return createTableFromTail(document, array);
+}
+
+export function mapArray(array, fn) {
+  if (Array.isArray(array)) {
+    return array.map((element) => mapArray(element, fn));
+  } else {
+    return fn(array);
+  }
 }
