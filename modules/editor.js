@@ -12,7 +12,7 @@ import {
   createOrderedListFromArray,
   createTableFromArray,
   createUnorderedListFromArray,
-} from "./array.js";
+} from "./oldarray.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -386,17 +386,29 @@ export class Editor {
 
   // Bindable function to set the container to OL.
   ordered(range) {
-    return this.#restructure(range, "OL", createOrderedListFromArray);
+    try {
+      return this.#restructure(range, "OL", createOrderedListFromArray);
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   // Bindable function to set the container to UL.
   unordered(range) {
-    return this.#restructure(range, "UL", createUnorderedListFromArray);
+    try {
+      return this.#restructure(range, "UL", createUnorderedListFromArray);
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   // Bindable function to set the container to TABLE.
   table(range) {
-    return this.#restructure(range, "TABLE", createTableFromArray);
+    try {
+      return this.#restructure(range, "TABLE", createTableFromArray);
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   // Bindable function to style inline text CODE.

@@ -127,6 +127,7 @@ function generateTestData() {
   fetchAndPutAsync("../etc/gatsby.html");
   fetchAndPutAsync("../etc/table.html");
   fetchAndPutAsync("../etc/test.html");
+  fetchAndPutAsync("../etc/tree.html");
 }
 
 function factoryReset() {
