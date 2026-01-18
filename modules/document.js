@@ -270,9 +270,9 @@ export function normalizeNodes(nodes) {
 // with inter-element whitespace removed to give actionable messages.
 export function toEqualDocument(context, want) {
   const a = context.value
-    .body.outerHTML.replace(/>\s+</g, "><");
+    .body.outerHTML.replace(/>\s+</g, "><").trim();
   const b = want
-    .body.outerHTML.replace(/>\s+</g, "><");
+    .body.outerHTML.replace(/>\s+</g, "><").trim();
   if (a === b) {
     return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
   } else {
@@ -284,9 +284,9 @@ export function toEqualDocument(context, want) {
 // inter-element whitespace removed to give actionable messages.
 export function toEqualHTML(context, want) {
   const a = context.value
-    .replace(/>\s+</g, "><");
+    .replace(/>\s+</g, "><").trim();
   const b = want
-    .replace(/>\s+</g, "><");
+    .replace(/>\s+</g, "><").trim();
   if (a === b) {
     return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
   } else {

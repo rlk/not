@@ -19,7 +19,7 @@ function assert(predicate, message) {
   }
 }
 
-function isNonEmptyArray(array) {
+function isNonEmpty(array) {
   return Array.isArray(array) && array.length > 0;
 }
 
@@ -135,7 +135,7 @@ function createTailFromElement(element, depth) {
 //------------------------------------------------------------------------------
 
 function createListItemFromArray(document, array, name) {
-  assert(isNonEmptyArray(array), "Create LI must receive a non-empty array");
+  assert(isNonEmpty(array), "Create LI must receive a non-empty array");
 
   const li = document.createElement("LI");
 
@@ -148,19 +148,22 @@ function createListItemFromArray(document, array, name) {
 }
 
 function createListFromTail(document, array, name) {
-  assert(isNonEmptyArray(array), "Create list must receive a non-empty array");
+  assert(isNonEmpty(array), "Create list must receive a non-empty array");
 
-  const ul = document.createElement(name);
+  if (array.length > 2) {
+    const ul = document.createElement(name);
 
-  array.slice(1).forEach((element) => {
-    ul.append(createListItemFromArray(document, element, name));
-  });
+    array.slice(1).forEach((element) => {
+      ul.append(createListItemFromArray(document, element, name));
+    });
 
-  return ul;
+    return ul;
+  }
+  return array.at(1).at(0);
 }
 
 function createDataFromArray(document, array) {
-  assert(isNonEmptyArray(array), "Create TD must receive a non-empty array");
+  assert(isNonEmpty(array), "Create TD must receive a non-empty array");
 
   const td = document.createElement("TD");
 
@@ -173,7 +176,7 @@ function createDataFromArray(document, array) {
 }
 
 function createRowFromArray(document, array) {
-  assert(isNonEmptyArray(array), "Create TR must receive a non-empty array");
+  assert(isNonEmpty(array), "Create TR must receive a non-empty array");
 
   const tr = document.createElement("TR");
   const th = document.createElement("TH");
@@ -192,7 +195,7 @@ function createRowFromArray(document, array) {
 }
 
 function createTBodyFromTail(document, array) {
-  assert(isNonEmptyArray(array), "Create TBODY must receive a non-empty array");
+  assert(isNonEmpty(array), "Create TBODY must receive a non-empty array");
 
   const tbody = document.createElement("TBODY");
 
@@ -204,7 +207,7 @@ function createTBodyFromTail(document, array) {
 }
 
 function createTableFromTail(document, array) {
-  assert(isNonEmptyArray(array), "Create TABLE must receive a non-empty array");
+  assert(isNonEmpty(array), "Create TABLE must receive a non-empty array");
 
   const table = document.createElement("TABLE");
 
@@ -219,7 +222,7 @@ export function createArrayFromElement(element, depth = 100) {
   return [undefined, ...createTailFromElement(element, depth)];
 }
 
-export function createListFromArray(document, array, name) {
+export function createListFromArray(document, array, name = "ul") {
   return createListFromTail(document, array, name);
 }
 

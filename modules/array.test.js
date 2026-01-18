@@ -8,8 +8,8 @@ import { MockDOMParser } from "./document.mock.js";
 import { toEqualHTML } from "./document.js";
 import {
   createArrayFromElement,
-  createTableFromArray,
   createListFromArray,
+  createTableFromArray,
   mapArray,
 } from "./array.js";
 
@@ -257,5 +257,145 @@ describe("array", () => {
 
     expect(mapArray(array1, textOf)).toEqual(mapArray(array0, textOf));
     expect(html1).toEqual(html0);
+  });
+});
+
+function treeHTML(x, y, z) {
+  return `
+    <${x}>
+      <li>
+        <p>A</p>
+        <${y}>
+          <li>
+            <p>AA</p>
+            <${z}>
+              <li><p>AAA</p></li>
+              <li><p>AAB</p></li>
+              <li><p>AAC</p></li>
+            </${z}>
+          </li>
+          <li>
+            <p>AB</p>
+            <${z}>
+              <li><p>ABA</p></li>
+              <li><p>ABB</p></li>
+              <li><p>ABC</p></li>
+            </${z}>
+            </li>
+          <li>
+            <p>AC</p>
+            <${z}>
+              <li><p>ACA</p></li>
+              <li><p>ACB</p></li>
+              <li><p>ACC</p></li>
+            </${z}>
+          </li>
+        </${y}>
+      </li>
+      <li>
+        <p>B</p>
+        <${y}>
+          <li>
+            <p>BA</p>
+            <${z}>
+              <li><p>BAA</p></li>
+              <li><p>AAB</p></li>
+              <li><p>BAC</p></li>
+            </${z}>
+          </li>
+          <li>
+            <p>BB</p>
+            <${z}>
+              <li><p>BBA</p></li>
+              <li><p>ABB</p></li>
+              <li><p>BBC</p></li>
+            </${z}>
+            </li>
+          <li>
+            <p>BC</p>
+            <${z}>
+              <li><p>BCA</p></li>
+              <li><p>ACB</p></li>
+              <li><p>BCC</p></li>
+            </${z}>
+          </li>
+        </${y}>
+      </li>
+      <li>
+        <p>C</p>
+        <${y}>
+          <li>
+            <p>CA</p>
+            <${z}>
+              <li><p>CAA</p></li>
+              <li><p>CAB</p></li>
+              <li><p>CAC</p></li>
+            </${z}>
+          </li>
+          <li>
+            <p>CB</p>
+            <${z}>
+              <li><p>CBA</p></li>
+              <li><p>CBB</p></li>
+              <li><p>CBC</p></li>
+            </${z}>
+            </li>
+          <li>
+            <p>CC</p>
+            <${z}>
+              <li><p>CCA</p></li>
+              <li><p>CCB</p></li>
+              <li><p>CCC</p></li>
+            </${z}>
+          </li>
+        </${y}>
+      </li>
+    </${x}>
+  `;
+}
+
+describe("nested renaming", () => {
+  it("renames all by default", () => {
+    const assumeHTML = treeHTML("ol", "ol", "ol");
+    const expectHTML = treeHTML("ul", "ul", "ul");
+
+    const document = parser.parseFromString(assumeHTML, "text/html");
+    const array = createArrayFromElement(document.querySelector("ol"));
+    const element = createListFromArray(document, array, "ul");
+
+    expect(element.outerHTML).toEqualHTML(expectHTML);
+  });
+
+  it("renames 1 level", () => {
+    const assumeHTML = treeHTML("ol", "ol", "ol");
+    const expectHTML = treeHTML("ul", "ol", "ol");
+
+    const document = parser.parseFromString(assumeHTML, "text/html");
+    const array = createArrayFromElement(document.querySelector("ol"), 1);
+    const element = createListFromArray(document, array, "ul");
+
+    expect(element.outerHTML).toEqualHTML(expectHTML);
+  });
+
+  it("renames 2 levels", () => {
+    const assumeHTML = treeHTML("ol", "ol", "ol");
+    const expectHTML = treeHTML("ul", "ul", "ol");
+
+    const document = parser.parseFromString(assumeHTML, "text/html");
+    const array = createArrayFromElement(document.querySelector("ol"), 2);
+    const element = createListFromArray(document, array, "ul");
+
+    expect(element.outerHTML).toEqualHTML(expectHTML);
+  });
+
+  it("renames 3 levels", () => {
+    const assumeHTML = treeHTML("ol", "ol", "ol");
+    const expectHTML = treeHTML("ul", "ul", "ul");
+
+    const document = parser.parseFromString(assumeHTML, "text/html");
+    const array = createArrayFromElement(document.querySelector("ol"), 3);
+    const element = createListFromArray(document, array, "ul");
+
+    expect(element.outerHTML).toEqualHTML(expectHTML);
   });
 });
