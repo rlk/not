@@ -23,6 +23,12 @@ function isNonEmpty(array) {
   return Array.isArray(array) && array.length > 0;
 }
 
+function isListTail(array) {
+  return array.length === 2 &&
+    (array[1][0].tagName === "OL" ||
+      array[1][0].tagName === "UL");
+}
+
 function isElement(element, tagName) {
   return element instanceof Element && element.tagName === tagName;
 }
@@ -37,7 +43,7 @@ function children(element, tagName) {
 function createArrayFromListItem(li, depth) {
   assert(isElement(li, "LI"), "Argument must be an LI");
 
-  const head = li.children[0];
+  const head = li.children[0].cloneNode(true);
   const tail = li.children[1];
 
   if (tail) {
@@ -51,7 +57,7 @@ function createArrayFromListItem(li, depth) {
 function createArrayFromTableData(td, depth) {
   assert(isElement(td, "TD"), "Argument must be a TD");
 
-  const head = td.children[0];
+  const head = td.children[0].cloneNode(true);
   const tail = td.children[1];
 
   if (tail) {
@@ -67,7 +73,7 @@ function createHeadFromTableRow(tr) {
 
   const th = children(tr, "TH").at(0);
 
-  return th.firstChild;
+  return th.firstChild.cloneNode(true);
 }
 
 // Returns the tail of an array as given by a TR (and its TDs).
@@ -150,7 +156,10 @@ function createListItemFromArray(document, array, name) {
 function createListFromTail(document, array, name) {
   assert(isNonEmpty(array), "Create list must receive a non-empty array");
 
-  if (array.length > 2) {
+  // If the tail is already a list, there's nothing to do.
+  if (isListTail(array)) {
+    return array[1][0];
+  } else {
     const ul = document.createElement(name);
 
     array.slice(1).forEach((element) => {
@@ -159,7 +168,6 @@ function createListFromTail(document, array, name) {
 
     return ul;
   }
-  return array.at(1).at(0);
 }
 
 function createDataFromArray(document, array) {
@@ -222,8 +230,16 @@ export function createArrayFromElement(element, depth = 100) {
   return [undefined, ...createTailFromElement(element, depth)];
 }
 
-export function createListFromArray(document, array, name = "ul") {
+export function createListFromArray(document, array, name) {
   return createListFromTail(document, array, name);
+}
+
+export function createOrderedListFromArray(document, array) {
+  return createListFromTail(document, array, "OL");
+}
+
+export function createUnorderedListFromArray(document, array) {
+  return createListFromTail(document, array, "UL");
 }
 
 export function createTableFromArray(document, array) {
