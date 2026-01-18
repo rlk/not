@@ -27,6 +27,10 @@ function isElement(element, tagName) {
   return element instanceof Element && element.tagName === tagName;
 }
 
+function children(element, tagName) {
+  return Array.from(element.children).filter((e) => e.tagName === tagName);
+}
+
 //------------------------------------------------------------------------------
 
 // Assumes an LI with one Element child and one optional container child.
@@ -64,10 +68,6 @@ function createHeadFromTableRow(tr) {
   const th = children(tr, "TH").at(0);
 
   return th.firstChild;
-}
-
-function children(element, tagName) {
-  return Array.from(element.children).filter((e) => e.tagName === tagName);
 }
 
 // Returns the tail of an array as given by a TR (and its TDs).
@@ -117,6 +117,7 @@ function createTailFromUnorderedList(ul, depth) {
   return children(ul, "LI").map((li) => createArrayFromListItem(li, depth));
 }
 
+// Returns the tail of an array as given by an arbitrary Element.
 function createTailFromElement(element, depth) {
   if (depth > 0) {
     switch (element.tagName) {
@@ -136,7 +137,7 @@ function createTailFromElement(element, depth) {
 function createListItemFromArray(document, array, name) {
   assert(isNonEmptyArray(array), "Create LI must receive a non-empty array");
 
-  const li = document.createElement("li");
+  const li = document.createElement("LI");
 
   li.append(array.at(0));
   if (array.length > 1) {
@@ -161,7 +162,7 @@ function createListFromTail(document, array, name) {
 function createDataFromArray(document, array) {
   assert(isNonEmptyArray(array), "Create TD must receive a non-empty array");
 
-  const td = document.createElement("td");
+  const td = document.createElement("TD");
 
   td.append(array.at(0));
   if (array.length > 1) {
@@ -174,8 +175,8 @@ function createDataFromArray(document, array) {
 function createRowFromArray(document, array) {
   assert(isNonEmptyArray(array), "Create TR must receive a non-empty array");
 
-  const tr = document.createElement("tr");
-  const th = document.createElement("th");
+  const tr = document.createElement("TR");
+  const th = document.createElement("TH");
 
   const head = array.at(0);
   const tail = array.slice(1);
@@ -193,7 +194,7 @@ function createRowFromArray(document, array) {
 function createTBodyFromTail(document, array) {
   assert(isNonEmptyArray(array), "Create TBODY must receive a non-empty array");
 
-  const tbody = document.createElement("tbody");
+  const tbody = document.createElement("TBODY");
 
   array.slice(1).forEach((element) => {
     tbody.append(createRowFromArray(document, element));
@@ -205,7 +206,7 @@ function createTBodyFromTail(document, array) {
 function createTableFromTail(document, array) {
   assert(isNonEmptyArray(array), "Create TABLE must receive a non-empty array");
 
-  const table = document.createElement("table");
+  const table = document.createElement("TABLE");
 
   table.append(createTBodyFromTail(document, array));
 
