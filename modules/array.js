@@ -2,8 +2,6 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { Element } from "@b-fuze/deno-dom";
-
 // This module provides an intermediate data representation that permits HTML
 // content to be transformed between lists and tables. It includes a small set
 // of functions that operate on this intermediate form.
@@ -30,7 +28,7 @@ function isListTail(array) {
 }
 
 function isElement(element, tagName) {
-  return element instanceof Element && element.tagName === tagName;
+  return element.tagName === tagName;
 }
 
 function children(element, tagName) {

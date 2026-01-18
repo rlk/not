@@ -12,7 +12,7 @@ import {
   createOrderedListFromArray,
   createTableFromArray,
   createUnorderedListFromArray,
-} from "./oldarray.js";
+} from "./array.js";
 import {
   findNamedAncestor,
   headingSelector,
