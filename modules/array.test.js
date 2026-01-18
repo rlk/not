@@ -9,7 +9,7 @@ import { toEqualHTML } from "./document.js";
 import {
   createArrayFromElement,
   createTableFromArray,
-  createUnorderedListFromArray,
+  createListFromArray,
   mapArray,
 } from "./array.js";
 
@@ -134,28 +134,61 @@ describe("array", () => {
     expect(array[2][1][1][0].textContent).toEqual("BAA");
   });
 
-  it("makes a round trip with a list", () => {
+  it("makes a round trip with an unordered list", () => {
     const array = list(document);
-    const element = createUnorderedListFromArray(document, array);
+    const element = createListFromArray(document, array, "UL");
+    console.log("ELEMENT", element.outerHTML);
     const result = createArrayFromElement(element);
+    console.log("GOT", mapArray(result, textOf))
+    console.log("WANT", mapArray(array, textOf));
     expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
   });
 
-  it("makes a round trip with a table", () => {
+  it("makes a round trip with an ordered list", () => {
+    const array = list(document);
+    const element = createListFromArray(document, array, "OL");
+    console.log("ELEMENT", element.outerHTML);
+    const result = createArrayFromElement(element);
+    console.log("GOT", mapArray(result, textOf))
+    console.log("WANT", mapArray(array, textOf));
+    expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
+  });
+
+  it("makes a round trip with a 2D list", () => {
+    const array = table(document);
+    const element = createListFromArray(document, array, "OL");
+    console.log("ELEMENT", element.outerHTML);
+    const result = createArrayFromElement(element);
+    console.log("GOT", mapArray(result, textOf))
+    console.log("WANT", mapArray(array, textOf));
+    expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
+  });
+
+  it("makes a round trip with a 3D list", () => {
+    const array = tree(document);
+    const element = createListFromArray(document, array, "OL");
+    console.log("ELEMENT", element.outerHTML);
+    const result = createArrayFromElement(element);
+    console.log("GOT", mapArray(result, textOf))
+    console.log("WANT", mapArray(array, textOf));
+    expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
+  });
+
+  it("makes a round trip with a 2D table", () => {
     const array = table(document);
     const element = createTableFromArray(document, array);
     const result = createArrayFromElement(element);
     expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
   });
 
-  it("makes a round trip with a tree", () => {
+  it("makes a round trip with a 3D table", () => {
     const array = tree(document);
     const element = createTableFromArray(document, array);
     const result = createArrayFromElement(element);
     expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
   });
 
-  it("makes a round trip with a tree depth 1", () => {
+  it("makes a round trip with a 3D table depth 1", () => {
     const want = pruned(document);
     const array = tree(document);
     const element = createTableFromArray(document, array);
@@ -163,14 +196,14 @@ describe("array", () => {
     expect(mapArray(result, textOf)).toEqual(mapArray(want, textOf));
   });
 
-  it("makes a round trip with a tree depth 2", () => {
+  it("makes a round trip with a 3D table depth 2", () => {
     const array = tree(document);
     const element = createTableFromArray(document, array);
     const result = createArrayFromElement(element, 2);
     expect(mapArray(result, textOf)).toEqual(mapArray(array, textOf));
   });
 
-  it("makes a round trip with a tree depth 3", () => {
+  it("makes a round trip with a 3D table depth 3", () => {
     const array = tree(document);
     const element = createTableFromArray(document, array);
     const result = createArrayFromElement(element, 3);
