@@ -14,12 +14,12 @@ import {
   createUnorderedListFromArray,
 } from "./array.js";
 import {
+  areEquivalentNodes,
   findNamedAncestor,
   headingSelector,
   isList,
   isSelectable,
   normalizeNodes,
-  normalizeHTML,
   previousMatch,
   selectableSelector,
   structureSelector,
@@ -241,7 +241,7 @@ export class Editor {
     const array = createArrayFromElement(target, depth);
     const element = createElementFromArray(this.document, array);
 
-    if (normalizeHTML(element.outerHTML) !== normalizeHTML(target.outerHTML)) {
+    if (!areEquivalentNodes(element, target)) {
       const command = Command.createBlock(
         range,
         (command) =>

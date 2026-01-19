@@ -256,6 +256,28 @@ export function normalize(node, forStorage = false) {
   return node;
 }
 
+// Compares Nodes while ignoring whitespace and attributes.
+export function areEquivalentNodes(a, b) {
+  if (a.nodeType === 1 && b.nodeType === 1) {
+    if (a.tagName === b.tagName) {
+      if (a.childNodes.length === b.childNodes.length) {
+        for (let i = 0; i < a.childNodes.length; i++) {
+          if (!areEquivalentNodes(a.childNodes[i], b.childNodes[i])) {
+            return false;
+          }
+        }
+        return true;
+      }
+    }
+  }
+  if (a.nodeType === 3 && b.nodeType === 3) {
+    if (a.nodeValue === b.nodeValue) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Normalizes the given node, returning a modified copy.
 export function normalizeNode(node, forStorage = false) {
   return normalize(clone(node), forStorage);
