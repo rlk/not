@@ -133,7 +133,7 @@ function createTailFromElement(element, depth) {
         return createTailFromUnorderedList(element, depth);
     }
   }
-  return [[element]];
+  return [[element.cloneNode(true)]];
 }
 
 //------------------------------------------------------------------------------

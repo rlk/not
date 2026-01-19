@@ -19,6 +19,7 @@ import {
   isList,
   isSelectable,
   normalizeNodes,
+  normalizeHTML,
   previousMatch,
   selectableSelector,
   structureSelector,
@@ -234,11 +235,13 @@ export class Editor {
     );
   }
 
-  #restructure(range, tagName, createElementFromArray) {
+  // Alter the current structure using the given creator, if necessary.
+  #restructure(range, depth, createElementFromArray) {
     const target = range.at.reference.closest(structureSelector);
-    if (target.tagName !== tagName) {
-      const array = createArrayFromElement(target);
-      const element = createElementFromArray(this.document, array);
+    const array = createArrayFromElement(target, depth);
+    const element = createElementFromArray(this.document, array);
+
+    if (normalizeHTML(element.outerHTML) !== normalizeHTML(target.outerHTML)) {
       const command = Command.createBlock(
         range,
         (command) =>
@@ -385,27 +388,30 @@ export class Editor {
   }
 
   // Bindable function to set the container to OL.
-  ordered(range) {
+  ordered(range, deep) {
     try {
-      return this.#restructure(range, "OL", createOrderedListFromArray);
+      const depth = deep ? 99 : 1;
+      return this.#restructure(range, depth, createOrderedListFromArray);
     } catch (e) {
       console.error(e);
     }
   }
 
   // Bindable function to set the container to UL.
-  unordered(range) {
+  unordered(range, deep) {
     try {
-      return this.#restructure(range, "UL", createUnorderedListFromArray);
+      const depth = deep ? 99 : 1;
+      return this.#restructure(range, depth, createUnorderedListFromArray);
     } catch (e) {
       console.error(e);
     }
   }
 
   // Bindable function to set the container to TABLE.
-  table(range) {
+  table(range, deep) {
     try {
-      return this.#restructure(range, "TABLE", createTableFromArray);
+      const depth = deep ? 99 : 1;
+      return this.#restructure(range, depth, createTableFromArray);
     } catch (e) {
       console.error(e);
     }

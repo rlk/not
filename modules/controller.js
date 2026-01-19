@@ -94,13 +94,19 @@ export class Controller {
       return editor.paragraph(range);
     });
     bindings.setBlock("6", META + SHIFT, (range) => {
-      return editor.table(range);
+      return editor.table(range, false);
     });
     bindings.setBlock("7", META + SHIFT, (range) => {
-      return editor.ordered(range);
+      return editor.ordered(range, false);
     });
     bindings.setBlock("8", META + SHIFT, (range) => {
-      return editor.unordered(range);
+      return editor.unordered(range, false);
+    });
+    bindings.setBlock("‡", META + ALT + SHIFT, (range) => {
+      return editor.ordered(range, true);
+    });
+    bindings.setBlock("°", META + ALT + SHIFT, (range) => {
+      return editor.unordered(range, true);
     });
 
     bindings.setInline("b", META, (range) => {
