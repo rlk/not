@@ -251,3 +251,7 @@ export function mapArray(array, fn) {
     return fn(array);
   }
 }
+
+export function arrayHTML(array) {
+  return mapArray(array, (element) => element?.outerHTML);
+}

@@ -94,7 +94,7 @@ export class Controller {
       return editor.paragraph(range);
     });
     bindings.setBlock("6", META + SHIFT, (range) => {
-      return editor.table(range, false);
+      return editor.table(range);
     });
     bindings.setBlock("7", META + SHIFT, (range) => {
       return editor.ordered(range, false);

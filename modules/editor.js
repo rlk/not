@@ -408,10 +408,9 @@ export class Editor {
   }
 
   // Bindable function to set the container to TABLE.
-  table(range, deep) {
+  table(range) {
     try {
-      const depth = deep ? 99 : 1;
-      return this.#restructure(range, depth, createTableFromArray);
+      return this.#restructure(range, 99, createTableFromArray);
     } catch (e) {
       console.error(e);
     }
