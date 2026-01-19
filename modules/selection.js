@@ -177,7 +177,7 @@ export class Selection {
   // Transitions in to editing an editable.
   // Depending on the event, this may be invoked twice. Protect against this.
   activate(target) {
-    if (this.activeEditable !== target) {
+    if (target && target !== this.activeEditable) {
       this.activeEditable = target;
 
       this.#clearClasses();
@@ -198,7 +198,7 @@ export class Selection {
   // Transitions out of editing an editable.
   // Depending on the event, this may be invoked twice. Protect against this.
   deactivate(target, select) {
-    if (this.activeEditable === target) {
+    if (target && target === this.activeEditable) {
       this.activeEditable = undefined;
 
       this.#setClasses();
