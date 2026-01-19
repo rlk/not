@@ -266,13 +266,15 @@ export function normalizeNodes(nodes) {
   return Array.from(nodes).filter(isGood).map(clone).map(normalize);
 }
 
-// Custom matcher for use with Deno expect.extend. Compare documents as strings
-// with inter-element whitespace removed to give actionable messages.
-export function toEqualDocument(context, want) {
-  const a = context.value
-    .body.outerHTML.replace(/>\s+</g, "><").trim();
-  const b = want
-    .body.outerHTML.replace(/>\s+</g, "><").trim();
+// Returns a normalized version of an HTML string.
+export function normalizeHTML(html) {
+  return html.replace(/>\s+</g, "><").trim();
+}
+
+// Compare normalized HTML strings to give actionable messages.
+function matchHTML(got, want) {
+  const a = normalizeHTML(got);
+  const b = normalizeHTML(want);
   if (a === b) {
     return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
   } else {
@@ -280,18 +282,14 @@ export function toEqualDocument(context, want) {
   }
 }
 
-// Custom matcher for use with Deno expect.extend. Compare HTML strings with
-// inter-element whitespace removed to give actionable messages.
+// Custom Document matcher for use with Deno expect.extend.
+export function toEqualDocument(context, want) {
+  return matchHTML(context.value.body.outerHTML, want.body.outerHTML);
+}
+
+// Custom HTML matcher for use with Deno expect.extend.
 export function toEqualHTML(context, want) {
-  const a = context.value
-    .replace(/>\s+</g, "><").trim();
-  const b = want
-    .replace(/>\s+</g, "><").trim();
-  if (a === b) {
-    return { message: () => `Expected\n${a}\nto not equal\n${b}`, pass: true };
-  } else {
-    return { message: () => `Expected\n${a}\nto equal\n${b}`, pass: false };
-  }
+  return matchHTML(context.value, want);
 }
 
 export function nodeToString(n, i = "") {
