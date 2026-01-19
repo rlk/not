@@ -6,8 +6,12 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   contenteditableSelector,
-  isEditable,
+  goEast,
+  goNorth,
+  goSouth,
+  goWest,
   isInMain,
+  isInTable,
   isSelectable,
   nextMatch,
   previousMatch,
@@ -88,6 +92,17 @@ export class Selection {
 
   moveNext(range) {
     const current = range.at.reference;
+
+    if (isInTable(current)) {
+      const out = previousMatch(current.closest("TABLE"), isSelectableInMain);
+      const target = goSouth(current);
+      if (target) {
+        return select(target);
+      } else {
+        return select(out.nextElementSibling);
+      }
+    }
+
     if (range.isEmpty()) {
       return select(nextMatch(current, isSelectableInMain) ?? current);
     } else {
@@ -97,10 +112,36 @@ export class Selection {
 
   movePrevious(range) {
     const current = range.at.reference;
+
+    if (isInTable(current)) {
+      const out = previousMatch(current.closest("TABLE"), isSelectableInMain);
+      const target = goNorth(current);
+      if (target) {
+        return select(target);
+      } else {
+        return select(out);
+      }
+    }
+
     return select(previousMatch(current, isSelectableInMain) ?? current);
   }
 
   moveOut(range) {
+    if (isInTable(range.at.reference)) {
+      return select(goWest(range.at.reference));
+    }
+
+    const jump = previousMatch(range.at.container, isSelectableInMain);
+    if (jump) {
+      return select(jump);
+    }
+  }
+
+  moveIn(range) {
+    if (isInTable(range.at.reference)) {
+      return select(goEast(range.at.reference));
+    }
+
     const jump = previousMatch(range.at.container, isSelectableInMain);
     if (jump) {
       return select(jump);

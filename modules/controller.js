@@ -154,6 +154,9 @@ export class Controller {
     bindings.setBlock("ArrowLeft", NONE, (range) => {
       return selection.moveOut(range);
     });
+    bindings.setBlock("ArrowRight", NONE, (range) => {
+      return selection.moveIn(range);
+    });
 
     bindings.setBlock("s", META, (_) => data.focus());
     bindings.setInline("s", META, (_) => data.focus());
