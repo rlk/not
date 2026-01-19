@@ -171,7 +171,7 @@ describe("data", () => {
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
     assertSpyCalls(select, 1);
-  })
+  });
 
   it("focuses selection and blurs search", () => {
     using search = spy(data.searchElement, "blur");
@@ -183,7 +183,7 @@ describe("data", () => {
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
     assertSpyCalls(select, 1);
-  })
+  });
 });
 
 describe("data with stored notes", () => {
@@ -223,7 +223,7 @@ describe("data with stored notes", () => {
 
   it("searches and ranks results", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("keydown", { key: "Enter" }));
+    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
 
     await flush();
 
@@ -236,11 +236,11 @@ describe("data with stored notes", () => {
 
   it("searches and rewrites results", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("keydown", { key: "Enter" }));
+    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
     await flush();
 
     data.searchElement.value = "bravo";
-    data.handleEvent(makeEvent("keydown", { key: "Enter" }));
+    data.handleEvent(makeEvent("search", { target: { value: "bravo" } }));
     await flush();
 
     const got1 = data.resultsElement.children[0];
@@ -252,16 +252,29 @@ describe("data with stored notes", () => {
 
   it("searches and finds nothing", async () => {
     data.searchElement.value = "xyzzy";
-    data.handleEvent(makeEvent("keydown", { key: "Enter" }));
+    data.handleEvent(makeEvent("search", { target: { value: "xyzzy" } }));
 
     await flush();
 
     expect(data.resultsElement.children.length).toBe(0);
   });
 
+  it("searches and clears", async () => {
+    data.searchElement.value = "alpha";
+    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
+
+    await flush();
+    expect(data.resultsElement.children.length).toBeGreaterThan(0);
+
+    data.handleEvent(makeEvent("search", { target: { value: "" } }));
+
+    await flush();
+    expect(data.resultsElement.children.length).toBe(0);
+  });
+
   it("searches and selects", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("keydown", { key: "Enter" }));
+    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
     await flush();
 
     data.select(0);
