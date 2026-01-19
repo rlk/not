@@ -311,7 +311,7 @@ export class Editor {
       this.#push(command);
       return command.getPostRange();
     } catch (e) {
-      // console.error(e);
+      console.error(e);
     }
   }
 
@@ -325,7 +325,7 @@ export class Editor {
       this.#push(command);
       return command.getPostRange();
     } catch (e) {
-      // console.error(e);
+      console.error(e);
     }
   }
 
@@ -339,7 +339,7 @@ export class Editor {
       this.#push(command);
       return command.getPostRange();
     } catch (e) {
-      // console.error(e);
+      console.error(e);
     }
   }
 
@@ -353,7 +353,7 @@ export class Editor {
       this.#push(command);
       return command.getPostRange();
     } catch (e) {
-      // console.error(e);
+      console.error(e);
     }
   }
 
