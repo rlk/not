@@ -430,6 +430,7 @@ describe("controller", () => {
 
   it("pastes", async () => {
     await expect(modifiedDocument([
+      keydown("ArrowDown"),
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
     ])).resolves.toMatch(
@@ -439,6 +440,7 @@ describe("controller", () => {
 
   it("pastes a sibling", async () => {
     await expect(modifiedDocument([
+      keydown("ArrowDown"),
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
       paste(clipboardData),
@@ -449,6 +451,7 @@ describe("controller", () => {
 
   it("pastes a child", async () => {
     await expect(modifiedDocument([
+      keydown("ArrowDown"),
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
 
@@ -792,6 +795,7 @@ describe("cursor control", () => {
   });
 
   it("selects down", () => {
+    controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
 
     expect(controller.selection.getBlockRange()).toEqualRange(

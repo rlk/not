@@ -118,6 +118,10 @@ export class Point {
     return this.container.nodeType === 3 && typeof this.reference === "number";
   }
 
+  isInTable() {
+    return this.reference.closest("ol, ul, table")?.tagName === "TABLE";
+  }
+
   isEqualTo(that) {
     return (
       this.reference === that.reference &&

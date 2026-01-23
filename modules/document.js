@@ -3,7 +3,6 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
-// export const selectableSelector = "article, li, td, th, tr";
 export const selectableSelector = "article, li, td, th";
 export const contenteditableSelector = "[contenteditable]";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
@@ -209,38 +208,6 @@ export function* previousMatches(element, matcher) {
     yield current;
     current = previousMatch(current, matcher);
   }
-}
-
-export function goSouth(current) {
-  const parent = current.parentElement;
-  const uncle = parent.nextElementSibling;
-  const i = Array.from(parent.children).indexOf(current);
-
-  if (uncle) {
-    return uncle.children[i];
-  } else {
-    return null;
-  }
-}
-
-export function goNorth(current) {
-  const parent = current.parentElement;
-  const uncle = parent.previousElementSibling;
-  const i = Array.from(parent.children).indexOf(current);
-
-  if (uncle) {
-    return uncle.children[i];
-  } else {
-    return null;
-  }
-}
-
-export function goWest(current) {
-  return current.previousElementSibling ?? current;
-}
-
-export function goEast(current) {
-  return current.nextElementSibling ?? current;
 }
 
 function hasEditableTag(node) {

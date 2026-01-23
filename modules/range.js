@@ -61,6 +61,10 @@ export class Range {
       this.at.isInText() && this.to.isInText();
   }
 
+  isInTable() {
+    return this.at.isInTable();
+  }
+
   toString(i = "") {
     const s = this.at.toString(i + "  ");
     const e = this.to.toString(i + "  ");

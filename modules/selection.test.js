@@ -70,73 +70,78 @@ describe("Selection", () => {
     });
   });
 
-  it("moves down", () => {
-    expect(selection.moveNext(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#ab").in(document));
-  });
-
   it("moves up", () => {
-    expect(selection.movePrevious(Range.at("#ab").in(document)))
+    expect(selection.moveUp(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
   });
 
-  it("moves out", () => {
-    expect(selection.moveOut(Range.at("#ab").in(document)))
+  it("moves down", () => {
+    expect(selection.moveDown(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
+  });
+
+  it("moves left", () => {
+    expect(selection.moveLeft(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#a").in(document));
   });
 
   it("does not move down past the end", () => {
-    expect(selection.moveNext(Range.at("#cc").in(document)))
+    expect(selection.moveDown(Range.at("#cc").in(document)))
       .toEqualRange(Range.at("#cc").in(document));
   });
 
   it("does not move up past the start", () => {
-    expect(selection.movePrevious(Range.at("#root").in(document)))
+    expect(selection.moveUp(Range.at("#root").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
+  it("jumps up", () => {
+    expect(selection.jumpUp(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
   it("jumps down", () => {
-    expect(selection.jumpNext(Range.at("#a").in(document)))
+    expect(selection.jumpDown(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#b").in(document));
   });
 
-  it("jumps up", () => {
-    expect(selection.jumpPrevious(Range.at("#b").in(document)))
-      .toEqualRange(Range.at("#a").in(document));
-  });
-
-  it("deselects down", () => {
-    expect(selection.moveNext(Range.at("#ab").to("#ac").in(document)))
-      .toEqualRange(Range.at("#ab").in(document));
-  });
-
   it("deselects up", () => {
-    expect(selection.movePrevious(Range.at("#ab").to("#ac").in(document)))
+    expect(selection.moveUp(Range.at("#aa").to("#ac").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
   });
 
-  it("deselects out", () => {
-    expect(selection.moveOut(Range.at("#ab").to("#ac").in(document)))
-      .toEqualRange(Range.at("#a").in(document));
+  it("deselects down", () => {
+    expect(selection.moveDown(Range.at("#aa").to("#ac").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
   });
 
-  it("selects down", () => {
-    expect(selection.selectNext(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#ab").to("#ac").in(document));
+  it("deselects left", () => {
+    expect(selection.moveLeft(Range.at("#aa").to("#ac").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("deselects right", () => {
+    expect(selection.moveRight(Range.at("#aa").to("#ac").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
   });
 
   it("selects up", () => {
-    expect(selection.selectPrevious(Range.at("#ab").in(document)))
+    expect(selection.selectUp(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#ab").to("#ac").in(document));
   });
 
-  it("extends selection down", () => {
-    expect(selection.selectNext(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ac").in(document));
+  it("selects down", () => {
+    expect(selection.selectDown(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
   it("extends selection up", () => {
-    expect(selection.selectPrevious(Range.at("#ab").to("#ac").in(document)))
+    expect(selection.selectUp(Range.at("#ab").to("#ac").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ac").in(document));
+  });
+
+  it("extends selection down", () => {
+    expect(selection.selectDown(Range.at("#aa").to("#ab").in(document)))
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 

@@ -133,29 +133,43 @@ export class Controller {
       return selection.center(range);
     });
 
-    bindings.setBlock("ArrowDown", NONE, (range) => {
-      return selection.moveNext(range);
-    });
-    bindings.setBlock("ArrowDown", ALT, (range) => {
-      return selection.jumpNext(range);
-    });
-    bindings.setBlock("ArrowDown", SHIFT, (range) => {
-      return selection.selectNext(range);
-    });
     bindings.setBlock("ArrowUp", NONE, (range) => {
-      return selection.movePrevious(range);
+      return selection.moveUp(range);
     });
-    bindings.setBlock("ArrowUp", ALT, (range) => {
-      return selection.jumpPrevious(range);
-    });
-    bindings.setBlock("ArrowUp", SHIFT, (range) => {
-      return selection.selectPrevious(range);
+    bindings.setBlock("ArrowDown", NONE, (range) => {
+      return selection.moveDown(range);
     });
     bindings.setBlock("ArrowLeft", NONE, (range) => {
-      return selection.moveOut(range);
+      return selection.moveLeft(range);
     });
     bindings.setBlock("ArrowRight", NONE, (range) => {
-      return selection.moveIn(range);
+      return selection.moveRight(range);
+    });
+
+    bindings.setBlock("ArrowUp", ALT, (range) => {
+      return selection.jumpUp(range);
+    });
+    bindings.setBlock("ArrowDown", ALT, (range) => {
+      return selection.jumpDown(range);
+    });
+    bindings.setBlock("ArrowLeft", ALT, (range) => {
+      return selection.jumpLeft(range);
+    });
+    bindings.setBlock("ArrowRight", ALT, (range) => {
+      return selection.jumpRight(range);
+    });
+
+    bindings.setBlock("ArrowUp", SHIFT, (range) => {
+      return selection.selectUp(range);
+    });
+    bindings.setBlock("ArrowDown", SHIFT, (range) => {
+      return selection.selectDown(range);
+    });
+    bindings.setBlock("ArrowLeft", SHIFT, (range) => {
+      return selection.selectLeft(range);
+    });
+    bindings.setBlock("ArrowRight", SHIFT, (range) => {
+      return selection.selectRight(range);
     });
 
     bindings.setBlock("s", META, (_) => data.focus());
