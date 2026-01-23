@@ -45,10 +45,12 @@ main {
   overflow-y: auto;
 }
 
-td {
-  padding-left: 4px;
-  padding-right: 4px;
+th, td {
   text-align: center;
+}
+
+tr, th, td {
+  padding: 0;
 }
 
 ol.none, ul.none {
@@ -67,16 +69,15 @@ em {
 h1, h2, h3, h4, h5, h6, p {
   border-color: transparent;
   border-style: solid;
-  border-width: 2px 0px;
-  padding: 0px 2px;
+  border-width: 2px 2px;
+  padding: 2px 2px;
   margin: 0px;
 }
 
-article, li, td, tr {
+article, li, td, th {
   border-color: transparent;
   border-style: solid;
-  border-width: 2px 0px;
-  padding: 0px 2px;
+  border-width: 2px 2px;
 }
 
 h1 {
@@ -116,8 +117,8 @@ h6 {
 }
 
 .editable {
-  border-bottom-color: var(--outline);
-  border-bottom-style: solid;
+  border-color: var(--outline);
+  border-style: solid;
 }
 
 .current {
