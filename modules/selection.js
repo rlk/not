@@ -82,16 +82,16 @@ function atNextSibling(range) {
 
 // Returns the empty range at the previous cousin.
 function atPreviousCousin(range) {
-  const uncle = range.at.container.previousElementSibling;
-  const index = range.at.toOffset();
-  return uncle ? Range.of(Point.of(uncle.children.item(index))) : undefined;
+  const parent = range.at.container.previousElementSibling;
+  const target = parent?.children?.item(range.at.toChildrenIndex());
+  return target ? Range.of(Point.of(target)) : undefined;
 }
 
 // Returns the empty range at the next cousin.
 function atNextCousin(range) {
-  const uncle = range.at.container.nextElementSibling;
-  const index = range.at.toOffset();
-  return uncle ? Range.of(Point.of(uncle.children.item(index))) : undefined;
+  const parent = range.at.container.nextElementSibling;
+  const target = parent?.children?.item(range.at.toChildrenIndex());
+  return target ? Range.of(Point.of(target)) : undefined;
 }
 
 // Returns the range including the previous sibling.
