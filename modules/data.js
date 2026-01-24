@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Note } from "./note.js";
-import { rootSelector } from "./document.js";
+import { editableSelector, rootSelector } from "./document.js";
 
 const LAST_USED_KEY_ITEM = "notStorageLastKey";
 
@@ -257,6 +257,7 @@ export class Data {
         this.selection.reset();
         this.editor.purge();
         this.blur();
+        this.updateTitle();
         localStorage.setItem(LAST_USED_KEY_ITEM, key);
       });
     }
@@ -265,6 +266,7 @@ export class Data {
   // Promises to store the current Note.
   storeAsync() {
     const key = this.backKeys.at(-1);
+    this.updateTitle();
     return this.storage.putAsync(Note.of(this.document.body.outerHTML), key);
   }
 
@@ -307,5 +309,12 @@ export class Data {
     a = a.filter((x) => x !== key);
     a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
     this.backKeys = a;
+  }
+
+  updateTitle() {
+    const top = this.document.querySelector(editableSelector);
+    if (top) {
+      this.document.title = top.textContent;
+    }
   }
 }
