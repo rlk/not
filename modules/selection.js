@@ -32,15 +32,14 @@ function atFirst(range) {
 
 // Returns the empty range at the end of the given non-empty range.
 function atLast(range) {
-  const target = Array.from(range.siblings()).at(-1);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.of(Point.of(Array.from(range.siblings()).at(-1)));
 }
 
 // Returns the empty range before the containing table.
 function atPointBeforeTable(range) {
   const table = range.at.reference.closest("TABLE");
   const target = previousMatch(table, isSelectableInMain);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.of(Point.of(target));
 }
 
 // Returns the empty range after the containing table.
@@ -325,7 +324,7 @@ export class Selection {
   moveUp(range) {
     return range.isEmpty()
       ? (range.isInTable()
-        ? atPreviousCousin(range) ?? atPointBeforeTable(range) ?? range
+        ? atPreviousCousin(range) ?? atPointBeforeTable(range)
         : atPreviousBlock(range) ?? range)
       : atFirst(range);
   }
@@ -360,14 +359,6 @@ export class Selection {
 
   jumpDown(range) {
     return range.isInTable() ? range : atNextSibling(range) ?? range;
-  }
-
-  jumpLeft(range) {
-    return range;
-  }
-
-  jumpRight(range) {
-    return range;
   }
 
   selectUp(range) {

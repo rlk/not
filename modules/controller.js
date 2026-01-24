@@ -152,12 +152,6 @@ export class Controller {
     bindings.setBlock("ArrowDown", ALT, (range) => {
       return selection.jumpDown(range);
     });
-    bindings.setBlock("ArrowLeft", ALT, (range) => {
-      return selection.jumpLeft(range);
-    });
-    bindings.setBlock("ArrowRight", ALT, (range) => {
-      return selection.jumpRight(range);
-    });
 
     bindings.setBlock("ArrowUp", SHIFT, (range) => {
       return selection.selectUp(range);
