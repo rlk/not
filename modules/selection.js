@@ -207,6 +207,12 @@ export class Selection {
     }
   }
 
+  // Move the block selection directly to `target` regardless of state.
+  goTo(target, select) {
+    this.activeEditable = target;
+    this.deactivate(target, select);
+  }
+
   scrollTo(target, alignment = "nearest") {
     if (target) {
       if (target.children.length > 0) {

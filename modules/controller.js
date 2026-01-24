@@ -64,6 +64,7 @@ export class Controller {
     document.addEventListener("compositionend", this);
     document.addEventListener("beforeinput", this);
     document.addEventListener("keydown", this);
+    document.addEventListener("mousedown", this);
 
     bindings.setBlock("Enter", META, (range) => {
       return this.activate(editor.createSibling(range));
@@ -204,6 +205,8 @@ export class Controller {
         return this.beforeinput(event);
       case "keydown":
         return this.keydown(event);
+      case "mousedown":
+        return this.mousedown(event);
       case "select":
         return this.select(event);
     }
@@ -433,6 +436,13 @@ export class Controller {
           }
         }
       }
+    }
+  }
+
+  mousedown(event) {
+    if (event.metaKey) {
+      this.selection.goTo(event.target, event.shiftKey);
+      event.preventDefault();
     }
   }
 
