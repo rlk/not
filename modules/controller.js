@@ -441,6 +441,7 @@ export class Controller {
 
   mousedown(event) {
     if (event.metaKey) {
+      this.document.activeElement.blur();
       this.selection.goTo(event.target, event.shiftKey);
       event.preventDefault();
     }
