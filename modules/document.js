@@ -7,6 +7,7 @@ export const selectableSelector = "article, li, td, th";
 export const contenteditableSelector = "[contenteditable]";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
 export const structureSelector = "ol, ul, table";
+export const tableDataSelector = "td, th";
 export const rootSelector = "article";
 
 export const rootTag = "ARTICLE";
@@ -66,7 +67,11 @@ export const selectableTags = new Set([
   "LI",
   "TD",
   "TH",
-  // "TR",
+]);
+
+export const tableDataTags = new Set([
+  "TD",
+  "TH",
 ]);
 
 export function isInMain(element) {
@@ -77,16 +82,20 @@ export function isInTable(element) {
   return element?.closest(structureSelector)?.tagName === "TABLE";
 }
 
-export function isSelectable(element) {
-  return selectableTags.has(element?.nodeName);
+export function isEditable(element) {
+  return element?.attributes?.getNamedItem("contenteditable") !== null;
 }
 
 export function isList(element) {
   return listTags.has(element?.nodeName);
 }
 
-export function isEditable(element) {
-  return element?.attributes?.getNamedItem("contenteditable") !== null;
+export function isSelectable(element) {
+  return selectableTags.has(element?.nodeName);
+}
+
+export function isTableData(element) {
+  return tableDataTags.has(element?.nodeName);
 }
 
 // Generates a sibling Node iterable from `first` ending before `last`.

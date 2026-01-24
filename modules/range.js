@@ -65,10 +65,21 @@ export class Range {
     return this.at.isInTable();
   }
 
+  isEqualTo(that) {
+    return (
+      this.at.isEqualTo(that.at) &&
+      this.to.isEqualTo(that.to)
+    );
+  }
+
   toString(i = "") {
     const s = this.at.toString(i + "  ");
     const e = this.to.toString(i + "  ");
-    return `${i}at:\n${s}${i}to:\n${e}`;
+    if (s === e) {
+      return `${i}at:\n${s}`;
+    } else {
+      return `${i}at:\n${s}${i}to:\n${e}`;
+    }
   }
 
   *siblingNodes() {

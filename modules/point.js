@@ -126,7 +126,7 @@ export class Point {
   }
 
   isInTable() {
-    return this.reference.closest("ol, ul, table")?.tagName === "TABLE";
+    return this.reference.closest("table") !== null;
   }
 
   isEqualTo(that) {
