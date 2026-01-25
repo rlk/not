@@ -5,6 +5,7 @@
 import {
   Append,
   Assign,
+  Attribute,
   Insert,
   Remove,
   Replace,
@@ -84,6 +85,11 @@ export class Command {
 
   assign(node, newValue, oldValue) {
     this.add(new Assign(node, newValue, oldValue));
+    return this;
+  }
+
+  attribute(node, name, newValue, oldValue) {
+    this.add(new Attribute(node, name, newValue, oldValue));
     return this;
   }
 

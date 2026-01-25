@@ -112,6 +112,17 @@ const operationCommandTestCases = [
         "MAR",
       ),
   },
+  {
+    desc: "attribute",
+    html: `<p><b>JAN</b><i class="a">FEB</i></p>`,
+    want: `<p><b>JAN</b><i class="b">FEB</i></p>`,
+    make: (document) =>
+      (new Command()).attribute(
+        document.querySelector("i"),
+        "class",
+        "b",
+      ),
+  },
 ];
 
 describe("Command operations", () => {

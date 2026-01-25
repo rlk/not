@@ -167,3 +167,33 @@ export class Assign extends Operation {
     });
   }
 }
+
+export class Attribute extends Operation {
+  constructor(node, name, newValue, oldValue) {
+    super();
+    this.node = node;
+    this.name = name;
+    this.newValue = newValue;
+    this.oldValue = oldValue === undefined ? node.getAttribute(name) : oldValue;
+  }
+
+  toString(label) {
+    return `${label} Attribute:\n` +
+      `  node:\n${nodeToString(this.node, "    ")}` +
+      `  name: "${this.name}"\n` +
+      `  newValue: "${this.newValue}"\n` +
+      `  oldValue: "${this.oldValue}"`;
+  }
+
+  do() {
+    super.do("Attribute", () => {
+      this.node.setAttribute(this.name, this.newValue);
+    });
+  }
+
+  undo() {
+    super.undo("Attribute", () => {
+      this.node.setAttribute(this.name, this.oldValue);
+    });
+  }
+}

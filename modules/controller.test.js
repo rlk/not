@@ -765,7 +765,7 @@ describe("cursor control", () => {
     );
   });
 
-  it("jumps down to sibling", () => {
+  it("moves down to sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
 
@@ -774,7 +774,7 @@ describe("cursor control", () => {
     );
   });
 
-  it("jumps up to sibling", () => {
+  it("moves up to sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
     controller.handleEvent(keydown("ArrowUp", { altKey: true }));

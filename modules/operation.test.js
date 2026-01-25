@@ -8,6 +8,7 @@ import { MockDOMParser } from "./document.mock.js";
 import {
   Append,
   Assign,
+  Attribute,
   Insert,
   Remove,
   Replace,
@@ -84,6 +85,31 @@ const operationTestCases = [
         "FEB",
       ),
     match: /node.*FEB.*newValue.*MAR.*oldValue.*FEB/s,
+  },
+  {
+    desc: "Attribute",
+    html: `<p><b>JAN</b><i class="a">FEB</i></p>`,
+    want: `<p><b>JAN</b><i class="b">FEB</i></p>`,
+    make: (document) =>
+      new Attribute(
+        document.querySelector("i"),
+        "class",
+        "b",
+      ),
+    match: /node.*I.*newValue.*b.*oldValue.*a/s,
+  },
+  {
+    desc: "Attribute with old value",
+    html: `<p><b>JAN</b><i class="a">FEB</i></p>`,
+    want: `<p><b>JAN</b><i class="b">FEB</i></p>`,
+    make: (document) =>
+      new Attribute(
+        document.querySelector("i"),
+        "class",
+        "b",
+        "a",
+      ),
+    match: /node.*I.*newValue.*b.*oldValue.*a/s,
   },
 ];
 
