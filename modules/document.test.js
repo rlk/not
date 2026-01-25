@@ -32,29 +32,29 @@ function parse(html) {
 
 describe("document", () => {
   const html = `
-    <ul>
+    <ol>
       <li id="a"><p contenteditable="plaintext-only">a</p>
-        <ul>
+        <ol>
           <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
           <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
           <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
-        </ul>
+        </ol>
       </li>
       <li id="b"><p contenteditable="plaintext-only">b</p>
-        <ul>
+        <ol>
           <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
           <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
           <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
-        </ul>
+        </ol>
       </li>
       <li id="c"><p contenteditable="plaintext-only">c</p>
-        <ul>
+        <ol>
           <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
           <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
           <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
-        </ul>
+        </ol>
       </li>
-    </ul>
+    </ol>
   `;
   let document;
 
@@ -147,16 +147,16 @@ describe("document", () => {
 
 describe("normalization", () => {
   const initialHTML = `
-    <ul>
+    <ol>
       <li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li>
       <div>BAD</div>
-    </ul>
+    </ol>
   `;
   const similarHTML = `
-    <ul><li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li><div>BAD</div></ul>
+    <ol><li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li><div>BAD</div></ol>
   `;
   const cleanedHTML = `
-    <ul><li><p contenteditable="plaintext-only"><i>NICE</i> <b>GOOD</b></p></li></ul>
+    <ol><li><p contenteditable="plaintext-only"><i>NICE</i> <b>GOOD</b></p></li></ol>
   `;
 
   let initialDocument;
@@ -187,8 +187,8 @@ describe("normalization", () => {
   });
 
   it("normalizes nodes", () => {
-    const initial = Array.from(initialDocument.querySelector("ul").childNodes);
-    const cleaned = Array.from(cleanedDocument.querySelector("ul").childNodes);
+    const initial = Array.from(initialDocument.querySelector("ol").childNodes);
+    const cleaned = Array.from(cleanedDocument.querySelector("ol").childNodes);
     const result = normalizeNodes(initial);
 
     expect(result.map((e) => e.outerHTML))

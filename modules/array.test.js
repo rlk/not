@@ -33,8 +33,8 @@ function createLI(document, ...children) {
   return element;
 }
 
-function createUL(document, ...children) {
-  const element = document.createElement("UL");
+function createOL(document, ...children) {
+  const element = document.createElement("OL");
   children.forEach((child) => {
     element.append(child);
   });
@@ -59,7 +59,7 @@ function table(document) {
 function pruned(document) {
   const p = (text) => createP(document, text);
   const li = (...elements) => createLI(document, ...elements);
-  const ul = (...elements) => createUL(document, ...elements);
+  const ul = (...elements) => createOL(document, ...elements);
   return [
     undefined,
     [

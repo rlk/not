@@ -40,11 +40,11 @@ const initHTML = `
     <main>
       <article>
         <h1 contenteditable="plaintext-only">Title</h1>
-        <ul>
+        <ol>
           <li>
             <p contenteditable="plaintext-only">Text</p>
           </li>
-        </ul>
+        </ol>
       </article>
     </main>
   </body>
@@ -151,7 +151,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha<.p><.li><.ul>/,
+      /<ol><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
@@ -170,7 +170,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha bravo charlie!<.p><.li><.ul>/,
+      /<ol><li><p>alpha bravo charlie!<.p><.li><.ol>/,
     );
   });
 
@@ -184,7 +184,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
@@ -198,7 +198,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
@@ -212,7 +212,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha data charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
@@ -226,7 +226,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha charlie<.p><.li><.ol>/,
     );
   });
 
@@ -240,7 +240,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha charlie<.p><.li><.ol>/,
     );
   });
 
@@ -254,7 +254,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha brav charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha brav charlie<.p><.li><.ol>/,
     );
   });
 
@@ -268,7 +268,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha\s\scharlie<.p><.li><.ol>/,
     );
   });
 
@@ -282,7 +282,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p> charlie<.p><.li><.ul>/,
+      /<ol><li><p> charlie<.p><.li><.ol>/,
     );
   });
 
@@ -296,7 +296,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha ravo charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha ravo charlie<.p><.li><.ol>/,
     );
   });
 
@@ -310,7 +310,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha\s\scharlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha\s\scharlie<.p><.li><.ol>/,
     );
   });
 
@@ -324,7 +324,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha <.p><.li><.ul>/,
+      /<ol><li><p>alpha <.p><.li><.ol>/,
     );
   });
 
@@ -338,7 +338,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha <strong>bravo<.strong> charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha <strong>bravo<.strong> charlie<.p><.li><.ol>/,
     );
   });
 
@@ -352,7 +352,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ul><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ul>/,
+      /<ol><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ol>/,
     );
   });
 
@@ -364,7 +364,7 @@ describe("controller", () => {
 
       keydown("1", { metaKey: true, shiftKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><h2>alpha<.h2><.li><.ul>/,
+      /<ol><li><h2>alpha<.h2><.li><.ol>/,
     );
   });
 
@@ -392,7 +392,7 @@ describe("controller", () => {
       keydown("7", { metaKey: true, shiftKey: true }),
       keydown("8", { metaKey: true, shiftKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -424,7 +424,7 @@ describe("controller", () => {
       beforeinput("insertText", { data: "bravo" }),
       keydown("Enter"),
     ])).resolves.toMatch(
-      /<li><p>alpha<.p><ul><li><p>bravo<.p><.li><.ul><.li><.ul>/,
+      /<li><p>alpha<.p><ol><li><p>bravo<.p><.li><.ol><.li><.ol>/,
     );
   });
 
@@ -434,7 +434,7 @@ describe("controller", () => {
       keydown("ArrowDown", { shiftKey: true }),
       paste(clipboardData),
     ])).resolves.toMatch(
-      /<ul><li><p>pasted<.p><.li><.ul>/,
+      /<ol><li><p>pasted<.p><.li><.ol>/,
     );
   });
 
@@ -445,7 +445,7 @@ describe("controller", () => {
       paste(clipboardData),
       paste(clipboardData),
     ])).resolves.toMatch(
-      /<ul><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ul>/,
+      /<ol><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ol>/,
     );
   });
 
@@ -458,7 +458,7 @@ describe("controller", () => {
       keydown("Enter", { altKey: true, shiftKey: true }),
       paste(clipboardData),
     ])).resolves.toMatch(
-      /<ul><li><p>pasted<.p><ul><li><p>pasted<.p><.li><.ul><.li><.ul>/,
+      /<ol><li><p>pasted<.p><ol><li><p>pasted<.p><.li><.ol><.li><.ol>/,
     );
   });
 
@@ -482,7 +482,7 @@ describe("controller", () => {
       keydown("ArrowDown"),
       paste(clipboardData),
     ])).resolves.toMatch(
-      /<ul><li><p>alpha<.p><.li><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ul>/,
+      /<ol><li><p>alpha<.p><.li><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
@@ -505,7 +505,7 @@ describe("controller", () => {
       keydown("ArrowDown"),
       paste(clipboardData),
     ])).resolves.toMatch(
-      /<ul><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ul>/,
+      /<ol><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
@@ -515,7 +515,7 @@ describe("controller", () => {
       keydown("Enter", { metaKey: true }),
       keydown("z", { metaKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -526,7 +526,7 @@ describe("controller", () => {
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -538,7 +538,7 @@ describe("controller", () => {
 
       keydown("z", { metaKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -551,7 +551,7 @@ describe("controller", () => {
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
     ])).resolves.toMatch(
-      /<ul><li><p>alpha<.p><.li><.ul>/,
+      /<ol><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
@@ -559,7 +559,7 @@ describe("controller", () => {
     await expect(modifiedDocument([
       keydown("Enter", { metaKey: true }),
     ])).resolves.toMatch(
-      /<main><article><h1>.*<.h1><ul><li><p><.p><.li><.ul><.article><.main>/,
+      /<main><article><h1>.*<.h1><ol><li><p><.p><.li><.ol><.article><.main>/,
     );
   });
 
@@ -590,7 +590,7 @@ describe("controller", () => {
       keydown("Enter", { metaKey: true, shiftKey: true }),
       keydown("Backspace"),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -600,7 +600,7 @@ describe("controller", () => {
       keydown("Enter", { altKey: true, shiftKey: true }),
       keydown("Backspace"),
     ])).resolves.toMatch(
-      /<ul><li><p><.p><.li><.ul>/,
+      /<ol><li><p><.p><.li><.ol>/,
     );
   });
 });
@@ -718,24 +718,24 @@ describe("cursor control", () => {
         <main>
           <article>
             <h1>Title</h1>
-            <ul>
+            <ol>
               <li>
                 <p>alpha</p>
-                <ul>
+                <ol>
                   <li><p>alpha alpha</p></li>
                   <li><p>alpha bravo</p></li>
                   <li><p>alpha charlie</p></li>
-                </ul>
+                </ol>
               </li>
               <li>
                 <p>bravo</p>
-                <ul>
+                <ol>
                   <li><p>bravo alpha</p></li>
                   <li><p>bravo bravo</p></li>
                   <li><p>bravo charlie</p></li>
-                </ul>
+                </ol>
               </li>
-            </ul>
+            </ol>
           </article>
         </main>
       </body>
@@ -752,7 +752,7 @@ describe("cursor control", () => {
     controller.handleEvent(keydown("ArrowDown"));
 
     expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ul > li").in(controller.document),
+      Range.at("article > ol > li").in(controller.document),
     );
   });
 
@@ -770,7 +770,7 @@ describe("cursor control", () => {
     controller.handleEvent(keydown("ArrowDown", { altKey: true }));
 
     expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ul > li + li").in(controller.document),
+      Range.at("article > ol > li + li").in(controller.document),
     );
   });
 
@@ -780,7 +780,7 @@ describe("cursor control", () => {
     controller.handleEvent(keydown("ArrowUp", { altKey: true }));
 
     expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ul > li").in(controller.document),
+      Range.at("article > ol > li").in(controller.document),
     );
   });
 
@@ -800,8 +800,8 @@ describe("cursor control", () => {
 
     expect(controller.selection.getBlockRange()).toEqualRange(
       Range
-        .at("article > ul > li")
-        .to("article > ul > li + li")
+        .at("article > ol > li")
+        .to("article > ol > li + li")
         .in(controller.document),
     );
   });
@@ -812,8 +812,8 @@ describe("cursor control", () => {
 
     expect(controller.selection.getBlockRange()).toEqualRange(
       Range
-        .at("article > ul > li")
-        .to("article > ul > li + li")
+        .at("article > ol > li")
+        .to("article > ol > li + li")
         .in(controller.document),
     );
   });

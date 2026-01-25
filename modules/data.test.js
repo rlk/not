@@ -29,11 +29,11 @@ const initialHTML = `
     <main>
       <article>
         <h1 contenteditable="plaintext-only">Title</h1>
-        <ul>
+        <ol>
           <li>
             <p contenteditable="plaintext-only">Text</p>
           </li>
-        </ul>
+        </ol>
       </article>
     </main>
   </body>

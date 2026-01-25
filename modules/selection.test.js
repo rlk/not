@@ -17,28 +17,28 @@ describe("Selection", () => {
     <main>
       <article id="root">
         <p contenteditable="plaintext-only">root</p>
-        <ul>
+        <ol>
           <li id="a"><p contenteditable="plaintext-only">a</p>
-            <ul>
+            <ol>
               <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
               <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
               <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
-            </ul>
+            </ol>
           </li>
           <li id="b"><p contenteditable="plaintext-only">b</p>
-            <ul>
+            <ol>
               <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
               <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
               <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
-            </ul>
+            </ol>
           </li>
           <li id="c"><p contenteditable="plaintext-only">c</p>
-            <ul>
+            <ol>
               <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
               <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
               <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
               <p id="xx"></p>
-            </ul>
+            </ol>
           </li>
           <li id="d"><p contenteditable="plaintext-only">d</p>
             <table>
@@ -62,7 +62,7 @@ describe("Selection", () => {
             </table>
           </li>
           <li id="e"><p contenteditable="plaintext-only">e</p>
-        </ul>
+        </ol>
       </article>
     </main>
   `;
@@ -370,7 +370,7 @@ describe("Selection table edge case", () => {
     <main>
       <article id="root">
         <p contenteditable="plaintext-only">root</p>
-        <ul>
+        <ol>
           <li id="d"><p contenteditable="plaintext-only">d</p>
             <table>
               <tbody>
@@ -392,7 +392,7 @@ describe("Selection table edge case", () => {
               </tbody>
             </table>
           </li>
-        </ul>
+        </ol>
       </article>
     </main>
   `;

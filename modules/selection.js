@@ -331,14 +331,14 @@ export class Selection {
 
   moveLeft(range, option) {
     return range.isEmpty()
-      ? (option ? atPreviousSelectable(range) : atPreviousSelectable(range)) ??
+      ? (option ? atPreviousSibling(range) : atPreviousSelectable(range)) ??
         range
       : atFirst(range);
   }
 
   moveRight(range, option) {
     return range.isEmpty()
-      ? (option ? atNextSelectable(range) : atNextSelectable(range)) ??
+      ? (option ? atNextSibling(range) : atNextSelectable(range)) ??
         range
       : atLast(range);
   }

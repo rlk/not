@@ -89,8 +89,8 @@ export class Editor {
     return this.#createElement("LI", ...children);
   }
 
-  #createUL(...children) {
-    return this.#createElement("UL", ...children);
+  #createOL(...children) {
+    return this.#createElement("OL", ...children);
   }
 
   #replace(command, range, ...nodes) {
@@ -104,7 +104,7 @@ export class Editor {
       let element = this.#createLI(this.#createP(this.#createTextNode("")));
 
       if (target.childElementCount === 1) {
-        element = this.#createUL(element);
+        element = this.#createOL(element);
         range = Range.of(Point.of(null, target));
       } else {
         range = Range.of(Point.of(target.children[1].firstElementChild));

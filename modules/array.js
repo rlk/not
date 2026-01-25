@@ -175,7 +175,7 @@ function createDataFromArray(document, array) {
 
   td.append(array.at(0));
   if (array.length > 1) {
-    td.append(createListFromTail(document, array, "UL"));
+    td.append(createListFromTail(document, array, "OL"));
   }
 
   return td;

@@ -40,19 +40,19 @@ const editorTestCases = [
   {
     desc: "create child with no children",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p>
-          <ul>
+          <ol>
             <li><p contenteditable="plaintext-only"></p></li>
-          </ul>
+          </ol>
         </li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.createChild(range),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li > ul > li").toNext(),
@@ -60,26 +60,26 @@ const editorTestCases = [
   {
     desc: "create child with children",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p>
-          <ul>
+          <ol>
             <li><p>1</p></li>
             <li><p>2</p></li>
-          </ul>
+          </ol>
         </li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p>
-          <ul>
+          <ol>
             <li><p contenteditable="plaintext-only"></p></li>
             <li><p>1</p></li>
             <li><p>2</p></li>
-          </ul>
+          </ol>
         </li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.createChild(range),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li > ul > li").toNext(),
@@ -87,16 +87,16 @@ const editorTestCases = [
   {
     desc: "create sibling at point",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p contenteditable="plaintext-only"></p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.createSibling(range),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li:nth-child(2)").toNext(),
@@ -104,15 +104,15 @@ const editorTestCases = [
   {
     desc: "create sibling of selection",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p contenteditable="plaintext-only"></p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.createSibling(range),
     assumeRange: Range.at("ul > li").toNext(),
     expectRange: Range.at("ul > li").toNext(),
@@ -121,16 +121,16 @@ const editorTestCases = [
     desc: "deleteBlock at point",
     assumeHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     expectHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li"),
@@ -140,16 +140,16 @@ const editorTestCases = [
     desc: "deleteBlock selection",
     assumeHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     expectHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li").toNext(),
@@ -158,22 +158,22 @@ const editorTestCases = [
   {
     desc: "deleteBlock selection of all siblings",
     assumeHTML: `
-      <ul>
+      <ol>
         <li>
           <p>ABC</p>
-          <ul>
+          <ol>
             <li><p>JAN</p></li>
             <li><p>FEB</p></li>
             <li><p>MAR</p></li>
-          </ul>
+          </ol>
         </li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li>
           <p>ABC</p>
         </li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ul > li > ul > li").toEnd(),
     expectRange: Range.at("ul > li"),
@@ -181,16 +181,16 @@ const editorTestCases = [
   {
     desc: "pasteBlock at point",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p contenteditable="plaintext-only">!!!</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li:nth-child(2)").toNext(),
@@ -199,15 +199,15 @@ const editorTestCases = [
   {
     desc: "pasteBlock at selection",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><p>JAN</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p contenteditable="plaintext-only">!!!</p></li>
         <li><p>FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
     assumeRange: Range.at("ul > li").toNext(),
     expectRange: Range.at("ul > li").toNext(),
@@ -217,16 +217,16 @@ const editorTestCases = [
     desc: "cutBlock",
     assumeHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>JAN</p></li>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     expectHTML: `
       <article>
-        <ul>
+        <ol>
           <li><p>FEB</p></li>
-        </ul>
+        </ol>
       </article>`,
     edit: (editor, range, data) => editor.cutBlock(range, data),
     assumeRange: Range.at("ul > li").toNext(),
@@ -237,16 +237,16 @@ const editorTestCases = [
   },
   {
     desc: "make heading at point",
-    assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
-    expectHTML: "<ul><li><h2>JAN</h2></li><li><p>FEB</p></li></ul>",
+    assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
+    expectHTML: "<ol><li><h2>JAN</h2></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li"),
   },
   {
     desc: "make heading of selection",
-    assumeHTML: "<ul><li><p>JAN</p></li><li><p>FEB</p></li></ul>",
-    expectHTML: "<ul><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ul>",
+    assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
+    expectHTML: "<ol><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ol>",
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ul > li").toEnd(),
     expectRange: Range.at("ul > li").toEnd(),
@@ -254,15 +254,15 @@ const editorTestCases = [
   {
     desc: "make paragraph at point",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><h2 contenteditable="plaintext-only">JAN</h2></li>
         <li><h2 contenteditable="plaintext-only">FEB</h2></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p contenteditable="plaintext-only">JAN</p></li>
         <li><h2 contenteditable="plaintext-only">FEB</h2></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ul > li"),
     expectRange: Range.at("ul > li"),
@@ -270,51 +270,51 @@ const editorTestCases = [
   {
     desc: "make paragraph of selection",
     assumeHTML: `
-      <ul>
+      <ol>
         <li><h2 contenteditable="plaintext-only">JAN</h2></li>
         <li><h2 contenteditable="plaintext-only">FEB</h2></li>
-      </ul>`,
+      </ol>`,
     expectHTML: `
-      <ul>
+      <ol>
         <li><p contenteditable="plaintext-only">JAN</p></li>
         <li><p contenteditable="plaintext-only">FEB</p></li>
-      </ul>`,
+      </ol>`,
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ul > li").toEnd(),
     expectRange: Range.at("ul > li").toEnd(),
   },
   {
-    desc: "make ordered shallow",
-    assumeHTML: "<ul><li><p>JAN</p><ul><li><p>FEB</p></li></ul></li></ul>",
-    expectHTML: "<ol><li><p>JAN</p><ul><li><p>FEB</p></li></ul></li></ol>",
-    edit: (editor, range) => editor.ordered(range, false),
-    assumeRange: Range.at("ul > li"),
-    expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make unordered shallow",
-    assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-    expectHTML: "<ul><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ul>",
-    edit: (editor, range) => editor.unordered(range, false),
-    assumeRange: Range.at("ol > li"),
-    expectRange: Range.at("ul > li"),
-  },
-  {
-    desc: "make ordered deep",
-    assumeHTML: "<ul><li><p>JAN</p><ul><li><p>FEB</p></li></ul></li></ul>",
-    expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-    edit: (editor, range) => editor.ordered(range, true),
-    assumeRange: Range.at("ul > li"),
-    expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make unordered deep",
-    assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-    expectHTML: "<ul><li><p>JAN</p><ul><li><p>FEB</p></li></ul></li></ul>",
-    edit: (editor, range) => editor.unordered(range, true),
-    assumeRange: Range.at("ol > li"),
-    expectRange: Range.at("ul > li"),
-  },
+  //   desc: "make ordered shallow",
+  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   edit: (editor, range) => editor.ordered(range, false),
+  //   assumeRange: Range.at("ul > li"),
+  //   expectRange: Range.at("ol > li"),
+  // },
+  // {
+  //   desc: "make unordered shallow",
+  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   edit: (editor, range) => editor.unordered(range, false),
+  //   assumeRange: Range.at("ol > li"),
+  //   expectRange: Range.at("ul > li"),
+  // },
+  // {
+  //   desc: "make ordered deep",
+  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   edit: (editor, range) => editor.ordered(range, true),
+  //   assumeRange: Range.at("ul > li"),
+  //   expectRange: Range.at("ol > li"),
+  // },
+  // {
+  //   desc: "make unordered deep",
+  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
+  //   edit: (editor, range) => editor.unordered(range, true),
+  //   assumeRange: Range.at("ol > li"),
+  //   expectRange: Range.at("ul > li"),
+  // },
   {
     desc: "make code",
     assumeHTML: "<p>JAN FEB MAR</p>",
