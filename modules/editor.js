@@ -388,7 +388,7 @@ export class Editor {
   }
 
   // Bindable function to set the container to OL.
-  ordered(range, deep) {
+  #ordered(range, deep) {
     try {
       const depth = deep ? 99 : 1;
       return this.#restructure(range, depth, createOrderedListFromArray);
@@ -398,7 +398,7 @@ export class Editor {
   }
 
   // Bindable function to set the container to UL.
-  unordered(range, deep) {
+  #unordered(range, deep) {
     try {
       const depth = deep ? 99 : 1;
       return this.#restructure(range, depth, createUnorderedListFromArray);
@@ -408,11 +408,59 @@ export class Editor {
   }
 
   // Bindable function to set the container to TABLE.
-  table(range) {
+  #table(range) {
     try {
       return this.#restructure(range, 99, createTableFromArray);
     } catch (e) {
       console.error(e);
+    }
+  }
+
+  ordered(range, deep) {
+    const container = range.at.reference.closest('OL');
+    if (container) {
+      container.className = "ordered";
+      if (deep) {
+        Array.from(container.querySelectorAll('OL')).forEach((element) => {
+          element.className = "ordered";
+        });
+      }
+    }
+  }
+
+  unordered(range, deep) {
+    const container = range.at.reference.closest('OL');
+    if (container) {
+      container.className = "unordered";
+      if (deep) {
+        Array.from(container.querySelectorAll('OL')).forEach((element) => {
+          element.className = "unordered";
+        });
+      }
+    }
+  }
+
+  table(range, deep) {
+    const container = range.at.reference.closest('OL');
+    if (container) {
+      container.className = "table";
+      if (deep) {
+        Array.from(container.querySelectorAll('OL')).forEach((element) => {
+          element.className = "table";
+        });
+      }
+    }
+  }
+
+  flat(range, deep) {
+    const container = range.at.reference.closest('OL');
+    if (container) {
+      container.className = "flat";
+      if (deep) {
+        Array.from(container.querySelectorAll('OL')).forEach((element) => {
+          element.className = "flat";
+        });
+      }
     }
   }
 

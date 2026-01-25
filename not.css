@@ -53,10 +53,6 @@ tr, th, td {
   padding: 0;
 }
 
-ol.none, ul.none {
-  list-style-type: none;
-}
-
 .center {
   text-align: center;
 }
@@ -207,4 +203,54 @@ output > ol#create > li::after {
   100% {
     transform: rotate(360deg);
   }
+}
+
+/* Flat list style. */
+
+ol.flat {
+  display: block;
+  list-style: none;
+}
+ol.flat > li {
+  display: block;
+}
+
+/* Unordered list style. */
+
+ol.unordered {
+  display: block;
+  list-style: circle;
+}
+
+ol.unordered > li {
+  display: list-item;
+}
+
+/* Ordered list style. */
+
+ol.ordered {
+  display: block;
+  list-style: decimal;
+}
+
+ol.ordered > li {
+  display: list-item;
+}
+
+/* Table-formatted list style. */
+
+ol.table {
+  display: table;
+}
+ol.table > li {
+  display: table-row;
+}
+ol.table > li > p {
+  display: table-cell;
+}
+ol.table > li > ol {
+  display: contents;
+}
+ol.table > li > ol > li {
+  display: table-cell;
 }
