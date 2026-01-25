@@ -140,6 +140,14 @@ export class Command {
       return false;
     }
 
+    // Neither operation modifies an attribute.
+    if (this.operations[0].name !== undefined){
+      return false;
+    }
+    if (next.operations[0].name !== undefined){
+      return false;
+    }
+
     // Both operations change the nodeValues.
     if (this.operations[0].newValue === undefined) {
       return false;

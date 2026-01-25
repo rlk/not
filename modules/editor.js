@@ -12,6 +12,7 @@ import {
   headingSelector,
   isList,
   isSelectable,
+  listSelector,
   normalizeNodes,
   previousMatch,
   selectableSelector,
@@ -217,14 +218,23 @@ export class Editor {
     );
   }
 
-  // Renaming function for list elements.
-  #renameContainer(range, name) {
-    const elements = [range.at.container];
-    return this.#renameElements(
-      range,
-      name,
-      elements.filter((element) => isList(element)),
-    );
+  #restyleContainer(range, deep, style) {
+    const container = range.at.reference.closest(listSelector);
+    if (container && !container.classList.contains(style)) {
+      const command = Command.createBlock(range, (command) => {
+        if (deep) {
+          Array.from(container.querySelectorAll(listSelector)).forEach(
+            (element) => {
+              command.attribute(element, "class", style);
+            },
+          );
+        }
+        command.attribute(container, "class", style);
+        return range;
+      });
+      this.#push(command);
+      return command.getPostRange();
+    }
   }
 
   // Bindable function to insert `text` over a `range` in inline mode.
@@ -362,54 +372,22 @@ export class Editor {
 
   // Bindable function to set the container class to ordered.
   ordered(range, deep) {
-    const container = range.at.reference.closest('OL');
-    if (container) {
-      container.className = "ordered";
-      if (deep) {
-        Array.from(container.querySelectorAll('OL')).forEach((element) => {
-          element.className = "ordered";
-        });
-      }
-    }
+    this.#restyleContainer(range, deep, "ordered");
   }
 
   // Bindable function to set the container class to unordered.
   unordered(range, deep) {
-    const container = range.at.reference.closest('OL');
-    if (container) {
-      container.className = "unordered";
-      if (deep) {
-        Array.from(container.querySelectorAll('OL')).forEach((element) => {
-          element.className = "unordered";
-        });
-      }
-    }
+    this.#restyleContainer(range, deep, "unordered");
   }
 
   // Bindable function to set the container class to table.
   table(range, deep) {
-    const container = range.at.reference.closest('OL');
-    if (container) {
-      container.className = "table";
-      if (deep) {
-        Array.from(container.querySelectorAll('OL')).forEach((element) => {
-          element.className = "table";
-        });
-      }
-    }
+    this.#restyleContainer(range, deep, "table");
   }
 
   // Bindable function to set the container class to flat.
   flat(range, deep) {
-    const container = range.at.reference.closest('OL');
-    if (container) {
-      container.className = "flat";
-      if (deep) {
-        Array.from(container.querySelectorAll('OL')).forEach((element) => {
-          element.className = "flat";
-        });
-      }
-    }
+    this.#restyleContainer(range, deep, "flat");
   }
 
   // Bindable function to style inline text CODE.

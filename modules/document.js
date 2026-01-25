@@ -2,11 +2,12 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+export const rootSelector = "article";
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
+export const listSelector = "ol";
 export const selectableSelector = "article, li";
 export const contenteditableSelector = "[contenteditable]";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
-export const rootSelector = "article";
 
 export const rootTag = "ARTICLE";
 
