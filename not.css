@@ -209,6 +209,7 @@ output > ol#create > li::after {
 
 ol.flat {
   display: block;
+  padding-left: 0;
   list-style: none;
 }
 ol.flat > li {
@@ -219,7 +220,18 @@ ol.flat > li {
 
 ol.unordered {
   display: block;
-  list-style: circle;
+}
+
+ol.unordered {
+  list-style-type: disc;
+}
+
+ol.unordered ol.unordered {
+  list-style-type: circle;
+}
+
+ol.unordered ol.unordered ol.unordered {
+  list-style-type: square;
 }
 
 ol.unordered > li {
@@ -241,6 +253,7 @@ ol.ordered > li {
 
 ol.table {
   display: table;
+  padding-left: 0;
 }
 ol.table > li {
   display: table-row;

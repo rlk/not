@@ -376,13 +376,23 @@ describe("controller", () => {
     );
   });
 
+  it("makes flat list", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("0", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="flat"><li><p><.p><.li><.ol>/,
+    );
+  });
+
   it("makes ordered list", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
       keydown("8", { metaKey: true, shiftKey: true }),
       keydown("7", { metaKey: true, shiftKey: true }),
     ])).resolves.toMatch(
-      /<ol><li><p><.p><.li><.ol>/,
+      /<ol class="ordered"><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -392,7 +402,17 @@ describe("controller", () => {
       keydown("7", { metaKey: true, shiftKey: true }),
       keydown("8", { metaKey: true, shiftKey: true }),
     ])).resolves.toMatch(
-      /<ol><li><p><.p><.li><.ol>/,
+      /<ol class="unordered"><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes table", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("6", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="table"><li><p><.p><.li><.ol>/,
     );
   });
 

@@ -50,6 +50,13 @@ export const selectableTags = new Set([
   "LI",
 ]);
 
+export const durableClasses = new Set([
+  "flat",
+  "ordered",
+  "table",
+  "unordered",
+]);
+
 export function isInMain(element) {
   return element?.closest("main");
 }
@@ -229,7 +236,13 @@ export function normalize(node, forStorage = false) {
   });
 
   if (node.nodeType === 1) {
+    const classList = Array.from(node.classList);
+
     node.getAttributeNames().forEach((attr) => node.removeAttribute(attr));
+
+    classList.filter((style) => durableClasses.has(style)).forEach(style => {
+      node.classList.add(style);
+    })
   }
   if (node.nodeType === 1 && hasEditableTag(node) && !forStorage) {
     node.setAttribute("contenteditable", "plaintext-only");
