@@ -144,36 +144,55 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", NONE, (range) => {
-      return selection.moveUp(range);
+      return selection.moveUp(range, false);
     });
     bindings.setBlock("ArrowDown", NONE, (range) => {
-      return selection.moveDown(range);
+      return selection.moveDown(range, false);
     });
     bindings.setBlock("ArrowLeft", NONE, (range) => {
-      return selection.moveLeft(range);
+      return selection.moveLeft(range, false);
     });
     bindings.setBlock("ArrowRight", NONE, (range) => {
-      return selection.moveRight(range);
-    });
-
-    bindings.setBlock("ArrowUp", ALT, (range) => {
-      return selection.jumpUp(range);
-    });
-    bindings.setBlock("ArrowDown", ALT, (range) => {
-      return selection.jumpDown(range);
+      return selection.moveRight(range, false);
     });
 
     bindings.setBlock("ArrowUp", SHIFT, (range) => {
-      return selection.selectUp(range);
+      return selection.selectUp(range, false);
     });
     bindings.setBlock("ArrowDown", SHIFT, (range) => {
-      return selection.selectDown(range);
+      return selection.selectDown(range, false);
     });
     bindings.setBlock("ArrowLeft", SHIFT, (range) => {
-      return selection.selectLeft(range);
+      return selection.selectLeft(range, false);
     });
     bindings.setBlock("ArrowRight", SHIFT, (range) => {
-      return selection.selectRight(range);
+      return selection.selectRight(range, false);
+    });
+
+    bindings.setBlock("ArrowUp", ALT, (range) => {
+      return selection.moveUp(range, true);
+    });
+    bindings.setBlock("ArrowDown", ALT, (range) => {
+      return selection.moveDown(range, true);
+    });
+    bindings.setBlock("ArrowLeft", ALT, (range) => {
+      return selection.moveLeft(range, true);
+    });
+    bindings.setBlock("ArrowRight", ALT, (range) => {
+      return selection.moveRight(range, true);
+    });
+
+    bindings.setBlock("ArrowUp", ALT + SHIFT, (range) => {
+      return selection.selectUp(range, true);
+    });
+    bindings.setBlock("ArrowDown", ALT + SHIFT, (range) => {
+      return selection.selectDown(range, true);
+    });
+    bindings.setBlock("ArrowLeft", ALT + SHIFT, (range) => {
+      return selection.selectLeft(range, true);
+    });
+    bindings.setBlock("ArrowRight", ALT + SHIFT, (range) => {
+      return selection.selectRight(range, true);
     });
 
     bindings.setBlock("s", META, (_) => data.focus());

@@ -8,23 +8,16 @@ import {
   contenteditableSelector,
   isInMain,
   isSelectable,
-  isTableData,
   nextMatch,
   previousMatch,
   rootSelector,
   selectableSelector,
   siblings,
-  tableDataSelector,
 } from "./document.js";
 
 // Returns true if the element has a selectable tag and is a descendent of main.
 function isSelectableInMain(element) {
   return isSelectable(element) && isInMain(element);
-}
-
-// Returns true if the range begins at a table data element.
-function isAtTableData(range) {
-  return isTableData(range.at.reference);
 }
 
 // Returns the non-empty range over the given empty range.
@@ -42,91 +35,14 @@ function atLast(range) {
   return Range.of(Point.of(Array.from(range.siblings()).at(-1)));
 }
 
-// Returns the empty range at the last leaf of the given range.
-function atEnd(range) {
-  if (range) {
-    const selectables = range.at.reference.querySelectorAll(selectableSelector);
-    if (selectables.length > 0) {
-      return Range.of(Point.of(Array.from(selectables).at(-1)));
-    } else {
-      return range;
-    }
-  }
-  return undefined;
-}
-
-// Returns the empty range at the beginning of any containing table data.
-function atTableData(range) {
-  const target = range.at.reference.closest(tableDataSelector);
-  return target ? Range.of(Point.of(target)) : undefined;
-}
-
-// Returns the empty range before the containing table.
-function atPointBeforeTable(range) {
-  const table = range.at.reference.closest("TABLE");
-  const target = previousMatch(table, isSelectableInMain);
-  return Range.of(Point.of(target));
-}
-
-// Returns the empty range after the containing table.
-function atPointAfterTable(range) {
-  const table = range.at.reference.closest("TABLE");
-  const target = previousMatch(table, isSelectableInMain).nextElementSibling;
-  return target ? Range.of(Point.of(target)) : undefined;
-}
-
-// Returns the empty range above this, accounting for tables and lists.
-function atPointAbove(range) {
-  const maybe = atPreviousBlock(range) ?? range;
-
-  const src = atTableData(range);
-  const dst = atTableData(maybe);
-
-  // If moving between table data elements, make sure the destination is above.
-  if (src && (!dst || !src.isEqualTo(dst))) {
-    return atEnd(atPreviousCousin(src)) ?? atPointBeforeTable(src) ?? range;
-  } else {
-    return maybe;
-  }
-}
-
-// Returns the empty range below this, accounting for tables and lists.
-function atPointBelow(range) {
-  const maybe = atNextBlock(range) ?? range;
-
-  const src = atTableData(range);
-  const dst = atTableData(maybe);
-
-  // If moving between table data elements, make sure the destination is below.
-  if (src && (!dst || !src.isEqualTo(dst))) {
-    return atNextCousin(src) ?? atPointAfterTable(src) ?? range;
-  } else {
-    return maybe;
-  }
-}
-
-function atColumnLeft(range) {
-  return atPreviousSibling(atTableData(range)) ?? range;
-}
-
-function atColumnRight(range) {
-  return atNextSibling(atTableData(range)) ?? range;
-}
-
-// Returns the empty range at the containing selectable block.
-function atContainingBlock(range) {
-  const target = previousMatch(range.at.container, isSelectableInMain);
-  return target ? Range.of(Point.of(target)) : undefined;
-}
-
-// Returns the empty range at the previous selectable block.
-function atPreviousBlock(range) {
+// Returns the empty range at the previous (traversal order) selectable block.
+function atPreviousSelectable(range) {
   const target = previousMatch(range.at.reference, isSelectableInMain);
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
-// Returns the empty range at the next selectable block.
-function atNextBlock(range) {
+// Returns the empty range at the next (traversal order) selectable block.
+function atNextSelectable(range) {
   const target = nextMatch(range.at.reference, isSelectableInMain);
   return target ? Range.of(Point.of(target)) : undefined;
 }
@@ -145,15 +61,17 @@ function atNextSibling(range) {
 
 // Returns the empty range at the previous cousin.
 function atPreviousCousin(range) {
-  const parent = range.at.container.previousElementSibling;
-  const target = parent?.children?.item(range.at.toChildrenIndex());
+  const target = range.at.container?.parentElement?.previousElementSibling
+    ?.children?.item(1)
+    ?.children?.item(range.at.toChildrenIndex());
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
 // Returns the empty range at the next cousin.
 function atNextCousin(range) {
-  const parent = range.at.container.nextElementSibling;
-  const target = parent?.children?.item(range.at.toChildrenIndex());
+  const target = range.at.container?.parentElement?.nextElementSibling
+    ?.children?.item(1)
+    ?.children?.item(range.at.toChildrenIndex());
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
@@ -393,59 +311,51 @@ export class Selection {
     selection.addRange(range);
   }
 
-  moveUp(range) {
-    return range.isEmpty() ? atPointAbove(range) : atFirst(range);
-  }
-
-  moveDown(range) {
-    return range.isEmpty() ? atPointBelow(range) : atLast(range);
-  }
-
-  moveLeft(range) {
+  moveUp(range, option) {
     return range.isEmpty()
-      ? (range.isInTable()
-        ? atColumnLeft(range) ?? range
-        : atContainingBlock(range) ?? range)
+      ? (option
+        ? atPreviousCousin(range) ?? atPreviousSibling(range)
+        : atPreviousSelectable(range)) ??
+        range
       : atFirst(range);
   }
 
-  moveRight(range) {
+  moveDown(range, option) {
     return range.isEmpty()
-      ? (range.isInTable()
-        ? atColumnRight(range) ?? range
-        : atNextSibling(range) ?? range)
+      ? (option
+        ? atNextCousin(range) ?? atNextSibling(range)
+        : atNextSelectable(range)) ??
+        range
       : atLast(range);
   }
 
-  jumpUp(range) {
-    return range.isInTable() ? range : atPreviousSibling(range) ?? range;
-  }
-
-  jumpDown(range) {
-    return range.isInTable() ? range : atNextSibling(range) ?? range;
-  }
-
-  selectUp(range) {
+  moveLeft(range, option) {
     return range.isEmpty()
-      ? overBlock(range)
-      : (range.isInTable() ? range : withPreviousSibling(range));
+      ? (option ? atPreviousSelectable(range) : atPreviousSelectable(range)) ??
+        range
+      : atFirst(range);
   }
 
-  selectDown(range) {
+  moveRight(range, option) {
     return range.isEmpty()
-      ? overBlock(range)
-      : (range.isInTable() ? range : withNextSibling(range));
+      ? (option ? atNextSelectable(range) : atNextSelectable(range)) ??
+        range
+      : atLast(range);
   }
 
-  selectLeft(range) {
-    return range.isEmpty()
-      ? overBlock(range)
-      : (range.isInTable() ? withPreviousSibling(range) : range);
+  selectUp(range, _option) {
+    return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
   }
 
-  selectRight(range) {
-    return range.isEmpty()
-      ? overBlock(range)
-      : (range.isInTable() ? withNextSibling(range) : range);
+  selectDown(range, _option) {
+    return range.isEmpty() ? overBlock(range) : withNextSibling(range);
+  }
+
+  selectLeft(range, _option) {
+    return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
+  }
+
+  selectRight(range, _option) {
+    return range.isEmpty() ? overBlock(range) : withNextSibling(range);
   }
 }
