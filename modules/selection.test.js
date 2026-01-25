@@ -73,10 +73,15 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#ab").in(document));
   });
 
-  // it("moves left", () => {
-  //   expect(selection.moveLeft(Range.at("#ab").in(document)))
-  //     .toEqualRange(Range.at("#a").in(document));
-  // });
+  it("moves to home", () => {
+    expect(selection.moveHome(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("moves to end", () => {
+    expect(selection.moveEnd(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
 
   it("deselects up", () => {
     expect(selection.moveUp(Range.at("#aa").to("#ac").in(document)))
@@ -118,8 +123,8 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
-  it("does not move left from the root", () => {
-    expect(selection.moveLeft(Range.at("#root").in(document)))
+  it("does not move home from the root", () => {
+    expect(selection.moveHome(Range.at("#root").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
@@ -135,6 +140,16 @@ describe("Selection", () => {
 
   it("does not move down past the end", () => {
     expect(selection.moveDown(Range.at("#e").in(document)))
+      .toEqualRange(Range.at("#e").in(document));
+  });
+
+  it("does not move left past the start", () => {
+    expect(selection.moveLeft(Range.at("#root").in(document), true))
+      .toEqualRange(Range.at("#root").in(document));
+  });
+
+  it("does not move right past the end", () => {
+    expect(selection.moveRight(Range.at("#e").in(document), true))
       .toEqualRange(Range.at("#e").in(document));
   });
 

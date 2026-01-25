@@ -35,6 +35,12 @@ function atLast(range) {
   return Range.of(Point.of(Array.from(range.siblings()).at(-1)));
 }
 
+// Returns the empty range at the containing selectable block.
+function atContainingSelectable(range) {
+  const target = previousMatch(range.at.container, isSelectableInMain);
+  return target ? Range.of(Point.of(target)) : undefined;
+}
+
 // Returns the empty range at the previous (traversal order) selectable block.
 function atPreviousSelectable(range) {
   const target = previousMatch(range.at.reference, isSelectableInMain);
@@ -56,6 +62,12 @@ function atPreviousSibling(range) {
 // Returns the empty range at the next sibling.
 function atNextSibling(range) {
   const target = range.at.reference.nextElementSibling;
+  return target ? Range.of(Point.of(target)) : undefined;
+}
+
+// Returns the empty range at the last sibling.
+function atLastSibling(range) {
+  const target = range.at.container.lastElementChild;
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
@@ -341,6 +353,14 @@ export class Selection {
       ? (option ? atNextSibling(range) : atNextSelectable(range)) ??
         range
       : atLast(range);
+  }
+
+  moveHome(range, _option) {
+    return atContainingSelectable(range) ?? range;
+  }
+
+  moveEnd(range, _option) {
+    return atLastSibling(range) ?? range;
   }
 
   selectUp(range, _option) {

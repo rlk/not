@@ -144,29 +144,29 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", NONE, (range) => {
-      return selection.moveUp(range, false);
+      return selection.moveUp(range);
     });
     bindings.setBlock("ArrowDown", NONE, (range) => {
-      return selection.moveDown(range, false);
+      return selection.moveDown(range);
     });
     bindings.setBlock("ArrowLeft", NONE, (range) => {
-      return selection.moveLeft(range, false);
+      return selection.moveLeft(range);
     });
     bindings.setBlock("ArrowRight", NONE, (range) => {
-      return selection.moveRight(range, false);
+      return selection.moveRight(range);
     });
 
     bindings.setBlock("ArrowUp", SHIFT, (range) => {
-      return selection.selectUp(range, false);
+      return selection.selectUp(range);
     });
     bindings.setBlock("ArrowDown", SHIFT, (range) => {
-      return selection.selectDown(range, false);
+      return selection.selectDown(range);
     });
     bindings.setBlock("ArrowLeft", SHIFT, (range) => {
-      return selection.selectLeft(range, false);
+      return selection.selectLeft(range);
     });
     bindings.setBlock("ArrowRight", SHIFT, (range) => {
-      return selection.selectRight(range, false);
+      return selection.selectRight(range);
     });
 
     bindings.setBlock("ArrowUp", ALT, (range) => {
@@ -182,17 +182,11 @@ export class Controller {
       return selection.moveRight(range, true);
     });
 
-    bindings.setBlock("ArrowUp", ALT + SHIFT, (range) => {
-      return selection.selectUp(range, true);
+    bindings.setBlock("Home", NONE, (range) => {
+      return selection.moveHome(range);
     });
-    bindings.setBlock("ArrowDown", ALT + SHIFT, (range) => {
-      return selection.selectDown(range, true);
-    });
-    bindings.setBlock("ArrowLeft", ALT + SHIFT, (range) => {
-      return selection.selectLeft(range, true);
-    });
-    bindings.setBlock("ArrowRight", ALT + SHIFT, (range) => {
-      return selection.selectRight(range, true);
+    bindings.setBlock("End", NONE, (range) => {
+      return selection.moveEnd(range);
     });
 
     bindings.setBlock("s", META, (_) => data.focus());
