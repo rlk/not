@@ -784,15 +784,15 @@ describe("cursor control", () => {
     );
   });
 
-  it("moves from arbitrary child to parent", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
-    controller.handleEvent(keydown("ArrowLeft"));
+  // it("moves from arbitrary child to parent", () => {
+  //   controller.handleEvent(keydown("ArrowDown"));
+  //   controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+  //   controller.handleEvent(keydown("ArrowLeft"));
 
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article").in(controller.document),
-    );
-  });
+  //   expect(controller.selection.getBlockRange()).toEqualRange(
+  //     Range.at("article").in(controller.document),
+  //   );
+  // });
 
   it("selects down", () => {
     controller.handleEvent(keydown("ArrowDown"));

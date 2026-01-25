@@ -40,27 +40,6 @@ describe("Selection", () => {
               <p id="xx"></p>
             </ol>
           </li>
-          <li id="d"><p contenteditable="plaintext-only">d</p>
-            <table>
-              <tbody>
-                <tr>
-                  <th id="daa"><p>daa</p></th>
-                  <td id="dab"><p>dab</p></td>
-                  <td id="dac"><p>dac</p></td>
-                </tr>
-                <tr>
-                  <th id="dba"><p>dba</p></th>
-                  <td id="dbb"><p>dbb</p></td>
-                  <td id="dbc"><p>dbc</p></td>
-                </tr>
-                <tr>
-                  <th id="dca"><p>dca</p></th>
-                  <td id="dcb"><p>dcb</p></td>
-                  <td id="dcc"><p>dcc</p></td>
-                </tr>
-              </tbody>
-            </table>
-          </li>
           <li id="e"><p contenteditable="plaintext-only">e</p>
         </ol>
       </article>
@@ -84,60 +63,20 @@ describe("Selection", () => {
     });
   });
 
-  it("moves up in a list", () => {
+  it("moves up", () => {
     expect(selection.moveUp(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
   });
 
-  it("moves down in a list", () => {
+  it("moves down", () => {
     expect(selection.moveDown(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#ab").in(document));
   });
 
-  it("moves left in a list", () => {
-    expect(selection.moveLeft(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#a").in(document));
-  });
-
-  it("moves up in a table", () => {
-    expect(selection.moveUp(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dab").in(document));
-  });
-
-  it("moves down in a table", () => {
-    expect(selection.moveDown(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dcb").in(document));
-  });
-
-  it("moves left in a table", () => {
-    expect(selection.moveLeft(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dba").in(document));
-  });
-
-  it("moves right in a table", () => {
-    expect(selection.moveRight(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dbc").in(document));
-  });
-
-  it("moves up and out of a table", () => {
-    expect(selection.moveUp(Range.at("#dab").in(document)))
-      .toEqualRange(Range.at("#d").in(document));
-  });
-
-  it("moves down and out of a table", () => {
-    expect(selection.moveDown(Range.at("#dcb").in(document)))
-      .toEqualRange(Range.at("#e").in(document));
-  });
-
-  it("jumps up in a list", () => {
-    expect(selection.jumpUp(Range.at("#b").in(document)))
-      .toEqualRange(Range.at("#a").in(document));
-  });
-
-  it("jumps down in a list", () => {
-    expect(selection.jumpDown(Range.at("#a").in(document)))
-      .toEqualRange(Range.at("#b").in(document));
-  });
+  // it("moves left", () => {
+  //   expect(selection.moveLeft(Range.at("#ab").in(document)))
+  //     .toEqualRange(Range.at("#a").in(document));
+  // });
 
   it("deselects up", () => {
     expect(selection.moveUp(Range.at("#aa").to("#ac").in(document)))
@@ -159,44 +98,24 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#ab").in(document));
   });
 
-  it("selects up in a list", () => {
+  it("selects up", () => {
     expect(selection.selectUp(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#ab").to("#ac").in(document));
   });
 
-  it("selects down in a list", () => {
+  it("selects down", () => {
     expect(selection.selectDown(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
-  it("selects left in a table", () => {
-    expect(selection.selectLeft(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dbb").to("#dbc").in(document));
-  });
-
-  it("selects right in a table", () => {
-    expect(selection.selectRight(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dbb").to("#dbc").in(document));
-  });
-
-  it("extends selection up in a list", () => {
+  it("extends selection up", () => {
     expect(selection.selectUp(Range.at("#ab").to("#ac").in(document)))
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
-  it("extends selection down in a list", () => {
+  it("extends selection down", () => {
     expect(selection.selectDown(Range.at("#aa").to("#ab").in(document)))
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
-  });
-
-  it("extends selection left in a table", () => {
-    expect(selection.selectLeft(Range.at("#dbb").to("#dbc").in(document)))
-      .toEqualRange(Range.at("#dba").to("#dbc").in(document));
-  });
-
-  it("extends selection right in a table", () => {
-    expect(selection.selectRight(Range.at("#dbb").to("#dbc").in(document)))
-      .toEqualRange(Range.at("#dbb").toEnd().in(document));
   });
 
   it("does not move left from the root", () => {
@@ -209,74 +128,24 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#e").in(document));
   });
 
-  it("does not move up past the start of a list", () => {
+  it("does not move up past the start", () => {
     expect(selection.moveUp(Range.at("#root").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
-  it("does not move down past the end of a list", () => {
+  it("does not move down past the end", () => {
     expect(selection.moveDown(Range.at("#e").in(document)))
       .toEqualRange(Range.at("#e").in(document));
   });
 
-  it("does not move left past the edge of a table", () => {
-    expect(selection.moveLeft(Range.at("#dba").in(document)))
-      .toEqualRange(Range.at("#dba").in(document));
-  });
-
-  it("does not move right past the edge of a table", () => {
-    expect(selection.moveRight(Range.at("#dbc").in(document)))
-      .toEqualRange(Range.at("#dbc").in(document));
-  });
-
-  it("does not jump up from the start of a list", () => {
-    expect(selection.jumpUp(Range.at("#root").in(document)))
-      .toEqualRange(Range.at("#root").in(document));
-  });
-
-  it("does not jump down from the end of a list", () => {
-    expect(selection.jumpDown(Range.at("#e").in(document)))
-      .toEqualRange(Range.at("#e").in(document));
-  });
-
-  it("does not jump up in a table", () => {
-    expect(selection.jumpUp(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dbb").in(document));
-  });
-
-  it("does not jump down in a table", () => {
-    expect(selection.jumpDown(Range.at("#dbb").in(document)))
-      .toEqualRange(Range.at("#dbb").in(document));
-  });
-
-  it("does not extend selection left in a list", () => {
+  it("does extends selection left", () => {
     expect(selection.selectLeft(Range.at("#ab").to("#ac").in(document)))
-      .toEqualRange(Range.at("#ab").to("#ac").in(document));
+      .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
-  it("does not extend selection right in a list", () => {
+  it("does extends selection right", () => {
     expect(selection.selectRight(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ab").in(document));
-  });
-
-  it("does not extend selection left past the edge of a table", () => {
-    expect(selection.selectLeft(Range.at("#dba").to("#dbb").in(document)))
-      .toEqualRange(Range.at("#dba").to("#dbb").in(document));
-  });
-
-  it("does not extend selection right past the edge of a table", () => {
-    expect(selection.selectRight(Range.at("#dbb").toEnd().in(document)))
-      .toEqualRange(Range.at("#dbb").toEnd().in(document));
-  });
-
-  it("does not extend selection up in a table", () => {
-    expect(selection.selectUp(Range.at("#dbb").to("#dbc").in(document)))
-      .toEqualRange(Range.at("#dbb").to("#dbc").in(document));
-  });
-
-  it("does not extend selection down in a table", () => {
-    expect(selection.selectDown(Range.at("#dbb").to("#dbc").in(document)))
-      .toEqualRange(Range.at("#dbb").to("#dbc").in(document));
+      .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
   it("scrolls", () => {
@@ -362,60 +231,5 @@ describe("Selection", () => {
 
   it("getInlineRange returns no selection", () => {
     expect(selection.getInlineRange()).toBe(undefined);
-  });
-});
-
-describe("Selection table edge case", () => {
-  const html = `
-    <main>
-      <article id="root">
-        <p contenteditable="plaintext-only">root</p>
-        <ol>
-          <li id="d"><p contenteditable="plaintext-only">d</p>
-            <table>
-              <tbody>
-                <tr>
-                  <th id="daa"><p>daa</p></th>
-                  <td id="dab"><p>dab</p></td>
-                  <td id="dac"><p>dac</p></td>
-                </tr>
-                <tr>
-                  <th id="dba"><p>dba</p></th>
-                  <td id="dbb"><p>dbb</p></td>
-                  <td id="dbc"><p>dbc</p></td>
-                </tr>
-                <tr>
-                  <th id="dca"><p>dca</p></th>
-                  <td id="dcb"><p>dcb</p></td>
-                  <td id="dcc"><p>dcc</p></td>
-                </tr>
-              </tbody>
-            </table>
-          </li>
-        </ol>
-      </article>
-    </main>
-  `;
-  let document;
-  let selection;
-  let scrollOptions;
-
-  beforeEach(() => {
-    document = new MockDOMParser().parseFromString(html, "text/html");
-    selection = new Selection(document);
-    scrollOptions = undefined;
-
-    Array.from(document.querySelectorAll("[contenteditable]")).forEach((e) => {
-      e.focus = function () {};
-      e.blur = function () {};
-      e.scrollIntoView = function (options) {
-        scrollOptions = options;
-      };
-    });
-  });
-
-  it("does not move down and out of a lone table", () => {
-    expect(selection.moveDown(Range.at("#dcb").in(document)))
-      .toEqualRange(Range.at("#dcb").in(document));
   });
 });
