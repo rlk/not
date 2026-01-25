@@ -3,11 +3,9 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
-export const selectableSelector = "article, li, td, th";
+export const selectableSelector = "article, li";
 export const contenteditableSelector = "[contenteditable]";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
-export const structureSelector = "ol, ul, table";
-export const tableDataSelector = "td, th";
 export const rootSelector = "article";
 
 export const rootTag = "ARTICLE";
@@ -30,12 +28,6 @@ export const allowedTags = new Set([
   "OL",
   "P",
   "STRONG",
-  "TABLE",
-  "TBODY",
-  "TD",
-  "TH",
-  "TR",
-  "UL",
 ]);
 
 export const editableTags = new Set([
@@ -48,38 +40,17 @@ export const editableTags = new Set([
   "P",
 ]);
 
-export const headingTags = new Set([
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
-]);
-
 export const listTags = new Set([
   "OL",
-  "UL",
 ]);
 
 export const selectableTags = new Set([
   "ARTICLE",
   "LI",
-  "TD",
-  "TH",
-]);
-
-export const tableDataTags = new Set([
-  "TD",
-  "TH",
 ]);
 
 export function isInMain(element) {
   return element?.closest("main");
-}
-
-export function isInTable(element) {
-  return element?.closest(structureSelector)?.tagName === "TABLE";
 }
 
 export function isEditable(element) {
@@ -92,10 +63,6 @@ export function isList(element) {
 
 export function isSelectable(element) {
   return selectableTags.has(element?.nodeName);
-}
-
-export function isTableData(element) {
-  return tableDataTags.has(element?.nodeName);
 }
 
 // Generates a sibling Node iterable from `first` ending before `last`.

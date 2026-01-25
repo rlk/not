@@ -8,13 +8,6 @@ import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
-  createArrayFromElement,
-  createOrderedListFromArray,
-  createTableFromArray,
-  createUnorderedListFromArray,
-} from "./array.js";
-import {
-  areEquivalentNodes,
   findNamedAncestor,
   headingSelector,
   isList,
@@ -22,7 +15,6 @@ import {
   normalizeNodes,
   previousMatch,
   selectableSelector,
-  structureSelector,
 } from "./document.js";
 
 export class Editor {
@@ -235,25 +227,6 @@ export class Editor {
     );
   }
 
-  // Alter the current structure using the given creator, if necessary.
-  #restructure(range, depth, createElementFromArray) {
-    const target = range.at.reference.closest(structureSelector);
-    const array = createArrayFromElement(target, depth);
-    const element = createElementFromArray(this.document, array);
-
-    if (!areEquivalentNodes(element, target)) {
-      const command = Command.createBlock(
-        range,
-        (command) =>
-          this.#atSelectable(
-            this.#replace(command, Range.over(target), element),
-          ),
-      );
-      this.#push(command);
-      return command.getPostRange();
-    }
-  }
-
   // Bindable function to insert `text` over a `range` in inline mode.
   insert(range, text) {
     const node = this.#createTextNode(text);
@@ -387,35 +360,7 @@ export class Editor {
     return this.#renameContained(range, "P");
   }
 
-  // Bindable function to set the container to OL.
-  #ordered(range, deep) {
-    try {
-      const depth = deep ? 99 : 1;
-      return this.#restructure(range, depth, createOrderedListFromArray);
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  // Bindable function to set the container to UL.
-  #unordered(range, deep) {
-    try {
-      const depth = deep ? 99 : 1;
-      return this.#restructure(range, depth, createUnorderedListFromArray);
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  // Bindable function to set the container to TABLE.
-  #table(range) {
-    try {
-      return this.#restructure(range, 99, createTableFromArray);
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
+  // Bindable function to set the container class to ordered.
   ordered(range, deep) {
     const container = range.at.reference.closest('OL');
     if (container) {
@@ -428,6 +373,7 @@ export class Editor {
     }
   }
 
+  // Bindable function to set the container class to unordered.
   unordered(range, deep) {
     const container = range.at.reference.closest('OL');
     if (container) {
@@ -440,6 +386,7 @@ export class Editor {
     }
   }
 
+  // Bindable function to set the container class to table.
   table(range, deep) {
     const container = range.at.reference.closest('OL');
     if (container) {
@@ -452,6 +399,7 @@ export class Editor {
     }
   }
 
+  // Bindable function to set the container class to flat.
   flat(range, deep) {
     const container = range.at.reference.closest('OL');
     if (container) {
