@@ -283,38 +283,84 @@ const editorTestCases = [
     assumeRange: Range.at("ol > li").toEnd(),
     expectRange: Range.at("ol > li").toEnd(),
   },
-  // {
-  //   desc: "make ordered shallow",
-  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   edit: (editor, range) => editor.ordered(range, false),
-  //   assumeRange: Range.at("ol > li"),
-  //   expectRange: Range.at("ol > li"),
-  // },
-  // {
-  //   desc: "make unordered shallow",
-  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   edit: (editor, range) => editor.unordered(range, false),
-  //   assumeRange: Range.at("ol > li"),
-  //   expectRange: Range.at("ol > li"),
-  // },
-  // {
-  //   desc: "make ordered deep",
-  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   edit: (editor, range) => editor.ordered(range, true),
-  //   assumeRange: Range.at("ol > li"),
-  //   expectRange: Range.at("ol > li"),
-  // },
-  // {
-  //   desc: "make unordered deep",
-  //   assumeHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   expectHTML: "<ol><li><p>JAN</p><ol><li><p>FEB</p></li></ol></li></ol>",
-  //   edit: (editor, range) => editor.unordered(range, true),
-  //   assumeRange: Range.at("ol > li"),
-  //   expectRange: Range.at("ol > li"),
-  // },
+  {
+    desc: "make ordered",
+    assumeHTML: `
+      <ol class="unordered">
+        <li><p>JAN</p>
+          <ol class="unordered">
+            <li><p>FEB</p></li>
+          </ol>
+        </li>
+      </ol>`,
+    expectHTML: `
+      <ol class="ordered">
+        <li><p>JAN</p>
+          <ol class="unordered">
+            <li><p>FEB</p></li>
+          </ol>
+        </li>
+      </ol>`,
+    edit: (editor, range) => editor.ordered(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make unordered",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="unordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.unordered(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make table",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="table"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.table(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make flat",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="flat"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.flat(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make unordered deep",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="unordered"><li><p>JAN</p>
+        <ol class="unordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.unordered(range, true),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
   {
     desc: "make code",
     assumeHTML: "<p>JAN FEB MAR</p>",

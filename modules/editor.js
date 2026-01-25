@@ -372,22 +372,22 @@ export class Editor {
 
   // Bindable function to set the container class to ordered.
   ordered(range, deep) {
-    this.#restyleContainer(range, deep, "ordered");
+    return this.#restyleContainer(range, deep, "ordered");
   }
 
   // Bindable function to set the container class to unordered.
   unordered(range, deep) {
-    this.#restyleContainer(range, deep, "unordered");
+    return this.#restyleContainer(range, deep, "unordered");
   }
 
   // Bindable function to set the container class to table.
   table(range, deep) {
-    this.#restyleContainer(range, deep, "table");
+    return this.#restyleContainer(range, deep, "table");
   }
 
   // Bindable function to set the container class to flat.
   flat(range, deep) {
-    this.#restyleContainer(range, deep, "flat");
+    return this.#restyleContainer(range, deep, "flat");
   }
 
   // Bindable function to style inline text CODE.
