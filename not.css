@@ -305,12 +305,14 @@ ol.table > li > ol > li {
 .menu-items {
   position: absolute;
   width: fit-content;
+  list-style: none;
+  overflow: hidden;
   top: 100%;
   left: 0;
   right: 0;
   margin: 0 0 0;
   padding: 0;
-  list-style: none;
+  z-index: 10;
 
   border: 1px solid #ddd;
   border-radius: 0.5em;
@@ -320,33 +322,34 @@ ol.table > li > ol > li {
   backdrop-filter: blur(12px);
 
   display: none;
-  z-index: 10;
 }
 
-.menu-items hr {
+.menu > hr {
   width: 80%;
   margin: 0.5em auto;
   border: none;
   border-top: 1px solid #ddd;
 }
 
-.menu-items li {
+.menu-item {
   padding: 0.25em 0.75em;
   cursor: pointer;
   display: flex;
 }
 
-.menu-items li .menu-text {
+.menu-item:hover {
+  background: #f0f0f0;
+}
+
+.menu-text {
   white-space: nowrap;
   margin-right: 1em;
   flex-grow: 1;
+  pointer-events: none;
 }
 
-.menu-items li .menu-key {
+.menu-key {
   text-align: center;
   width: 1em;
-}
-
-.menu-items li:hover {
-  background: #f0f0f0;
+  pointer-events: none;
 }

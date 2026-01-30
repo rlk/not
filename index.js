@@ -25,30 +25,3 @@ const data = new Data(
 );
 
 globalThis.NOT = new Controller(document, bindings, selection, editor, data);
-
-/////////////////////////////////////////////////////////////////////////////
-
-const menus = document.querySelectorAll(".menu");
-
-menus.forEach((menu) => {
-  const trigger = menu.querySelector(".menu-title");
-  const options = menu.querySelectorAll(".menu-item-list li");
-
-  trigger.addEventListener("click", () => {
-    menu.classList.toggle("open");
-    trigger.setAttribute("aria-expanded", menu.classList.contains("open"));
-  });
-
-  options.forEach((option) => {
-    option.addEventListener("click", () => {
-      console.log(option.textContent);
-      menu.classList.remove("open");
-    });
-  });
-
-  globalThis.addEventListener("click", (e) => {
-    if (!menu.contains(e.target)) {
-      menu.classList.remove("open");
-    }
-  });
-});

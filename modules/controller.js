@@ -205,31 +205,59 @@ export class Controller {
 
     const edit = createMenu(document, "Edit");
 
-    addMenuItem(edit, "Undo", "Z", META, (_) => {});
-    addMenuItem(edit, "Redo", "Y", META, (_) => {});
+    addMenuItem(edit, "Undo", "Z", META, () => {
+      this.activateBinding("z", META);
+    });
+    addMenuItem(edit, "Redo", "Y", META, () => {
+      this.activateBinding("y", META);
+    });
+
     addMenuRule(edit);
-    addMenuItem(edit, "Cut", "X", META, (_) => {});
-    addMenuItem(edit, "Copy", "C", META, (_) => {});
-    addMenuItem(edit, "Paste", "V", META, (_) => {});
+
+    addMenuItem(edit, "Cut", "X", META, () => {
+      this.activateBinding("x", META);
+    });
+    addMenuItem(edit, "Copy", "C", META, () => {
+      this.activateBinding("c", META);
+    });
+    addMenuItem(edit, "Paste", "V", META, () => {
+      this.activateBinding("v", META);
+    });
+
     addMenuRule(edit);
-    addMenuItem(edit, "Create Sibling", "⏎", META, (_) => {});
-    addMenuItem(edit, "Create Child", "⏎", ALT, (_) => {});
-    addMenuItem(edit, "Delete", "⌫", 0, (_) => {});
+
+    addMenuItem(edit, "Create Sibling", "⏎", META, () => {
+      this.activateBinding("Enter", META);
+    });
+    addMenuItem(edit, "Create Child", "⏎", ALT, () => {
+      this.activateBinding("Enter", ALT);
+    });
+    addMenuItem(edit, "Delete", "⌫", NONE, () => {
+      this.activateBinding("Backspace", NONE);
+    });
 
     const format = createMenu(document, "Format");
 
-    addMenuItem(format, "Table", "6", META + SHIFT, (_) => {});
-    addMenuItem(format, "Numbered List", "7", META + SHIFT, (_) => {});
-    addMenuItem(format, "Bulleted List", "8", META + SHIFT, (_) => {});
-    addMenuItem(format, "Flat", "0", META + SHIFT, (_) => {});
+    addMenuItem(format, "Table", "6", META + SHIFT, () => {
+      this.activateBinding("6", META + SHIFT);
+    });
+    addMenuItem(format, "Numbered List", "7", META + SHIFT, () => {
+      this.activateBinding("7", META + SHIFT);
+    });
+    addMenuItem(format, "Bulleted List", "8", META + SHIFT, () => {
+      this.activateBinding("8", META + SHIFT);
+    });
+    addMenuItem(format, "Flat", "0", META + SHIFT, () => {
+      this.activateBinding("0", META + SHIFT);
+    });
 
     const style = createMenu(document, "Style");
 
-    addMenuItem(style, "Bold", "B", META, (range) => {
-      return editor.strong(range);
+    addMenuItem(style, "Bold", "B", META, () => {
+      this.activateBinding("b", META);
     });
-    addMenuItem(style, "Italic", "I", META, (range) => {
-      return editor.em(range);
+    addMenuItem(style, "Italic", "I", META, () => {
+      this.activateBinding("i", META);
     });
   }
 
@@ -432,67 +460,20 @@ export class Controller {
       (event.metaKey ? META : 0) +
       (event.shiftKey ? SHIFT : 0);
 
-    if (this.compositionSession) {
-      return;
-    }
-    switch (event.key) {
-      case "z": {
-        if (event.metaKey) {
-          const command = this.editor.undo();
-          if (command) {
-            if (command.isBlockMode()) {
-              this.selection.setBlockRange(command.getPreRange());
-            } else {
-              this.selection.setInlineRange(command.getPreRange());
-            }
-          }
-          event.preventDefault();
-          this.data.storeAsync();
-        }
-        break;
-      }
-
-      case "y": {
-        if (event.metaKey) {
-          const command = this.editor.redo();
-          if (command) {
-            if (command.isBlockMode()) {
-              this.selection.setBlockRange(command.getPostRange());
-            } else {
-              this.selection.setInlineRange(command.getPostRange());
-            }
-          }
-          event.preventDefault();
-          this.data.storeAsync();
-        }
-        break;
-      }
-
-      default: {
-        if (this.blockMode) {
-          const func = this.bindings.getBlock(event.key, this.modifiers);
-          if (func) {
-            this.selection.setBlockRange(
-              func(this.selection.getBlockRange()),
-            );
-            event.preventDefault();
-            this.data.storeAsync();
-          }
-        } else {
-          const func = this.bindings.getInline(event.key, this.modifiers);
-          if (func) {
-            this.selection.setInlineRange(
-              func(this.selection.getInlineRange()),
-            );
-            event.preventDefault();
-          }
-        }
+    if (!this.compositionSession) {
+      if (this.activateBinding(event.key, this.modifiers)) {
+        event.preventDefault();
       }
     }
   }
 
   mousedown(event) {
-    if (event.metaKey) {
+    if (
+      event.target.classList.contains("menu-title") ||
+      event.target.classList.contains("menu-item")
+    ) {
+      event.preventDefault();
+    } else if (event.metaKey) {
       this.document.activeElement.blur();
       this.selection.goTo(event.target, event.shiftKey);
       event.preventDefault();
@@ -502,5 +483,63 @@ export class Controller {
   // A CustomEvent that sets the offsets of the current Selection Range.
   select(event) {
     this.selection.setInlineOffsets(event.detail.start, event.detail.end);
+  }
+
+  activateBinding(key, modifiers) {
+    switch (key) {
+      case "z": {
+        if (modifiers & META) {
+          const command = this.editor.undo();
+          if (command) {
+            if (command.isBlockMode()) {
+              this.selection.setBlockRange(command.getPreRange());
+            } else {
+              this.selection.setInlineRange(command.getPreRange());
+            }
+          }
+          this.data.storeAsync();
+          return true;
+        }
+        break;
+      }
+
+      case "y": {
+        if (modifiers & META) {
+          const command = this.editor.redo();
+          if (command) {
+            if (command.isBlockMode()) {
+              this.selection.setBlockRange(command.getPostRange());
+            } else {
+              this.selection.setInlineRange(command.getPostRange());
+            }
+          }
+          this.data.storeAsync();
+          return true;
+        }
+        break;
+      }
+
+      default: {
+        if (this.blockMode) {
+          const func = this.bindings.getBlock(key, modifiers);
+          if (func) {
+            this.selection.setBlockRange(
+              func(this.selection.getBlockRange()),
+            );
+            this.data.storeAsync();
+            return true;
+          }
+        } else {
+          const func = this.bindings.getInline(key, modifiers);
+          if (func) {
+            this.selection.setInlineRange(
+              func(this.selection.getInlineRange()),
+            );
+            return true;
+          }
+        }
+      }
+    }
+    return false;
   }
 }
