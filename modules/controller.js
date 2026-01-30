@@ -214,6 +214,9 @@ export class Controller {
 
     addMenuRule(edit);
 
+    addMenuItem(edit, "Edit Block", "⏎", NONE, () => {
+      this.activateBinding("Enter", NONE);
+    });
     addMenuItem(edit, "Create Sibling", "⏎", META, () => {
       this.activateBinding("Enter", META);
     });
@@ -222,6 +225,39 @@ export class Controller {
     });
     addMenuItem(edit, "Delete", "⌫", NONE, () => {
       this.activateBinding("Backspace", NONE);
+    });
+
+    const go = createMenu(document, "Go");
+
+    addMenuItem(go, "Next Block", "↓", NONE, () => {
+      this.activateBinding("ArrowDown", NONE);
+    });
+    addMenuItem(go, "Previous Block", "↑", NONE, () => {
+      this.activateBinding("ArrowUp", NONE);
+    });
+
+    addMenuRule(go);
+
+    addMenuItem(go, "Next Sibling", "→", ALT, () => {
+      this.activateBinding("ArrowRight", ALT);
+    });
+    addMenuItem(go, "Previous Sibling", "←", ALT, () => {
+      this.activateBinding("ArrowLeft", ALT);
+    });
+    addMenuItem(go, "Next Cousin", "↓", ALT, () => {
+      this.activateBinding("ArrowDown", ALT);
+    });
+    addMenuItem(go, "Previous Cousin", "↑", ALT, () => {
+      this.activateBinding("ArrowUp", ALT);
+    });
+
+    addMenuRule(go);
+
+    addMenuItem(go, "Parent", "↖", NONE, () => {
+      this.activateBinding("Home", NONE);
+    });
+    addMenuItem(go, "Last Sibling", "↘", NONE, () => {
+      this.activateBinding("Home", NONE);
     });
 
     const format = createMenu(document, "Format");
@@ -250,11 +286,29 @@ export class Controller {
 
     const style = createMenu(document, "Style");
 
+    addMenuItem(style, "Highlight", "H", META, () => {
+      this.activateBinding("h", META);
+    });
     addMenuItem(style, "Bold", "B", META, () => {
       this.activateBinding("b", META);
     });
     addMenuItem(style, "Italic", "I", META, () => {
       this.activateBinding("i", META);
+    });
+    addMenuItem(style, "Underline", "U", META, () => {
+      this.activateBinding("u", META);
+    });
+    addMenuItem(style, "Strikethrough", "-", META, () => {
+      this.activateBinding("-", META);
+    });
+    addMenuItem(style, "Subscript", ",", META, () => {
+      this.activateBinding(",", META);
+    });
+    addMenuItem(style, "Superscript", "'", META, () => {
+      this.activateBinding("'", META);
+    });
+    addMenuItem(style, "Monospace", "`", META, () => {
+      this.activateBinding("`", META);
     });
   }
 
