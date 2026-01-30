@@ -324,7 +324,7 @@ ol.table > li > ol > li {
   display: none;
 }
 
-.menu > hr {
+.menu hr {
   width: 80%;
   margin: 0.5em auto;
   border: none;

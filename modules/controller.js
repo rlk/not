@@ -214,18 +214,6 @@ export class Controller {
 
     addMenuRule(edit);
 
-    addMenuItem(edit, "Cut", "X", META, () => {
-      this.activateBinding("x", META);
-    });
-    addMenuItem(edit, "Copy", "C", META, () => {
-      this.activateBinding("c", META);
-    });
-    addMenuItem(edit, "Paste", "V", META, () => {
-      this.activateBinding("v", META);
-    });
-
-    addMenuRule(edit);
-
     addMenuItem(edit, "Create Sibling", "⏎", META, () => {
       this.activateBinding("Enter", META);
     });
@@ -237,6 +225,15 @@ export class Controller {
     });
 
     const format = createMenu(document, "Format");
+
+    addMenuItem(format, "Heading", "1", META + SHIFT, () => {
+      this.activateBinding("1", META + SHIFT);
+    });
+    addMenuItem(format, "Paragraph", "2", META + SHIFT, () => {
+      this.activateBinding("2", META + SHIFT);
+    });
+
+    addMenuRule(format);
 
     addMenuItem(format, "Table", "6", META + SHIFT, () => {
       this.activateBinding("6", META + SHIFT);
