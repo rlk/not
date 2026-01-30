@@ -4,6 +4,7 @@
 
 import { contenteditableSelector, isEditable, rootTag } from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
+import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
 
 export class Controller {
@@ -201,6 +202,35 @@ export class Controller {
     bindings.setBlock("F7", NONE, (_) => data.select(6));
     bindings.setBlock("F8", NONE, (_) => data.select(7));
     bindings.setBlock("F9", NONE, (_) => data.select(8));
+
+    const edit = createMenu(document, "Edit");
+
+    addMenuItem(edit, "Undo", "Z", META, (_) => {});
+    addMenuItem(edit, "Redo", "Y", META, (_) => {});
+    addMenuRule(edit);
+    addMenuItem(edit, "Cut", "X", META, (_) => {});
+    addMenuItem(edit, "Copy", "C", META, (_) => {});
+    addMenuItem(edit, "Paste", "V", META, (_) => {});
+    addMenuRule(edit);
+    addMenuItem(edit, "Create Sibling", "⏎", META, (_) => {});
+    addMenuItem(edit, "Create Child", "⏎", ALT, (_) => {});
+    addMenuItem(edit, "Delete", "⌫", 0, (_) => {});
+
+    const format = createMenu(document, "Format");
+
+    addMenuItem(format, "Table", "6", META + SHIFT, (_) => {});
+    addMenuItem(format, "Numbered List", "7", META + SHIFT, (_) => {});
+    addMenuItem(format, "Bulleted List", "8", META + SHIFT, (_) => {});
+    addMenuItem(format, "Flat", "0", META + SHIFT, (_) => {});
+
+    const style = createMenu(document, "Style");
+
+    addMenuItem(style, "Bold", "B", META, (range) => {
+      return editor.strong(range);
+    });
+    addMenuItem(style, "Italic", "I", META, (range) => {
+      return editor.em(range);
+    });
   }
 
   handleEvent(event) {

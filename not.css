@@ -283,7 +283,7 @@ ol.table > li > ol > li {
   position: relative;
 }
 
-.menu.open .menu-item-list {
+.menu.open .menu-items {
   display: block;
 }
 
@@ -302,7 +302,7 @@ ol.table > li > ol > li {
   text-align: left;
 }
 
-.menu-item-list {
+.menu-items {
   position: absolute;
   width: fit-content;
   top: 100%;
@@ -323,25 +323,30 @@ ol.table > li > ol > li {
   z-index: 10;
 }
 
-.menu-item-list hr {
+.menu-items hr {
   width: 80%;
   margin: 0.5em auto;
   border: none;
   border-top: 1px solid #ddd;
 }
 
-.menu-item-list li {
+.menu-items li {
   padding: 0.25em 0.75em;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
+}
+
+.menu-items li .menu-text {
   white-space: nowrap;
+  margin-right: 1em;
+  flex-grow: 1;
 }
 
-.menu-item-list li .menu-key {
-  padding-left: 1em;
+.menu-items li .menu-key {
+  text-align: center;
+  width: 1em;
 }
 
-.menu-item-list li:hover {
+.menu-items li:hover {
   background: #f0f0f0;
 }
