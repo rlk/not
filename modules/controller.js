@@ -235,7 +235,7 @@ export class Controller {
 
     addMenuRule(edit);
 
-    addMenuItem(edit, "Edit Block", "⏎", NONE, () => {
+    addMenuItem(edit, "Edit", "⏎", NONE, () => {
       this.activateBinding("Enter", NONE);
     });
     addMenuItem(edit, "New Sibling", "⏎", META, () => {
@@ -253,11 +253,17 @@ export class Controller {
 
     const go = createMenu(document, "Go");
 
-    addMenuItem(go, "Next Block", "↓", NONE, () => {
+    addMenuItem(go, "Next", "↓", NONE, () => {
       this.activateBinding("ArrowDown", NONE);
     });
-    addMenuItem(go, "Previous Block", "↑", NONE, () => {
+    addMenuItem(go, "Previous", "↑", NONE, () => {
       this.activateBinding("ArrowUp", NONE);
+    });
+    addMenuItem(go, "Parent", "↖", NONE, () => {
+      this.activateBinding("Home", NONE);
+    });
+    addMenuItem(go, "Last Child", "↘", NONE, () => {
+      this.activateBinding("Home", NONE);
     });
 
     addMenuRule(go);
@@ -273,15 +279,6 @@ export class Controller {
     });
     addMenuItem(go, "Previous Cousin", "↑", ALT, () => {
       this.activateBinding("ArrowUp", ALT);
-    });
-
-    addMenuRule(go);
-
-    addMenuItem(go, "Parent", "↖", NONE, () => {
-      this.activateBinding("Home", NONE);
-    });
-    addMenuItem(go, "Last Child", "↘", NONE, () => {
-      this.activateBinding("Home", NONE);
     });
 
     const format = createMenu(document, "Format");
