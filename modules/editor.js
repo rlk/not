@@ -390,6 +390,18 @@ export class Editor {
     return this.#restyleContainer(range, deep, "flat");
   }
 
+  // Bindable function to style inline text A.
+  a(range) {
+    range = this.style(range, "A");
+
+    const a = range.at.container.parentElement;
+    if (a.tagName === "A") {
+      a.setAttribute("href", "http://www.example.com");
+    }
+
+    return range;
+  }
+
   // Bindable function to style inline text EM.
   em(range) {
     return this.style(range, "EM");

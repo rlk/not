@@ -12,6 +12,7 @@ export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
 export const rootTag = "ARTICLE";
 
 export const allowedTags = new Set([
+  "A",
   "ARTICLE",
   "B",
   "BODY",
@@ -52,6 +53,10 @@ export const listTags = new Set([
 export const selectableTags = new Set([
   "ARTICLE",
   "LI",
+]);
+
+export const durableAttribs = new Set([
+  "href",
 ]);
 
 export const durableClasses = new Set([
@@ -240,13 +245,15 @@ export function normalize(node, forStorage = false) {
   });
 
   if (node.nodeType === 1) {
-    const classList = Array.from(node.classList);
+    const classes = Array.from(node.classList);
+    const attribs = Array.from(node.getAttributeNames());
 
-    node.getAttributeNames().forEach((attr) => node.removeAttribute(attr));
-
-    classList.filter((style) => durableClasses.has(style)).forEach(style => {
+    attribs.filter((attr) => !durableAttribs.has(attr)).forEach((attr) => {
+      node.removeAttribute(attr);
+    });
+    classes.filter((style) => durableClasses.has(style)).forEach((style) => {
       node.classList.add(style);
-    })
+    });
   }
   if (node.nodeType === 1 && hasEditableTag(node) && !forStorage) {
     node.setAttribute("contenteditable", "plaintext-only");

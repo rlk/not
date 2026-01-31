@@ -120,6 +120,9 @@ export class Controller {
       return editor.flat(range, true);
     });
 
+    bindings.setInline("k", META, (range) => {
+      return editor.a(range);
+    });
     bindings.setInline("h", META, (range) => {
       return editor.em(range);
     });
@@ -241,6 +244,9 @@ export class Controller {
     addMenuItem(edit, "Create Child", "⏎", ALT, () => {
       this.activateBinding("Enter", ALT);
     });
+
+    addMenuRule(edit);
+
     addMenuItem(edit, "Delete", "⌫", NONE, () => {
       this.activateBinding("Backspace", NONE);
     });
@@ -302,30 +308,36 @@ export class Controller {
       this.activateBinding("0", META + SHIFT);
     });
 
-    const style = createMenu(document, "Style");
+    const text = createMenu(document, "Text");
 
-    addMenuItem(style, "Highlight", "H", META, () => {
+    addMenuItem(text, "Link", "K", META, () => {
+      this.activateBinding("k", META);
+    });
+
+    addMenuRule(text);
+
+    addMenuItem(text, "Highlight", "H", META, () => {
       this.activateBinding("h", META);
     });
-    addMenuItem(style, "Bold", "B", META, () => {
+    addMenuItem(text, "Bold", "B", META, () => {
       this.activateBinding("b", META);
     });
-    addMenuItem(style, "Italic", "I", META, () => {
+    addMenuItem(text, "Italic", "I", META, () => {
       this.activateBinding("i", META);
     });
-    addMenuItem(style, "Underline", "U", META, () => {
+    addMenuItem(text, "Underline", "U", META, () => {
       this.activateBinding("u", META);
     });
-    addMenuItem(style, "Strikethrough", "-", META, () => {
+    addMenuItem(text, "Strikethrough", "-", META, () => {
       this.activateBinding("-", META);
     });
-    addMenuItem(style, "Subscript", ",", META, () => {
+    addMenuItem(text, "Subscript", ",", META, () => {
       this.activateBinding(",", META);
     });
-    addMenuItem(style, "Superscript", "'", META, () => {
+    addMenuItem(text, "Superscript", "'", META, () => {
       this.activateBinding("'", META);
     });
-    addMenuItem(style, "Monospace", ".", META, () => {
+    addMenuItem(text, "Monospace", ".", META, () => {
       this.activateBinding("`", META);
     });
   }
