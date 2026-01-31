@@ -274,7 +274,7 @@ export class Controller {
     addMenuItem(go, "Parent", "↖", NONE, () => {
       this.activateBinding("Home", NONE);
     });
-    addMenuItem(go, "Last Sibling", "↘", NONE, () => {
+    addMenuItem(go, "Last Child", "↘", NONE, () => {
       this.activateBinding("Home", NONE);
     });
 

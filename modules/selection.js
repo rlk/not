@@ -71,9 +71,15 @@ function atLastSibling(range) {
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
+// Returns the empty range at the last child.
+function atLastChild(range) {
+  const target = range.at.reference.lastElementChild?.lastElementChild;
+  return target ? Range.of(Point.of(target)) : undefined;
+}
+
 // Returns the empty range at the previous cousin.
 function atPreviousCousin(range) {
-  const target = range.at.container?.parentElement?.previousElementSibling
+  const target = range.at.container.parentElement?.previousElementSibling
     ?.children?.item(1)
     ?.children?.item(range.at.toChildrenIndex());
   return target ? Range.of(Point.of(target)) : undefined;
@@ -81,7 +87,7 @@ function atPreviousCousin(range) {
 
 // Returns the empty range at the next cousin.
 function atNextCousin(range) {
-  const target = range.at.container?.parentElement?.nextElementSibling
+  const target = range.at.container.parentElement?.nextElementSibling
     ?.children?.item(1)
     ?.children?.item(range.at.toChildrenIndex());
   return target ? Range.of(Point.of(target)) : undefined;
@@ -360,7 +366,7 @@ export class Selection {
   }
 
   moveEnd(range, _option) {
-    return atLastSibling(range) ?? range;
+    return atLastChild(range) ?? atLastSibling(range) ?? range;
   }
 
   selectUp(range, _option) {
