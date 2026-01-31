@@ -120,11 +120,29 @@ export class Controller {
       return editor.flat(range, true);
     });
 
+    bindings.setInline("h", META, (range) => {
+      return editor.em(range);
+    });
     bindings.setInline("b", META, (range) => {
-      return editor.strong(range);
+      return editor.b(range);
     });
     bindings.setInline("i", META, (range) => {
-      return editor.em(range);
+      return editor.i(range);
+    });
+    bindings.setInline("u", META, (range) => {
+      return editor.u(range);
+    });
+    bindings.setInline("-", META, (range) => {
+      return editor.s(range);
+    });
+    bindings.setInline(",", META, (range) => {
+      return editor.sub(range);
+    });
+    bindings.setInline("'", META, (range) => {
+      return editor.sup(range);
+    });
+    bindings.setInline(".", META, (range) => {
+      return editor.code(range);
     });
 
     bindings.setBlock("Enter", NONE, (range) => {
@@ -307,7 +325,7 @@ export class Controller {
     addMenuItem(style, "Superscript", "'", META, () => {
       this.activateBinding("'", META);
     });
-    addMenuItem(style, "Monospace", "`", META, () => {
+    addMenuItem(style, "Monospace", ".", META, () => {
       this.activateBinding("`", META);
     });
   }

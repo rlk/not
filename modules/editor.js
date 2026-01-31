@@ -390,19 +390,44 @@ export class Editor {
     return this.#restyleContainer(range, deep, "flat");
   }
 
-  // Bindable function to style inline text CODE.
-  code(range) {
-    return this.style(range, "CODE");
-  }
-
   // Bindable function to style inline text EM.
   em(range) {
     return this.style(range, "EM");
   }
 
-  // Bindable function to style inline text STRONG.
-  strong(range) {
-    return this.style(range, "STRONG");
+  // Bindable function to style inline text B.
+  b(range) {
+    return this.style(range, "B");
+  }
+
+  // Bindable function to style inline text I.
+  i(range) {
+    return this.style(range, "I");
+  }
+
+  // Bindable function to style inline text U.
+  u(range) {
+    return this.style(range, "U");
+  }
+
+  // Bindable function to style inline text S.
+  s(range) {
+    return this.style(range, "S");
+  }
+
+  // Bindable function to style inline text SUB.
+  sub(range) {
+    return this.style(range, "SUB");
+  }
+
+  // Bindable function to style inline text SUP.
+  sup(range) {
+    return this.style(range, "SUP");
+  }
+
+  // Bindable function to style inline text CODE.
+  code(range) {
+    return this.style(range, "CODE");
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

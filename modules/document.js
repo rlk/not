@@ -15,6 +15,7 @@ export const allowedTags = new Set([
   "ARTICLE",
   "B",
   "BODY",
+  "CODE",
   "EM",
   "H1",
   "H2",
@@ -28,7 +29,10 @@ export const allowedTags = new Set([
   "MAIN",
   "OL",
   "P",
-  "STRONG",
+  "S",
+  "SUB",
+  "SUP",
+  "U",
 ]);
 
 export const editableTags = new Set([
