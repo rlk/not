@@ -18,11 +18,7 @@
   color: var(--muted-text);
 }
 
-[contenteditable]:hover {
-  background: var(--soft-background);
-}
-
-[contenteditable]:focus {
+:focus {
   outline: 2px solid var(--outline);
 }
 

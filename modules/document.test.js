@@ -33,25 +33,25 @@ function parse(html) {
 describe("document", () => {
   const html = `
     <ol>
-      <li id="a"><p contenteditable="plaintext-only">a</p>
+      <li id="a"><p>a</p>
         <ol>
-          <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
-          <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
-          <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
+          <li id="aa"><p>aa</p></li>
+          <li id="ab"><p>ab</p></li>
+          <li id="ac"><p>ac</p></li>
         </ol>
       </li>
-      <li id="b"><p contenteditable="plaintext-only">b</p>
+      <li id="b"><p>b</p>
         <ol>
-          <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
-          <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
-          <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
+          <li id="ba"><p>ba</p></li>
+          <li id="bb"><p>bb</p></li>
+          <li id="bc"><p>bc</p></li>
         </ol>
       </li>
-      <li id="c"><p contenteditable="plaintext-only">c</p>
+      <li id="c"><p>c</p>
         <ol>
-          <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
-          <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
-          <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
+          <li id="ca"><p>ca</p></li>
+          <li id="cb"><p>cb</p></li>
+          <li id="cc"><p>cc</p></li>
         </ol>
       </li>
     </ol>
@@ -156,7 +156,7 @@ describe("normalization", () => {
     <ol><li><p style="mid"><i>NICE</i> <b>GOOD</b></p></li><div>BAD</div></ol>
   `;
   const cleanedHTML = `
-    <ol><li><p contenteditable="plaintext-only"><i>NICE</i> <b>GOOD</b></p></li></ol>
+    <ol><li><p><i>NICE</i> <b>GOOD</b></p></li></ol>
   `;
 
   let initialDocument;

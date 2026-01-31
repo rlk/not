@@ -554,7 +554,7 @@ export class Controller {
       event.target.classList.contains("menu-item")
     ) {
       event.preventDefault();
-    } else if (event.metaKey) {
+    } else {
       this.document.activeElement.blur();
       this.selection.goTo(event.target, event.shiftKey);
       event.preventDefault();

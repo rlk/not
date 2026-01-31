@@ -70,7 +70,7 @@ export function isInMain(element) {
 }
 
 export function isEditable(element) {
-  return element?.attributes?.getNamedItem("contenteditable") !== null;
+  return editableTags.has(element?.nodeName);
 }
 
 export function isList(element) {
@@ -253,9 +253,6 @@ export function normalize(node, forStorage = false) {
     classes.filter((style) => durableClasses.has(style)).forEach((style) => {
       node.classList.add(style);
     });
-  }
-  if (node.nodeType === 1 && hasEditableTag(node) && !forStorage) {
-    node.setAttribute("contenteditable", "plaintext-only");
   }
   return node;
 }

@@ -5,6 +5,7 @@
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { MockDOMParser } from "./document.mock.js";
+import { editableSelector } from "./document.js";
 import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
 
@@ -16,31 +17,31 @@ describe("Selection", () => {
   const html = `
     <main>
       <article id="root">
-        <p contenteditable="plaintext-only">root</p>
+        <p>root</p>
         <ol>
-          <li id="a"><p contenteditable="plaintext-only">a</p>
+          <li id="a"><p>a</p>
             <ol>
-              <li id="aa"><p contenteditable="plaintext-only">aa</p></li>
-              <li id="ab"><p contenteditable="plaintext-only">ab</p></li>
-              <li id="ac"><p contenteditable="plaintext-only">ac</p></li>
+              <li id="aa"><p>aa</p></li>
+              <li id="ab"><p>ab</p></li>
+              <li id="ac"><p>ac</p></li>
             </ol>
           </li>
-          <li id="b"><p contenteditable="plaintext-only">b</p>
+          <li id="b"><p>b</p>
             <ol>
-              <li id="ba"><p contenteditable="plaintext-only">ba</p></li>
-              <li id="bb"><p contenteditable="plaintext-only">bb</p></li>
-              <li id="bc"><p contenteditable="plaintext-only">bc</p></li>
+              <li id="ba"><p>ba</p></li>
+              <li id="bb"><p>bb</p></li>
+              <li id="bc"><p>bc</p></li>
             </ol>
           </li>
-          <li id="c"><p contenteditable="plaintext-only">c</p>
+          <li id="c"><p>c</p>
             <ol>
-              <li id="ca"><p contenteditable="plaintext-only">ca</p></li>
-              <li id="cb"><p contenteditable="plaintext-only">cb</p></li>
-              <li id="cc"><p contenteditable="plaintext-only">cc</p></li>
+              <li id="ca"><p>ca</p></li>
+              <li id="cb"><p>cb</p></li>
+              <li id="cc"><p>cc</p></li>
               <p id="xx"></p>
             </ol>
           </li>
-          <li id="e"><p contenteditable="plaintext-only">e</p>
+          <li id="e"><p>e</p>
         </ol>
       </article>
     </main>
@@ -54,7 +55,7 @@ describe("Selection", () => {
     selection = new Selection(document);
     scrollOptions = undefined;
 
-    Array.from(document.querySelectorAll("[contenteditable]")).forEach((e) => {
+    Array.from(document.querySelectorAll(editableSelector)).forEach((e) => {
       e.focus = function () {};
       e.blur = function () {};
       e.scrollIntoView = function (options) {

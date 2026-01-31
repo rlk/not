@@ -44,7 +44,6 @@ function generateNote(title, words, counts, items) {
     li.append(p);
 
     p.append(text.join(" ").trim());
-    p.setAttribute("contenteditable", "plaintext-only");
   }
 
   return new Note(html.outerHTML);

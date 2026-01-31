@@ -39,10 +39,10 @@ const initHTML = `
     </header>
     <main>
       <article>
-        <h1 contenteditable="plaintext-only">Title</h1>
+        <h1>Title</h1>
         <ol>
           <li>
-            <p contenteditable="plaintext-only">Text</p>
+            <p>Text</p>
           </li>
         </ol>
       </article>

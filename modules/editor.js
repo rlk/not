@@ -68,14 +68,8 @@ export class Editor {
     return element;
   }
 
-  #createEditableElement(localName, ...children) {
-    const element = this.#createElement(localName, ...children);
-    element.setAttribute("contenteditable", "plaintext-only");
-    return element;
-  }
-
   #createP(...children) {
-    return this.#createEditableElement("P", ...children);
+    return this.#createElement("P", ...children);
   }
 
   #createLI(...children) {

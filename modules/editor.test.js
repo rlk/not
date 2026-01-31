@@ -48,7 +48,7 @@ const editorTestCases = [
       <ol>
         <li><p>JAN</p>
           <ol>
-            <li><p contenteditable="plaintext-only"></p></li>
+            <li><p></p></li>
           </ol>
         </li>
         <li><p>FEB</p></li>
@@ -73,7 +73,7 @@ const editorTestCases = [
       <ol>
         <li><p>JAN</p>
           <ol>
-            <li><p contenteditable="plaintext-only"></p></li>
+            <li><p></p></li>
             <li><p>1</p></li>
             <li><p>2</p></li>
           </ol>
@@ -94,7 +94,7 @@ const editorTestCases = [
     expectHTML: `
       <ol>
         <li><p>JAN</p></li>
-        <li><p contenteditable="plaintext-only"></p></li>
+        <li><p></p></li>
         <li><p>FEB</p></li>
       </ol>`,
     edit: (editor, range) => editor.createSibling(range),
@@ -110,7 +110,7 @@ const editorTestCases = [
       </ol>`,
     expectHTML: `
       <ol>
-        <li><p contenteditable="plaintext-only"></p></li>
+        <li><p></p></li>
         <li><p>FEB</p></li>
       </ol>`,
     edit: (editor, range) => editor.createSibling(range),
@@ -188,7 +188,7 @@ const editorTestCases = [
     expectHTML: `
       <ol>
         <li><p>JAN</p></li>
-        <li><p contenteditable="plaintext-only">!!!</p></li>
+        <li><p>!!!</p></li>
         <li><p>FEB</p></li>
       </ol>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
@@ -205,7 +205,7 @@ const editorTestCases = [
       </ol>`,
     expectHTML: `
       <ol>
-        <li><p contenteditable="plaintext-only">!!!</p></li>
+        <li><p>!!!</p></li>
         <li><p>FEB</p></li>
       </ol>`,
     edit: (editor, range, data) => editor.pasteBlock(range, data),
@@ -233,7 +233,7 @@ const editorTestCases = [
     expectRange: Range.at("article"),
     test: (data) =>
       data.getData("text/html") ===
-        '<li><p contenteditable="plaintext-only">JAN</p></li>',
+        '<li><p>JAN</p></li>',
   },
   {
     desc: "make heading at point",
@@ -255,13 +255,13 @@ const editorTestCases = [
     desc: "make paragraph at point",
     assumeHTML: `
       <ol>
-        <li><h2 contenteditable="plaintext-only">JAN</h2></li>
-        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+        <li><h2>JAN</h2></li>
+        <li><h2>FEB</h2></li>
       </ol>`,
     expectHTML: `
       <ol>
-        <li><p contenteditable="plaintext-only">JAN</p></li>
-        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+        <li><p>JAN</p></li>
+        <li><h2>FEB</h2></li>
       </ol>`,
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ol > li"),
@@ -271,13 +271,13 @@ const editorTestCases = [
     desc: "make paragraph of selection",
     assumeHTML: `
       <ol>
-        <li><h2 contenteditable="plaintext-only">JAN</h2></li>
-        <li><h2 contenteditable="plaintext-only">FEB</h2></li>
+        <li><h2>JAN</h2></li>
+        <li><h2>FEB</h2></li>
       </ol>`,
     expectHTML: `
       <ol>
-        <li><p contenteditable="plaintext-only">JAN</p></li>
-        <li><p contenteditable="plaintext-only">FEB</p></li>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
       </ol>`,
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ol > li").toEnd(),

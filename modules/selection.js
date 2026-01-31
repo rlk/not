@@ -172,6 +172,7 @@ export class Selection {
   // Depending on the event, this may be invoked twice. Protect against this.
   activate(target) {
     if (target && target !== this.activeEditable) {
+      target.setAttribute("contenteditable", "plaintext-only");
       this.activeEditable = target;
 
       this.#clearClasses();
@@ -193,6 +194,7 @@ export class Selection {
   // Depending on the event, this may be invoked twice. Protect against this.
   deactivate(target, select) {
     if (target && target === this.activeEditable) {
+      target.removeAttribute("contenteditable");
       this.activeEditable = undefined;
 
       this.#setClasses();
