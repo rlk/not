@@ -328,7 +328,7 @@ describe("controller", () => {
     );
   });
 
-  it("styles strong", async () => {
+  it("styles b", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
@@ -338,11 +338,11 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ol><li><p>alpha <strong>bravo<.strong> charlie<.p><.li><.ol>/,
+      /<ol><li><p>alpha <b>bravo<.b> charlie<.p><.li><.ol>/,
     );
   });
 
-  it("styles em", async () => {
+  it("styles i", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
       ...insertAlphaBravoCharlie,
@@ -352,7 +352,7 @@ describe("controller", () => {
 
       ...leave,
     ])).resolves.toMatch(
-      /<ol><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ol>/,
+      /<ol><li><p>alpha <i>bravo<.i> charlie<.p><.li><.ol>/,
     );
   });
 

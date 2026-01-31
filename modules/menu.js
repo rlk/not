@@ -41,7 +41,7 @@ export function createMenu(document, text) {
     }
   });
 
-  document.querySelector(".menu-bar").append(menu);
+  document.querySelector(".menu-bar")?.append(menu);
   return menu;
 }
 
