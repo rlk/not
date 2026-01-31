@@ -5,7 +5,7 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
-  contenteditableSelector,
+  editableSelector,
   isInMain,
   isSelectable,
   nextMatch,
@@ -145,7 +145,7 @@ export class Selection {
   #setClasses() {
     if (this.first) {
       if (this.first === this.next) {
-        const editable = this.first.querySelector(contenteditableSelector);
+        const editable = this.first.querySelector(editableSelector);
         if (editable) {
           editable.classList.add("editable");
         }

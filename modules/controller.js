@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { contenteditableSelector, isEditable, rootTag } from "./document.js";
+import { editableSelector, isEditable, rootTag } from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
@@ -25,7 +25,7 @@ export class Controller {
     if (range) {
       const editable = isEditable(range.at.reference)
         ? range.at.reference
-        : range.at.reference.querySelector(contenteditableSelector);
+        : range.at.reference.querySelector(editableSelector);
 
       this.selection.activate(editable);
       this.blockMode = false;
@@ -40,7 +40,7 @@ export class Controller {
     if (range) {
       const editable = isEditable(range.at.toElement())
         ? range.at.toElement()
-        : range.at.toElement().closest(contenteditableSelector);
+        : range.at.toElement().closest(editableSelector);
 
       this.selection.deactivate(editable, select);
       this.blockMode = true;
@@ -238,10 +238,10 @@ export class Controller {
     addMenuItem(edit, "Edit Block", "⏎", NONE, () => {
       this.activateBinding("Enter", NONE);
     });
-    addMenuItem(edit, "Create Sibling", "⏎", META, () => {
+    addMenuItem(edit, "New Sibling", "⏎", META, () => {
       this.activateBinding("Enter", META);
     });
-    addMenuItem(edit, "Create Child", "⏎", ALT, () => {
+    addMenuItem(edit, "New Child", "⏎", ALT, () => {
       this.activateBinding("Enter", ALT);
     });
 
