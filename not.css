@@ -12,12 +12,25 @@
   white-space: pre-wrap;
 }
 
+[contenteditable]:empty::before {
+  content: "...";
+  cursor: text;
+  color: var(--muted-text);
+}
+
 [contenteditable]:hover {
   background: var(--soft-background);
 }
 
 [contenteditable]:focus {
   outline: 2px solid var(--outline);
+}
+
+/* Mobile must have a font size of at least 16px to prevent input squint. */
+@media screen and (max-width: 480px) {
+  [contenteditable] {
+    font-size: 16px;
+  }
 }
 
 body {
