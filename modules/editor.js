@@ -40,6 +40,7 @@ export class Editor {
       this.undoStack.push(next);
     }
     this.redoStack = [];
+    return next.getPostRange();
   }
 
   #overSelectable(range) {
@@ -189,8 +190,7 @@ export class Editor {
           );
         },
       );
-      this.#push(command);
-      return command.getPostRange();
+      return this.#push(command);
     }
   }
 
@@ -226,8 +226,7 @@ export class Editor {
         command.attribute(container, "class", style);
         return range;
       });
-      this.#push(command);
-      return command.getPostRange();
+      return this.#push(command);
     }
   }
 
@@ -238,8 +237,7 @@ export class Editor {
       range,
       (command) => replace(this.document, command, range, node),
     );
-    this.#push(command);
-    return command.getPostRange();
+    return this.#push(command);
   }
 
   // Bindable function to delete a `range` of text in inline mode.
@@ -248,8 +246,7 @@ export class Editor {
       range,
       (command) => replace(this.document, command, range),
     );
-    this.#push(command);
-    return command.getPostRange();
+    return this.#push(command);
   }
 
   // Bindable function to capture a `range` of text with a new `name` element.
@@ -258,8 +255,7 @@ export class Editor {
       range,
       (command) => capture(this.document, command, range, name),
     );
-    this.#push(command);
-    return command.getPostRange();
+    return this.#push(command);
   }
 
   // Bindable function to releases a `range` of text from any `name` element.
@@ -268,8 +264,7 @@ export class Editor {
       range,
       (command) => release(this.document, command, range, name),
     );
-    this.#push(command);
-    return command.getPostRange();
+    return this.#push(command);
   }
 
   // Bindable function to either capture or release a `range` of text.
@@ -281,15 +276,25 @@ export class Editor {
     }
   }
 
-  // Bindable function to create a child block.
-  createChild(preRange) {
+  // Bindable function to create a child block in inline mode.
+  createChildInline(preRange) {
     try {
-      const command = Command.createBlock(
+      return this.#push(Command.createInline(
+        preRange,
+        (command) => this.#createChild(command, this.#atSelectable(preRange)),
+      ));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Bindable function to create a child block in block mode.
+  createChildBlock(preRange) {
+    try {
+      return this.#push(Command.createBlock(
         preRange,
         (command) => this.#createChild(command, preRange),
-      );
-      this.#push(command);
-      return command.getPostRange();
+      ));
     } catch (e) {
       console.error(e);
     }
@@ -302,8 +307,7 @@ export class Editor {
         preRange,
         (command) => this.#createSibling(command, preRange),
       );
-      this.#push(command);
-      return command.getPostRange();
+      return this.#push(command);
     } catch (e) {
       console.error(e);
     }
@@ -316,8 +320,7 @@ export class Editor {
         preRange,
         (command) => this.#deleteBlock(command, preRange),
       );
-      this.#push(command);
-      return command.getPostRange();
+      return this.#push(command);
     } catch (e) {
       console.error(e);
     }
@@ -330,8 +333,7 @@ export class Editor {
         preRange,
         (command) => this.#pasteBlock(command, preRange, data),
       );
-      this.#push(command);
-      return command.getPostRange();
+      return this.#push(command);
     } catch (e) {
       console.error(e);
     }

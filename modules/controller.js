@@ -72,7 +72,10 @@ export class Controller {
       return this.activate(editor.createSibling(range));
     });
     bindings.setBlock("Enter", ALT, (range) => {
-      return this.activate(editor.createChild(range));
+      return this.activate(editor.createChildBlock(range));
+    });
+    bindings.setInline("Enter", ALT, (range) => {
+      return this.activate(editor.createChildInline(range));
     });
     bindings.setBlock("Enter", META + SHIFT, (range) => {
       return editor.createSibling(range);
