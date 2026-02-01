@@ -69,29 +69,29 @@ export class Controller {
     document.addEventListener("click", this);
 
     bindings.setBlock("Enter", META, (range) => {
-      return this.activate(editor.createSiblingBlock(range));
+      return this.activate(editor.createSibling(range, true));
     });
     bindings.setBlock("Enter", ALT, (range) => {
-      return this.activate(editor.createChildBlock(range));
+      return this.activate(editor.createChild(range, true));
     });
-    bindings.setInline("Enter", META, (range) => {
-      return this.activate(editor.createSiblingInline(range));
-    });
-    bindings.setInline("Enter", ALT, (range) => {
-      return this.activate(editor.createChildInline(range));
-    });
-
     bindings.setBlock("Enter", META + SHIFT, (range) => {
-      return editor.createSiblingBlock(range);
+      return editor.createSibling(range, true);
     });
     bindings.setBlock("Enter", ALT + SHIFT, (range) => {
-      return editor.createChildBlock(range);
+      return editor.createChild(range, true);
+    });
+
+    bindings.setInline("Enter", META, (range) => {
+      return this.activate(editor.createSibling(range, false));
+    });
+    bindings.setInline("Enter", ALT, (range) => {
+      return this.activate(editor.createChild(range, false));
     });
     bindings.setInline("Enter", META + SHIFT, (range) => {
-      return editor.createSiblingInline(range);
+      return editor.createSibling(range, false);
     });
     bindings.setInline("Enter", ALT + SHIFT, (range) => {
-      return editor.createChildInline(range);
+      return editor.createChild(range, false);
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {

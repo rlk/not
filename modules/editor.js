@@ -213,7 +213,10 @@ export class Editor {
   }
 
   #restyleContainer(range, deep, style) {
-    const container = range.at.reference.closest(listSelector);
+    const container = range.isInText()
+      ? range.at.container.parentElement.closest(listSelector)
+      : range.at.reference.closest(listSelector);
+
     if (container && !container.classList.contains(style)) {
       const command = Command.createBlock(range, (command) => {
         if (deep) {
@@ -276,51 +279,49 @@ export class Editor {
     }
   }
 
-  // Bindable function to create a child block in inline mode.
-  createChildInline(preRange) {
-    return this.#push(Command.createInline(
-      preRange,
-      (command) => this.#createChild(command, this.#atSelectable(preRange)),
-    ));
+  // Bindable function to create a child block.
+  createChild(range, blockMode) {
+    return this.#push(
+      Command.create(
+        blockMode,
+        range,
+        (command) =>
+          this.#createChild(
+            command,
+            blockMode ? range : this.#atSelectable(range),
+          ),
+      ),
+    );
   }
 
-  // Bindable function to create a child block in block mode.
-  createChildBlock(preRange) {
-    return this.#push(Command.createBlock(
-      preRange,
-      (command) => this.#createChild(command, preRange),
-    ));
-  }
-
-  // Bindable function to create a sibling block in inline mode.
-  createSiblingInline(preRange) {
-    return this.#push(Command.createInline(
-      preRange,
-      (command) => this.#createSibling(command, this.#atSelectable(preRange)),
-    ));
-  }
-
-  // Bindable function to create a sibling block in block mode.
-  createSiblingBlock(preRange) {
-    return this.#push(Command.createBlock(
-      preRange,
-      (command) => this.#createSibling(command, preRange),
-    ));
+  // Bindable function to create a sibling block.
+  createSibling(range, blockMode) {
+    return this.#push(
+      Command.create(
+        blockMode,
+        range,
+        (command) =>
+          this.#createSibling(
+            command,
+            blockMode ? range : this.#atSelectable(range),
+          ),
+      ),
+    );
   }
 
   // Bindable function to delete selected elements.
-  deleteBlock(preRange) {
+  deleteBlock(range) {
     return this.#push(Command.createBlock(
-      preRange,
-      (command) => this.#deleteBlock(command, preRange),
+      range,
+      (command) => this.#deleteBlock(command, range),
     ));
   }
 
   // Bindable function to replace selected elements with clipboard contents.
-  pasteBlock(preRange, data) {
+  pasteBlock(range, data) {
     return this.#push(Command.createBlock(
-      preRange,
-      (command) => this.#pasteBlock(command, preRange, data),
+      range,
+      (command) => this.#pasteBlock(command, range, data),
     ));
   }
 

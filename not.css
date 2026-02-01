@@ -13,7 +13,13 @@
 }
 
 [contenteditable]:empty::before {
-  content: "...";
+  content: "⋯";
+  cursor: text;
+  color: var(--muted-text);
+}
+
+p:empty::before {
+  content: "⋯";
   cursor: text;
   color: var(--muted-text);
 }
