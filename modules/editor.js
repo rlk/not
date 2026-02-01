@@ -278,65 +278,50 @@ export class Editor {
 
   // Bindable function to create a child block in inline mode.
   createChildInline(preRange) {
-    try {
-      return this.#push(Command.createInline(
-        preRange,
-        (command) => this.#createChild(command, this.#atSelectable(preRange)),
-      ));
-    } catch (e) {
-      console.error(e);
-    }
+    return this.#push(Command.createInline(
+      preRange,
+      (command) => this.#createChild(command, this.#atSelectable(preRange)),
+    ));
   }
 
   // Bindable function to create a child block in block mode.
   createChildBlock(preRange) {
-    try {
-      return this.#push(Command.createBlock(
-        preRange,
-        (command) => this.#createChild(command, preRange),
-      ));
-    } catch (e) {
-      console.error(e);
-    }
+    return this.#push(Command.createBlock(
+      preRange,
+      (command) => this.#createChild(command, preRange),
+    ));
   }
 
-  // Bindable function to create a sibling block.
-  createSibling(preRange) {
-    try {
-      const command = Command.createBlock(
-        preRange,
-        (command) => this.#createSibling(command, preRange),
-      );
-      return this.#push(command);
-    } catch (e) {
-      console.error(e);
-    }
+  // Bindable function to create a sibling block in inline mode.
+  createSiblingInline(preRange) {
+    return this.#push(Command.createInline(
+      preRange,
+      (command) => this.#createSibling(command, this.#atSelectable(preRange)),
+    ));
+  }
+
+  // Bindable function to create a sibling block in block mode.
+  createSiblingBlock(preRange) {
+    return this.#push(Command.createBlock(
+      preRange,
+      (command) => this.#createSibling(command, preRange),
+    ));
   }
 
   // Bindable function to delete selected elements.
   deleteBlock(preRange) {
-    try {
-      const command = Command.createBlock(
-        preRange,
-        (command) => this.#deleteBlock(command, preRange),
-      );
-      return this.#push(command);
-    } catch (e) {
-      console.error(e);
-    }
+    return this.#push(Command.createBlock(
+      preRange,
+      (command) => this.#deleteBlock(command, preRange),
+    ));
   }
 
   // Bindable function to replace selected elements with clipboard contents.
   pasteBlock(preRange, data) {
-    try {
-      const command = Command.createBlock(
-        preRange,
-        (command) => this.#pasteBlock(command, preRange, data),
-      );
-      return this.#push(command);
-    } catch (e) {
-      console.error(e);
-    }
+    return this.#push(Command.createBlock(
+      preRange,
+      (command) => this.#pasteBlock(command, preRange, data),
+    ));
   }
 
   // Bindable function to copy selected elements to the clipboard.

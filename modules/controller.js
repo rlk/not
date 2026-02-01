@@ -69,19 +69,29 @@ export class Controller {
     document.addEventListener("click", this);
 
     bindings.setBlock("Enter", META, (range) => {
-      return this.activate(editor.createSibling(range));
+      return this.activate(editor.createSiblingBlock(range));
     });
     bindings.setBlock("Enter", ALT, (range) => {
       return this.activate(editor.createChildBlock(range));
     });
+    bindings.setInline("Enter", META, (range) => {
+      return this.activate(editor.createSiblingInline(range));
+    });
     bindings.setInline("Enter", ALT, (range) => {
       return this.activate(editor.createChildInline(range));
     });
+
     bindings.setBlock("Enter", META + SHIFT, (range) => {
-      return editor.createSibling(range);
+      return editor.createSiblingBlock(range);
     });
     bindings.setBlock("Enter", ALT + SHIFT, (range) => {
-      return editor.createChild(range);
+      return editor.createChildBlock(range);
+    });
+    bindings.setInline("Enter", META + SHIFT, (range) => {
+      return editor.createSiblingInline(range);
+    });
+    bindings.setInline("Enter", ALT + SHIFT, (range) => {
+      return editor.createChildInline(range);
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {
@@ -616,18 +626,26 @@ export class Controller {
         if (this.blockMode) {
           const func = this.bindings.getBlock(key, modifiers);
           if (func) {
-            this.selection.setBlockRange(
-              func(this.selection.getBlockRange()),
-            );
-            this.data.storeAsync();
+            try {
+              this.selection.setBlockRange(
+                func(this.selection.getBlockRange()),
+              );
+              this.data.storeAsync();
+            } catch (e) {
+              console.error(e);
+            }
             return true;
           }
         } else {
           const func = this.bindings.getInline(key, modifiers);
           if (func) {
-            this.selection.setInlineRange(
-              func(this.selection.getInlineRange()),
-            );
+            try {
+              this.selection.setInlineRange(
+                func(this.selection.getInlineRange()),
+              );
+            } catch (e) {
+              console.error(e);
+            }
             return true;
           }
         }
