@@ -357,7 +357,7 @@ const editorTestCases = [
       <ol class="unordered"><li><p>JAN</p>
         <ol class="unordered"><li><p>FEB</p></li></ol>
       </li></ol>`,
-    edit: (editor, range) => editor.unordered(range, true),
+    edit: (editor, range) => editor.unordered(range, true, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
   },

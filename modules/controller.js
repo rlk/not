@@ -70,32 +70,19 @@ export class Controller {
     document.addEventListener("mousedown", this);
     document.addEventListener("click", this);
 
-    bindings.setBlock("Enter", META, (range) => {
-      return this.activate(editor.createSibling(range, true));
+    bindings.setAll("Enter", META, (range, blockMode) => {
+      return this.activate(editor.createSibling(range, blockMode));
     });
-    bindings.setBlock("Enter", ALT, (range) => {
-      return this.activate(editor.createChild(range, true));
+    bindings.setAll("Enter", ALT, (range, blockMode) => {
+      return this.activate(editor.createChild(range, blockMode));
     });
-    bindings.setBlock("Enter", META + SHIFT, (range) => {
-      return editor.createSibling(range, true);
+    bindings.setAll("Enter", META + SHIFT, (range, blockMode) => {
+      const result = editor.createSibling(range, blockMode);
+      return blockMode ? result : range;
     });
-    bindings.setBlock("Enter", ALT + SHIFT, (range) => {
-      return editor.createChild(range, true);
-    });
-
-    bindings.setInline("Enter", META, (range) => {
-      return this.activate(editor.createSibling(range, false));
-    });
-    bindings.setInline("Enter", ALT, (range) => {
-      return this.activate(editor.createChild(range, false));
-    });
-    bindings.setInline("Enter", META + SHIFT, (range) => {
-      editor.createSibling(range, false);
-      return range;
-    });
-    bindings.setInline("Enter", ALT + SHIFT, (range) => {
-      editor.createChild(range, false);
-      return range;
+    bindings.setAll("Enter", ALT + SHIFT, (range, blockMode) => {
+      const result = editor.createChild(range, blockMode);
+      return blockMode ? result : range;
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {
@@ -107,62 +94,62 @@ export class Controller {
       }
     });
 
-    bindings.setBlock("1", META + SHIFT, (range) => {
-      return editor.heading(range);
+    bindings.setAll("1", META + SHIFT, (range, blockMode) => {
+      return editor.heading(range, blockMode);
     });
-    bindings.setBlock("2", META + SHIFT, (range) => {
-      return editor.paragraph(range);
+    bindings.setAll("2", META + SHIFT, (range, blockMode) => {
+      return editor.paragraph(range, blockMode);
     });
-    bindings.setBlock("6", META + SHIFT, (range) => {
-      return editor.table(range, false);
+    bindings.setAll("6", META + SHIFT, (range, blockMode) => {
+      return editor.table(range, false, blockMode);
     });
-    bindings.setBlock("7", META + SHIFT, (range) => {
-      return editor.ordered(range, false);
+    bindings.setAll("7", META + SHIFT, (range, blockMode) => {
+      return editor.ordered(range, false, blockMode);
     });
-    bindings.setBlock("8", META + SHIFT, (range) => {
-      return editor.unordered(range, false);
+    bindings.setAll("8", META + SHIFT, (range, blockMode) => {
+      return editor.unordered(range, false, blockMode);
     });
-    bindings.setBlock("0", META + SHIFT, (range) => {
-      return editor.flat(range, false);
+    bindings.setAll("0", META + SHIFT, (range, blockMode) => {
+      return editor.flat(range, false, blockMode);
     });
-    bindings.setBlock("ﬂ", META + SHIFT, (range) => {
-      return editor.table(range, true);
+    bindings.setAll("ﬂ", META + SHIFT, (range, blockMode) => {
+      return editor.table(range, true, blockMode);
     });
-    bindings.setBlock("‡", META + ALT + SHIFT, (range) => {
-      return editor.ordered(range, true);
+    bindings.setAll("‡", META + ALT + SHIFT, (range, blockMode) => {
+      return editor.ordered(range, true, blockMode);
     });
-    bindings.setBlock("°", META + ALT + SHIFT, (range) => {
-      return editor.unordered(range, true);
+    bindings.setAll("°", META + ALT + SHIFT, (range, blockMode) => {
+      return editor.unordered(range, true, blockMode);
     });
-    bindings.setBlock("‚", META + ALT + SHIFT, (range) => {
-      return editor.flat(range, true);
+    bindings.setAll("‚", META + ALT + SHIFT, (range, blockMode) => {
+      return editor.flat(range, true, blockMode);
     });
 
-    bindings.setInline("k", META, (range) => {
+    bindings.setInline("k", META, (range, _) => {
       return editor.a(range);
     });
-    bindings.setInline("h", META, (range) => {
+    bindings.setInline("h", META, (range, _) => {
       return editor.em(range);
     });
-    bindings.setInline("b", META, (range) => {
+    bindings.setInline("b", META, (range, _) => {
       return editor.b(range);
     });
-    bindings.setInline("i", META, (range) => {
+    bindings.setInline("i", META, (range, _) => {
       return editor.i(range);
     });
-    bindings.setInline("u", META, (range) => {
+    bindings.setInline("u", META, (range, _) => {
       return editor.u(range);
     });
-    bindings.setInline("-", META, (range) => {
+    bindings.setInline("-", META, (range, _) => {
       return editor.s(range);
     });
-    bindings.setInline(",", META, (range) => {
+    bindings.setInline(",", META, (range, _) => {
       return editor.sub(range);
     });
-    bindings.setInline("'", META, (range) => {
+    bindings.setInline("'", META, (range, _) => {
       return editor.sup(range);
     });
-    bindings.setInline(".", META, (range) => {
+    bindings.setInline(".", META, (range, _) => {
       return editor.code(range);
     });
 
@@ -632,7 +619,7 @@ export class Controller {
           if (func) {
             try {
               this.selection.setBlockRange(
-                func(this.selection.getBlockRange()),
+                func(this.selection.getBlockRange(), this.blockMode),
               );
               this.data.storeAsync();
             } catch (e) {
@@ -645,7 +632,7 @@ export class Controller {
           if (func) {
             try {
               this.selection.setInlineRange(
-                func(this.selection.getInlineRange()),
+                func(this.selection.getInlineRange(), this.blockMode),
               );
             } catch (e) {
               console.error(e);

@@ -236,46 +236,42 @@ export class Editor {
   // Bindable function to insert `text` over a `range` in inline mode.
   insert(range, text) {
     const node = this.#createTextNode(text);
-    const command = Command.createInline(
+    return this.#push(Command.createInline(
       range,
       (command) => replace(this.document, command, range, node),
-    );
-    return this.#push(command);
+    ));
   }
 
   // Bindable function to delete a `range` of text in inline mode.
   delete(range) {
-    const command = Command.createInline(
+    return this.#push(Command.createInline(
       range,
       (command) => replace(this.document, command, range),
-    );
-    return this.#push(command);
+    ));
   }
 
   // Bindable function to capture a `range` of text with a new `name` element.
-  capture(range, name) {
-    const command = Command.createInline(
+  #capture(range, name) {
+    return this.#push(Command.createInline(
       range,
       (command) => capture(this.document, command, range, name),
-    );
-    return this.#push(command);
+    ));
   }
 
   // Bindable function to releases a `range` of text from any `name` element.
-  release(range, name) {
-    const command = Command.createInline(
+  #release(range, name) {
+    return this.#push(Command.createInline(
       range,
       (command) => release(this.document, command, range, name),
-    );
-    return this.#push(command);
+    ));
   }
 
   // Bindable function to either capture or release a `range` of text.
-  style(range, name) {
+  #style(range, name) {
     if (findNamedAncestor(range.at.container, name)) {
-      return this.release(range, name);
+      return this.#release(range, name);
     } else {
-      return this.capture(range, name);
+      return this.#capture(range, name);
     }
   }
 
@@ -343,38 +339,38 @@ export class Editor {
   }
 
   // Bindable function to set selected elements to headings.
-  heading(range) {
+  heading(range, _) {
     return this.#renameContained(range, "H1");
   }
 
   // Bindable function to set selected elements to body text.
-  paragraph(range) {
+  paragraph(range, _) {
     return this.#renameContained(range, "P");
   }
 
   // Bindable function to set the container class to ordered.
-  ordered(range, deep) {
+  ordered(range, _, deep) {
     return this.#restyleContainer(range, deep, "ordered");
   }
 
   // Bindable function to set the container class to unordered.
-  unordered(range, deep) {
+  unordered(range, _, deep) {
     return this.#restyleContainer(range, deep, "unordered");
   }
 
   // Bindable function to set the container class to table.
-  table(range, deep) {
+  table(range, _, deep) {
     return this.#restyleContainer(range, deep, "table");
   }
 
   // Bindable function to set the container class to flat.
-  flat(range, deep) {
+  flat(range, _, deep) {
     return this.#restyleContainer(range, deep, "flat");
   }
 
   // Bindable function to style inline text A.
   a(range) {
-    range = this.style(range, "A");
+    range = this.#style(range, "A");
 
     const a = range.at.container.parentElement;
     if (a.tagName === "A") {
@@ -386,42 +382,42 @@ export class Editor {
 
   // Bindable function to style inline text EM.
   em(range) {
-    return this.style(range, "EM");
+    return this.#style(range, "EM");
   }
 
   // Bindable function to style inline text B.
   b(range) {
-    return this.style(range, "B");
+    return this.#style(range, "B");
   }
 
   // Bindable function to style inline text I.
   i(range) {
-    return this.style(range, "I");
+    return this.#style(range, "I");
   }
 
   // Bindable function to style inline text U.
   u(range) {
-    return this.style(range, "U");
+    return this.#style(range, "U");
   }
 
   // Bindable function to style inline text S.
   s(range) {
-    return this.style(range, "S");
+    return this.#style(range, "S");
   }
 
   // Bindable function to style inline text SUB.
   sub(range) {
-    return this.style(range, "SUB");
+    return this.#style(range, "SUB");
   }
 
   // Bindable function to style inline text SUP.
   sup(range) {
-    return this.style(range, "SUP");
+    return this.#style(range, "SUP");
   }
 
   // Bindable function to style inline text CODE.
   code(range) {
-    return this.style(range, "CODE");
+    return this.#style(range, "CODE");
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.
