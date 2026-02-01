@@ -15,7 +15,7 @@ export class Controller {
     this.editor = editor;
     this.data = data;
 
-    this.blockMode = true;
+    this.mode = true;
     this.modifiers = 0;
 
     this.#setup(document, bindings, selection, editor, data);
@@ -29,7 +29,7 @@ export class Controller {
         : range.at.reference.querySelector(editableSelector);
 
       this.selection.activate(editable);
-      this.blockMode = false;
+      this.mode = false;
 
       if (focus && editable.focus) {
         editable.focus();
@@ -45,7 +45,7 @@ export class Controller {
         : range.at.toElement().closest(editableSelector);
 
       this.selection.deactivate(editable, select);
-      this.blockMode = true;
+      this.mode = true;
 
       this.data.storeAsync();
 
@@ -70,19 +70,19 @@ export class Controller {
     document.addEventListener("mousedown", this);
     document.addEventListener("click", this);
 
-    bindings.setAll("Enter", META, (range, blockMode) => {
-      return this.activate(editor.createSibling(range, blockMode));
+    bindings.setAll("Enter", META, (range, mode) => {
+      return this.activate(editor.createSibling(range, mode));
     });
-    bindings.setAll("Enter", ALT, (range, blockMode) => {
-      return this.activate(editor.createChild(range, blockMode));
+    bindings.setAll("Enter", ALT, (range, mode) => {
+      return this.activate(editor.createChild(range, mode));
     });
-    bindings.setAll("Enter", META + SHIFT, (range, blockMode) => {
-      const result = editor.createSibling(range, blockMode);
-      return blockMode ? result : range;
+    bindings.setAll("Enter", META + SHIFT, (range, mode) => {
+      const result = editor.createSibling(range, mode);
+      return mode ? result : range;
     });
-    bindings.setAll("Enter", ALT + SHIFT, (range, blockMode) => {
-      const result = editor.createChild(range, blockMode);
-      return blockMode ? result : range;
+    bindings.setAll("Enter", ALT + SHIFT, (range, mode) => {
+      const result = editor.createChild(range, mode);
+      return mode ? result : range;
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {
@@ -94,35 +94,35 @@ export class Controller {
       }
     });
 
-    bindings.setAll("1", META + SHIFT, (range, blockMode) => {
-      return editor.heading(range, blockMode);
+    bindings.setAll("1", META + SHIFT, (range, mode) => {
+      return editor.heading(range, mode);
     });
-    bindings.setAll("2", META + SHIFT, (range, blockMode) => {
-      return editor.paragraph(range, blockMode);
+    bindings.setAll("2", META + SHIFT, (range, mode) => {
+      return editor.paragraph(range, mode);
     });
-    bindings.setAll("6", META + SHIFT, (range, blockMode) => {
-      return editor.table(range, false, blockMode);
+    bindings.setAll("6", META + SHIFT, (range, mode) => {
+      return editor.table(range, false, mode);
     });
-    bindings.setAll("7", META + SHIFT, (range, blockMode) => {
-      return editor.ordered(range, false, blockMode);
+    bindings.setAll("7", META + SHIFT, (range, mode) => {
+      return editor.ordered(range, false, mode);
     });
-    bindings.setAll("8", META + SHIFT, (range, blockMode) => {
-      return editor.unordered(range, false, blockMode);
+    bindings.setAll("8", META + SHIFT, (range, mode) => {
+      return editor.unordered(range, false, mode);
     });
-    bindings.setAll("0", META + SHIFT, (range, blockMode) => {
-      return editor.flat(range, false, blockMode);
+    bindings.setAll("0", META + SHIFT, (range, mode) => {
+      return editor.flat(range, false, mode);
     });
-    bindings.setAll("ﬂ", META + SHIFT, (range, blockMode) => {
-      return editor.table(range, true, blockMode);
+    bindings.setAll("ﬂ", META + SHIFT, (range, mode) => {
+      return editor.table(range, true, mode);
     });
-    bindings.setAll("‡", META + ALT + SHIFT, (range, blockMode) => {
-      return editor.ordered(range, true, blockMode);
+    bindings.setAll("‡", META + ALT + SHIFT, (range, mode) => {
+      return editor.ordered(range, true, mode);
     });
-    bindings.setAll("°", META + ALT + SHIFT, (range, blockMode) => {
-      return editor.unordered(range, true, blockMode);
+    bindings.setAll("°", META + ALT + SHIFT, (range, mode) => {
+      return editor.unordered(range, true, mode);
     });
-    bindings.setAll("‚", META + ALT + SHIFT, (range, blockMode) => {
-      return editor.flat(range, true, blockMode);
+    bindings.setAll("‚", META + ALT + SHIFT, (range, mode) => {
+      return editor.flat(range, true, mode);
     });
 
     bindings.setInline("k", META, (range, _) => {
@@ -401,7 +401,7 @@ export class Controller {
   // Clipboard event interception in block mode.
 
   cut(event) {
-    if (this.blockMode) {
+    if (this.mode) {
       this.selection.setBlockRange(
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
@@ -412,7 +412,7 @@ export class Controller {
   }
 
   copy(event) {
-    if (this.blockMode) {
+    if (this.mode) {
       this.selection.setBlockRange(
         this.editor
           .copyBlock(this.selection.getBlockRange(), event.clipboardData),
@@ -422,7 +422,7 @@ export class Controller {
   }
 
   paste(event) {
-    if (this.blockMode) {
+    if (this.mode) {
       this.selection.setBlockRange(
         this.editor
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
@@ -614,12 +614,12 @@ export class Controller {
       }
 
       default: {
-        if (this.blockMode) {
+        if (this.mode) {
           const func = this.bindings.getBlock(key, modifiers);
           if (func) {
             try {
               this.selection.setBlockRange(
-                func(this.selection.getBlockRange(), this.blockMode),
+                func(this.selection.getBlockRange(), this.mode),
               );
               this.data.storeAsync();
             } catch (e) {
@@ -632,7 +632,7 @@ export class Controller {
           if (func) {
             try {
               this.selection.setInlineRange(
-                func(this.selection.getInlineRange(), this.blockMode),
+                func(this.selection.getInlineRange(), this.mode),
               );
             } catch (e) {
               console.error(e);

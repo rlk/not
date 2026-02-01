@@ -664,13 +664,13 @@ describe("event handler", () => {
   });
 
   it("starts in block mode", () => {
-    expect(controller.blockMode).toBe(true);
+    expect(controller.mode).toBe(true);
   });
 
   it("enters inline mode", () => {
     controller.handleEvent(keydown("Enter"));
 
-    expect(controller.blockMode).toBe(false);
+    expect(controller.mode).toBe(false);
     assertSpyCalls(focusSpy, 1);
   });
 
@@ -678,7 +678,7 @@ describe("event handler", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Enter"));
 
-    expect(controller.blockMode).toBe(true);
+    expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
     assertSpyCalls(focusSpy, 1);
     assertSpyCalls(blurSpy, 1);
@@ -688,7 +688,7 @@ describe("event handler", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Escape"));
 
-    expect(controller.blockMode).toBe(true);
+    expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
     assertSpyCalls(focusSpy, 1);
     assertSpyCalls(blurSpy, 1);
@@ -698,7 +698,7 @@ describe("event handler", () => {
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("Enter", { shiftKey: true }));
 
-    expect(controller.blockMode).toBe(true);
+    expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
     assertSpyCalls(focusSpy, 1);
     assertSpyCalls(blurSpy, 1);
@@ -709,12 +709,12 @@ describe("event handler", () => {
     const focusout = createEvent({ type: "focusout", target: target });
 
     controller.handleEvent(focusin);
-    expect(controller.blockMode).toBe(false);
+    expect(controller.mode).toBe(false);
     assertSpyCalls(activateSpy, 1);
     assertSpyCalls(focusSpy, 0);
 
     controller.handleEvent(focusout);
-    expect(controller.blockMode).toBe(true);
+    expect(controller.mode).toBe(true);
     assertSpyCalls(deactivateSpy, 1);
     assertSpyCalls(blurSpy, 0);
   });

@@ -276,30 +276,30 @@ export class Editor {
   }
 
   // Bindable function to create a child block.
-  createChild(range, blockMode) {
+  createChild(range, mode) {
     return this.#push(
       Command.create(
         range,
-        blockMode,
+        mode,
         (command) =>
           this.#createChild(
             command,
-            blockMode ? range : this.#atSelectable(range),
+            mode ? range : this.#atSelectable(range),
           ),
       ),
     );
   }
 
   // Bindable function to create a sibling block.
-  createSibling(range, blockMode) {
+  createSibling(range, mode) {
     return this.#push(
       Command.create(
         range,
-        blockMode,
+        mode,
         (command) =>
           this.#createSibling(
             command,
-            blockMode ? range : this.#atSelectable(range),
+            mode ? range : this.#atSelectable(range),
           ),
       ),
     );

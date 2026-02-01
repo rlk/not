@@ -13,16 +13,16 @@ import {
 import { Range } from "./range.js";
 
 export class Command {
-  constructor(blockMode) {
-    this.blockMode = blockMode;
+  constructor(mode) {
+    this.mode = mode;
     this.undoRange = undefined;
     this.redoRange = undefined;
     this.operations = [];
   }
 
   // Creates a command, executes the action, and stores the pre and post ranges.
-  static create(range, blockMode, action) {
-    const command = new Command(blockMode);
+  static create(range, mode, action) {
+    const command = new Command(mode);
 
     command.undoRange = range?.copy();
     command.redoRange = action(command)?.copy();
@@ -39,7 +39,7 @@ export class Command {
   }
 
   isBlockMode() {
-    return this.blockMode;
+    return this.mode;
   }
 
   getUndoRange() {
@@ -98,7 +98,7 @@ export class Command {
   mergedWith(next) {
     const thisOp = this.operations[0];
     const nextOp = next.operations[0];
-    const command = new Command(this.blockMode);
+    const command = new Command(this.mode);
 
     command.undoRange = this.undoRange;
     command.operations.push(
