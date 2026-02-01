@@ -172,12 +172,13 @@ export class Editor {
   }
 
   // Renaming function for a list of elements.
-  #renameElements(range, name, elements) {
+  #renameElements(range, mode, name, elements) {
     if (elements.length > 0) {
       const first = range.at.reference;
       const next = range.to.reference;
-      const command = Command.createBlock(
+      const command = Command.create(
         range,
+        mode,
         (command) => {
           elements.forEach((element) => {
             rename(this.document, command, element, name);
@@ -195,12 +196,13 @@ export class Editor {
   }
 
   // Renaming function for content elements.
-  #renameContained(range, name) {
+  #renameContained(range, mode, name) {
     const elements = range.isEmpty()
       ? [range.at.reference]
       : Array.from(range.siblings());
     return this.#renameElements(
       range,
+      mode,
       name,
       elements
         .filter((element) => isSelectable(element))
@@ -212,13 +214,13 @@ export class Editor {
     );
   }
 
-  #restyleContainer(range, deep, style) {
+  #restyleContainer(range, mode, deep, style) {
     const container = range.isInText()
       ? range.at.container.parentElement.closest(listSelector)
       : range.at.reference.closest(listSelector);
 
     if (container && !container.classList.contains(style)) {
-      const command = Command.createBlock(range, (command) => {
+      const command = Command.create(range, mode, (command) => {
         if (deep) {
           Array.from(container.querySelectorAll(listSelector)).forEach(
             (element) => {
@@ -251,27 +253,29 @@ export class Editor {
   }
 
   // Bindable function to capture a `range` of text with a new `name` element.
-  #capture(range, name) {
-    return this.#push(Command.createInline(
+  #capture(range, mode, name) {
+    return this.#push(Command.create(
       range,
+      mode,
       (command) => capture(this.document, command, range, name),
     ));
   }
 
   // Bindable function to releases a `range` of text from any `name` element.
-  #release(range, name) {
-    return this.#push(Command.createInline(
+  #release(range, mode, name) {
+    return this.#push(Command.create(
       range,
+      mode,
       (command) => release(this.document, command, range, name),
     ));
   }
 
   // Bindable function to either capture or release a `range` of text.
-  #style(range, name) {
+  #style(range, mode, name) {
     if (findNamedAncestor(range.at.container, name)) {
-      return this.#release(range, name);
+      return this.#release(range, mode, name);
     } else {
-      return this.#capture(range, name);
+      return this.#capture(range, mode, name);
     }
   }
 
@@ -339,38 +343,38 @@ export class Editor {
   }
 
   // Bindable function to set selected elements to headings.
-  heading(range, _) {
-    return this.#renameContained(range, "H1");
+  heading(range, mode) {
+    return this.#renameContained(range, mode, "H1");
   }
 
   // Bindable function to set selected elements to body text.
-  paragraph(range, _) {
-    return this.#renameContained(range, "P");
+  paragraph(range, mode) {
+    return this.#renameContained(range, mode, "P");
   }
 
   // Bindable function to set the container class to ordered.
-  ordered(range, _, deep) {
-    return this.#restyleContainer(range, deep, "ordered");
+  ordered(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "ordered");
   }
 
   // Bindable function to set the container class to unordered.
-  unordered(range, _, deep) {
-    return this.#restyleContainer(range, deep, "unordered");
+  unordered(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "unordered");
   }
 
   // Bindable function to set the container class to table.
-  table(range, _, deep) {
-    return this.#restyleContainer(range, deep, "table");
+  table(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "table");
   }
 
   // Bindable function to set the container class to flat.
-  flat(range, _, deep) {
-    return this.#restyleContainer(range, deep, "flat");
+  flat(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "flat");
   }
 
   // Bindable function to style inline text A.
-  a(range) {
-    range = this.#style(range, "A");
+  a(range, mode) {
+    range = this.#style(range, mode, "A");
 
     const a = range.at.container.parentElement;
     if (a.tagName === "A") {
@@ -381,43 +385,43 @@ export class Editor {
   }
 
   // Bindable function to style inline text EM.
-  em(range) {
-    return this.#style(range, "EM");
+  em(range, mode) {
+    return this.#style(range, mode, "EM");
   }
 
   // Bindable function to style inline text B.
-  b(range) {
-    return this.#style(range, "B");
+  b(range, mode) {
+    return this.#style(range, mode, "B");
   }
 
   // Bindable function to style inline text I.
-  i(range) {
-    return this.#style(range, "I");
+  i(range, mode) {
+    return this.#style(range, mode, "I");
   }
 
   // Bindable function to style inline text U.
-  u(range) {
-    return this.#style(range, "U");
+  u(range, mode) {
+    return this.#style(range, mode, "U");
   }
 
   // Bindable function to style inline text S.
-  s(range) {
-    return this.#style(range, "S");
+  s(range, mode) {
+    return this.#style(range, mode, "S");
   }
 
   // Bindable function to style inline text SUB.
-  sub(range) {
-    return this.#style(range, "SUB");
+  sub(range, mode) {
+    return this.#style(range, mode, "SUB");
   }
 
   // Bindable function to style inline text SUP.
-  sup(range) {
-    return this.#style(range, "SUP");
+  sup(range, mode) {
+    return this.#style(range, mode, "SUP");
   }
 
   // Bindable function to style inline text CODE.
-  code(range) {
-    return this.#style(range, "CODE");
+  code(range, mode) {
+    return this.#style(range, mode, "CODE");
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

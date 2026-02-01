@@ -12,6 +12,11 @@ import {
 } from "./operation.js";
 import { Range } from "./range.js";
 
+// Command.mode stores the Controller.mode at the time the Command was created.
+// - It determines whether the undoRange is block (true) or inline (false).
+// - A Command never changes the editor mode. Therefore, additionally...
+// - It determines whether the redoRange is block (true) or inline (false).
+
 export class Command {
   constructor(mode) {
     this.mode = mode;
@@ -20,7 +25,6 @@ export class Command {
     this.operations = [];
   }
 
-  // Creates a command, executes the action, and stores the pre and post ranges.
   static create(range, mode, action) {
     const command = new Command(mode);
 

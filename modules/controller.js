@@ -85,7 +85,7 @@ export class Controller {
       return mode ? result : range;
     });
 
-    bindings.setBlock("Backspace", NONE, (range) => {
+    bindings.setBlock("Backspace", NONE, (range, _) => {
       if (range.at.reference.tagName === rootTag) {
         data.deleteAsync();
         return range;
@@ -125,32 +125,32 @@ export class Controller {
       return editor.flat(range, true, mode);
     });
 
-    bindings.setInline("k", META, (range, _) => {
-      return editor.a(range);
+    bindings.setInline("k", META, (range, mode) => {
+      return editor.a(range, mode);
     });
-    bindings.setInline("h", META, (range, _) => {
-      return editor.em(range);
+    bindings.setInline("h", META, (range, mode) => {
+      return editor.em(range, mode);
     });
-    bindings.setInline("b", META, (range, _) => {
-      return editor.b(range);
+    bindings.setInline("b", META, (range, mode) => {
+      return editor.b(range, mode);
     });
-    bindings.setInline("i", META, (range, _) => {
-      return editor.i(range);
+    bindings.setInline("i", META, (range, mode) => {
+      return editor.i(range, mode);
     });
-    bindings.setInline("u", META, (range, _) => {
-      return editor.u(range);
+    bindings.setInline("u", META, (range, mode) => {
+      return editor.u(range, mode);
     });
-    bindings.setInline("-", META, (range, _) => {
-      return editor.s(range);
+    bindings.setInline("-", META, (range, mode) => {
+      return editor.s(range, mode);
     });
-    bindings.setInline(",", META, (range, _) => {
-      return editor.sub(range);
+    bindings.setInline(",", META, (range, mode) => {
+      return editor.sub(range, mode);
     });
-    bindings.setInline("'", META, (range, _) => {
-      return editor.sup(range);
+    bindings.setInline("'", META, (range, mode) => {
+      return editor.sup(range, mode);
     });
-    bindings.setInline(".", META, (range, _) => {
-      return editor.code(range);
+    bindings.setInline(".", META, (range, mode) => {
+      return editor.code(range, mode);
     });
 
     bindings.setBlock("Enter", NONE, (range) => {
@@ -166,53 +166,53 @@ export class Controller {
       return this.toBlockMode(range, true, false);
     });
 
-    bindings.setBlock(" ", NONE, (range) => {
+    bindings.setBlock(" ", NONE, (range, _) => {
       return selection.center(range);
     });
 
-    bindings.setBlock("ArrowUp", NONE, (range) => {
+    bindings.setBlock("ArrowUp", NONE, (range, _) => {
       return selection.moveUp(range);
     });
-    bindings.setBlock("ArrowDown", NONE, (range) => {
+    bindings.setBlock("ArrowDown", NONE, (range, _) => {
       return selection.moveDown(range);
     });
-    bindings.setBlock("ArrowLeft", NONE, (range) => {
+    bindings.setBlock("ArrowLeft", NONE, (range, _) => {
       return selection.moveLeft(range);
     });
-    bindings.setBlock("ArrowRight", NONE, (range) => {
+    bindings.setBlock("ArrowRight", NONE, (range, _) => {
       return selection.moveRight(range);
     });
 
-    bindings.setBlock("ArrowUp", SHIFT, (range) => {
+    bindings.setBlock("ArrowUp", SHIFT, (range, _) => {
       return selection.selectUp(range);
     });
-    bindings.setBlock("ArrowDown", SHIFT, (range) => {
+    bindings.setBlock("ArrowDown", SHIFT, (range, _) => {
       return selection.selectDown(range);
     });
-    bindings.setBlock("ArrowLeft", SHIFT, (range) => {
+    bindings.setBlock("ArrowLeft", SHIFT, (range, _) => {
       return selection.selectLeft(range);
     });
-    bindings.setBlock("ArrowRight", SHIFT, (range) => {
+    bindings.setBlock("ArrowRight", SHIFT, (range, _) => {
       return selection.selectRight(range);
     });
 
-    bindings.setBlock("ArrowUp", ALT, (range) => {
+    bindings.setBlock("ArrowUp", ALT, (range, _) => {
       return selection.moveUp(range, true);
     });
-    bindings.setBlock("ArrowDown", ALT, (range) => {
+    bindings.setBlock("ArrowDown", ALT, (range, _) => {
       return selection.moveDown(range, true);
     });
-    bindings.setBlock("ArrowLeft", ALT, (range) => {
+    bindings.setBlock("ArrowLeft", ALT, (range, _) => {
       return selection.moveLeft(range, true);
     });
-    bindings.setBlock("ArrowRight", ALT, (range) => {
+    bindings.setBlock("ArrowRight", ALT, (range, _) => {
       return selection.moveRight(range, true);
     });
 
-    bindings.setBlock("Home", NONE, (range) => {
+    bindings.setBlock("Home", NONE, (range, _) => {
       return selection.moveHome(range);
     });
-    bindings.setBlock("End", NONE, (range) => {
+    bindings.setBlock("End", NONE, (range, _) => {
       return selection.moveEnd(range);
     });
 
@@ -614,32 +614,27 @@ export class Controller {
       }
 
       default: {
-        // Currently, a bound function cannot change the mode.
-        if (this.mode) {
-          const func = this.bindings.getBlock(key, modifiers);
-          if (func) {
-            try {
+        try {
+          if (this.mode) {
+            const func = this.bindings.getBlock(key, modifiers);
+            if (func) {
               this.selection.setBlockRange(
                 func(this.selection.getBlockRange(), this.mode),
               );
               this.data.storeAsync();
-            } catch (e) {
-              console.error(e);
+              return true;
             }
-            return true;
-          }
-        } else {
-          const func = this.bindings.getInline(key, modifiers);
-          if (func) {
-            try {
+          } else {
+            const func = this.bindings.getInline(key, modifiers);
+            if (func) {
               this.selection.setInlineRange(
                 func(this.selection.getInlineRange(), this.mode),
               );
-            } catch (e) {
-              console.error(e);
+              return true;
             }
-            return true;
           }
+        } catch (e) {
+          console.error(e);
         }
       }
     }
