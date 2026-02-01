@@ -40,7 +40,7 @@ export class Editor {
       this.undoStack.push(next);
     }
     this.redoStack = [];
-    return next.getPostRange();
+    return next.getRedoRange();
   }
 
   #overSelectable(range) {

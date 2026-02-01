@@ -15,8 +15,8 @@ import { Range } from "./range.js";
 export class Command {
   constructor(blockMode) {
     this.blockMode = blockMode;
-    this.preRange = undefined;
-    this.postRange = undefined;
+    this.undoRange = undefined;
+    this.redoRange = undefined;
     this.operations = [];
   }
 
@@ -24,8 +24,8 @@ export class Command {
   static create(blockMode, range, action) {
     const command = new Command(blockMode);
 
-    command.preRange = range?.copy();
-    command.postRange = action(command)?.copy();
+    command.undoRange = range?.copy();
+    command.redoRange = action(command)?.copy();
 
     return command;
   }
@@ -42,12 +42,12 @@ export class Command {
     return this.blockMode;
   }
 
-  getPreRange() {
-    return this.preRange;
+  getUndoRange() {
+    return this.undoRange;
   }
 
-  getPostRange() {
-    return this.postRange;
+  getRedoRange() {
+    return this.redoRange;
   }
 
   add(operation) {
@@ -100,7 +100,7 @@ export class Command {
     const nextOp = next.operations[0];
     const command = new Command(this.blockMode);
 
-    command.preRange = this.preRange;
+    command.undoRange = this.undoRange;
     command.operations.push(
       new Assign(
         thisOp.node,
@@ -108,17 +108,17 @@ export class Command {
         thisOp.oldValue,
       ),
     );
-    command.postRange = Range.of(
-      this.postRange.at.withReference(
+    command.redoRange = Range.of(
+      this.redoRange.at.withReference(
         Math.min(
-          this.postRange.at.reference,
-          next.postRange.at.reference,
+          this.redoRange.at.reference,
+          next.redoRange.at.reference,
         ),
       ),
-      this.postRange.to.withReference(
+      this.redoRange.to.withReference(
         Math.max(
-          this.postRange.to.reference,
-          next.postRange.to.reference,
+          this.redoRange.to.reference,
+          next.redoRange.to.reference,
         ),
       ),
     );
@@ -162,6 +162,6 @@ export class Command {
     }
 
     // Their ranges connect.
-    return this.postRange.to.isEqualTo(next.preRange.at);
+    return this.redoRange.to.isEqualTo(next.undoRange.at);
   }
 }

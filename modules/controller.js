@@ -595,9 +595,9 @@ export class Controller {
           const command = this.editor.undo();
           if (command) {
             if (command.isBlockMode()) {
-              this.selection.setBlockRange(command.getPreRange());
+              this.selection.setBlockRange(command.getUndoRange());
             } else {
-              this.selection.setInlineRange(command.getPreRange());
+              this.selection.setInlineRange(command.getUndoRange());
             }
           }
           this.data.storeAsync();
@@ -611,9 +611,9 @@ export class Controller {
           const command = this.editor.redo();
           if (command) {
             if (command.isBlockMode()) {
-              this.selection.setBlockRange(command.getPostRange());
+              this.selection.setBlockRange(command.getRedoRange());
             } else {
-              this.selection.setInlineRange(command.getPostRange());
+              this.selection.setInlineRange(command.getRedoRange());
             }
           }
           this.data.storeAsync();

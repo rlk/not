@@ -24,36 +24,36 @@ describe("Command", () => {
   it("creates Block mode", () => {
     const command = Command.createBlock(rangeA, (_) => rangeB);
     expect(command.isBlockMode()).toBe(true);
-    expect(command.getPreRange()).toEqual(rangeA);
-    expect(command.getPreRange()).not.toBe(rangeA);
-    expect(command.getPostRange()).toEqual(rangeB);
-    expect(command.getPostRange()).not.toBe(rangeB);
+    expect(command.getUndoRange()).toEqual(rangeA);
+    expect(command.getUndoRange()).not.toBe(rangeA);
+    expect(command.getRedoRange()).toEqual(rangeB);
+    expect(command.getRedoRange()).not.toBe(rangeB);
   });
 
   it("creates Inline mode", () => {
     const command = Command.createInline(rangeA, (_) => rangeB);
     expect(command.isBlockMode()).toBe(false);
-    expect(command.getPreRange()).toEqual(rangeA);
-    expect(command.getPreRange()).not.toBe(rangeA);
-    expect(command.getPostRange()).toEqual(rangeB);
-    expect(command.getPostRange()).not.toBe(rangeB);
+    expect(command.getUndoRange()).toEqual(rangeA);
+    expect(command.getUndoRange()).not.toBe(rangeA);
+    expect(command.getRedoRange()).toEqual(rangeB);
+    expect(command.getRedoRange()).not.toBe(rangeB);
   });
 
   it("merges", () => {
     const last = Object.assign(new Command(), {
       operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-      preRange: Range.of(point0, point3),
-      postRange: Range.of(point0, point3),
+      undoRange: Range.of(point0, point3),
+      redoRange: Range.of(point0, point3),
     });
     const next = Object.assign(new Command(), {
       operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-      preRange: Range.of(point3, point6),
-      postRange: Range.of(point3, point6),
+      undoRange: Range.of(point3, point6),
+      redoRange: Range.of(point3, point6),
     });
     const both = Object.assign(new Command(), {
       operations: [{ node: 1, oldValue: "JAN", newValue: "MAR" }],
-      preRange: Range.of(point0, point3),
-      postRange: Range.of(point0, point6),
+      undoRange: Range.of(point0, point3),
+      redoRange: Range.of(point0, point6),
     });
     expect(last.mergedWith(next)).toEqual(both);
   });
@@ -157,11 +157,11 @@ const mergesWithTestCases = [{
   desc: "true",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: true,
 }, {
@@ -171,80 +171,80 @@ const mergesWithTestCases = [{
       { node: 1, oldValue: "JAN", newValue: "FEB" },
       { node: 1, oldValue: "FEB", newValue: "MAR" },
     ],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to next length",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [
       { node: 1, oldValue: "FEB", newValue: "MAR" },
       { node: 1, oldValue: "MAR", newValue: "APR" },
     ],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to differing node",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 2, oldValue: "FEB", newValue: "MAR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to last newValue",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to next oldValue",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, newValue: "MAR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to differing value",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "MAR", newValue: "APR" }],
-    preRange: rangeB,
+    undoRange: rangeB,
   }),
   want: false,
 }, {
   desc: "false due to mismatched range",
   last: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
-    postRange: rangeA,
+    redoRange: rangeA,
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
-    preRange: rangeC,
+    undoRange: rangeC,
   }),
   want: false,
 }];

@@ -171,7 +171,7 @@ describe("coalesce", () => {
 
         it(`works ${desc}`, () => {
           expect(document.body.innerHTML).toEqual(want);
-          expect(command.getPostRange()).toEqualRange(expectRange.in(document));
+          expect(command.getRedoRange()).toEqualRange(expectRange.in(document));
         });
 
         it(`reverts ${desc}`, () => {

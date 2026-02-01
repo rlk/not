@@ -426,7 +426,7 @@ describe("editor", () => {
         it(`reverts ${desc}`, () => {
           const got = editor.undo();
           expect(document).toEqualDocument(assumeDocument);
-          expect(got.getPreRange()).toEqualRange(
+          expect(got.getUndoRange()).toEqualRange(
             assumeRange.in(assumeDocument),
           );
         });
@@ -434,7 +434,7 @@ describe("editor", () => {
         it(`repeats ${desc}`, () => {
           const got = editor.redo();
           expect(document).toEqualDocument(expectDocument);
-          expect(got.getPostRange()).toEqualRange(
+          expect(got.getRedoRange()).toEqualRange(
             expectRange.in(expectDocument),
           );
         });
@@ -474,7 +474,7 @@ describe("editor merges commands", () => {
   it("undoes both at once", () => {
     const command = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB</p>");
-    expect(command.getPreRange()).toEqualRange(
+    expect(command.getUndoRange()).toEqualRange(
       Range.of(Point.of(7, text)),
     );
   });
@@ -482,7 +482,7 @@ describe("editor merges commands", () => {
   it("redoes both at once", () => {
     const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR APR</p>");
-    expect(command.getPostRange()).toEqualRange(
+    expect(command.getRedoRange()).toEqualRange(
       Range.of(Point.of(7, text), Point.of(15, text)),
     );
   });
@@ -513,7 +513,7 @@ describe("editor doesn't merge commands", () => {
   it("undoes only one", () => {
     const command = editor.undo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB MAR</p>");
-    expect(command.getPreRange()).toEqualRange(
+    expect(command.getUndoRange()).toEqualRange(
       Range.of(Point.of(7, text)),
     );
   });
@@ -521,7 +521,7 @@ describe("editor doesn't merge commands", () => {
   it("redoes both at once", () => {
     const command = editor.redo();
     expect(document.body.innerHTML).toEqual("<p>JAN FEB !!! MAR</p>");
-    expect(command.getPostRange()).toEqualRange(
+    expect(command.getRedoRange()).toEqualRange(
       Range.of(Point.of(7, text), Point.of(11, text)),
     );
   });
