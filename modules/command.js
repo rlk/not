@@ -38,7 +38,7 @@ export class Command {
     return Command.create(range, false, action);
   }
 
-  isBlockMode() {
+  getMode() {
     return this.mode;
   }
 

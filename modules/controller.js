@@ -22,13 +22,13 @@ export class Controller {
   }
 
   // Activate the editable at the given range. Focus it as needed.
-  activate(range, focus) {
+  toInlineMode(range, focus) {
     if (range) {
       const editable = isEditable(range.at.reference)
         ? range.at.reference
         : range.at.reference.querySelector(editableSelector);
 
-      this.selection.activate(editable);
+      this.selection.toInlineMode(editable);
       this.mode = false;
 
       if (focus && editable.focus) {
@@ -38,13 +38,13 @@ export class Controller {
   }
 
   // Deactivate the editable at the given range. Blur or select it as needed.
-  deactivate(range, blur, select) {
+  toBlockMode(range, blur, select) {
     if (range) {
       const editable = isEditable(range.at.toElement())
         ? range.at.toElement()
         : range.at.toElement().closest(editableSelector);
 
-      this.selection.deactivate(editable, select);
+      this.selection.toBlockMode(editable, select);
       this.mode = true;
 
       this.data.storeAsync();
@@ -71,10 +71,10 @@ export class Controller {
     document.addEventListener("click", this);
 
     bindings.setAll("Enter", META, (range, mode) => {
-      return this.activate(editor.createSibling(range, mode));
+      return this.toInlineMode(editor.createSibling(range, mode));
     });
     bindings.setAll("Enter", ALT, (range, mode) => {
-      return this.activate(editor.createChild(range, mode));
+      return this.toInlineMode(editor.createChild(range, mode));
     });
     bindings.setAll("Enter", META + SHIFT, (range, mode) => {
       const result = editor.createSibling(range, mode);
@@ -154,16 +154,16 @@ export class Controller {
     });
 
     bindings.setBlock("Enter", NONE, (range) => {
-      return this.activate(range, true);
+      return this.toInlineMode(range, true);
     });
     bindings.setInline("Enter", NONE, (range) => {
-      return this.deactivate(range, true, false);
+      return this.toBlockMode(range, true, false);
     });
     bindings.setInline("Enter", SHIFT, (range) => {
-      return this.deactivate(range, true, true);
+      return this.toBlockMode(range, true, true);
     });
     bindings.setInline("Escape", NONE, (range) => {
-      return this.deactivate(range, true, false);
+      return this.toBlockMode(range, true, false);
     });
 
     bindings.setBlock(" ", NONE, (range) => {
@@ -391,11 +391,11 @@ export class Controller {
   // Focus change transitions between inline and block mode.
 
   focusin(event) {
-    this.activate(Range.over(event.target), false);
+    this.toInlineMode(Range.over(event.target), false);
   }
 
   focusout(event) {
-    this.deactivate(Range.over(event.target), false, false);
+    this.toBlockMode(Range.over(event.target), false, false);
   }
 
   // Clipboard event interception in block mode.
@@ -565,7 +565,7 @@ export class Controller {
   click(event) {
     if (isInMain(event.target)) {
       if (event.target.classList.contains("editable")) {
-        this.activate(Range.over(event.target));
+        this.toInlineMode(Range.over(event.target));
       } else {
         this.document.activeElement.blur();
         this.selection.goTo(event.target, event.shiftKey);
@@ -585,7 +585,7 @@ export class Controller {
         if (modifiers & META) {
           const command = this.editor.undo();
           if (command) {
-            if (command.isBlockMode()) {
+            if (command.getMode()) {
               this.selection.setBlockRange(command.getUndoRange());
             } else {
               this.selection.setInlineRange(command.getUndoRange());
@@ -601,7 +601,7 @@ export class Controller {
         if (modifiers & META) {
           const command = this.editor.redo();
           if (command) {
-            if (command.isBlockMode()) {
+            if (command.getMode()) {
               this.selection.setBlockRange(command.getRedoRange());
             } else {
               this.selection.setInlineRange(command.getRedoRange());
@@ -614,6 +614,7 @@ export class Controller {
       }
 
       default: {
+        // Currently, a bound function cannot change the mode.
         if (this.mode) {
           const func = this.bindings.getBlock(key, modifiers);
           if (func) {

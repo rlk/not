@@ -23,7 +23,7 @@ const rangeC = Range.of(point6, point9);
 describe("Command", () => {
   it("creates Block mode", () => {
     const command = Command.createBlock(rangeA, (_) => rangeB);
-    expect(command.isBlockMode()).toBe(true);
+    expect(command.getMode()).toBe(true);
     expect(command.getUndoRange()).toEqual(rangeA);
     expect(command.getUndoRange()).not.toBe(rangeA);
     expect(command.getRedoRange()).toEqual(rangeB);
@@ -32,7 +32,7 @@ describe("Command", () => {
 
   it("creates Inline mode", () => {
     const command = Command.createInline(rangeA, (_) => rangeB);
-    expect(command.isBlockMode()).toBe(false);
+    expect(command.getMode()).toBe(false);
     expect(command.getUndoRange()).toEqual(rangeA);
     expect(command.getUndoRange()).not.toBe(rangeA);
     expect(command.getRedoRange()).toEqual(rangeB);

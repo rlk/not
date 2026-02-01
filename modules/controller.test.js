@@ -628,16 +628,16 @@ describe("controller", () => {
 describe("event handler", () => {
   let controller;
   let target;
-  let activateSpy;
-  let deactivateSpy;
+  let inlineSpy;
+  let blockSpy;
   let focusSpy;
   let blurSpy;
 
   beforeEach(async () => {
     controller = await setup();
 
-    activateSpy = spy(controller.selection, "activate");
-    deactivateSpy = spy(controller.selection, "deactivate");
+    inlineSpy = spy(controller.selection, "toInlineMode");
+    blockSpy = spy(controller.selection, "toBlockMode");
 
     target = controller.document.querySelector("h1");
     target.focus = () => {};
@@ -710,12 +710,12 @@ describe("event handler", () => {
 
     controller.handleEvent(focusin);
     expect(controller.mode).toBe(false);
-    assertSpyCalls(activateSpy, 1);
+    assertSpyCalls(inlineSpy, 1);
     assertSpyCalls(focusSpy, 0);
 
     controller.handleEvent(focusout);
     expect(controller.mode).toBe(true);
-    assertSpyCalls(deactivateSpy, 1);
+    assertSpyCalls(blockSpy, 1);
     assertSpyCalls(blurSpy, 0);
   });
 

@@ -162,9 +162,8 @@ export class Selection {
     this.#clearClasses();
   }
 
-  // Transitions in to editing an editable.
-  // Depending on the event, this may be invoked twice. Protect against this.
-  activate(target) {
+  // Transitions in to editing an editable. Protects against double invocation.
+  toInlineMode(target) {
     if (target && target !== this.activeEditable) {
       target.setAttribute("contenteditable", "plaintext-only");
       this.activeEditable = target;
@@ -193,14 +192,14 @@ export class Selection {
     }
   }
 
-  // Transitions out of editing an editable.
-  // Depending on the event, this may be invoked twice. Protect against this.
-  deactivate(target, select) {
+  // Transitions out of editing an editable. Protects against double invocation.
+  toBlockMode(target, select) {
     if (target && target === this.activeEditable) {
       target.removeAttribute("contenteditable");
       this.activeEditable = undefined;
 
       this.#setClasses();
+
       const selectable = target.closest(selectableSelector);
       if (select) {
         this.setBlockRange(Range.over(selectable));
@@ -216,7 +215,7 @@ export class Selection {
   goTo(target, select) {
     if (isSelectableInMain(target.closest(selectableSelector))) {
       this.activeEditable = target;
-      this.deactivate(target, select);
+      this.toBlockMode(target, select);
     }
   }
 
