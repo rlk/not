@@ -152,12 +152,10 @@ export class Selection {
     }
   }
 
-  // Show the block mode selection.
   focus() {
     this.#setClasses();
   }
 
-  // Show the block mode selection.
   blur() {
     this.#clearClasses();
   }

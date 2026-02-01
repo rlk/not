@@ -584,7 +584,7 @@ export class Controller {
       case "z": {
         if (modifiers & META) {
           const command = this.editor.undo();
-          if (command) {
+          if (command && command.getMode() === this.mode) {
             if (command.getMode()) {
               this.selection.setBlockRange(command.getUndoRange());
             } else {
@@ -600,7 +600,7 @@ export class Controller {
       case "y": {
         if (modifiers & META) {
           const command = this.editor.redo();
-          if (command) {
+          if (command && command.getMode() === this.mode) {
             if (command.getMode()) {
               this.selection.setBlockRange(command.getRedoRange());
             } else {
