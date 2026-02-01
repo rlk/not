@@ -26,7 +26,7 @@ export class Editor {
     this.alert = new Alert();
   }
 
-  // Pushes the `next` command onto the undo stack.
+  // Pushes the next command onto the undo stack and returns its result range.
   #push(next) {
     if (this.undoStack.length > 0) {
       const last = this.undoStack.pop();

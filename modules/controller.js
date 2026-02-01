@@ -21,6 +21,7 @@ export class Controller {
     this.#setup(document, bindings, selection, editor, data);
   }
 
+  // Activate the editable at the given range. Focus it as needed.
   activate(range, focus) {
     if (range) {
       const editable = isEditable(range.at.reference)
@@ -36,6 +37,7 @@ export class Controller {
     }
   }
 
+  // Deactivate the editable at the given range. Blur or select it as needed.
   deactivate(range, blur, select) {
     if (range) {
       const editable = isEditable(range.at.toElement())
@@ -88,10 +90,12 @@ export class Controller {
       return this.activate(editor.createChild(range, false));
     });
     bindings.setInline("Enter", META + SHIFT, (range) => {
-      return editor.createSibling(range, false);
+      editor.createSibling(range, false);
+      return range;
     });
     bindings.setInline("Enter", ALT + SHIFT, (range) => {
-      return editor.createChild(range, false);
+      editor.createChild(range, false);
+      return range;
     });
 
     bindings.setBlock("Backspace", NONE, (range) => {
