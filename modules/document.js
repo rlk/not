@@ -81,6 +81,10 @@ export function isSelectable(element) {
   return selectableTags.has(element?.nodeName);
 }
 
+export function isSelectableInMain(element) {
+  return isSelectable(element) && isInMain(element);
+}
+
 // Generates a sibling Node iterable from `first` ending before `last`.
 export function* siblingNodes(first, last) {
   let currentNode = first;

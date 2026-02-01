@@ -6,19 +6,13 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   editableSelector,
-  isInMain,
-  isSelectable,
+  isSelectableInMain,
   nextMatch,
   previousMatch,
   rootSelector,
   selectableSelector,
   siblings,
 } from "./document.js";
-
-// Returns true if the element has a selectable tag and is a descendent of main.
-function isSelectableInMain(element) {
-  return isSelectable(element) && isInMain(element);
-}
 
 // Returns the non-empty range over the given empty range.
 function overBlock(range) {

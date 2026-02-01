@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { editableSelector, isEditable, rootTag } from "./document.js";
+import { editableSelector, isEditable, isInMain, rootTag } from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
@@ -66,6 +66,7 @@ export class Controller {
     document.addEventListener("beforeinput", this);
     document.addEventListener("keydown", this);
     document.addEventListener("mousedown", this);
+    document.addEventListener("click", this);
 
     bindings.setBlock("Enter", META, (range) => {
       return this.activate(editor.createSibling(range));
@@ -263,7 +264,7 @@ export class Controller {
       this.activateBinding("Home", NONE);
     });
     addMenuItem(go, "Last Child", "↘", NONE, () => {
-      this.activateBinding("Home", NONE);
+      this.activateBinding("End", NONE);
     });
 
     addMenuRule(go);
@@ -365,6 +366,8 @@ export class Controller {
         return this.keydown(event);
       case "mousedown":
         return this.mousedown(event);
+      case "click":
+        return this.click(event);
       case "select":
         return this.select(event);
     }
@@ -546,15 +549,24 @@ export class Controller {
   }
 
   mousedown(event) {
+    // Don't allow a menu to remove focus from an editable.
     if (
       event.target.classList.contains("menu-title") ||
       event.target.classList.contains("menu-item")
     ) {
       event.preventDefault();
-    } else {
-      this.document.activeElement.blur();
-      this.selection.goTo(event.target, event.shiftKey);
-      event.preventDefault();
+    }
+  }
+
+  click(event) {
+    if (isInMain(event.target)) {
+      if (event.target.classList.contains("editable")) {
+        this.activate(Range.over(event.target));
+      } else {
+        this.document.activeElement.blur();
+        this.selection.goTo(event.target, event.shiftKey);
+        event.preventDefault();
+      }
     }
   }
 
