@@ -20,8 +20,8 @@ export class Command {
     this.operations = [];
   }
 
-  // Creates a block, executes the action, and stores the pre and post ranges.
-  static create(blockMode, range, action) {
+  // Creates a command, executes the action, and stores the pre and post ranges.
+  static create(range, blockMode, action) {
     const command = new Command(blockMode);
 
     command.undoRange = range?.copy();
@@ -31,11 +31,11 @@ export class Command {
   }
 
   static createBlock(range, action) {
-    return Command.create(true, range, action);
+    return Command.create(range, true, action);
   }
 
   static createInline(range, action) {
-    return Command.create(false, range, action);
+    return Command.create(range, false, action);
   }
 
   isBlockMode() {

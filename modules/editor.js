@@ -279,8 +279,8 @@ export class Editor {
   createChild(range, blockMode) {
     return this.#push(
       Command.create(
-        blockMode,
         range,
+        blockMode,
         (command) =>
           this.#createChild(
             command,
@@ -294,8 +294,8 @@ export class Editor {
   createSibling(range, blockMode) {
     return this.#push(
       Command.create(
-        blockMode,
         range,
+        blockMode,
         (command) =>
           this.#createSibling(
             command,
