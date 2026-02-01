@@ -53,7 +53,7 @@ const editorTestCases = [
         </li>
         <li><p>FEB</p></li>
       </ol>`,
-    edit: (editor, range) => editor.createChild(range),
+    edit: (editor, range) => editor.createChild(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li > ol > li").toNext(),
   },
@@ -80,7 +80,7 @@ const editorTestCases = [
         </li>
         <li><p>FEB</p></li>
       </ol>`,
-    edit: (editor, range) => editor.createChild(range),
+    edit: (editor, range) => editor.createChild(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li > ol > li").toNext(),
   },
@@ -97,7 +97,7 @@ const editorTestCases = [
         <li><p></p></li>
         <li><p>FEB</p></li>
       </ol>`,
-    edit: (editor, range) => editor.createSibling(range),
+    edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li:nth-child(2)").toNext(),
   },
@@ -113,7 +113,7 @@ const editorTestCases = [
         <li><p></p></li>
         <li><p>FEB</p></li>
       </ol>`,
-    edit: (editor, range) => editor.createSibling(range),
+    edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("ol > li").toNext(),
   },
