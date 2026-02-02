@@ -79,6 +79,7 @@ export function addMenuItem(menu, text, key, modifiers, func) {
   });
 
   menu.querySelector(".menu-items").append(item);
+  return item;
 }
 
 export function addMenuRule(menu) {

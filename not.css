@@ -356,6 +356,11 @@ ol.table > li > ol > li {
   background: #f0f0f0;
 }
 
+.menu-item.disabled {
+  pointer-events: none;
+  color: #ccc;
+}
+
 .menu-text {
   white-space: nowrap;
   margin-right: 1em;

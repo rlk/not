@@ -15,10 +15,14 @@ export class Controller {
     this.editor = editor;
     this.data = data;
 
+    this.blockItems = new Set();
+    this.inlineItems = new Set();
+
     this.mode = true;
     this.modifiers = 0;
 
     this.#setup(document, bindings, selection, editor, data);
+    this.#disableItems();
   }
 
   // Activate the editable at the given range. Focus it as needed.
@@ -30,6 +34,7 @@ export class Controller {
 
       this.selection.toInlineMode(editable);
       this.mode = false;
+      this.#disableItems();
 
       if (focus && editable.focus) {
         editable.focus();
@@ -46,6 +51,7 @@ export class Controller {
 
       this.selection.toBlockMode(editable, select);
       this.mode = true;
+      this.#disableItems();
 
       this.data.storeAsync();
 
@@ -252,39 +258,57 @@ export class Controller {
 
     addMenuRule(edit);
 
-    addMenuItem(edit, "Delete", "⌫", NONE, () => {
-      this.activateBinding("Backspace", NONE);
-    });
+    this.blockItems.add(
+      addMenuItem(edit, "Delete", "⌫", NONE, () => {
+        this.activateBinding("Backspace", NONE);
+      }),
+    );
 
     const go = createMenu(document, "Go");
 
-    addMenuItem(go, "Next", "↓", NONE, () => {
-      this.activateBinding("ArrowDown", NONE);
-    });
-    addMenuItem(go, "Previous", "↑", NONE, () => {
-      this.activateBinding("ArrowUp", NONE);
-    });
-    addMenuItem(go, "Parent", "↖", NONE, () => {
-      this.activateBinding("Home", NONE);
-    });
-    addMenuItem(go, "Last Child", "↘", NONE, () => {
-      this.activateBinding("End", NONE);
-    });
+    this.blockItems.add(
+      addMenuItem(go, "Next", "↓", NONE, () => {
+        this.activateBinding("ArrowDown", NONE);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Previous", "↑", NONE, () => {
+        this.activateBinding("ArrowUp", NONE);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Parent", "↖", NONE, () => {
+        this.activateBinding("Home", NONE);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Last Child", "↘", NONE, () => {
+        this.activateBinding("End", NONE);
+      }),
+    );
 
     addMenuRule(go);
 
-    addMenuItem(go, "Next Sibling", "→", ALT, () => {
-      this.activateBinding("ArrowRight", ALT);
-    });
-    addMenuItem(go, "Previous Sibling", "←", ALT, () => {
-      this.activateBinding("ArrowLeft", ALT);
-    });
-    addMenuItem(go, "Next Cousin", "↓", ALT, () => {
-      this.activateBinding("ArrowDown", ALT);
-    });
-    addMenuItem(go, "Previous Cousin", "↑", ALT, () => {
-      this.activateBinding("ArrowUp", ALT);
-    });
+    this.blockItems.add(
+      addMenuItem(go, "Next Sibling", "→", ALT, () => {
+        this.activateBinding("ArrowRight", ALT);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Previous Sibling", "←", ALT, () => {
+        this.activateBinding("ArrowLeft", ALT);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Next Cousin", "↓", ALT, () => {
+        this.activateBinding("ArrowDown", ALT);
+      }),
+    );
+    this.blockItems.add(
+      addMenuItem(go, "Previous Cousin", "↑", ALT, () => {
+        this.activateBinding("ArrowUp", ALT);
+      }),
+    );
 
     const format = createMenu(document, "Format");
 
@@ -312,36 +336,72 @@ export class Controller {
 
     const text = createMenu(document, "Text");
 
-    addMenuItem(text, "Link", "K", META, () => {
-      this.activateBinding("k", META);
-    });
+    this.inlineItems.add(
+      addMenuItem(text, "Link", "K", META, () => {
+        this.activateBinding("k", META);
+      }),
+    );
 
     addMenuRule(text);
 
-    addMenuItem(text, "Highlight", "H", META, () => {
-      this.activateBinding("h", META);
-    });
-    addMenuItem(text, "Bold", "B", META, () => {
-      this.activateBinding("b", META);
-    });
-    addMenuItem(text, "Italic", "I", META, () => {
-      this.activateBinding("i", META);
-    });
-    addMenuItem(text, "Underline", "U", META, () => {
-      this.activateBinding("u", META);
-    });
-    addMenuItem(text, "Strikethrough", "-", META, () => {
-      this.activateBinding("-", META);
-    });
-    addMenuItem(text, "Subscript", ",", META, () => {
-      this.activateBinding(",", META);
-    });
-    addMenuItem(text, "Superscript", "'", META, () => {
-      this.activateBinding("'", META);
-    });
-    addMenuItem(text, "Monospace", ".", META, () => {
-      this.activateBinding("`", META);
-    });
+    this.inlineItems.add(
+      addMenuItem(text, "Highlight", "H", META, () => {
+        this.activateBinding("h", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Bold", "B", META, () => {
+        this.activateBinding("b", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Italic", "I", META, () => {
+        this.activateBinding("i", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Underline", "U", META, () => {
+        this.activateBinding("u", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Strikethrough", "-", META, () => {
+        this.activateBinding("-", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Subscript", ",", META, () => {
+        this.activateBinding(",", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Superscript", "'", META, () => {
+        this.activateBinding("'", META);
+      }),
+    );
+    this.inlineItems.add(
+      addMenuItem(text, "Monospace", ".", META, () => {
+        this.activateBinding("`", META);
+      }),
+    );
+  }
+
+  #disableItems() {
+    if (this.mode) {
+      this.blockItems.forEach((item) => {
+        item.classList.remove("disabled");
+      });
+      this.inlineItems.forEach((item) => {
+        item.classList.add("disabled");
+      });
+    } else {
+      this.blockItems.forEach((item) => {
+        item.classList.add("disabled");
+      });
+      this.inlineItems.forEach((item) => {
+        item.classList.remove("disabled");
+      });
+    }
   }
 
   handleEvent(event) {
