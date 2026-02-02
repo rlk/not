@@ -168,25 +168,16 @@ export class Selection {
 
       this.#clearClasses();
 
-      // If the DOM selection is already within the target, keep it.
-      const range = this.getInlineRange();
-      if (range && target.contains(range.at.container)) {
-        return;
-      }
-
-      // If the target has children, select them all.
       if (target.childNodes?.length > 0) {
         this.setInlineRange(Range.of(
           Point.atLeaf(target.firstChild, target),
           Point.atLeaf(null, target),
         ));
-        return;
+      } else {
+        const text = this.document.createTextNode("");
+        target.appendChild(text);
+        this.setInlineRange(Range.of(Point.of(0, text)));
       }
-
-      // If all else fails, add a new empty text node with the point in it.
-      const text = this.document.createTextNode("");
-      target.appendChild(text);
-      this.setInlineRange(Range.of(Point.of(0, text)));
     }
   }
 
