@@ -412,7 +412,6 @@ describe("editor", () => {
           assumeDocument = parser.parseFromString(assumeHTML, "text/html");
           expectDocument = parser.parseFromString(expectHTML, "text/html");
           document = parser.parseFromString(assumeHTML, "text/html");
-          document.createRange = createRangeWithFragment(document);
           editor = new Editor(document);
           data = new MockDataTransfer(clipboard);
         });
@@ -549,20 +548,3 @@ describe("editor alert", () => {
     assertSpyCalls(bellSpy, 2);
   });
 });
-
-function createRangeWithFragment(document) {
-  return function (_) {
-    return {
-      selectNode: function (_) {},
-      createContextualFragment: function (html) {
-        const fragment = document.createDocumentFragment();
-        const pastable = parser.parseFromString(html, "text/html");
-
-        Array.from(pastable.body.childNodes).forEach((node) => {
-          fragment.appendChild(node);
-        });
-        return fragment;
-      },
-    };
-  };
-}
