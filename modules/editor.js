@@ -7,6 +7,7 @@ import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
+import { allSlots } from "./slot.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -422,6 +423,12 @@ export class Editor {
   // Bindable function to style inline text CODE.
   code(range, mode) {
     return this.#style(range, mode, "CODE");
+  }
+
+  moveDown(range) {
+    const slots = Array.from(allSlots(this.document));
+    console.log(slots.map((s) => s.toString()));
+    return range;
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

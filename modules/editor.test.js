@@ -3,10 +3,10 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { expect } from "@std/expect";
-import { beforeAll, describe, it } from "@std/testing/bdd";
+import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { MockDataTransfer } from "./datatransfer.mock.js";
-import { toEqualDocument } from "./document.js";
+import { normalize, toEqualDocument } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
 import { Point, toEqualPoint } from "./point.js";
@@ -233,7 +233,7 @@ const editorTestCases = [
     expectRange: Range.at("article"),
     test: (data) =>
       data.getData("text/html") ===
-        '<li><p>JAN</p></li>',
+        "<li><p>JAN</p></li>",
   },
   {
     desc: "make heading at point",
@@ -546,5 +546,50 @@ describe("editor alert", () => {
   it("beeps on empty redo stack", () => {
     editor.redo();
     assertSpyCalls(bellSpy, 2);
+  });
+});
+
+describe("editor moves", () => {
+  const html = `
+    <article id="A"><p>A</p>
+      <ol>
+        <li id="B"><p>B</p>
+          <ol>
+            <li id="C"><p>C</p>
+              <ol>
+                <li id="D"><p>D</p></li>
+                <li id="E"><p>E</p></li>
+                <li id="F"><p>F</p></li>
+              </ol>
+            </li>
+            <li id="G"><p>G</p>
+              <ol>
+                <li id="H"><p>H</p></li>
+                <li id="I"><p>I</p></li>
+                <li id="J"><p>J</p></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+      </ol>
+    </article>
+  `;
+
+  const htmlAfter = (fun) => {
+    fun(editor);
+    return normalize(document.body, true).outerHTML;
+  };
+
+  let document;
+  let editor;
+
+  beforeEach(() => {
+    document = new MockDOMParser().parseFromString(html, "text/html");
+    editor = new Editor(document);
+  });
+
+  it("moves down", () => {
+    expect(htmlAfter((editor) => editor.moveDown(Range.at("#H"))))
+      .toMatch(/F.*H.*G.*I/);
   });
 });
