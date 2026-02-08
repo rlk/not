@@ -29,18 +29,20 @@ export class Editor {
 
   // Pushes the next command onto the undo stack and returns its result range.
   #push(next) {
-    if (this.undoStack.length > 0) {
-      const last = this.undoStack.pop();
-      if (last.mergesWith(next)) {
-        this.undoStack.push(last.mergedWith(next));
+    if (next.operations.length > 0) {
+      if (this.undoStack.length > 0) {
+        const last = this.undoStack.pop();
+        if (last.mergesWith(next)) {
+          this.undoStack.push(last.mergedWith(next));
+        } else {
+          this.undoStack.push(last);
+          this.undoStack.push(next);
+        }
       } else {
-        this.undoStack.push(last);
         this.undoStack.push(next);
       }
-    } else {
-      this.undoStack.push(next);
+      this.redoStack = [];
     }
-    this.redoStack = [];
     return next.getRedoRange();
   }
 
