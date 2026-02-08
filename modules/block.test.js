@@ -21,8 +21,17 @@ function parse(html) {
   return new MockDOMParser().parseFromString(html, "text/html");
 }
 
+function getHTML(html, rangeBuilder, fun) {
+  const document = new MockDOMParser().parseFromString(html, "text/html");
+  const range = rangeBuilder.in(document);
+
+  const _ = Command.create(range, false, (command) => fun(command, range));
+
+  return document.body.innerHTML;
+}
+
 describe("block", () => {
-  it("goes", () => {
+  it("moves a sibling down to a child", () => {
     const assumeHTML = `
       <article><h1>Title</h1>
         <ol>
@@ -43,14 +52,65 @@ describe("block", () => {
       </article>
     `;
 
-    const document = parse(assumeHTML);
-    const range = Range.at("#A").in(document);
-    const command = Command.create(
-      range,
-      false,
-      (command) => moveDown(command, range),
-    );
+    expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
+      return moveDown(command, range);
+    })).toEqualHTML(expectHTML);
+  });
 
-    expect(document.body.innerHTML).toEqualHTML(expectHTML);
+  it("moves the last child down to a sibling", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+              <li id="C"><p>C</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+            </ol>
+          </li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
+      return moveDown(command, range);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves the only child down to a sibling", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#B"), (command, range) => {
+      return moveDown(command, range);
+    })).toEqualHTML(expectHTML);
   });
 });
