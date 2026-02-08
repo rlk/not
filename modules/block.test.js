@@ -178,7 +178,7 @@ describe("block", () => {
     })).toEqualHTML(expectHTML);
   });
 
-  it("doesn't move out of the root", () => {
+  it("doesn't move down out of the root", () => {
     const assumeHTML = `
       <article><h1>Title</h1>
         <ol>
@@ -278,6 +278,27 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
+      return moveUp(command, range);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("doesn't move down up of the root", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
       return moveUp(command, range);
     })).toEqualHTML(expectHTML);
   });

@@ -75,7 +75,7 @@ export function moveUp(command, range) {
   if (sibling) {
     removeBlock(command, parent, block);
     appendBlock(command, sibling, block);
-  } else {
+  } else if (parent.tagName !== rootTag) {
     removeBlock(command, parent, block);
     insertBlock(command, parentBlock(parent), block, parent);
   }
