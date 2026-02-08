@@ -2,6 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { rootTag } from "./document.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 
@@ -78,7 +79,7 @@ export function moveDown(command, range) {
   if (sibling) {
     removeBlock(command, parent, block);
     insertBlock(command, sibling, block, firstBlockChild(sibling));
-  } else {
+  } else if (parent.tagName !== rootTag) {
     removeBlock(command, parent, block);
     insertBlock(command, parentBlock(parent), block, nextBlockSibling(parent));
   }

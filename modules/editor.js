@@ -7,7 +7,7 @@ import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { moveDown, moveUp } from "./slot.js";
+import { moveDown, moveUp } from "./block.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -425,6 +425,15 @@ export class Editor {
     return this.#style(range, mode, "CODE");
   }
 
+  // Bindable function to move blocks down through the DOM.
+  moveUp(range) {
+    return this.#push(Command.create(
+      range,
+      true,
+      (command) => moveUp(command, range),
+    ));
+  }
+
   // Bindable function to move blocks up through the DOM.
   moveDown(range) {
     return this.#push(Command.create(
@@ -434,13 +443,14 @@ export class Editor {
     ));
   }
 
-  // Bindable function to move blocks down through the DOM.
-  moveUp(range) {
-    return this.#push(Command.create(
-      range,
-      true,
-      (command) => moveUp(command, range),
-    ));
+  // Bindable function to move blocks left through the DOM.
+  moveLeft(range) {
+    return range;
+  }
+
+  // Bindable function to move blocks right through the DOM.
+  moveRight(range) {
+    return range;
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

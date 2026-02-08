@@ -113,4 +113,25 @@ describe("block", () => {
       return moveDown(command, range);
     })).toEqualHTML(expectHTML);
   });
+
+  it("doesn't move out of the root", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
+      return moveDown(command, range);
+    })).toEqualHTML(expectHTML);
+  });
 });

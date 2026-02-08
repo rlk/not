@@ -215,6 +215,19 @@ export class Controller {
       return selection.moveRight(range, true);
     });
 
+    bindings.setBlock("ArrowUp", META, (range, _) => {
+      return editor.moveUp(range);
+    });
+    bindings.setBlock("ArrowDown", META, (range, _) => {
+      return editor.moveDown(range);
+    });
+    bindings.setBlock("ArrowLeft", META, (range, _) => {
+      return editor.moveLeft(range);
+    });
+    bindings.setBlock("ArrowRight", META, (range, _) => {
+      return editor.moveRight(range);
+    });
+
     bindings.setBlock("Home", NONE, (range, _) => {
       return selection.moveHome(range);
     });
