@@ -68,7 +68,19 @@ export function removeBlock(command, parent, block) {
 //-----------------------------------------------------------------------------
 
 export function moveUp(command, range) {
-  return range;
+  const block = range.at.reference;
+  const parent = parentBlock(block);
+  const sibling = previousBlockSibling(block);
+
+  if (sibling) {
+    removeBlock(command, parent, block);
+    insertBlock(command, sibling, block, null);
+  } else {
+    removeBlock(command, parent, block);
+    insertBlock(command, parentBlock(parent), block, parent);
+  }
+
+  return Range.of(Point.of(block));
 }
 
 export function moveDown(command, range) {
