@@ -1,0 +1,87 @@
+// Copyright 2026 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
+import { Point } from "./point.js";
+import { Range } from "./range.js";
+
+export function blockHead(block) {
+  return block.children?.[0];
+}
+
+export function blockList(block) {
+  return block.children?.[1];
+}
+
+export function parentBlock(block) {
+  return block.parentElement?.parentElement;
+}
+
+export function nextBlockSibling(block) {
+  return block.nextElementSibling || null;
+}
+
+export function previousBlockSibling(block) {
+  return block.previousElementSibling || null;
+}
+
+export function hasChildBlocks(block) {
+  return blockList(block)?.children?.length > 0;
+}
+
+export function lastBlockChild(block) {
+  return blockList(block)?.lastElementChild || null;
+}
+
+export function firstBlockChild(block) {
+  return blockList(block)?.firstElementChild || null;
+}
+
+// Append a block to a parent, adding the block list if needed.
+export function appendBlock(command, parent, block) {
+  if (!blockList(parent)) {
+    command.append(parent, parent.ownerDocument.createElement("OL"));
+  }
+
+  command.append(blockList(parent), block);
+}
+
+// Insert a block in a parent, adding the block list if needed.
+export function insertBlock(command, parent, block, sibling) {
+  if (!blockList(parent)) {
+    command.append(parent, parent.ownerDocument.createElement("OL"));
+  }
+
+  command.insert(blockList(parent), block, sibling);
+}
+
+// Remove a block from its parent, removing the block list if possible.
+export function removeBlock(command, parent, block) {
+  command.remove(blockList(parent), block);
+
+  if (!hasChildBlocks(parent)) {
+    command.remove(parent, blockList(parent));
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+export function moveUp(command, range) {
+  return range;
+}
+
+export function moveDown(command, range) {
+  const block = range.at.reference;
+  const parent = parentBlock(block);
+  const sibling = nextBlockSibling(block);
+
+  if (sibling) {
+    removeBlock(command, parent, block);
+    insertBlock(command, sibling, block, firstBlockChild(sibling));
+  } else {
+    removeBlock(command, parent, block);
+    insertBlock(command, parentBlock(parent), block, nextBlockSibling(parent));
+  }
+
+  return Range.of(Point.of(block));
+}

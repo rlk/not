@@ -589,7 +589,7 @@ describe("editor moves", () => {
   });
 
   it("moves down", () => {
-    expect(htmlAfter((editor) => editor.moveDown(Range.at("#H"))))
-      .toMatch(/F.*H.*G.*I/);
+    expect(htmlAfter((editor) => editor.moveDown(Range.at("#H").in(document))))
+      .toMatch(/F.*G.*I.*H.*J/);
   });
 });

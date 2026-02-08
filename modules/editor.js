@@ -7,7 +7,7 @@ import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { allSlots } from "./slot.js";
+import { moveDown, moveUp } from "./slot.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -425,13 +425,22 @@ export class Editor {
     return this.#style(range, mode, "CODE");
   }
 
-  // Create a Command.
-  // remove the selectables in range from the DOM
-  //     if this results in an empty list, remove that too
-  // enumerate all slots
-  // fill the nearest slot.
+  // Bindable function to move blocks up through the DOM.
   moveDown(range) {
-    return range;
+    return this.#push(Command.create(
+      range,
+      true,
+      (command) => moveDown(command, range),
+    ));
+  }
+
+  // Bindable function to move blocks down through the DOM.
+  moveUp(range) {
+    return this.#push(Command.create(
+      range,
+      true,
+      (command) => moveUp(command, range),
+    ));
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.
