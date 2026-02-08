@@ -34,7 +34,23 @@ describe("slot", () => {
       </ol>
     </article>
   `;
-  const html = `
+  const short = `
+    <article id="A"><p>A</p>
+      <ol>
+        <li id="B"><p>B</p>
+          <ol>
+            <li id="C"><p>C</p>
+              <ol>
+                <li id="D"><p>D</p></li>
+                <li id="E"><p>E</p></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+      </ol>
+    </article>
+  `;
+  const min = `
     <article id="A"><p>A</p>
       <ol>
         <li id="B"><p>B</p>
@@ -65,7 +81,7 @@ describe("slot", () => {
   };
 
   beforeEach(() => {
-    document = new MockDOMParser().parseFromString(html, "text/html");
+    document = new MockDOMParser().parseFromString(short, "text/html");
   });
 
   it("goes", () => {
@@ -73,11 +89,11 @@ describe("slot", () => {
     console.log(slots.map((s) => s.toString()));
 
     const command = Command.create(undefined, false, (command) => {
-      slots.forEach((s) => {
+      // slots.forEach((s) => {
         const element = li(p("X"));
 
-        s.fill(command, element);
-      });
+        slots[7].fill(command, element);
+      // });
     });
 
     expect(normalize(document.body).outerHTML).toMatch(/xyz/);

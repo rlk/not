@@ -425,9 +425,12 @@ export class Editor {
     return this.#style(range, mode, "CODE");
   }
 
+  // Create a Command.
+  // remove the selectables in range from the DOM
+  //     if this results in an empty list, remove that too
+  // enumerate all slots
+  // fill the nearest slot.
   moveDown(range) {
-    const slots = Array.from(allSlots(this.document));
-    console.log(slots.map((s) => s.toString()));
     return range;
   }
 

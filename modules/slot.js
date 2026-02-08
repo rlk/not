@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { rootTag } from "./document.js";
+import { rootTag, siblings } from "./document.js";
 
 // container and reference are both selectable.
 // reference may be null to indicate the last child.
@@ -15,7 +15,15 @@ export class Slot {
   }
 
   toString() {
-    return `Descendant of ` +
+    let type = "!";
+
+    if (this.reference === null) {
+      type = "+";
+    } else if (this.reference.parentElement.parentElement === this.container) {
+      type = "<";
+    }
+
+    return `Descendant ${type} of ` +
       `${this.container?.firstChild.textContent || null} before ` +
       `${this.reference?.firstChild.textContent || null}`;
   }
@@ -26,23 +34,34 @@ export class Slot {
 
   // Assumes that element is NOT in the DOM.
   fill(command, selectable) {
-    // Slot before an existing reference in a direct container.
-    if (
-      this.reference && this.container &&
-      this.reference.parentElement.parentElement === this.container
-    ) {
-      command.insert(this.reference.parentElement, selectable, this.reference);
-    }
-
-    // Slot at the end of a container.
     if (this.reference === null) {
-      if (
-        this.container.children === undefined ||
-        this.container.children.length < 2
-      ) {
+      if (this.container.children?.length < 2) {
         command.append(this.container, this.ol());
       }
       command.insert(this.container.children[1], selectable, null);
+    } else if (this.reference.parentElement.parentElement === this.container) {
+      command.insert(this.container.children[1], selectable, this.reference);
+    } else {
+      const sibling = this.reference.parentNode.parentNode.nextElementSibling;
+
+      command.insert(this.container.children[1], selectable, sibling);
+
+      if (selectable.children?.length < 2) {
+        command.append(selectable, this.ol());
+      }
+
+      const dst = selectable.children[1];
+      const src = this.reference.parentElement;
+      const items = Array.from(siblings(this.reference, null));
+
+      items.forEach((item) => {
+        command.remove(src, item);
+        command.append(dst, item);
+      });
+
+      if (src.children.length == 0) {
+        command.remove(src.parentElement, src);
+      }
     }
   }
 }
