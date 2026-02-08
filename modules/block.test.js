@@ -5,16 +5,19 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
-import { normalize, toEqualHTML } from "./document.js";
+import { toEqualHTML } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
-import { Point, toEqualPoint } from "./point.js";
-import { Range, toEqualRange } from "./range.js";
-import { moveDown, moveUp } from "./block.js";
+import { Range } from "./range.js";
+import {
+  blockHead,
+  firstBlockChild,
+  lastBlockChild,
+  moveDown,
+  moveUp,
+} from "./block.js";
 
 expect.extend({
   toEqualHTML,
-  toEqualRange,
-  toEqualPoint,
 });
 
 function parse(html) {
@@ -31,6 +34,67 @@ function getHTML(html, rangeBuilder, fun) {
 }
 
 describe("block", () => {
+  it("returns the head", () => {
+    const html = `<article><h1>Title</h1></article>`;
+
+    const document = parse(html);
+    const block = document.querySelector("article");
+
+    expect(blockHead(block).tagName).toBe("H1");
+  });
+
+  it("returns the last child", () => {
+    const html = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+
+    const document = parse(html);
+    const block = document.querySelector("article");
+    const want = document.querySelector("#B");
+
+    expect(lastBlockChild(block)).toBe(want);
+  });
+
+  it("returns no last child", () => {
+    const html = `<article><h1>Title</h1></article>`;
+
+    const document = parse(html);
+    const block = document.querySelector("article");
+
+    expect(lastBlockChild(block)).toBe(null);
+  });
+
+  it("returns the first child", () => {
+    const html = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+
+    const document = parse(html);
+    const block = document.querySelector("article");
+    const want = document.querySelector("#A");
+
+    expect(firstBlockChild(block)).toBe(want);
+  });
+
+  it("returns no first child", () => {
+    const html = `<article><h1>Title</h1></article>`;
+
+    const document = parse(html);
+    const block = document.querySelector("article");
+
+    expect(firstBlockChild(block)).toBe(null);
+  });
+
   it("moves a sibling down to a child", () => {
     const assumeHTML = `
       <article><h1>Title</h1>
@@ -217,5 +281,4 @@ describe("block", () => {
       return moveUp(command, range);
     })).toEqualHTML(expectHTML);
   });
-
 });
