@@ -71,6 +71,7 @@ em {
 }
 
 h1, h2, h3, h4, h5, h6, p {
+  user-select: none;
   touch-action: manipulation;
   border-color: transparent;
   border-style: solid;
@@ -83,6 +84,10 @@ article, li, td, th {
   border-color: transparent;
   border-style: solid;
   border-width: 2px 2px;
+}
+
+.dragging {
+  background: var(--soft-background);
 }
 
 h1 {

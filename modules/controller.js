@@ -2,7 +2,13 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { editableSelector, isEditable, isInMain, rootTag } from "./document.js";
+import {
+  editableSelector,
+  isEditable,
+  isInMain,
+  rootTag,
+  selectableSelector,
+} from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
@@ -20,6 +26,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
+    this.pointed = undefined;
 
     this.#setup(document, bindings, selection, editor, data);
     this.#disableItems();
@@ -75,6 +82,9 @@ export class Controller {
     document.addEventListener("keydown", this);
     document.addEventListener("mousedown", this);
     document.addEventListener("click", this);
+    document.addEventListener("pointerdown", this);
+    document.addEventListener("pointermove", this);
+    document.addEventListener("pointerup", this);
 
     bindings.setAll("Enter", META, (range, mode) => {
       return this.toInlineMode(editor.createSibling(range, mode));
@@ -420,7 +430,7 @@ export class Controller {
   handleEvent(event) {
     switch (event.type) {
       case "dragover":
-        return this.dragover(event);
+        return this.pointedover(event);
       case "drop":
         return this.drop(event);
       case "focusout":
@@ -445,6 +455,12 @@ export class Controller {
         return this.mousedown(event);
       case "click":
         return this.click(event);
+      case "pointerdown":
+        return this.pointerdown(event);
+      case "pointermove":
+        return this.pointermove(event);
+      case "pointerup":
+        return this.pointerup(event);
       case "select":
         return this.select(event);
     }
@@ -636,6 +652,7 @@ export class Controller {
   }
 
   click(event) {
+    console.log("click", event);
     if (isInMain(event.target)) {
       if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));
@@ -645,6 +662,33 @@ export class Controller {
         event.preventDefault();
       }
     }
+  }
+
+  pointerdown(event) {
+    if (!event.target.classList.contains("editable")) {
+      this.pointed = event.target.closest(selectableSelector);
+    }
+
+    if (this.pointed) {
+      console.log("pointerdown", event);
+      this.pointed.classList.add("dragging");
+      this.pointed.setPointerCapture(event.pointerId);
+    }
+  }
+
+  pointermove(event) {
+    if (this.pointed) {
+      console.log("pointermove", event);
+    }
+  }
+
+  pointerup(event) {
+    if (this.pointed) {
+      console.log("pointerup", event);
+      this.pointed.releasePointerCapture(event.pointerId);
+      this.pointed.classList.remove("dragging");
+    }
+    this.pointed = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.
