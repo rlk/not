@@ -1,0 +1,78 @@
+search {
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+input[type="search"] {
+  flex-grow: 1;
+  padding: 4px;
+  font-size: 100%;
+}
+
+output > ol {
+  counter-reset: items;
+  margin: 0;
+  padding-left: 1em;
+}
+
+output > ol > li {
+  counter-increment: items;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+output > ol > li:hover {
+  background: var(--soft-background);
+}
+
+output > ol > li:active {
+  background: var(--hard-background);
+}
+
+output > ol > li::before {
+  color: var(--muted-text);
+  display: flex;
+  justify-content: flex-end;
+  width: 4em;
+  flex-shrink: 0;
+}
+
+output > ol#results > li::before {
+  content: "F" counter(items);
+}
+
+output > ol#create > li::before {
+  content: "⌘Enter";
+}
+
+output > ol#create > li::after {
+  content: "as a new Note";
+  color: var(--muted-text);
+}
+
+#spinner {
+  width: 1.5em;
+  height: 1.5em;
+  display: inline-block;
+  filter: opacity(30%);
+}
+
+#spinner.spinning {
+  animation: spin 0.5s linear infinite;
+  filter: opacity(50%);
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

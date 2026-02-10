@@ -1,0 +1,119 @@
+[contenteditable] {
+  white-space: pre-wrap;
+}
+
+[contenteditable]:empty::before {
+  content: "⋯";
+  cursor: text;
+  color: var(--muted-text);
+}
+
+p:empty::before {
+  content: "⋯";
+  cursor: text;
+  color: var(--muted-text);
+}
+
+:focus {
+  outline: 2px solid var(--outline);
+}
+
+body {
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+header {
+  top: 0;
+  z-index: 1000;
+  background: white;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+
+main {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+em {
+  background: yellow;
+  font-style: normal;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+  user-select: none;
+  touch-action: manipulation;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 2px 2px;
+  padding: 2px 2px;
+  margin: 0px;
+}
+
+article, li  {
+  border-color: transparent;
+  border-style: solid;
+  border-width: 2px 2px;
+}
+
+h1 {
+  font-size: 2em;
+  font-weight: bold;
+  font-style: normal;
+}
+
+h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+  font-style: normal;
+}
+
+h3 {
+  font-size: 1.17em;
+  font-weight: bold;
+  font-style: normal;
+}
+
+h4 {
+  font-size: 1em;
+  font-weight: bold;
+  font-style: normal;
+}
+
+h5 {
+  font-size: 1em;
+  font-weight: normal;
+  font-style: italic;
+}
+
+h6 {
+  font-size: 1em;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.editable {
+  border-color: var(--outline);
+  border-style: solid;
+}
+
+.current {
+  outline: 2px dotted var(--outline);
+  outline-offset: -2px;
+}
+
+.selected {
+  background: var(--hard-background);
+}
+
+.center {
+  text-align: center;
+}

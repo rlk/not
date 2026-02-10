@@ -1,0 +1,9 @@
+:root {
+  --hue: 210;
+  --saturation: 50%;
+
+  --soft-background: hsl(var(--hue), var(--saturation), 93%);
+  --hard-background: hsl(var(--hue), var(--saturation), 86%);
+  --outline: hsl(var(--hue), var(--saturation), 80%);
+  --muted-text: hsl(var(--hue), var(--saturation), 73%);
+}

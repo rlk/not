@@ -1,0 +1,6 @@
+/* Mobile font size must be at least 16px to prevent anti-squint zoom. */
+@media screen and (max-width: 480px) {
+  body {
+    font-size: 18px;
+  }
+}

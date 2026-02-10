@@ -1,0 +1,67 @@
+ol {
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+/* Flat list style. */
+
+ol.flat {
+  display: block;
+  padding-left: 0;
+  list-style: none;
+}
+ol.flat > li {
+  display: block;
+}
+
+/* Unordered list style. */
+
+ol.unordered {
+  display: block;
+}
+
+ol.unordered {
+  list-style-type: disc;
+}
+
+ol.unordered ol.unordered {
+  list-style-type: circle;
+}
+
+ol.unordered ol.unordered ol.unordered {
+  list-style-type: square;
+}
+
+ol.unordered > li {
+  display: list-item;
+}
+
+/* Ordered list style. */
+
+ol.ordered {
+  display: block;
+  list-style: decimal;
+}
+
+ol.ordered > li {
+  display: list-item;
+}
+
+/* Table-formatted list style. */
+
+ol.table {
+  display: table;
+  padding-left: 0;
+}
+ol.table > li {
+  display: table-row;
+}
+ol.table > li > p {
+  display: table-cell;
+}
+ol.table > li > ol {
+  display: contents;
+}
+ol.table > li > ol > li {
+  display: table-cell;
+}
