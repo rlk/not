@@ -1,3 +1,4 @@
 .dragging {
   background: var(--soft-background);
+  opacity: 0.5;
 }

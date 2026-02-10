@@ -26,7 +26,10 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.pointed = undefined;
+    this.dragging = false;
+    this.dragged = undefined;
+    this.startX = undefined;
+    this.startY = undefined;
 
     this.#setup(document, bindings, selection, editor, data);
     this.#disableItems();
@@ -430,7 +433,7 @@ export class Controller {
   handleEvent(event) {
     switch (event.type) {
       case "dragover":
-        return this.pointedover(event);
+        return this.dragover(event);
       case "drop":
         return this.drop(event);
       case "focusout":
@@ -666,29 +669,46 @@ export class Controller {
 
   pointerdown(event) {
     if (!event.target.classList.contains("editable")) {
-      this.pointed = event.target.closest(selectableSelector);
+      this.dragged = event.target.closest(selectableSelector);
     }
 
-    if (this.pointed) {
-      console.log("pointerdown", event);
-      this.pointed.classList.add("dragging");
-      this.pointed.setPointerCapture(event.pointerId);
+    if (this.dragged) {
+      // console.log("pointerdown", event);
+
+      this.startX = event.clientX;
+      this.startY = event.clientY;
+
+      this.dragged.setPointerCapture(event.pointerId);
     }
   }
 
   pointermove(event) {
-    if (this.pointed) {
-      console.log("pointermove", event);
+    if (this.dragged) {
+      // console.log("pointermove", event);
+
+      const dX = event.clientX - this.startX;
+      const dY = event.clientY - this.startY;
+
+      if (!this.dragging && Math.sqrt(dX * dX + dY * dY) > 5) {
+        this.dragging = true;
+        this.dragged.classList.add("dragging");
+      }
+
+      if (this.dragging) {
+        this.dragged.style.transform = `translate(${dX}px, ${dY}px)`;
+      }
     }
   }
 
   pointerup(event) {
-    if (this.pointed) {
-      console.log("pointerup", event);
-      this.pointed.releasePointerCapture(event.pointerId);
-      this.pointed.classList.remove("dragging");
+    if (this.dragged) {
+      // console.log("pointerup", event);
+      this.dragged.releasePointerCapture(event.pointerId);
+      this.dragged.classList.remove("dragging");
+      this.dragged.style.transform = `translate(0px, 0px)`;
     }
-    this.pointed = undefined;
+    this.dragging = false;
+    this.dragged = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.
