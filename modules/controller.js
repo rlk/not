@@ -26,8 +26,10 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
+
     this.dragging = false;
-    this.dragged = undefined;
+    this.dragOrig = undefined;
+    this.dragCopy = undefined;
     this.startX = undefined;
     this.startY = undefined;
 
@@ -669,46 +671,92 @@ export class Controller {
 
   pointerdown(event) {
     if (!event.target.classList.contains("editable")) {
-      this.dragged = event.target.closest(selectableSelector);
+      this.dragOrig = event.target.closest(selectableSelector);
     }
 
-    if (this.dragged) {
-      // console.log("pointerdown", event);
-
+    if (this.dragOrig) {
       this.startX = event.clientX;
       this.startY = event.clientY;
 
-      this.dragged.setPointerCapture(event.pointerId);
+      // this.dragOrig.setPointerCapture(event.pointerId);
     }
   }
 
   pointermove(event) {
-    if (this.dragged) {
-      // console.log("pointermove", event);
-
+    if (this.dragOrig) {
       const dX = event.clientX - this.startX;
       const dY = event.clientY - this.startY;
 
       if (!this.dragging && Math.sqrt(dX * dX + dY * dY) > 5) {
+        const rect = this.dragOrig.getBoundingClientRect();
+
+        this.dragCopy = this.dragOrig.cloneNode(true);
+
+        this.dragOrig.classList.add("dragOrig");
+        this.dragCopy.classList.add("dragCopy");
+
+        this.dragCopy.style.top = `${rect.top}px`;
+        this.dragCopy.style.left = `${rect.left}px`;
+        this.dragCopy.style.width = `${rect.width}px`;
+        this.dragCopy.style.height = `${rect.height}px`;
+
+        this.document.body.appendChild(this.dragCopy);
         this.dragging = true;
-        this.dragged.classList.add("dragging");
       }
 
       if (this.dragging) {
-        this.dragged.style.transform = `translate(${dX}px, ${dY}px)`;
+        this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
+
+        const distance = (name) => {
+          const orig = this.dragOrig.getBoundingClientRect();
+          const copy = this.dragCopy.getBoundingClientRect();
+          const dx = copy.x - orig.x;
+          const dy = copy.y - orig.y;
+
+          console.log(`${name} ${dx} ${dy}`);
+
+          return Math.sqrt(dx * dx + dy * dy);
+        };
+
+        const seek = () => {
+          const currDist = distance("curr");
+
+          this.editor.moveDown(Range.over(this.dragOrig));
+          const dnDist = distance("down");
+          if (dnDist < currDist) {
+            return true;
+          } else {
+            this.editor.undo();
+          }
+
+          this.editor.moveUp(Range.over(this.dragOrig));
+          const upDist = distance("up");
+          if (upDist < currDist) {
+            return true;
+          } else {
+            this.editor.undo();
+          }
+
+          return false;
+        };
+
+        while (seek()) {
+        }
       }
     }
   }
 
   pointerup(event) {
-    if (this.dragged) {
-      // console.log("pointerup", event);
-      this.dragged.releasePointerCapture(event.pointerId);
-      this.dragged.classList.remove("dragging");
-      this.dragged.style.transform = `translate(0px, 0px)`;
+    if (this.dragOrig) {
+      // this.dragOrig.releasePointerCapture(event.pointerId);
+      this.dragOrig.classList.remove("dragOrig");
+    }
+    if (this.dragCopy) {
+      this.document.body.removeChild(this.dragCopy);
     }
     this.dragging = false;
-    this.dragged = undefined;
+    this.dragOrig = undefined;
+    this.dragCopy = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.
