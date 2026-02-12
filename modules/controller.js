@@ -713,34 +713,34 @@ export class Controller {
           const dx = copy.x - orig.x;
           const dy = copy.y - orig.y;
 
-          console.log(`${name} ${dx} ${dy}`);
-
           return Math.sqrt(dx * dx + dy * dy);
         };
 
-        const seek = () => {
-          const currDist = distance("curr");
-
-          this.editor.moveDown(Range.over(this.dragOrig));
-          const dnDist = distance("down");
-          if (dnDist < currDist) {
-            return true;
-          } else {
+        const measure = (n) => {
+          if (n < 0) {
+            this.editor.moveUp(Range.over(this.dragOrig), -n);
+          }
+          if (n > 0) {
+            this.editor.moveDown(Range.over(this.dragOrig), n);
+          }
+          const d = distance();
+          if (n !== 0) {
             this.editor.undo();
           }
-
-          this.editor.moveUp(Range.over(this.dragOrig));
-          const upDist = distance("up");
-          if (upDist < currDist) {
-            return true;
-          } else {
-            this.editor.undo();
-          }
-
-          return false;
+          return d;
         };
 
-        while (seek()) {
+        const tests = [-3, -2, -1, +1, +2, +3];
+
+        const [d, n] = tests
+          .map((n) => [measure(n), n])
+          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [measure(0), 0]);
+
+        if (n < 0) {
+            this.editor.moveUp(Range.over(this.dragOrig), -n);
+        }
+        if (n > 0) {
+            this.editor.moveDown(Range.over(this.dragOrig), n);
         }
       }
     }

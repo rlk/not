@@ -428,20 +428,28 @@ export class Editor {
   }
 
   // Bindable function to move blocks down through the DOM.
-  moveUp(range) {
+  moveUp(range, count = 1) {
     return this.#push(Command.create(
       range,
       true,
-      (command) => moveUp(command, range),
+      (command) => {
+        for (let i = 0; i < count; i++) {
+          moveUp(command, range);
+        }
+      },
     ));
   }
 
   // Bindable function to move blocks up through the DOM.
-  moveDown(range) {
+  moveDown(range, count = 1) {
     return this.#push(Command.create(
       range,
       true,
-      (command) => moveDown(command, range),
+      (command) => {
+        for (let i = 0; i < count; i++) {
+          moveDown(command, range);
+        }
+      },
     ));
   }
 
