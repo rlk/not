@@ -119,12 +119,18 @@ export function moveUpRepeat(command, range, count) {
   for (let i = 0; i < count; i++) {
     range = moveUp(command, range);
   }
+  if (command.operations.length > 2) {
+    command.operations = [command.operations.at(0), command.operations.at(-1)];
+  }
   return range;
 }
 
 export function moveDownRepeat(command, range, count) {
   for (let i = 0; i < count; i++) {
     range = moveDown(command, range);
+  }
+  if (command.operations.length > 2) {
+    command.operations = [command.operations.at(0), command.operations.at(-1)];
   }
   return range;
 }
