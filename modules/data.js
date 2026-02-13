@@ -50,7 +50,6 @@ export class Data {
     this.searchElement.addEventListener("copy", this);
     this.searchElement.addEventListener("paste", this);
     this.searchElement.addEventListener("input", this);
-    this.searchElement.addEventListener("search", this);
     this.searchElement.addEventListener("keydown", this);
     this.createElement.addEventListener("click", this);
 
@@ -79,8 +78,6 @@ export class Data {
         return this.stop(event);
       case "input":
         return this.input(event);
-      case "search":
-        return this.search(event);
       case "submit":
         return this.submit(event);
       case "keydown":
@@ -100,18 +97,15 @@ export class Data {
     this.showCreate();
   }
 
-  search(event) {
-    if (event.target.value === "") {
+  submit(event) {
+    event.preventDefault();
+
+    if (this.searchElement.value === "") {
       this.#showResults([]);
       this.hideCreate();
     } else {
       this.searchAsync();
     }
-  }
-
-  submit(event) {
-    event.preventDefault();
-    this.search(event)
   }
 
   keydown(event) {

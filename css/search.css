@@ -5,10 +5,14 @@ search {
   gap: 4px;
 }
 
-input[type="search"] {
+form {
   flex-grow: 1;
   padding: 4px;
+}
+
+input[type="search"] {
   font-size: 100%;
+  width: 100%;
 }
 
 output > ol {
