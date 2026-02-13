@@ -31,6 +31,7 @@ export class Controller {
     this.dragOrig = undefined;
     this.dragCopy = undefined;
     this.dragCount = 0;
+    this.dragRange = undefined;
     this.startX = undefined;
     this.startY = undefined;
 
@@ -679,6 +680,7 @@ export class Controller {
       this.startX = event.clientX;
       this.startY = event.clientY;
       this.dragCount = 0;
+      this.dragRange = false;
     }
   }
 
@@ -705,23 +707,22 @@ export class Controller {
       }
 
       if (this.dragging) {
-        if (this.dragCount !== 0) {
+        if (this.dragRange) {
           this.editor.undo();
+          this.dragRange = undefined;
         }
 
         this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
 
         const dist = (count) => {
-          if (count !== 0) {
-            this.editor.moveCount(Range.over(this.dragOrig), count);
-          }
+          const range = this.editor.moveCount(Range.over(this.dragOrig), count);
 
           const orig = this.dragOrig.getBoundingClientRect();
           const copy = this.dragCopy.getBoundingClientRect();
           const dx = copy.x - orig.x;
           const dy = copy.y - orig.y;
 
-          if (count !== 0) {
+          if (range) {
             this.editor.undo();
           }
 
@@ -738,15 +739,12 @@ export class Controller {
           this.dragCount + 3,
         ];
 
-        const [_, n] = tests
+        const [d, n] = tests
           .map((n) => [dist(n), n])
           .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [dist(0), 0]);
 
         this.dragCount = n;
-
-        if (this.dragCount !== 0) {
-          this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
-        }
+        this.dragRange = this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
       }
     }
   }
@@ -763,6 +761,8 @@ export class Controller {
     this.dragging = false;
     this.dragOrig = undefined;
     this.dragCopy = undefined;
+    this.dragCount = 0;
+    this.dragRange = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.
