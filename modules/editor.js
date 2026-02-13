@@ -445,6 +445,15 @@ export class Editor {
     ));
   }
 
+  // Bindable function to move blocks through the DOM.
+  moveCount(range, count) {
+    return this.#push(Command.create(
+      range,
+      true,
+      (command) => moveCount(command, range, count),
+    ));
+  }
+
   // Bindable function to move blocks left through the DOM.
   moveLeft(range) {
     return range;

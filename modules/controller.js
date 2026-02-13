@@ -30,6 +30,7 @@ export class Controller {
     this.dragging = false;
     this.dragOrig = undefined;
     this.dragCopy = undefined;
+    this.dragCount = 0;
     this.startX = undefined;
     this.startY = undefined;
 
@@ -675,10 +676,12 @@ export class Controller {
     }
 
     if (this.dragOrig) {
+      this.dragCount = 0;
+
       this.startX = event.clientX;
       this.startY = event.clientY;
 
-      // this.dragOrig.setPointerCapture(event.pointerId);
+      this.editor.moveCount(Range.over(this.dragOrig), 0);
     }
   }
 
@@ -705,50 +708,45 @@ export class Controller {
       }
 
       if (this.dragging) {
+        this.editor.undo();
+
         this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
 
-        const distance = (name) => {
+        const dist = (count) => {
+          this.editor.moveCount(Range.over(this.dragOrig), count);
+
           const orig = this.dragOrig.getBoundingClientRect();
           const copy = this.dragCopy.getBoundingClientRect();
           const dx = copy.x - orig.x;
           const dy = copy.y - orig.y;
 
+          this.editor.undo();
+
           return Math.sqrt(dx * dx + dy * dy);
         };
 
-        const measure = (n) => {
-          if (n < 0) {
-            this.editor.moveUp(Range.over(this.dragOrig), -n);
-          }
-          if (n > 0) {
-            this.editor.moveDown(Range.over(this.dragOrig), n);
-          }
-          const d = distance();
-          if (n !== 0) {
-            this.editor.undo();
-          }
-          return d;
-        };
+        const tests = [
+          this.dragCount - 3,
+          this.dragCount - 2,
+          this.dragCount - 1,
+          this.dragCount,
+          this.dragCount + 1,
+          this.dragCount + 2,
+          this.dragCount + 3,
+        ];
 
-        const tests = [-3, -2, -1, +1, +2, +3];
+        const [_, n] = tests
+          .map((n) => [dist(n), n])
+          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [dist(0), 0]);
 
-        const [d, n] = tests
-          .map((n) => [measure(n), n])
-          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [measure(0), 0]);
-
-        if (n < 0) {
-          this.editor.moveUp(Range.over(this.dragOrig), -n);
-        }
-        if (n > 0) {
-          this.editor.moveDown(Range.over(this.dragOrig), n);
-        }
+        this.dragCount = n;
+        this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
       }
     }
   }
 
   pointerup(event) {
     if (this.dragOrig) {
-      // this.dragOrig.releasePointerCapture(event.pointerId);
       this.dragOrig.classList.remove("dragOrig");
     }
     if (this.dragCopy) {
