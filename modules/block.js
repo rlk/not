@@ -114,3 +114,17 @@ export function moveDown(command, range) {
 
   return Range.of(Point.of(block));
 }
+
+export function moveUpRepeat(command, range, count) {
+  for (let i = 0; i < count; i++) {
+    range = moveUp(command, range);
+  }
+  return range;
+}
+
+export function moveDownRepeat(command, range, count) {
+  for (let i = 0; i < count; i++) {
+    range = moveDown(command, range);
+  }
+  return range;
+}
