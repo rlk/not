@@ -35,5 +35,15 @@ export class Alert {
       oscillator1.stop(now + this.duration);
       oscillator2.stop(now + 2 * this.duration);
     }
+
+    if (document) {
+      const menuBar = document.querySelector(".menu-bar");
+      if (menuBar) {
+        menuBar.classList.add("flash");
+        setTimeout(() => {
+          menuBar.classList.remove("flash");
+        }, 50);
+      }
+    }
   }
 }
