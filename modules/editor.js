@@ -7,7 +7,7 @@ import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { moveDownRepeat, moveUpRepeat } from "./block.js";
+import { moveCount } from "./block.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -432,7 +432,7 @@ export class Editor {
     return this.#push(Command.create(
       range,
       true,
-      (command) => moveUpRepeat(command, range, count),
+      (command) => moveCount(command, range, -count),
     ));
   }
 
@@ -441,7 +441,7 @@ export class Editor {
     return this.#push(Command.create(
       range,
       true,
-      (command) => moveDownRepeat(command, range, count),
+      (command) => moveCount(command, range, count),
     ));
   }
 
