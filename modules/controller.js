@@ -672,6 +672,7 @@ export class Controller {
   pointerdown(event) {
     if (!event.target.classList.contains("editable")) {
       this.dragOrig = event.target.closest(selectableSelector);
+      event.preventDefault();
     }
 
     if (this.dragOrig) {
@@ -751,6 +752,8 @@ export class Controller {
   }
 
   pointerup(event) {
+    event.preventDefault();
+
     if (this.dragOrig) {
       this.dragOrig.classList.remove("dragOrig");
     }
