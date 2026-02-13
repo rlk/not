@@ -59,6 +59,13 @@ export class Command {
     operation.do();
   }
 
+  sub(func) {
+    const command = new Command(this.mode);
+    this.operations.push(command);
+    func(command);
+    return this;
+  }
+
   do() {
     this.operations.forEach((operation) => operation.do());
   }
@@ -95,12 +102,6 @@ export class Command {
   attribute(node, name, newValue, oldValue) {
     this.add(new Attribute(node, name, newValue, oldValue));
     return this;
-  }
-
-  command() {
-    const op = new Command(this.mode);
-    this.add(op);
-    return op
   }
 
   // Returns a new command merging `this` with `next`.

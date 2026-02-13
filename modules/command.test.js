@@ -124,21 +124,23 @@ const operationCommandTestCases = [
       ),
   },
   {
-    desc: "command",
+    desc: "sub",
     html: "<p>JAN FEB</p>",
     want: "<p>JAN FEB MAR APR</p>",
-    make: (document) => {
-      const command = new Command();
-      command.command().append(
-        document.querySelector("p"),
-        document.createTextNode(" MAR"),
-      ),
-      command.command().append(
-        document.querySelector("p"),
-        document.createTextNode(" APR"),
-      )
-      return command;
-    },
+    make: (document) =>
+      (new Command())
+        .sub((command) => {
+          command.append(
+            document.querySelector("p"),
+            document.createTextNode(" MAR"),
+          );
+        })
+        .sub((command) => {
+          command.append(
+            document.querySelector("p"),
+            document.createTextNode(" APR"),
+          );
+        }),
   },
 ];
 

@@ -73,11 +73,19 @@ export function moveUp(command, range) {
   const sibling = previousBlockSibling(block);
 
   if (sibling) {
-    removeBlock(command, parent, block);
-    appendBlock(command, sibling, block);
+    command.sub((sub) => {
+      removeBlock(sub, parent, block);
+    });
+    command.sub((sub) => {
+      appendBlock(sub, sibling, block);
+    });
   } else if (parent.tagName !== rootTag) {
-    removeBlock(command, parent, block);
-    insertBlock(command, parentBlock(parent), block, parent);
+    command.sub((sub) => {
+      removeBlock(sub, parent, block);
+    });
+    command.sub((sub) => {
+      insertBlock(sub, parentBlock(parent), block, parent);
+    });
   }
 
   return Range.of(Point.of(block));
@@ -89,11 +97,19 @@ export function moveDown(command, range) {
   const sibling = nextBlockSibling(block);
 
   if (sibling) {
-    removeBlock(command, parent, block);
-    insertBlock(command, sibling, block, firstBlockChild(sibling));
+    command.sub((sub) => {
+      removeBlock(sub, parent, block);
+    });
+    command.sub((sub) => {
+      insertBlock(sub, sibling, block, firstBlockChild(sibling));
+    });
   } else if (parent.tagName !== rootTag) {
-    removeBlock(command, parent, block);
-    insertBlock(command, parentBlock(parent), block, nextBlockSibling(parent));
+    command.sub((sub) => {
+      removeBlock(sub, parent, block);
+    });
+    command.sub((sub) => {
+      insertBlock(sub, parentBlock(parent), block, nextBlockSibling(parent));
+    });
   }
 
   return Range.of(Point.of(block));
