@@ -676,12 +676,9 @@ export class Controller {
     }
 
     if (this.dragOrig) {
-      this.dragCount = 0;
-
       this.startX = event.clientX;
       this.startY = event.clientY;
-
-      this.editor.moveCount(Range.over(this.dragOrig), 0);
+      this.dragCount = 0;
     }
   }
 
@@ -708,19 +705,25 @@ export class Controller {
       }
 
       if (this.dragging) {
-        this.editor.undo();
+        if (this.dragCount !== 0) {
+          this.editor.undo();
+        }
 
         this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
 
         const dist = (count) => {
-          this.editor.moveCount(Range.over(this.dragOrig), count);
+          if (count !== 0) {
+            this.editor.moveCount(Range.over(this.dragOrig), count);
+          }
 
           const orig = this.dragOrig.getBoundingClientRect();
           const copy = this.dragCopy.getBoundingClientRect();
           const dx = copy.x - orig.x;
           const dy = copy.y - orig.y;
 
-          this.editor.undo();
+          if (count !== 0) {
+            this.editor.undo();
+          }
 
           return Math.sqrt(dx * dx + dy * dy);
         };
@@ -740,7 +743,10 @@ export class Controller {
           .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [dist(0), 0]);
 
         this.dragCount = n;
-        this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+
+        if (this.dragCount !== 0) {
+          this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+        }
       }
     }
   }
