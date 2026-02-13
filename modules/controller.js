@@ -658,7 +658,6 @@ export class Controller {
   }
 
   click(event) {
-    console.log("click", event);
     if (isInMain(event.target)) {
       if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));

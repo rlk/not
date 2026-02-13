@@ -17,6 +17,7 @@ export class Data {
     this.editor = editor;
     this.confirm = confirm;
 
+    this.formElement = undefined;
     this.searchElement = undefined;
     this.spinnerElement = undefined;
     this.resultsElement = undefined;
@@ -33,11 +34,13 @@ export class Data {
   }
 
   #setup() {
+    this.formElement = this.document.querySelector("#form");
     this.searchElement = this.document.querySelector("#search");
     this.spinnerElement = this.document.querySelector("#spinner");
     this.resultsElement = this.document.querySelector("#results");
     this.createElement = this.document.querySelector("#create");
 
+    this.formElement.addEventListener("submit", this);
     this.searchElement.addEventListener("compositionstart", this);
     this.searchElement.addEventListener("compositionend", this);
     this.searchElement.addEventListener("beforeinput", this);
@@ -78,6 +81,8 @@ export class Data {
         return this.input(event);
       case "search":
         return this.search(event);
+      case "submit":
+        return this.submit(event);
       case "keydown":
         return this.keydown(event);
       case "click":
@@ -102,6 +107,11 @@ export class Data {
     } else {
       this.searchAsync();
     }
+  }
+
+  submit(event) {
+    event.preventDefault();
+    this.search(event)
   }
 
   keydown(event) {
