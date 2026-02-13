@@ -737,10 +737,10 @@ export class Controller {
           .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [measure(0), 0]);
 
         if (n < 0) {
-            this.editor.moveUp(Range.over(this.dragOrig), -n);
+          this.editor.moveUp(Range.over(this.dragOrig), -n);
         }
         if (n > 0) {
-            this.editor.moveDown(Range.over(this.dragOrig), n);
+          this.editor.moveDown(Range.over(this.dragOrig), n);
         }
       }
     }

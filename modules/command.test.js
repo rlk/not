@@ -123,6 +123,23 @@ const operationCommandTestCases = [
         "b",
       ),
   },
+  {
+    desc: "command",
+    html: "<p>JAN FEB</p>",
+    want: "<p>JAN FEB MAR APR</p>",
+    make: (document) => {
+      const command = new Command();
+      command.command().append(
+        document.querySelector("p"),
+        document.createTextNode(" MAR"),
+      ),
+      command.command().append(
+        document.querySelector("p"),
+        document.createTextNode(" APR"),
+      )
+      return command;
+    },
+  },
 ];
 
 describe("Command operations", () => {
@@ -200,6 +217,28 @@ const mergesWithTestCases = [{
   }),
   next: Object.assign(new Command(), {
     operations: [{ node: 2, oldValue: "FEB", newValue: "MAR" }],
+    undoRange: rangeB,
+  }),
+  want: false,
+}, {
+  desc: "false due to last name",
+  last: Object.assign(new Command(), {
+    operations: [{ node: 1, name: "a", oldValue: "JAN", newValue: "FEB" }],
+    redoRange: rangeA,
+  }),
+  next: Object.assign(new Command(), {
+    operations: [{ node: 1, oldValue: "FEB", newValue: "MAR" }],
+    undoRange: rangeB,
+  }),
+  want: false,
+}, {
+  desc: "false due to next name",
+  last: Object.assign(new Command(), {
+    operations: [{ node: 1, oldValue: "JAN", newValue: "FEB" }],
+    redoRange: rangeA,
+  }),
+  next: Object.assign(new Command(), {
+    operations: [{ node: 1, name: "b", oldValue: "FEB", newValue: "MAR" }],
     undoRange: rangeB,
   }),
   want: false,

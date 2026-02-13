@@ -97,6 +97,12 @@ export class Command {
     return this;
   }
 
+  command() {
+    const op = new Command(this.mode);
+    this.add(op);
+    return op
+  }
+
   // Returns a new command merging `this` with `next`.
   // Assumes `this.mergesWith(next)` is true.
   mergedWith(next) {
