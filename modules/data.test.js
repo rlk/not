@@ -18,7 +18,9 @@ const initialHTML = `
   <body>
     <header>
       <search>
-        <input id="search">
+        <form id="form">
+          <input id="search">
+        </form>
         <img id="spinner" src="favicon.svg">
       </search>
       <output>
@@ -223,7 +225,7 @@ describe("data with stored notes", () => {
 
   it("searches and ranks results", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
+    data.handleEvent(makeEvent("submit"));
 
     await flush();
 
@@ -236,11 +238,11 @@ describe("data with stored notes", () => {
 
   it("searches and rewrites results", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
+    data.handleEvent(makeEvent("submit"));
     await flush();
 
     data.searchElement.value = "bravo";
-    data.handleEvent(makeEvent("search", { target: { value: "bravo" } }));
+    data.handleEvent(makeEvent("submit"));
     await flush();
 
     const got1 = data.resultsElement.children[0];
@@ -252,7 +254,7 @@ describe("data with stored notes", () => {
 
   it("searches and finds nothing", async () => {
     data.searchElement.value = "xyzzy";
-    data.handleEvent(makeEvent("search", { target: { value: "xyzzy" } }));
+    data.handleEvent(makeEvent("submit"));
 
     await flush();
 
@@ -261,12 +263,13 @@ describe("data with stored notes", () => {
 
   it("searches and clears", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
+    data.handleEvent(makeEvent("submit"));
 
     await flush();
     expect(data.resultsElement.children.length).toBeGreaterThan(0);
 
-    data.handleEvent(makeEvent("search", { target: { value: "" } }));
+    data.searchElement.value = "";
+    data.handleEvent(makeEvent("submit"));
 
     await flush();
     expect(data.resultsElement.children.length).toBe(0);
@@ -274,7 +277,7 @@ describe("data with stored notes", () => {
 
   it("searches and selects", async () => {
     data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("search", { target: { value: "alpha" } }));
+    data.handleEvent(makeEvent("submit"));
     await flush();
 
     data.select(0);
