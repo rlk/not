@@ -12,6 +12,7 @@ import {
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
+import { Drag } from "./drag.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, data) {
@@ -27,12 +28,9 @@ export class Controller {
     this.mode = true;
     this.modifiers = 0;
 
-    this.dragging = false;
-    this.dragOrig = undefined;
-    this.dragCopy = undefined;
-    this.dragCount = 0;
-    this.startX = undefined;
-    this.startY = undefined;
+    this.drag = undefined;
+    this.clientX = undefined;
+    this.clientY = undefined;
 
     this.#setup(document, bindings, selection, editor, data);
     this.#disableItems();
@@ -658,6 +656,7 @@ export class Controller {
   }
 
   click(event) {
+    console.log("EVENT click", event);
     if (isInMain(event.target)) {
       if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));
@@ -670,98 +669,40 @@ export class Controller {
   }
 
   pointerdown(event) {
-    if (!event.target.classList.contains("editable")) {
-      this.dragOrig = event.target.closest(selectableSelector);
-      event.preventDefault();
-    }
-
-    if (this.dragOrig) {
-      this.startX = event.clientX;
-      this.startY = event.clientY;
-      this.dragCount = 0;
-    }
+    console.log("EVENT pointerdown", event);
+    this.clientX = event.clientX;
+    this.clientY = event.clientY;
   }
 
   pointermove(event) {
-    if (this.dragOrig) {
-      const dX = event.clientX - this.startX;
-      const dY = event.clientY - this.startY;
+    if (event.buttons !== 0) {
+      // console.log("EVENT pointermove", event);
 
-      if (!this.dragging && Math.sqrt(dX * dX + dY * dY) > 5) {
-        const rect = this.dragOrig.getBoundingClientRect();
+      if (this.drag) {
+        this.drag.move(event);
+      } else {
+        const dX = event.clientX - this.clientX;
+        const dY = event.clientY - this.clientY;
+        const r = Math.sqrt(dX * dX + dY * dY);
 
-        this.dragCopy = this.dragOrig.cloneNode(true);
-
-        this.dragOrig.classList.add("dragOrig");
-        this.dragCopy.classList.add("dragCopy");
-
-        this.dragCopy.style.top = `${rect.top}px`;
-        this.dragCopy.style.left = `${rect.left}px`;
-        this.dragCopy.style.width = `${rect.width}px`;
-        this.dragCopy.style.height = `${rect.height}px`;
-
-        this.document.body.appendChild(this.dragCopy);
-        this.dragging = true;
-      }
-
-      if (this.dragging) {
-        if (this.dragCount !== 0) {
-          this.editor.undo();
-        }
-
-        this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
-
-        const dist = (count) => {
-          this.editor.moveCount(Range.over(this.dragOrig), count);
-
-          const orig = this.dragOrig.getBoundingClientRect();
-          const copy = this.dragCopy.getBoundingClientRect();
-          const dx = copy.x - orig.x;
-          const dy = copy.y - orig.y;
-
-          this.editor.undo();
-
-          return Math.sqrt(dx * dx + dy * dy);
-        };
-
-        const tests = [
-          this.dragCount - 1,
-          this.dragCount + 1,
-          this.dragCount - 2,
-          this.dragCount + 2,
-          this.dragCount - 3,
-          this.dragCount + 3,
-        ];
-
-        const [d, n] = tests
-          .map((n) => [dist(n), n])
-          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [
-            dist(this.dragCount),
-            this.dragCount,
-          ]);
-
-        this.dragCount = n;
-
-        if (this.dragCount !== 0) {
-          this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+        if (r > 5) {
+          this.drag = new Drag(
+            this.document,
+            this.editor,
+            this.clientX,
+            this.clientY,
+          );
         }
       }
     }
   }
 
   pointerup(event) {
-    event.preventDefault();
-
-    if (this.dragOrig) {
-      this.dragOrig.classList.remove("dragOrig");
+    console.log("EVENT pointerup", event);
+    if (this.drag) {
+      this.drag.end(event);
+      this.drag = undefined;
     }
-    if (this.dragCopy) {
-      this.document.body.removeChild(this.dragCopy);
-    }
-    this.dragging = false;
-    this.dragOrig = undefined;
-    this.dragCopy = undefined;
-    this.dragCount = 0;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.
