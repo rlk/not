@@ -56,18 +56,12 @@ describe("Alert", () => {
     assertSpyCall(setSpy, 0, { args: [123, 0] });
     assertSpyCall(stopSpy, 0, { args: [4.0] });
     assertSpyCall(startSpy, 0, { args: [] });
-
-    const menuBar = document.querySelector(".menu-bar");
-    expect(menuBar.classList.contains("flash")).toBe(true);
-    timeoutFunc();
-    expect(menuBar.classList.contains("flash")).toBe(false);
   });
 
   it("flashes the menu bar", () => {
-    const menuBar = document.querySelector(".menu-bar");
-
     alert.bell();
 
+    const menuBar = document.querySelector(".menu-bar");
     expect(menuBar.classList.contains("flash")).toBe(true);
     timeoutFunc();
     expect(menuBar.classList.contains("flash")).toBe(false);
