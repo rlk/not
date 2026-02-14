@@ -31,7 +31,6 @@ export class Controller {
     this.dragOrig = undefined;
     this.dragCopy = undefined;
     this.dragCount = 0;
-    this.dragRange = undefined;
     this.startX = undefined;
     this.startY = undefined;
 
@@ -680,7 +679,6 @@ export class Controller {
       this.startX = event.clientX;
       this.startY = event.clientY;
       this.dragCount = 0;
-      this.dragRange = false;
     }
   }
 
@@ -707,44 +705,46 @@ export class Controller {
       }
 
       if (this.dragging) {
-        if (this.dragRange) {
+        if (this.dragCount !== 0) {
           this.editor.undo();
-          this.dragRange = undefined;
         }
 
         this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
 
         const dist = (count) => {
-          const range = this.editor.moveCount(Range.over(this.dragOrig), count);
+          this.editor.moveCount(Range.over(this.dragOrig), count);
 
           const orig = this.dragOrig.getBoundingClientRect();
           const copy = this.dragCopy.getBoundingClientRect();
           const dx = copy.x - orig.x;
           const dy = copy.y - orig.y;
 
-          if (range) {
-            this.editor.undo();
-          }
+          this.editor.undo();
 
           return Math.sqrt(dx * dx + dy * dy);
         };
 
         const tests = [
-          this.dragCount - 3,
-          this.dragCount - 2,
           this.dragCount - 1,
-          this.dragCount,
           this.dragCount + 1,
+          this.dragCount - 2,
           this.dragCount + 2,
+          this.dragCount - 3,
           this.dragCount + 3,
         ];
 
         const [d, n] = tests
           .map((n) => [dist(n), n])
-          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [dist(0), 0]);
+          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [
+            dist(this.dragCount),
+            this.dragCount,
+          ]);
 
         this.dragCount = n;
-        this.dragRange = this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+
+        if (this.dragCount !== 0) {
+          this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+        }
       }
     }
   }
@@ -762,7 +762,6 @@ export class Controller {
     this.dragOrig = undefined;
     this.dragCopy = undefined;
     this.dragCount = 0;
-    this.dragRange = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.

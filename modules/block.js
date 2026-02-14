@@ -79,8 +79,6 @@ export function moveUp(command, range) {
     command.sub((sub) => {
       appendBlock(sub, sibling, block);
     });
-
-    return Range.of(Point.of(block));
   } else if (parent.tagName !== rootTag) {
     command.sub((sub) => {
       removeBlock(sub, parent, block);
@@ -88,10 +86,8 @@ export function moveUp(command, range) {
     command.sub((sub) => {
       insertBlock(sub, parentBlock(parent), block, parent);
     });
-
-    return Range.of(Point.of(block));
   }
-  return undefined;
+  return Range.of(Point.of(block));
 }
 
 export function moveDown(command, range) {
@@ -106,8 +102,6 @@ export function moveDown(command, range) {
     command.sub((sub) => {
       insertBlock(sub, sibling, block, firstBlockChild(sibling));
     });
-
-    return Range.of(Point.of(block));
   } else if (parent.tagName !== rootTag) {
     command.sub((sub) => {
       removeBlock(sub, parent, block);
@@ -115,11 +109,8 @@ export function moveDown(command, range) {
     command.sub((sub) => {
       insertBlock(sub, parentBlock(parent), block, nextBlockSibling(parent));
     });
-
-    return Range.of(Point.of(block));
   }
-
-  return undefined;
+  return Range.of(Point.of(block));
 }
 
 export function moveCount(command, range, count) {
@@ -130,16 +121,11 @@ export function moveCount(command, range, count) {
       range = moveDown(command, range);
     }
   }
-
-  if (range && command.operations.length > 0) {
-    if (command.operations.length > 2) {
-      command.operations = [
-        command.operations.at(0),
-        command.operations.at(-1),
-      ];
-    }
-    return range;
+  if (command.operations.length > 2) {
+    command.operations = [
+      command.operations.at(0),
+      command.operations.at(-1),
+    ];
   }
-
-  return undefined;
+  return range;
 }

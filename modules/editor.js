@@ -29,20 +29,22 @@ export class Editor {
 
   // Pushes the next command onto the undo stack and returns its result range.
   #push(next) {
-    if (next.operations.length > 0) {
-      if (this.undoStack.length > 0) {
-        const last = this.undoStack.pop();
-        if (last.mergesWith(next)) {
-          this.undoStack.push(last.mergedWith(next));
-        } else {
-          this.undoStack.push(last);
-          this.undoStack.push(next);
-        }
+    if (this.undoStack.length > 0) {
+      const last = this.undoStack.pop();
+      if (last.mergesWith(next)) {
+        this.undoStack.push(last.mergedWith(next));
       } else {
+        this.undoStack.push(last);
         this.undoStack.push(next);
       }
-      this.redoStack = [];
+    } else {
+      this.undoStack.push(next);
     }
+    this.redoStack = [];
+
+    // if (next.operations.length === 0) {
+    //   console.trace(`empty command with ${next.getRedoRange() ? "defined" : "undefined"} range`);
+    // }
     return next.getRedoRange();
   }
 
@@ -429,32 +431,29 @@ export class Editor {
 
   // Bindable function to move blocks down through the DOM.
   moveUp(range, count = 1) {
-    const command = Command.create(
+    return this.#push(Command.create(
       range,
       true,
       (command) => moveCount(command, range, -count),
-    );
-    return command.getRedoRange() ? this.#push(command) : undefined;
+    ));
   }
 
   // Bindable function to move blocks up through the DOM.
   moveDown(range, count = 1) {
-    const command = Command.create(
+    return this.#push(Command.create(
       range,
       true,
       (command) => moveCount(command, range, count),
-    );
-    return command.getRedoRange() ? this.#push(command) : undefined;
+    ));
   }
 
   // Bindable function to move blocks through the DOM.
   moveCount(range, count) {
-    const command = Command.create(
+    return this.#push(Command.create(
       range,
       true,
       (command) => moveCount(command, range, count),
-    );
-    return command.getRedoRange() ? this.#push(command) : undefined;
+    ));
   }
 
   // Bindable function to move blocks left through the DOM.
