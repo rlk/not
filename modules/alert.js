@@ -3,7 +3,8 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 export class Alert {
-  constructor(type = "sine", frequency = 880, duration = 0.02) {
+  constructor(document, type = "sine", frequency = 880, duration = 0.02) {
+    this.document = document;
     this.type = type;
     this.frequency = frequency;
     this.duration = duration;
@@ -36,14 +37,10 @@ export class Alert {
       oscillator2.stop(now + 2 * this.duration);
     }
 
-    if (document) {
-      const menuBar = document.querySelector(".menu-bar");
-      if (menuBar) {
-        menuBar.classList.add("flash");
-        setTimeout(() => {
-          menuBar.classList.remove("flash");
-        }, 50);
-      }
+    const menuBar = this.document.querySelector(".menu-bar");
+    if (menuBar) {
+      menuBar.classList.add("flash");
+      this.timer = setTimeout(() => menuBar.classList.remove("flash"), 50);
     }
   }
 }

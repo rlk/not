@@ -24,7 +24,7 @@ export class Editor {
     this.document = document;
     this.undoStack = [];
     this.redoStack = [];
-    this.alert = new Alert();
+    this.alert = new Alert(document);
   }
 
   // Pushes the next command onto the undo stack and returns its result range.
