@@ -9,15 +9,32 @@ export class Drag {
   constructor(document, editor, startX, startY) {
     this.document = document;
     this.editor = editor;
+    this.startX = startX;
+    this.startY = startY;
+    this.dragCount = 0;
+
     this.dragOrig = event.target.closest(selectableSelector);
 
     if (this.dragOrig) {
-      this.startX = startX;
-      this.startY = startY;
-      this.dragCount = 0;
-
+      this.start();
       event.preventDefault();
     }
+  }
+
+  start() {
+    const rect = this.dragOrig.getBoundingClientRect();
+
+    this.dragCopy = this.dragOrig.cloneNode(true);
+
+    this.dragOrig.classList.add("dragOrig");
+    this.dragCopy.classList.add("dragCopy");
+
+    this.dragCopy.style.top = `${rect.top}px`;
+    this.dragCopy.style.left = `${rect.left}px`;
+    this.dragCopy.style.width = `${rect.width}px`;
+    this.dragCopy.style.height = `${rect.height}px`;
+
+    this.document.body.appendChild(this.dragCopy);
   }
 
   move(event) {
@@ -25,64 +42,45 @@ export class Drag {
       const dX = event.clientX - this.startX;
       const dY = event.clientY - this.startY;
 
-      if (!this.dragging && Math.sqrt(dX * dX + dY * dY) > 5) {
-        const rect = this.dragOrig.getBoundingClientRect();
+      this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
 
-        this.dragCopy = this.dragOrig.cloneNode(true);
-
-        this.dragOrig.classList.add("dragOrig");
-        this.dragCopy.classList.add("dragCopy");
-
-        this.dragCopy.style.top = `${rect.top}px`;
-        this.dragCopy.style.left = `${rect.left}px`;
-        this.dragCopy.style.width = `${rect.width}px`;
-        this.dragCopy.style.height = `${rect.height}px`;
-
-        this.document.body.appendChild(this.dragCopy);
-        this.dragging = true;
+      if (this.dragCount !== 0) {
+        this.editor.undo();
       }
 
-      if (this.dragging) {
-        if (this.dragCount !== 0) {
-          this.editor.undo();
-        }
+      const dist = (count) => {
+        this.editor.moveCount(Range.over(this.dragOrig), count);
 
-        this.dragCopy.style.transform = `translate(${dX}px, ${dY}px)`;
+        const orig = this.dragOrig.getBoundingClientRect();
+        const copy = this.dragCopy.getBoundingClientRect();
+        const dx = copy.x - orig.x;
+        const dy = copy.y - orig.y;
 
-        const dist = (count) => {
-          this.editor.moveCount(Range.over(this.dragOrig), count);
+        this.editor.undo();
 
-          const orig = this.dragOrig.getBoundingClientRect();
-          const copy = this.dragCopy.getBoundingClientRect();
-          const dx = copy.x - orig.x;
-          const dy = copy.y - orig.y;
+        return Math.sqrt(dx * dx + dy * dy);
+      };
 
-          this.editor.undo();
+      const tests = [
+        this.dragCount - 1,
+        this.dragCount + 1,
+        this.dragCount - 2,
+        this.dragCount + 2,
+        this.dragCount - 3,
+        this.dragCount + 3,
+      ];
 
-          return Math.sqrt(dx * dx + dy * dy);
-        };
+      const [d, n] = tests
+        .map((n) => [dist(n), n])
+        .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [
+          dist(this.dragCount),
+          this.dragCount,
+        ]);
 
-        const tests = [
-          this.dragCount - 1,
-          this.dragCount + 1,
-          this.dragCount - 2,
-          this.dragCount + 2,
-          this.dragCount - 3,
-          this.dragCount + 3,
-        ];
+      this.dragCount = n;
 
-        const [d, n] = tests
-          .map((n) => [dist(n), n])
-          .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [
-            dist(this.dragCount),
-            this.dragCount,
-          ]);
-
-        this.dragCount = n;
-
-        if (this.dragCount !== 0) {
-          this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
-        }
+      if (this.dragCount !== 0) {
+        this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
       }
     }
   }

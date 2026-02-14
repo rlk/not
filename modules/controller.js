@@ -647,6 +647,7 @@ export class Controller {
 
   mousedown(event) {
     // Don't allow a menu to remove focus from an editable.
+    console.log("EVENT mousedown", event);
     if (
       event.target.classList.contains("menu-title") ||
       event.target.classList.contains("menu-item")
@@ -692,6 +693,7 @@ export class Controller {
             this.clientX,
             this.clientY,
           );
+          event.target.setPointerCapture(event.pointerId);
         }
       }
     }
@@ -702,6 +704,9 @@ export class Controller {
     if (this.drag) {
       this.drag.end(event);
       this.drag = undefined;
+      event.target.releasePointerCapture(event.pointerId);
+      this.data.storeAsync();
+      event.preventDefault();
     }
   }
 
