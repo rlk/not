@@ -40,7 +40,7 @@ header {
 
 main {
   flex-grow: 1;
-  overflow-y: auto;
+  overflow-y: scroll;
 }
 
 em {

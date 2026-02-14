@@ -1,6 +1,10 @@
-/* Mobile font size must be at least 16px to prevent anti-squint zoom. */
 @media screen and (max-width: 480px) {
+  /* Mobile font size must be at least 16px to prevent anti-squint zoom. */
   body {
     font-size: 18px;
+  }
+  /* Always leave a gap at the right of the content for scrolling. */
+  main {
+    padding-right: 2rem;
   }
 }
