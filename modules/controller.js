@@ -682,18 +682,22 @@ export class Controller {
       if (this.drag) {
         this.drag.move(event);
       } else {
-        const dX = event.clientX - this.clientX;
-        const dY = event.clientY - this.clientY;
-        const r = Math.sqrt(dX * dX + dY * dY);
+        const target = event.target.closest(selectableSelector);
+        if (target?.tagName !== rootTag) {
+          const dX = event.clientX - this.clientX;
+          const dY = event.clientY - this.clientY;
+          const r = Math.sqrt(dX * dX + dY * dY);
 
-        if (r > 5) {
-          this.drag = new Drag(
-            this.document,
-            this.editor,
-            this.clientX,
-            this.clientY,
-          );
-          event.target.setPointerCapture(event.pointerId);
+          if (r > 5) {
+            this.drag = new Drag(
+              this.document,
+              this.editor,
+              this.clientX,
+              this.clientY,
+              target,
+            );
+            event.target.setPointerCapture(event.pointerId);
+          }
         }
       }
     }

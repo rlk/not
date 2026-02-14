@@ -6,14 +6,13 @@ import { selectableSelector } from "./document.js";
 import { Range } from "./range.js";
 
 export class Drag {
-  constructor(document, editor, startX, startY) {
+  constructor(document, editor, startX, startY, target) {
     this.document = document;
     this.editor = editor;
     this.startX = startX;
     this.startY = startY;
+    this.dragOrig = target;
     this.dragCount = 0;
-
-    this.dragOrig = event.target.closest(selectableSelector);
 
     if (this.dragOrig) {
       this.start();
