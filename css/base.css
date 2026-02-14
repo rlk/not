@@ -50,17 +50,12 @@ em {
 
 h1, h2, h3, h4, h5, h6, p {
   user-select: none;
-  touch-action: none; /* */
-  /* touch-action: manipulation; */
+  touch-action: none;
   border-color: transparent;
   border-style: solid;
   border-width: 2px 2px;
   padding: 2px 2px;
   margin: 0px;
-}
-
-h1:hover, h2:hover, h3:hover, h4:hover, h5:hover, h6:hover, p:hover {
-  background: var(--soft-background);
 }
 
 article, li  {
