@@ -1,0 +1,13 @@
+#footer-form {
+  display: flex;
+  width: auto;
+  margin: 8px;
+}
+
+#footer-form > textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  resize: vertical;
+}

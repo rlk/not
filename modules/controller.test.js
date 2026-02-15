@@ -29,7 +29,7 @@ const initHTML = `
   <body>
     <header>
       <search>
-        <form id="form">
+        <form id="header-form">
           <input id="search">
         </form>
         <img id="spinner" src="favicon.svg">

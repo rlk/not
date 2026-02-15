@@ -17,7 +17,8 @@ export class Data {
     this.editor = editor;
     this.confirm = confirm;
 
-    this.formElement = undefined;
+    this.headformElement = undefined;
+    this.footformElement = undefined;
     this.searchElement = undefined;
     this.spinnerElement = undefined;
     this.resultsElement = undefined;
@@ -34,13 +35,17 @@ export class Data {
   }
 
   #setup() {
-    this.formElement = this.document.querySelector("#form");
+    this.headformElement = this.document.querySelector("#header-form");
+    this.footformElement = this.document.querySelector("#footer-form");
     this.searchElement = this.document.querySelector("#search");
     this.spinnerElement = this.document.querySelector("#spinner");
     this.resultsElement = this.document.querySelector("#results");
     this.createElement = this.document.querySelector("#create");
+    this.attributeElement = this.document.querySelector("#attribute");
 
-    this.formElement.addEventListener("submit", this);
+    this.headformElement.addEventListener("submit", this);
+    this.footformElement.addEventListener("submit", this);
+
     this.searchElement.addEventListener("compositionstart", this);
     this.searchElement.addEventListener("compositionend", this);
     this.searchElement.addEventListener("beforeinput", this);
@@ -51,7 +56,19 @@ export class Data {
     this.searchElement.addEventListener("paste", this);
     this.searchElement.addEventListener("input", this);
     this.searchElement.addEventListener("keydown", this);
+
     this.createElement.addEventListener("click", this);
+
+    this.attributeElement.addEventListener("compositionstart", this);
+    this.attributeElement.addEventListener("compositionend", this);
+    this.attributeElement.addEventListener("beforeinput", this);
+    this.attributeElement.addEventListener("focusout", this);
+    this.attributeElement.addEventListener("focusin", this);
+    this.attributeElement.addEventListener("cut", this);
+    this.attributeElement.addEventListener("copy", this);
+    this.attributeElement.addEventListener("paste", this);
+    this.attributeElement.addEventListener("input", this);
+    this.attributeElement.addEventListener("keydown", this);
 
     // These are unfortunately missing from deno-dom.
     this.searchElement.focus ??= () => {};
@@ -59,6 +76,14 @@ export class Data {
   }
 
   handleEvent(event) {
+    if (event.target === this.attributeElement) {
+      if (event.type === "keydown" && event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        this.footformElement.requestSubmit();
+      }
+      event.stopPropagation();
+      return;
+    }
     switch (event.type) {
       case "compositionstart":
         return this.stop(event);
@@ -79,7 +104,13 @@ export class Data {
       case "input":
         return this.input(event);
       case "submit":
-        return this.submit(event);
+        if (event.target === this.headformElement) {
+          return this.submitSearch(event);
+        }
+        if (event.target === this.footformElement) {
+          return this.submitAttribute(event);
+        }
+        break;
       case "keydown":
         return this.keydown(event);
       case "click":
@@ -97,7 +128,7 @@ export class Data {
     this.showCreate();
   }
 
-  submit(event) {
+  submitSearch(event) {
     event.preventDefault();
 
     if (this.searchElement.value === "") {
@@ -106,6 +137,11 @@ export class Data {
     } else {
       this.searchAsync();
     }
+  }
+
+  submitAttribute(event) {
+    event.preventDefault();
+    console.log(this.attributeElement.value);
   }
 
   keydown(event) {
