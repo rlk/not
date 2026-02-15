@@ -662,7 +662,9 @@ export class Controller {
   click(event) {
     console.log("EVENT click", event);
     if (isInMain(event.target)) {
-      if (event.target.classList.contains("editable")) {
+      if (event.target.tagName === "A") {
+        return;
+      } else if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));
       } else {
         this.document.activeElement.blur();

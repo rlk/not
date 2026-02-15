@@ -42,9 +42,6 @@ export class Editor {
     }
     this.redoStack = [];
 
-    // if (next.operations.length === 0) {
-    //   console.trace(`empty command with ${next.getRedoRange() ? "defined" : "undefined"} range`);
-    // }
     return next.getRedoRange();
   }
 
@@ -383,6 +380,7 @@ export class Editor {
 
     const a = range.at.container.parentElement;
     if (a.tagName === "A") {
+      a.setAttribute("target", "_blank");
       a.setAttribute("href", "http://www.example.com");
     }
 

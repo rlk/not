@@ -56,6 +56,7 @@ export const selectableTags = new Set([
 
 export const durableAttribs = new Set([
   "href",
+  "target",
 ]);
 
 export const durableClasses = new Set([
