@@ -31,6 +31,7 @@ export class Controller {
     this.drag = undefined;
     this.clientX = undefined;
     this.clientY = undefined;
+    this.pointerId = undefined;
 
     this.#setup(document, bindings, selection, editor, data);
     this.#disableItems();
@@ -89,6 +90,7 @@ export class Controller {
     document.addEventListener("pointerdown", this);
     document.addEventListener("pointermove", this);
     document.addEventListener("pointerup", this);
+    document.addEventListener("pointercancel", this);
 
     bindings.setAll("Enter", META, (range, mode) => {
       return this.toInlineMode(editor.createSibling(range, mode));
@@ -465,6 +467,8 @@ export class Controller {
         return this.pointermove(event);
       case "pointerup":
         return this.pointerup(event);
+      case "pointercancel":
+        return this.pointercancel(event);
       case "select":
         return this.select(event);
     }
@@ -647,7 +651,6 @@ export class Controller {
 
   mousedown(event) {
     // Don't allow a menu to remove focus from an editable.
-    console.log("EVENT mousedown", event);
     if (
       event.target.classList.contains("menu-title") ||
       event.target.classList.contains("menu-item")
@@ -670,15 +673,15 @@ export class Controller {
   }
 
   pointerdown(event) {
-    console.log("EVENT pointerdown", event);
-    this.clientX = event.clientX;
-    this.clientY = event.clientY;
+    if (!this.pointerId) {
+      this.pointerId = event.pointerId;
+      this.clientX = event.clientX;
+      this.clientY = event.clientY;
+    }
   }
 
   pointermove(event) {
-    if (event.buttons !== 0) {
-      // console.log("EVENT pointermove", event);
-
+    if (event.pointerId === this.pointerId) {
       if (this.drag) {
         this.drag.move(event);
       } else {
@@ -704,14 +707,30 @@ export class Controller {
   }
 
   pointerup(event) {
-    console.log("EVENT pointerup", event);
-    if (this.drag) {
-      this.drag.end(event);
-      this.drag = undefined;
-      event.target.releasePointerCapture(event.pointerId);
-      this.data.storeAsync();
-      event.preventDefault();
+    if (event.pointerId === this.pointerId) {
+      if (this.drag) {
+        this.drag.end();
+        this.drag = undefined;
+
+        event.target.releasePointerCapture(event.pointerId);
+        this.data.storeAsync();
+        event.preventDefault();
+      }
     }
+    this.pointerId = undefined;
+  }
+
+  pointercancel(event) {
+    if (event.pointerId === this.pointerId) {
+      if (this.drag) {
+        this.drag.cancel();
+        this.drag = undefined;
+
+        event.target.releasePointerCapture(event.pointerId);
+        this.data.storeAsync();
+      }
+    }
+    this.pointerId = undefined;
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.

@@ -5,6 +5,6 @@
   }
   /* Always leave a gap at the right of the content for scrolling. */
   main {
-    padding-right: 2rem;
+    padding-right: 40px; /* Matches the default left padding of a list. */
   }
 }

@@ -84,14 +84,19 @@ export class Drag {
     }
   }
 
-  end(event) {
+  end() {
     if (this.dragOrig) {
       this.dragOrig.classList.remove("dragOrig");
     }
     if (this.dragCopy) {
       this.document.body.removeChild(this.dragCopy);
     }
+  }
 
-    event.preventDefault();
+  cancel() {
+    if (this.dragCount !== 0) {
+      this.editor.undo();
+    }
+    this.end();
   }
 }
