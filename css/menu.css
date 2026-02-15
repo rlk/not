@@ -3,12 +3,6 @@
   font-family: sans-serif;
   color: #222;
   font-family: -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-  transition: background-color 0.25s ease-out; /* alert flash fade */
-}
-
-.flash {
-  background-color: var(--flash-background) !important;
-  transition: none !important;
 }
 
 .menu {

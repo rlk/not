@@ -72,11 +72,37 @@ output > ol#create > li::after {
   filter: opacity(50%);
 }
 
+#spinwrap {
+  display: grid;
+  grid-template-areas: "stack";
+}
+
+#spinwrap > * {
+  grid-area: stack;
+}
+
+img.pulse {
+  width: 1.5em;
+  height: 1.5em;
+  animation: grow 0.5s forwards;
+}
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
   }
   100% {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes grow {
+  0% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
   }
 }

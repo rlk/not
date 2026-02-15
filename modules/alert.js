@@ -37,10 +37,15 @@ export class Alert {
       oscillator2.stop(now + 2 * this.duration);
     }
 
-    const menuBar = this.document.querySelector(".menu-bar");
-    if (menuBar) {
-      menuBar.classList.add("flash");
-      this.timer = setTimeout(() => menuBar.classList.remove("flash"), 50);
+    const wrap = this.document.getElementById("spinwrap");
+    if (wrap) {
+      const img = this.document.createElement("IMG");
+      img.classList.add("pulse");
+      img.setAttribute("src", "favicon.svg");
+
+      wrap.append(img);
+
+      this.timer = setTimeout(() => img.remove(), 500);
     }
   }
 }
