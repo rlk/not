@@ -11,11 +11,20 @@ export class Drag {
     this.editor = editor;
     this.startX = startX;
     this.startY = startY;
+
     this.dragOrig = target;
     this.dragCount = 0;
 
+    this.scrollSpeed = 0;
+    this.scrollElement = undefined;
+    this.scrollRect = undefined;
+    this.scrollId = undefined;
+
     if (this.dragOrig) {
       this.start();
+      this.scrollElement = this.document.querySelector("MAIN");
+      this.scrollRect = this.scrollElement.getBoundingClientRect();
+      this.scrollId = globalThis.requestAnimationFrame(() => this.scroll());
       event.preventDefault();
     }
   }
@@ -34,6 +43,31 @@ export class Drag {
     this.dragCopy.style.height = `${rect.height}px`;
 
     this.document.body.appendChild(this.dragCopy);
+  }
+
+  scroll() {
+    if (this.scrollElement) {
+      if (this.scrollSpeed < 0 || this.scrollSpeed > 0) {
+        this.scrollElement.scrollTop += this.scrollSpeed;
+      }
+      this.scrollId = globalThis.requestAnimationFrame(() => this.scroll());
+    }
+  }
+
+  follow(event) {
+    if (this.scrollElement) {
+      const top = this.scrollRect.height * 0.15;
+      const bot = this.scrollRect.height * 0.85;
+      const dY = event.clientY - this.scrollRect.top;
+
+      if (dY < top) {
+        this.scrollSpeed = -Math.max(1, (top - dY) / 2);
+      } else if (dY > bot) {
+        this.scrollSpeed = +Math.max(1, (dY - bot) / 2);
+      } else {
+        this.scrollSpeed = 0;
+      }
+    }
   }
 
   move(event) {
@@ -81,6 +115,8 @@ export class Drag {
       if (this.dragCount !== 0) {
         this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
       }
+
+      this.follow(event);
     }
   }
 
@@ -90,6 +126,9 @@ export class Drag {
     }
     if (this.dragCopy) {
       this.document.body.removeChild(this.dragCopy);
+    }
+    if (this.scrollId) {
+      globalThis.cancelAnimationFrame(this.scrollId);
     }
   }
 
