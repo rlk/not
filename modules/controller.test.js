@@ -8,15 +8,16 @@ import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { Bindings } from "./bindings.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
-import { Tools } from "./tools.js";
 import { MockDataTransfer } from "./datatransfer.mock.js";
 import { normalize } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
+import { indexHTML } from "./index.html.js";
 import { Note } from "./note.js";
 import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
 import { MockStorage } from "./storage.mock.js";
+import { Tools } from "./tools.js";
 
 expect.extend({
   toEqualRange,
@@ -25,38 +26,6 @@ expect.extend({
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
-
-const initHTML = `
-  <body>
-    <header>
-      <search>
-        <form id="header-form">
-          <input id="search">
-        </form>
-        <img id="spinner" src="favicon.svg">
-      </search>
-      <output>
-        <ol id="create" hidden><li></li></ol>
-        <ol id="results"></ol>
-      </output>
-    </header>
-    <main>
-      <article>
-        <h1>Title</h1>
-        <ol>
-          <li>
-            <p>Text</p>
-          </li>
-        </ol>
-      </article>
-    </main>
-    <footer>
-      <form id="footer-form">
-        <textarea id="attribute" spellcheck="false"></textarea>
-      </form>
-    </footer>
-  </body>
-`;
 
 function createEvent(entries) {
   return {
@@ -95,7 +64,7 @@ async function setup() {
 
   Note.parser = new MockDOMParser();
 
-  const document = new MockDOMParser().parseFromString(initHTML, "text/html");
+  const document = new MockDOMParser().parseFromString(indexHTML, "text/html");
   const bindings = new Bindings();
   const storage = new MockStorage();
   const selection = new Selection(document);

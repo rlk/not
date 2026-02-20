@@ -7,44 +7,13 @@ import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
 import { MockDOMParser } from "./document.mock.js";
+import { indexHTML } from "./index.html.js";
 import { Note } from "./note.js";
 import { MockStorage } from "./storage.mock.js";
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
-
-const initialHTML = `
-  <body>
-    <header>
-      <search>
-        <form id="header-form">
-          <input id="search">
-        </form>
-        <img id="spinner" src="favicon.svg">
-      </search>
-      <output>
-        <ol id="create" hidden><li></li></ol>
-        <ol id="results"></ol>
-      </output>
-    </header>
-    <main>
-      <article>
-        <h1>Title</h1>
-        <ol>
-          <li>
-            <p>Text</p>
-          </li>
-        </ol>
-      </article>
-    </main>
-    <footer>
-      <form id="footer-form">
-        <textarea id="attribute" spellcheck="false"></textarea>
-      </form>
-    </footer>
-  </body>
-`;
 
 describe("data", () => {
   let data;
@@ -58,7 +27,7 @@ describe("data", () => {
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(initialHTML, "text/html");
+    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
@@ -125,7 +94,7 @@ describe("data with stored notes", () => {
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(initialHTML, "text/html");
+    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
