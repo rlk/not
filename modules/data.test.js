@@ -16,11 +16,9 @@ function flush() {
 }
 
 describe("data", () => {
-  let data;
   let document;
   let storage;
-  let selection;
-  let editor;
+  let data;
 
   Note.parser = new MockDOMParser();
 
@@ -29,9 +27,7 @@ describe("data", () => {
 
     document = new MockDOMParser().parseFromString(indexHTML, "text/html");
     storage = new MockStorage();
-    selection = new MockSelection();
-    editor = new MockEditor();
-    data = new Data(document, storage, selection, editor);
+    data = new Data(document, storage, (_) => true);
 
     await flush();
   });
@@ -81,11 +77,10 @@ describe("data", () => {
 });
 
 describe("data with stored notes", () => {
-  let data;
   let document;
   let storage;
-  let selection;
-  let editor;
+  let data;
+
   let key1;
   let key2;
 
@@ -96,9 +91,7 @@ describe("data with stored notes", () => {
 
     document = new MockDOMParser().parseFromString(indexHTML, "text/html");
     storage = new MockStorage();
-    selection = new MockSelection();
-    editor = new MockEditor();
-    data = new Data(document, storage, selection, editor);
+    data = new Data(document, storage, (_) => true);
 
     await flush();
 
@@ -181,9 +174,9 @@ function makeEvent(type, entries) {
 class MockSelection {
   blur() {}
   focus() {}
-  reset() {}
+  refresh() {}
 }
 
 class MockEditor {
-  purge() {}
+  refresh() {}
 }

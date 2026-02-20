@@ -489,7 +489,7 @@ export class Editor {
   }
 
   // Purges the undo and redo stacks (e.g. when the document is replaced).
-  purge() {
+  refresh() {
     this.undoStack = [];
     this.redoStack = [];
   }

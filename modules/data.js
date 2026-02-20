@@ -10,12 +10,11 @@ const LAST_USED_KEY_ITEM = "notStorageLastKey";
 export class Data {
   static confirm;
 
-  constructor(document, storage, selection, editor, confirm) {
+  constructor(document, storage, confirm) {
     this.document = document;
     this.storage = storage;
-    this.selection = selection;
-    this.editor = editor;
     this.confirm = confirm;
+    this.refresh = undefined;
 
     this.backKeys = [];
     this.foreKeys = [];
@@ -97,9 +96,7 @@ export class Data {
       return this.storage.getAsync(key).then((note) => {
         this.backKeys.push(key);
         Note.load(this.document, note);
-        this.selection.reset();
-        this.editor.purge();
-        // this.blur(); // TODO
+        this.refresh?.();
         this.updateTitle();
         localStorage.setItem(LAST_USED_KEY_ITEM, key);
       });

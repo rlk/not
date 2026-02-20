@@ -69,7 +69,7 @@ async function setup() {
   const storage = new MockStorage();
   const selection = new Selection(document);
   const editor = new Editor(document);
-  const data = new Data(document, storage, selection, editor, (_) => true);
+  const data = new Data(document, storage, (_) => true);
   const tools = new Tools(document, storage, selection, editor, data);
 
   const controller = new Controller(

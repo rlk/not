@@ -17,6 +17,12 @@ export class Tools {
     this.createElement = undefined;
 
     this.#setup();
+
+    this.data.refresh = () => {
+      selection.refresh();
+      editor.refresh();
+      this.blur();
+    }
   }
 
   #setup() {

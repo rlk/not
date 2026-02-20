@@ -116,7 +116,7 @@ export class Selection {
     this.activeEditable = undefined;
   }
 
-  reset() {
+  refresh() {
     this.#clearClasses();
     this.first = this.document.querySelector(rootSelector);
     this.next = this.document.querySelector(rootSelector);

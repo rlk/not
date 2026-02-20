@@ -33,7 +33,7 @@ describe("tools", () => {
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
-    data = new Data(document, storage, selection, editor);
+    data = new Data(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
 
     await flush();
@@ -137,9 +137,9 @@ function makeEvent(type, entries) {
 class MockSelection {
   blur() {}
   focus() {}
-  reset() {}
+  refresh() {}
 }
 
 class MockEditor {
-  purge() {}
+  refresh() {}
 }

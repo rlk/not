@@ -21,7 +21,7 @@ const bindings = new Bindings();
 const storage = new Storage();
 const selection = new Selection(document);
 const editor = new Editor(document);
-const data = new Data(document, storage, selection, editor, confirm);
+const data = new Data(document, storage, confirm);
 const tools = new Tools(document, storage, selection, editor, data);
 
 globalThis.NOT = new Controller(
