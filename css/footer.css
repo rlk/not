@@ -5,6 +5,9 @@
 }
 
 #footer-form > textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   display: block;
   width: 100%;
   box-sizing: border-box;

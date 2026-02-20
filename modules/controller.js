@@ -15,12 +15,13 @@ import { Range } from "./range.js";
 import { Drag } from "./drag.js";
 
 export class Controller {
-  constructor(document, bindings, selection, editor, data) {
+  constructor(document, bindings, selection, editor, data, tools) {
     this.document = document;
     this.bindings = bindings;
     this.selection = selection;
     this.editor = editor;
     this.data = data;
+    this.tools = tools;
 
     this.blockItems = new Set();
     this.inlineItems = new Set();
@@ -33,7 +34,7 @@ export class Controller {
     this.clientY = undefined;
     this.pointerId = undefined;
 
-    this.#setup(document, bindings, selection, editor, data);
+    this.#setup(document, bindings, selection, editor, tools, data);
     this.#disableItems();
   }
 
@@ -73,7 +74,7 @@ export class Controller {
     }
   }
 
-  #setup(document, bindings, selection, editor, data) {
+  #setup(document, bindings, selection, editor, tools, data) {
     document.addEventListener("dragenter", this);
     document.addEventListener("dragover", this);
     document.addEventListener("focusout", this);
@@ -251,18 +252,18 @@ export class Controller {
       return selection.moveEnd(range);
     });
 
-    bindings.setBlock("s", META, (_) => data.focus());
-    bindings.setInline("s", META, (_) => data.focus());
+    bindings.setBlock("s", META, (_) => tools.focus());
+    bindings.setInline("s", META, (_) => tools.focus());
 
-    bindings.setBlock("F1", NONE, (_) => data.select(0));
-    bindings.setBlock("F2", NONE, (_) => data.select(1));
-    bindings.setBlock("F3", NONE, (_) => data.select(2));
-    bindings.setBlock("F4", NONE, (_) => data.select(3));
-    bindings.setBlock("F5", NONE, (_) => data.select(4));
-    bindings.setBlock("F6", NONE, (_) => data.select(5));
-    bindings.setBlock("F7", NONE, (_) => data.select(6));
-    bindings.setBlock("F8", NONE, (_) => data.select(7));
-    bindings.setBlock("F9", NONE, (_) => data.select(8));
+    bindings.setBlock("F1", NONE, (_) => tools.select(0));
+    bindings.setBlock("F2", NONE, (_) => tools.select(1));
+    bindings.setBlock("F3", NONE, (_) => tools.select(2));
+    bindings.setBlock("F4", NONE, (_) => tools.select(3));
+    bindings.setBlock("F5", NONE, (_) => tools.select(4));
+    bindings.setBlock("F6", NONE, (_) => tools.select(5));
+    bindings.setBlock("F7", NONE, (_) => tools.select(6));
+    bindings.setBlock("F8", NONE, (_) => tools.select(7));
+    bindings.setBlock("F9", NONE, (_) => tools.select(8));
 
     const edit = createMenu(document, "Edit");
 

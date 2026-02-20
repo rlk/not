@@ -40,7 +40,7 @@ describe("Alert", () => {
 
   beforeAll(() => {
     document = new MockDOMParser().parseFromString(
-      "<header><div class='menu-bar'></div></header>",
+      "<header><div id='spinwrap'></div></header>",
       "text/html",
     );
     alert = new Alert(document, "foo", 123, 4.0);
@@ -52,6 +52,7 @@ describe("Alert", () => {
 
   it("rings the bell", () => {
     alert.bell();
+    timeoutFunc();
 
     assertSpyCall(setSpy, 0, { args: [123, 0] });
     assertSpyCall(stopSpy, 0, { args: [4.0] });
@@ -59,11 +60,10 @@ describe("Alert", () => {
   });
 
   it("flashes the menu bar", () => {
+    expect(document.querySelectorAll(".pulse").length).toBe(0);
     alert.bell();
-
-    const menuBar = document.querySelector(".menu-bar");
-    expect(menuBar.classList.contains("flash")).toBe(true);
+    expect(document.querySelectorAll(".pulse").length).toBe(1);
     timeoutFunc();
-    expect(menuBar.classList.contains("flash")).toBe(false);
+    expect(document.querySelectorAll(".pulse").length).toBe(0);
   });
 });

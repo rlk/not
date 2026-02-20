@@ -8,6 +8,7 @@ import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { Bindings } from "./bindings.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
+import { Tools } from "./tools.js";
 import { MockDataTransfer } from "./datatransfer.mock.js";
 import { normalize } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
@@ -49,6 +50,11 @@ const initHTML = `
         </ol>
       </article>
     </main>
+    <footer>
+      <form id="footer-form">
+        <textarea id="attribute" spellcheck="false"></textarea>
+      </form>
+    </footer>
   </body>
 `;
 
@@ -95,6 +101,7 @@ async function setup() {
   const selection = new Selection(document);
   const editor = new Editor(document);
   const data = new Data(document, storage, selection, editor, (_) => true);
+  const tools = new Tools(document, storage, selection, editor, data);
 
   const controller = new Controller(
     document,
@@ -102,6 +109,7 @@ async function setup() {
     selection,
     editor,
     data,
+    tools,
   );
 
   await flush();
@@ -849,7 +857,7 @@ describe("data bindings", () => {
   });
 
   it("selects data", () => {
-    using selectSpy = spy(controller.data, "select");
+    using selectSpy = spy(controller.tools, "select");
 
     controller.handleEvent(keydown("F1"));
     assertSpyCall(selectSpy, 0, { args: [0] });
@@ -880,14 +888,14 @@ describe("data bindings", () => {
   });
 
   it("focuses the search bar in block mode", () => {
-    using focusSpy = spy(controller.data, "focus");
+    using focusSpy = spy(controller.tools, "focus");
 
     controller.handleEvent(keydown("s", { metaKey: true }));
     assertSpyCalls(focusSpy, 1);
   });
 
   it("focuses the search bar in inline mode", () => {
-    using focusSpy = spy(controller.data, "focus");
+    using focusSpy = spy(controller.tools, "focus");
 
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("s", { metaKey: true }));

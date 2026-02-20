@@ -38,6 +38,11 @@ const initialHTML = `
         </ol>
       </article>
     </main>
+    <footer>
+      <form id="footer-form">
+        <textarea id="attribute" spellcheck="false"></textarea>
+      </form>
+    </footer>
   </body>
 `;
 
@@ -63,48 +68,8 @@ describe("data", () => {
   });
 
   it("initializes", () => {
-    expect(data.searchElement).toBeDefined();
-    expect(data.spinnerElement).toBeDefined();
-    expect(data.resultsElement).toBeDefined();
-    expect(data.createElement).toBeDefined();
-
     expect(storage.map.size).toBe(1);
-
     expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
-  });
-
-  it("creates new on keydown", async () => {
-    expect(storage.map.size).toBe(1);
-
-    data.createElement.firstChild.textContent = "Created";
-    data.handleEvent(makeEvent("keydown", { key: "Enter", metaKey: true }));
-    await flush();
-
-    expect(storage.map.size).toBe(2);
-
-    expect(Array.from(storage.map.values()).at(1).blurb).toEqual("Created");
-    expect(document.querySelector("h1").textContent).toEqual("Created");
-  });
-
-  it("creates new on click", async () => {
-    expect(storage.map.size).toBe(1);
-
-    data.createElement.firstChild.textContent = "Created";
-    data.handleEvent(makeEvent("click"));
-    await flush();
-
-    expect(storage.map.size).toBe(2);
-
-    expect(Array.from(storage.map.values()).at(1).blurb).toEqual("Created");
-    expect(document.querySelector("h1").textContent).toEqual("Created");
-  });
-
-  it("updates the new title", () => {
-    data.createElement.firstChild.textContent = "before";
-
-    data.handleEvent(makeEvent("input", { target: { value: "after" } }));
-
-    expect(data.createElement.firstChild.textContent).toBe("after");
   });
 
   it("stores change", async () => {
@@ -144,48 +109,6 @@ describe("data", () => {
 
     expect(keys0).toEqual(keys1);
   });
-
-  it("stops selected events", () => {
-    const assertStopCall = (event) => {
-      const stopSpy = spy(event, "stopPropagation");
-      data.handleEvent(event);
-      assertSpyCalls(stopSpy, 1);
-    };
-
-    assertStopCall(makeEvent("compositionstart"));
-    assertStopCall(makeEvent("compositionend"));
-    assertStopCall(makeEvent("beforeinput"));
-    assertStopCall(makeEvent("focusout"));
-    assertStopCall(makeEvent("focusin"));
-    assertStopCall(makeEvent("cut"));
-    assertStopCall(makeEvent("copy"));
-    assertStopCall(makeEvent("paste"));
-    assertStopCall(makeEvent("keydown", { key: "s", metaKey: true }));
-  });
-
-  it("focuses search and blurs selection", () => {
-    using search = spy(data.searchElement, "focus");
-    using select = spy(selection, "blur");
-    using create = spy(data, "showCreate");
-
-    data.focus();
-
-    assertSpyCalls(search, 1);
-    assertSpyCalls(create, 1);
-    assertSpyCalls(select, 1);
-  });
-
-  it("focuses selection and blurs search", () => {
-    using search = spy(data.searchElement, "blur");
-    using select = spy(selection, "focus");
-    using create = spy(data, "hideCreate");
-
-    data.blur();
-
-    assertSpyCalls(search, 1);
-    assertSpyCalls(create, 1);
-    assertSpyCalls(select, 1);
-  });
 });
 
 describe("data with stored notes", () => {
@@ -224,69 +147,28 @@ describe("data with stored notes", () => {
   });
 
   it("searches and ranks results", async () => {
-    data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("submit"));
+    let got = [];
+
+    data.searchAsync("alpha", (results) => {
+      got = results;
+    });
 
     await flush();
 
-    const got1 = data.resultsElement.children[0];
-    const got2 = data.resultsElement.children[1];
-
-    expect(got1.textContent).toEqual("alpha alpha");
-    expect(got2.textContent).toEqual("alpha");
-  });
-
-  it("searches and rewrites results", async () => {
-    data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("submit"));
-    await flush();
-
-    data.searchElement.value = "bravo";
-    data.handleEvent(makeEvent("submit"));
-    await flush();
-
-    const got1 = data.resultsElement.children[0];
-    const got2 = data.resultsElement.children[1];
-
-    expect(got1.textContent).toEqual("bravo bravo");
-    expect(got2.textContent).toEqual("bravo");
+    expect(got[0]).toEqual(key2);
+    expect(got[1]).toEqual(key1);
   });
 
   it("searches and finds nothing", async () => {
-    data.searchElement.value = "xyzzy";
-    data.handleEvent(makeEvent("submit"));
+    let got = [];
+
+    data.searchAsync("xyzzy", (results) => {
+      got = results;
+    });
 
     await flush();
 
-    expect(data.resultsElement.children.length).toBe(0);
-  });
-
-  it("searches and clears", async () => {
-    data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("submit"));
-
-    await flush();
-    expect(data.resultsElement.children.length).toBeGreaterThan(0);
-
-    data.searchElement.value = "";
-    data.handleEvent(makeEvent("submit"));
-
-    await flush();
-    expect(data.resultsElement.children.length).toBe(0);
-  });
-
-  it("searches and selects", async () => {
-    data.searchElement.value = "alpha";
-    data.handleEvent(makeEvent("submit"));
-    await flush();
-
-    data.select(0);
-    await flush();
-    expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
-
-    data.select(1);
-    await flush();
-    expect(document.querySelector("h1").textContent).toEqual("alpha");
+    expect(got).toEqual([]);
   });
 
   it("deletes and goes back", async () => {

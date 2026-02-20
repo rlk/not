@@ -24,11 +24,11 @@ function parse(html) {
   return new MockDOMParser().parseFromString(html, "text/html");
 }
 
-function getHTML(html, rangeBuilder, fun) {
+function getHTML(html, rangeBuilder, func) {
   const document = new MockDOMParser().parseFromString(html, "text/html");
   const range = rangeBuilder.in(document);
 
-  const _ = Command.create(range, false, (command) => fun(command, range));
+  const _ = Command.create(range, false, (command) => func(command, range));
 
   return document.body.innerHTML;
 }

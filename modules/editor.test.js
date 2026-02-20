@@ -575,8 +575,8 @@ describe("editor moves", () => {
     </article>
   `;
 
-  const htmlAfter = (fun) => {
-    fun(editor);
+  const htmlAfter = (func) => {
+    func(editor);
     return normalize(document.body, true).outerHTML;
   };
 
