@@ -2,6 +2,10 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+function isFunctionKeyDown(event) {
+  return event.type === "keydown" && event.key.match(/F\d+/);
+}
+
 class Tool {
   constructor(document, storage, selection, data, id) {
     this.document = document;
@@ -44,7 +48,7 @@ class Search extends Tool {
   }
 
   handlesEvent(event) {
-    if (event.type === "keydown" && event.key.match(/F\d+/)) {
+    if (isFunctionKeyDown(event)) {
       return false;
     } else {
       return event.target?.closest("header");
@@ -159,13 +163,20 @@ class Search extends Tool {
 }
 
 class Attribute extends Tool {
-  constructor(document, storage, selection, data) {
+  constructor(document, storage, selection, editor, data) {
     super(document, storage, selection, data, "attribute");
 
+    this.selection = selection;
+    this.editor = editor;
+
     this.formElement = document.getElementById("attribute-form");
+    this.footerElement = document.querySelector("footer");
+    this.targetElement = undefined;
+    this.targetRange = undefined;
 
     this.inputElement.addEventListener("keydown", this);
     this.formElement.addEventListener("submit", this);
+    this.formElement.addEventListener("focusin", this);
   }
 
   handlesEvent(event) {
@@ -180,6 +191,12 @@ class Attribute extends Tool {
       case "submit":
         this.submit(event);
         break;
+      case "focusin":
+        this.focusin(event);
+        break;
+      case "focusout":
+        this.focusout(event);
+        break;
       default:
         break;
     }
@@ -187,14 +204,38 @@ class Attribute extends Tool {
 
   keydown(event) {
     if (event.type === "keydown" && event.key === "Enter" && !event.shiftKey) {
-      this.form.requestSubmit();
       event.preventDefault();
+      this.formElement.requestSubmit();
     }
   }
 
   submit(event) {
+    const value = this.inputElement.value;
+
     event.preventDefault();
-    console.log(this.inputElement.value);
+
+    if (this.targetElement && this.targetElement.tagName === "A") {
+      this.editor.attribute(this.targetRange, this.targetElement, "href", value);
+    }
+  }
+
+  showEditor(element, range) {
+    this.inputElement.value = element.getAttribute("href");
+    this.targetElement = element;
+    this.targetRange = range;
+    this.footerElement.hidden = false;
+  }
+
+  hideEditor(element) {
+    this.footerElement.hidden = true;
+  }
+
+  focusin() {
+    console.log("tools.attribute focusin");
+  }
+
+  focusout() {
+    console.log("tools.attribute focusout");
   }
 }
 
@@ -207,7 +248,7 @@ export class Tools {
     this.data = data;
 
     this.search = new Search(document, storage, selection, data);
-    this.attribute = new Attribute(document, storage, selection, data);
+    this.attribute = new Attribute(document, storage, selection, editor, data);
 
     this.data.refresh = () => {
       this.search.blur();

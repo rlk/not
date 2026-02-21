@@ -74,6 +74,18 @@ export class Controller {
     }
   }
 
+  checkFooter() {
+    const footer = this.document.querySelector("footer");
+    const element = this.selection.getInlineElement();
+    const range = this.selection.getInlineRange();
+
+    if (footer && element && element.tagName === "A") {
+      this.tools.attribute.showEditor(element, range);
+    // } else {
+    //   this.tools.attribute.hideEditor(element);
+    }
+  }
+
   #setup(document, bindings, selection, editor, tools, data) {
     document.addEventListener("dragenter", this);
     document.addEventListener("dragover", this);
@@ -496,6 +508,8 @@ export class Controller {
         this.select(event);
         break;
     }
+
+    this.checkFooter();
   }
 
   // Drag-and-drop is prevented, as the position of the drop target can't be
@@ -674,7 +688,7 @@ export class Controller {
   }
 
   mousedown(event) {
-    // Don't allow a menu to remove focus from an editable.
+    // TODO: Don't allow a menu to remove focus from an editable.
     if (
       event.target.classList.contains("menu-title") ||
       event.target.classList.contains("menu-item")
@@ -684,7 +698,6 @@ export class Controller {
   }
 
   click(event) {
-    console.log("EVENT click", event);
     if (isInMain(event.target)) {
       if (event.target.tagName === "A") {
         return;

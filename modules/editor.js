@@ -427,6 +427,18 @@ export class Editor {
     return this.#style(range, mode, "CODE");
   }
 
+  // Bindable function to set an attribute.
+  attribute(range, element, name, value) {
+    return this.#push(Command.create(
+      range,
+      false,
+      (command) => {
+        command.attribute(element, name, value);
+        return range;
+      },
+    ));
+  }
+
   // Bindable function to move blocks down through the DOM.
   moveUp(range, count = 1) {
     return this.#push(Command.create(
