@@ -826,7 +826,7 @@ describe("data bindings", () => {
   });
 
   it("selects data", () => {
-    using selectSpy = spy(controller.tools, "select");
+    using selectSpy = spy(controller.tools.search, "select");
 
     controller.handleEvent(keydown("F1"));
     assertSpyCall(selectSpy, 0, { args: [0] });
@@ -857,14 +857,14 @@ describe("data bindings", () => {
   });
 
   it("focuses the search bar in block mode", () => {
-    using focusSpy = spy(controller.tools, "focus");
+    using focusSpy = spy(controller.tools.search, "focus");
 
     controller.handleEvent(keydown("s", { metaKey: true }));
     assertSpyCalls(focusSpy, 1);
   });
 
   it("focuses the search bar in inline mode", () => {
-    using focusSpy = spy(controller.tools, "focus");
+    using focusSpy = spy(controller.tools.search, "focus");
 
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("s", { metaKey: true }));

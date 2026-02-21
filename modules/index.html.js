@@ -8,7 +8,7 @@ export const indexHTML = `
   <header>
     <div class="menu-bar"></div>
     <search>
-      <form id="header-form">
+      <form id="search-form">
         <input id="search" type="search" name="q" placeholder="⌘S to Search notes..." autofocus>
       </form>
       <div id="spinwrap">
@@ -33,7 +33,7 @@ export const indexHTML = `
     </article>
   </main>
   <footer>
-    <form id="footer-form">
+    <form id="attribute-form">
       <textarea id="attribute" spellcheck="false"></textarea>
     </form>
   </footer>

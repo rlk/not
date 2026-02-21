@@ -5,7 +5,7 @@ search {
   gap: 4px;
 }
 
-#header-form {
+#search-form {
   flex-grow: 1;
   padding: 4px;
 }

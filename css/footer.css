@@ -1,10 +1,10 @@
-#footer-form {
+#attribute-form {
   display: flex;
   width: auto;
   margin: 8px;
 }
 
-#footer-form > textarea {
+#attribute-form > textarea {
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;

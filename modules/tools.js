@@ -2,161 +2,71 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-export class Tools {
-  constructor(document, storage, selection, editor, data) {
+class Tool {
+  constructor(document, storage, selection, data, id) {
     this.document = document;
     this.storage = storage;
     this.selection = selection;
-    this.editor = editor;
     this.data = data;
 
-    this.headformElement = undefined;
-    this.footformElement = undefined;
-    this.searchElement = undefined;
-    this.resultsElement = undefined;
-    this.createElement = undefined;
-
-    this.#setup();
-
-    this.data.refresh = () => {
-      selection.refresh();
-      editor.refresh();
-      this.blur();
-    }
+    this.inputElement = document.getElementById(id);
+    this.inputElement.focus ??= () => {};
+    this.inputElement.blur ??= () => {};
   }
 
-  #setup() {
-    this.headformElement = this.document.querySelector("#header-form");
-    this.footformElement = this.document.querySelector("#footer-form");
-    this.searchElement = this.document.querySelector("#search");
-    this.resultsElement = this.document.querySelector("#results");
-    this.createElement = this.document.querySelector("#create");
-    this.attributeElement = this.document.querySelector("#attribute");
+  isActive() {
+    return this.document.activeElement === this.inputElement;
+  }
 
-    this.headformElement.addEventListener("submit", this);
-    this.footformElement.addEventListener("submit", this);
+  focus() {
+    this.selection.blur();
+    this.inputElement.focus();
+  }
 
-    this.searchElement.addEventListener("compositionstart", this);
-    this.searchElement.addEventListener("compositionend", this);
-    this.searchElement.addEventListener("beforeinput", this);
-    this.searchElement.addEventListener("focusout", this);
-    this.searchElement.addEventListener("focusin", this);
-    this.searchElement.addEventListener("cut", this);
-    this.searchElement.addEventListener("copy", this);
-    this.searchElement.addEventListener("paste", this);
-    this.searchElement.addEventListener("input", this);
-    this.searchElement.addEventListener("keydown", this);
+  blur() {
+    this.inputElement.blur();
+    this.selection.focus();
+  }
+}
+
+class Search extends Tool {
+  constructor(document, storage, selection, data) {
+    super(document, storage, selection, data, "search");
+
+    this.formElement = document.getElementById("search-form");
+    this.createElement = document.getElementById("create");
+    this.resultsElement = document.getElementById("results");
 
     this.createElement.addEventListener("click", this);
+    this.inputElement.addEventListener("input", this);
+    this.inputElement.addEventListener("keydown", this);
+    this.formElement.addEventListener("submit", this);
+  }
 
-    this.attributeElement.addEventListener("compositionstart", this);
-    this.attributeElement.addEventListener("compositionend", this);
-    this.attributeElement.addEventListener("beforeinput", this);
-    this.attributeElement.addEventListener("focusout", this);
-    this.attributeElement.addEventListener("focusin", this);
-    this.attributeElement.addEventListener("cut", this);
-    this.attributeElement.addEventListener("copy", this);
-    this.attributeElement.addEventListener("paste", this);
-    this.attributeElement.addEventListener("input", this);
-    this.attributeElement.addEventListener("keydown", this);
-
-    // These are unfortunately missing from deno-dom.
-    this.searchElement.focus ??= () => {};
-    this.searchElement.blur ??= () => {};
+  handlesEvent(event) {
+    if (event.type === "keydown" && event.key.match(/F\d+/)) {
+      return false;
+    } else {
+      return event.target?.closest("header");
+    }
   }
 
   handleEvent(event) {
-    if (event.target === this.attributeElement) {
-      if (
-        event.type === "keydown" && event.key === "Enter" && !event.shiftKey
-      ) {
-        event.preventDefault();
-        this.footformElement.requestSubmit();
-      }
-      event.stopPropagation();
-      return;
-    }
     switch (event.type) {
-      case "compositionstart":
-        return this.stop(event);
-      case "compositionend":
-        return this.stop(event);
-      case "beforeinput":
-        return this.stop(event);
-      case "focusout":
-        return this.stop(event);
-      case "focusin":
-        return this.stop(event);
-      case "cut":
-        return this.stop(event);
-      case "copy":
-        return this.stop(event);
-      case "paste":
-        return this.stop(event);
+      case "click":
+        this.click(event);
+        break;
       case "input":
-        return this.input(event);
-      case "submit":
-        if (event.target === this.headformElement) {
-          return this.submitSearch(event);
-        }
-        if (event.target === this.footformElement) {
-          return this.submitAttribute(event);
-        }
+        this.input(event);
         break;
       case "keydown":
-        return this.keydown(event);
-      case "click":
-        return this.click(event);
-    }
-  }
-
-  stop(event) {
-    event.stopPropagation();
-  }
-
-  input(event) {
-    this.createElement.firstElementChild.textContent = event.target.value
-      .trim();
-    this.showCreate();
-  }
-
-  submitSearch(event) {
-    event.preventDefault();
-
-    if (this.searchElement.value === "") {
-      this.#showResults([]);
-      this.hideCreate();
-    } else {
-      this.data.searchAsync(
-        this.searchElement.value?.trim(),
-        (results) => this.#showResults(results),
-      );
-    }
-  }
-
-  submitAttribute(event) {
-    event.preventDefault();
-    console.log(this.attributeElement.value);
-  }
-
-  keydown(event) {
-    if (event.key.match(/F\d+/) === null) {
-      event.stopPropagation();
-    }
-
-    if (event.key === "Enter") {
-      if (event.metaKey) {
-        if (this.createElement.firstElementChild.textContent.length > 0) {
-          this.data.createAsync(
-            this.createElement.firstElementChild.textContent,
-          );
-        }
-      }
-    }
-
-    if (event.key === "s" && event.metaKey) {
-      event.preventDefault();
-      this.blur();
+        this.keydown(event);
+        break;
+      case "submit":
+        this.submit(event);
+        break;
+      default:
+        break;
     }
   }
 
@@ -166,26 +76,43 @@ export class Tools {
     }
   }
 
-  showCreate() {
-    this.createElement.hidden = this.createElement.textContent.length == 0;
-  }
-
-  hideCreate() {
-    this.createElement.hidden = true;
-  }
-
-  // Activates the search bar.
-  focus() {
-    this.searchElement.focus();
+  input(event) {
+    const value = event.target.value.trim();
+    this.createElement.firstElementChild.textContent = value;
     this.showCreate();
-    this.selection.blur();
   }
 
-  // Deactivates the search bar.
-  blur() {
-    this.searchElement.blur();
-    this.hideCreate();
-    this.selection.focus();
+  keydown(event) {
+    if (event.metaKey && event.key === "Enter") {
+      if (this.createElement.firstElementChild.textContent.length > 0) {
+        this.data.createAsync(this.createElement.firstElementChild.textContent);
+      }
+    }
+
+    if (event.metaKey && event.key === "s") {
+      this.blur();
+      this.selection.focus();
+      event.preventDefault();
+    }
+  }
+
+  select(index) {
+    if (this.resultsElement.children[index]) {
+      this.resultsElement.children[index].dispatchEvent(new Event("click"));
+    }
+  }
+
+  submit(event) {
+    if (this.inputElement.value === "") {
+      this.#showResults([]);
+      this.hideCreate();
+    } else {
+      this.data.searchAsync(
+        this.inputElement.value?.trim(),
+        (results) => this.#showResults(results),
+      );
+    }
+    event.preventDefault();
   }
 
   // Creates a search result list item that can load its keyed data.
@@ -212,10 +139,81 @@ export class Tools {
     });
   }
 
-  // Triggers the loading of one of the items in the results list.
-  select(index) {
-    if (this.resultsElement.children[index]) {
-      this.resultsElement.children[index].dispatchEvent(new Event("click"));
+  showCreate() {
+    this.createElement.hidden = this.createElement.textContent.length == 0;
+  }
+
+  hideCreate() {
+    this.createElement.hidden = true;
+  }
+
+  focus() {
+    this.showCreate();
+    super.focus();
+  }
+
+  blur() {
+    this.hideCreate();
+    super.blur();
+  }
+}
+
+class Attribute extends Tool {
+  constructor(document, storage, selection, data) {
+    super(document, storage, selection, data, "attribute");
+
+    this.formElement = document.getElementById("attribute-form");
+
+    this.inputElement.addEventListener("keydown", this);
+    this.formElement.addEventListener("submit", this);
+  }
+
+  handlesEvent(event) {
+    return event.target?.closest("footer");
+  }
+
+  handleEvent(event) {
+    switch (event.type) {
+      case "keydown":
+        this.keydown(event);
+        break;
+      case "submit":
+        this.submit(event);
+        break;
+      default:
+        break;
     }
+  }
+
+  keydown(event) {
+    if (event.type === "keydown" && event.key === "Enter" && !event.shiftKey) {
+      this.form.requestSubmit();
+      event.preventDefault();
+    }
+  }
+
+  submit(event) {
+    event.preventDefault();
+    console.log(this.inputElement.value);
+  }
+}
+
+export class Tools {
+  constructor(document, storage, selection, editor, data) {
+    this.document = document;
+    this.storage = storage;
+    this.selection = selection;
+    this.editor = editor;
+    this.data = data;
+
+    this.search = new Search(document, storage, selection, data);
+    this.attribute = new Attribute(document, storage, selection, data);
+
+    this.data.refresh = () => {
+      this.search.blur();
+      this.attribute.blur();
+      selection.refresh();
+      editor.refresh();
+    };
   }
 }

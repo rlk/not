@@ -252,18 +252,17 @@ export class Controller {
       return selection.moveEnd(range);
     });
 
-    bindings.setBlock("s", META, (_) => tools.focus());
-    bindings.setInline("s", META, (_) => tools.focus());
+    bindings.setAll("s", META, (_) => tools.search.focus());
 
-    bindings.setBlock("F1", NONE, (_) => tools.select(0));
-    bindings.setBlock("F2", NONE, (_) => tools.select(1));
-    bindings.setBlock("F3", NONE, (_) => tools.select(2));
-    bindings.setBlock("F4", NONE, (_) => tools.select(3));
-    bindings.setBlock("F5", NONE, (_) => tools.select(4));
-    bindings.setBlock("F6", NONE, (_) => tools.select(5));
-    bindings.setBlock("F7", NONE, (_) => tools.select(6));
-    bindings.setBlock("F8", NONE, (_) => tools.select(7));
-    bindings.setBlock("F9", NONE, (_) => tools.select(8));
+    bindings.setBlock("F1", NONE, (_) => tools.search.select(0));
+    bindings.setBlock("F2", NONE, (_) => tools.search.select(1));
+    bindings.setBlock("F3", NONE, (_) => tools.search.select(2));
+    bindings.setBlock("F4", NONE, (_) => tools.search.select(3));
+    bindings.setBlock("F5", NONE, (_) => tools.search.select(4));
+    bindings.setBlock("F6", NONE, (_) => tools.search.select(5));
+    bindings.setBlock("F7", NONE, (_) => tools.search.select(6));
+    bindings.setBlock("F8", NONE, (_) => tools.search.select(7));
+    bindings.setBlock("F9", NONE, (_) => tools.search.select(8));
 
     const edit = createMenu(document, "Edit");
 
@@ -435,43 +434,67 @@ export class Controller {
   }
 
   handleEvent(event) {
+    if (
+      this.tools.search.handlesEvent(event) ||
+      this.tools.attribute.handlesEvent(event)
+    ) {
+      return;
+    }
     switch (event.type) {
       case "dragover":
-        return this.dragover(event);
+        this.dragover(event);
+        break;
       case "drop":
-        return this.drop(event);
+        this.drop(event);
+        break;
       case "focusout":
-        return this.focusout(event);
+        this.focusout(event);
+        break;
       case "focusin":
-        return this.focusin(event);
+        this.focusin(event);
+        break;
       case "cut":
-        return this.cut(event);
+        this.cut(event);
+        break;
       case "copy":
-        return this.copy(event);
+        this.copy(event);
+        break;
       case "paste":
-        return this.paste(event);
+        this.paste(event);
+        break;
       case "compositionstart":
-        return this.compositionstart(event);
+        this.compositionstart(event);
+        break;
       case "compositionend":
-        return this.compositionend(event);
+        this.compositionend(event);
+        break;
       case "beforeinput":
-        return this.beforeinput(event);
+        this.beforeinput(event);
+        break;
       case "keydown":
-        return this.keydown(event);
+        this.keydown(event);
+        break;
       case "mousedown":
-        return this.mousedown(event);
+        this.mousedown(event);
+        break;
       case "click":
-        return this.click(event);
+        this.click(event);
+        break;
       case "pointerdown":
-        return this.pointerdown(event);
+        this.pointerdown(event);
+        break;
       case "pointermove":
-        return this.pointermove(event);
+        this.pointermove(event);
+        break;
       case "pointerup":
-        return this.pointerup(event);
+        this.pointerup(event);
+        break;
       case "pointercancel":
-        return this.pointercancel(event);
+        this.pointercancel(event);
+        break;
       case "select":
-        return this.select(event);
+        this.select(event);
+        break;
     }
   }
 
