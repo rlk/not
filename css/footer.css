@@ -1,16 +1,28 @@
 #attribute-form {
   display: flex;
+  align-items: flex-start;
   width: auto;
-  margin: 8px;
+  margin: 2px 8px 8px 8px;
+}
+
+#attribute-form > span {
+  flex-shrink: 0;
+  padding: 5px;
+  color: var(--muted-text);
 }
 
 #attribute-form > textarea {
+  flex-grow: 1;
+  min-width: 0;
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
   display: block;
-  width: 100%;
-  box-sizing: border-box;
   padding: 4px;
   resize: vertical;
+}
+
+#attribute-form > textarea.dirty {
+  outline-color: var(--warning-outline);
+  border-color: var(--warning-border);
 }

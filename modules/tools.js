@@ -179,6 +179,9 @@ class Attribute extends Tool {
 
   handleEvent(event) {
     switch (event.type) {
+      case "input":
+        this.input(event);
+        break;
       case "keydown":
         this.keydown(event);
         break;
@@ -194,6 +197,10 @@ class Attribute extends Tool {
       default:
         break;
     }
+  }
+
+  input(event) {
+    this.inputElement.classList.add("dirty");
   }
 
   keydown(event) {
@@ -216,6 +223,8 @@ class Attribute extends Tool {
     if (this.element && this.element.tagName === "A") {
       this.editor.attribute(this.range, this.element, "href", value);
     }
+    this.inputElement.classList.remove("dirty");
+    this.leave();
   }
 
   focusin() {
@@ -223,7 +232,7 @@ class Attribute extends Tool {
   }
 
   focusout() {
-    console.log(`tools.attribute focusout`);
+    this.inputElement.classList.remove("dirty");
   }
 
   showEditor(range) {

@@ -1,10 +1,13 @@
 :root {
-  --hue: 210;
+  --base-hue: 210;
+  --warn-hue: 0;
   --saturation: 50%;
 
-  --soft-background: hsl(var(--hue), var(--saturation), 93%);
-  --hard-background: hsl(var(--hue), var(--saturation), 86%);
-  --flash-background: hsl(var(--hue), var(--saturation), 0%);
-  --outline: hsl(var(--hue), var(--saturation), 80%);
-  --muted-text: hsl(var(--hue), var(--saturation), 73%);
+  --soft-background: hsl(var(--base-hue), var(--saturation), 93%);
+  --hard-background: hsl(var(--base-hue), var(--saturation), 86%);
+  --outline: hsl(var(--base-hue), var(--saturation), 80%);
+  --muted-text: hsl(var(--base-hue), var(--saturation), 73%);
+
+  --warning-outline: hsl(var(--warn-hue), var(--saturation), 80%);
+  --warning-border: hsl(var(--warn-hue), var(--saturation), 50%);
 }
