@@ -46,6 +46,11 @@ describe("Range", () => {
     expect(Range.of(x, y).copy().to).toEqual(y);
   });
 
+  it("collapses", () => {
+    expect(Range.of(x, y).collapse().at).toEqual(x);
+    expect(Range.of(x, y).collapse().to).toEqual(x);
+  });
+
   it("of creates a Range of one Point", () => {
     expect(Range.of(x).at).toBe(x);
     expect(Range.of(x).to).toBe(x);

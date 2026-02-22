@@ -61,17 +61,6 @@ export class Range {
       this.at.isInText() && this.to.isInText();
   }
 
-  isInTable() {
-    return this.at.isInTable();
-  }
-
-  isEqualTo(that) {
-    return (
-      this.at.isEqualTo(that.at) &&
-      this.to.isEqualTo(that.to)
-    );
-  }
-
   toString(i = "") {
     const s = this.at.toString(i + "  ");
     const e = this.to.toString(i + "  ");
