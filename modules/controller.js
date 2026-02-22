@@ -98,7 +98,7 @@ export class Controller {
 
     bindings.setBlock("Backspace", NONE, (range, _) => {
       if (range.at.reference.tagName === rootTag) {
-        data.deleteAsync();
+        data.deleteAsync().then(() => tools.search.refresh());
         return range;
       } else {
         return editor.deleteBlock(range);

@@ -14,7 +14,7 @@ import { Controller } from "./modules/controller.js";
 Note.parser = new DOMParser();
 
 function confirm(message) {
-  globalThis.confirm(message);
+  return globalThis.confirm(message);
 }
 
 const bindings = new Bindings();

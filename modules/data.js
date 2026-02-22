@@ -124,8 +124,7 @@ export class Data {
             const key = this.backKeys.pop();
             return this.storage.deleteAsync(key)
               .then(() => this.purgeHistory(key))
-              .then(() => this.goBackAsync())
-              .then(() => this.searchAsync());
+              .then(() => this.goBackAsync());
           }
         }
         return Promise.resolve();

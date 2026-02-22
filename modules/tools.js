@@ -46,7 +46,7 @@ class Search extends Tool {
     if (isFunctionKeyDown(event)) {
       return false;
     } else {
-      return event.target?.closest("header");
+      return event.target?.closest("search");
     }
   }
 
@@ -99,6 +99,10 @@ class Search extends Tool {
     if (this.resultsElement.children[index]) {
       this.resultsElement.children[index].dispatchEvent(new Event("click"));
     }
+  }
+
+  refresh() {
+    this.formElement.requestSubmit();
   }
 
   submit(event) {
