@@ -29,7 +29,6 @@ class Tool {
 
   leave() {
     this.inputElement.blur();
-    this.selection.activate();
     this.pop?.();
   }
 }
@@ -202,7 +201,6 @@ class Attribute extends Tool {
     if (event.metaKey && event.key === "e") {
       event.preventDefault();
       this.leave();
-      this.selection.activate();
     }
   }
 

@@ -86,28 +86,24 @@ describe("tools", () => {
     expect(tools.search.createElement.firstElementChild.textContent).toBe("after");
   });
 
-  it("focuses search and blurs selection", () => {
+  it("focuses search", () => {
     using search = spy(tools.search.inputElement, "focus");
     using create = spy(tools.search, "showCreate");
-    using select = spy(selection, "deactivate");
 
     tools.search.enter();
 
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
-    assertSpyCalls(select, 1);
   });
 
-  it("focuses selection and blurs search", () => {
+  it("blurs search", () => {
     using search = spy(tools.search.inputElement, "blur");
     using create = spy(tools.search, "hideCreate");
-    using select = spy(selection, "activate");
 
     tools.search.leave();
 
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
-    assertSpyCalls(select, 1);
   });
 });
 

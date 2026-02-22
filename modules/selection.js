@@ -205,7 +205,6 @@ export class Selection {
 
     if (editable) {
       editable.removeAttribute("contenteditable");
-      this.#setClasses();
       this.selectBlock(editable, select);
     }
     return editable;
