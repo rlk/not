@@ -101,12 +101,8 @@ class Search extends Tool {
     }
   }
 
-  refresh() {
-    this.formElement.requestSubmit();
-  }
-
   submit(event) {
-    event.preventDefault();
+    event?.preventDefault();
     if (this.inputElement.value === "") {
       this.#showResults([]);
       this.hideCreate();
@@ -199,7 +195,7 @@ class Attribute extends Tool {
     }
   }
 
-  input(event) {
+  input(_) {
     this.inputElement.classList.add("dirty");
   }
 
