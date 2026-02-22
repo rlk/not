@@ -12,6 +12,7 @@ import {
   blockHead,
   firstBlockChild,
   lastBlockChild,
+  moveCount,
   moveDown,
   moveUp,
 } from "./block.js";
@@ -300,6 +301,112 @@ describe("block", () => {
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
       return moveUp(command, range);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves to count -2", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="C"><p>C</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
+      return moveCount(command, range, -2);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves to count -1", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p>
+            <ol>
+            <li id="C"><p>C</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
+      return moveCount(command, range, -1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves to count +1", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="B"><p>B</p>
+            <ol>
+              <li id="A"><p>A</p></li>
+            </ol>
+          </li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
+      return moveCount(command, range, 1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves to count +2", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="B"><p>B</p></li>
+          <li id="A"><p>A</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
+      return moveCount(command, range, 2);
     })).toEqualHTML(expectHTML);
   });
 });
