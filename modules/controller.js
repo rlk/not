@@ -38,64 +38,33 @@ export class Controller {
     this.#disableItems();
   }
 
-  // Activate the editable at the given range. Focus it as needed.
+  // Enter the editable at the given range. Focus it as needed.
   toInlineMode(range, focus) {
     if (range) {
-      const editable = isEditable(range.at.reference)
-        ? range.at.reference
-        : range.at.reference.querySelector(editableSelector);
-
-      this.selection.enterEditable(editable);
+      const editable = this.selection.enterEditable(range);
       this.mode = false;
       this.#disableItems();
 
-      if (focus && editable.focus) {
+      if (editable && focus && editable.focus) {
         editable.focus();
       }
     }
   }
 
-  // Deactivate the editable at the given range. Blur or select it as needed.
+  // Leave the editable at the given range. Blur or select it as needed.
   toBlockMode(range, blur, select) {
     if (range) {
-      const editable = isEditable(range.at.toElement())
-        ? range.at.toElement()
-        : range.at.toElement().closest(editableSelector);
-
-      this.selection.leaveEditable(editable, select);
+      const editable = this.selection.leaveEditable(range, select);
       this.mode = true;
       this.#disableItems();
 
-      this.data.storeAsync();
-
-      if (blur && editable.blur) {
+      if (editable && blur && editable.blur) {
         editable.blur();
       }
+
+      this.data.storeAsync();
     }
   }
-
-  toPreviousState(element, range, mode) {
-    console.log(`previous ${element} ${range} ${mode}`);
-    element.focus();
-    if (mode) {
-      this.selection.setBlockRange(range);
-    } else {
-      this.selection.setInlineRange(range);
-    }
-    this.mode = mode;
-  }
-
-  // checkFooter() {
-  //   const footer = this.document.querySelector("footer");
-  //   const element = this.selection.getInlineElement();
-  //   const range = this.selection.getInlineRange();
-
-  //   if (footer && element && element.tagName === "A") {
-  //     this.tools.attribute.showEditor(element, range);
-  //   } else {
-  //     this.tools.attribute.hideEditor(element);
-  //   }
-  // }
 
   #setup(document, bindings, selection, editor, tools, data) {
     document.addEventListener("beforeinput", this);
@@ -277,7 +246,7 @@ export class Controller {
       return selection.moveEnd(range);
     });
 
-    bindings.setAll("e", META, (range, _) => {
+    bindings.setInline("e", META, (range, _) => {
       return tools.attribute.enter(range, () => {
         this.toInlineMode(range, true);
       });

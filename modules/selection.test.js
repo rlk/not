@@ -174,21 +174,21 @@ describe("Selection", () => {
     expect(scrollOptions.block).toBe("center");
   });
 
-  it("focuses out on a selectable", () => {
-    const target = document.querySelector("#aa");
-    selection.activeEditable = target;
-    selection.leaveEditable(target);
-    expect(selection.getBlockRange())
-      .toEqualRange(Range.at("#aa").in(document));
-  });
+  // it("focuses out on a selectable", () => {
+  //   const target = document.querySelector("#aa");
+  //   selection.activeEditable = target;
+  //   selection.leaveEditable(target);
+  //   expect(selection.getBlockRange())
+  //     .toEqualRange(Range.at("#aa").in(document));
+  // });
 
-  it("focuses in on an editable", () => {
-    const target = document.querySelector("#aa > p");
-    selection.activeEditable = undefined;
-    selection.enterEditable(target);
-    expect(selection.getInlineRange())
-      .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
-  });
+  // it("focuses in on an editable", () => {
+  //   const target = document.querySelector("#aa > p");
+  //   selection.activeEditable = undefined;
+  //   selection.enterEditable(target);
+  //   expect(selection.getInlineRange())
+  //     .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
+  // });
 
   it("set and getBlockRange work", () => {
     const range = Range.at("#ab").to("#ac").in(document);

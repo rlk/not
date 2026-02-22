@@ -14,6 +14,21 @@ import {
   siblings,
 } from "./document.js";
 
+function nearest(range, selector) {
+  const element = range.at.toElement();
+
+  if (element.matches(selector)) {
+    return element;
+  }
+  if (element.querySelector(selector)) {
+    return element.querySelector(selector);
+  }
+  if (element.closest(selector)) {
+    return element.closest(selector);
+  }
+  return null;
+}
+
 // Returns the non-empty range over the given empty range.
 function overBlock(range) {
   return Range.over(range.at.reference);
@@ -113,7 +128,6 @@ export class Selection {
     this.first = this.document.querySelector(rootSelector);
     this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
-    this.activeEditable = undefined;
   }
 
   refresh() {
@@ -121,7 +135,6 @@ export class Selection {
     this.first = this.document.querySelector(rootSelector);
     this.next = this.document.querySelector(rootSelector);
     this.#setClasses();
-    this.activeEditable = undefined;
   }
 
   #clearClasses() {
@@ -160,36 +173,41 @@ export class Selection {
     this.#clearClasses();
   }
 
-  // Transitions in to editing an editable. Protects against double invocation.
-  enterEditable(target) {
-    if (target && target !== this.activeEditable) {
-      target.setAttribute("contenteditable", "plaintext-only");
-      this.activeEditable = target;
+  // Transitions in to editing an editable.
+  enterEditable(range) {
+    const editable = nearest(range, editableSelector);
 
+    if (editable && !editable.hasAttribute("contenteditable")) {
+      editable.setAttribute("contenteditable", "plaintext-only");
       this.#clearClasses();
 
-      if (target.childNodes?.length > 0) {
-        this.setInlineRange(Range.of(
-          Point.atLeaf(target.firstChild, target),
-          Point.atLeaf(null, target),
-        ));
+      if (editable.childNodes?.length > 0) {
+        if (range.isInText()) {
+          this.setInlineRange(range);
+        } else {
+          this.setInlineRange(Range.of(
+            Point.atLeaf(editable.firstChild, editable),
+            Point.atLeaf(null, editable),
+          ));
+        }
       } else {
         const text = this.document.createTextNode("");
         target.appendChild(text);
         this.setInlineRange(Range.of(Point.of(0, text)));
       }
     }
+    return editable;
   }
 
-  // Transitions out of editing an editable. Protects against double invocation.
-  leaveEditable(target, select) {
-    if (target && target === this.activeEditable) {
-      target.removeAttribute("contenteditable");
-      this.activeEditable = undefined;
+  // Transitions out of editing an editable.
+  leaveEditable(range, select) {
+    const editable = nearest(range, editableSelector);
 
+    if (editable) {
+      editable.removeAttribute("contenteditable");
       this.#setClasses();
 
-      const selectable = target.closest(selectableSelector);
+      const selectable = editable.closest(selectableSelector);
       if (select) {
         this.setBlockRange(Range.over(selectable));
       } else {
@@ -198,6 +216,7 @@ export class Selection {
 
       this.document.getSelection().removeAllRanges();
     }
+    return editable;
   }
 
   scrollTo(target, alignment = "nearest") {
