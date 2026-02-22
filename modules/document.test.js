@@ -8,7 +8,7 @@ import { MockDOMParser } from "./document.mock.js";
 import {
   isEditable,
   isList,
-  isSelectable,
+  isSelectableInMain,
   nextMatch,
   nextMatches,
   nodeToString,
@@ -32,29 +32,38 @@ function parse(html) {
 
 describe("document", () => {
   const html = `
-    <ol>
-      <li id="a"><p>a</p>
+    <header>
+      <ol>
+        <li id="x"><p>x</p>
+      </ol>
+    </header>
+    <main>
+      <article>
         <ol>
-          <li id="aa"><p>aa</p></li>
-          <li id="ab"><p>ab</p></li>
-          <li id="ac"><p>ac</p></li>
+          <li id="a"><p>a</p>
+            <ol>
+              <li id="aa"><p>aa</p></li>
+              <li id="ab"><p>ab</p></li>
+              <li id="ac"><p>ac</p></li>
+            </ol>
+          </li>
+          <li id="b"><p>b</p>
+            <ol>
+              <li id="ba"><p>ba</p></li>
+              <li id="bb"><p>bb</p></li>
+              <li id="bc"><p>bc</p></li>
+            </ol>
+          </li>
+          <li id="c"><p>c</p>
+            <ol>
+              <li id="ca"><p>ca</p></li>
+              <li id="cb"><p>cb</p></li>
+              <li id="cc"><p>cc</p></li>
+            </ol>
+          </li>
         </ol>
-      </li>
-      <li id="b"><p>b</p>
-        <ol>
-          <li id="ba"><p>ba</p></li>
-          <li id="bb"><p>bb</p></li>
-          <li id="bc"><p>bc</p></li>
-        </ol>
-      </li>
-      <li id="c"><p>c</p>
-        <ol>
-          <li id="ca"><p>ca</p></li>
-          <li id="cb"><p>cb</p></li>
-          <li id="cc"><p>cc</p></li>
-        </ol>
-      </li>
-    </ol>
+      </article>
+    </main>
   `;
   let document;
 
@@ -87,18 +96,18 @@ describe("document", () => {
     const parent = element.parentElement;
     const child = element.firstChild;
 
-    expect(isSelectable(element)).toBe(true);
-    expect(isSelectable(parent)).toBe(false);
-    expect(isSelectable(child)).toBe(false);
+    expect(isSelectableInMain(element)).toBe(true);
+    expect(isSelectableInMain(parent)).toBe(false);
+    expect(isSelectableInMain(child)).toBe(false);
   });
 
   it("element after null is null", () => {
-    expect(nextMatch(null, isSelectable)).toBe(null);
+    expect(nextMatch(null, isSelectableInMain)).toBe(null);
   });
 
   it("matches forward", () => {
     const elements = Array.from(
-      nextMatches(document.querySelector("#a"), isSelectable),
+      nextMatches(document.querySelector("#a"), isSelectableInMain),
     );
 
     expect(elements.length).toBe(11);
@@ -111,10 +120,10 @@ describe("document", () => {
 
   it("matches backward", () => {
     const elements = Array.from(
-      previousMatches(document.querySelector("#cc"), isSelectable),
+      previousMatches(document.querySelector("#cc"), isSelectableInMain),
     );
 
-    expect(elements.length).toBe(11);
+    expect(elements.length).toBe(12);
     expect(elements[0]).toBe(document.querySelector("#cb"));
     expect(elements[1]).toBe(document.querySelector("#ca"));
     expect(elements[2]).toBe(document.querySelector("#c"));

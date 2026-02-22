@@ -115,7 +115,7 @@ export class Point {
   }
 
   toChildrenIndex() {
-    if (this.container.nodeType === 1 && this.reference.nodeType === 1) {
+    if (this.container.nodeType === 1 && this.reference?.nodeType === 1) {
       return Array.from(this.container.children).indexOf(this.reference);
     }
     return undefined;

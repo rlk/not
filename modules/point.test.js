@@ -108,6 +108,26 @@ describe("Point", () => {
     expect(Point.of(1, jan).toOffset()).toEqual(1);
   });
 
+  it("toElement returns the element", () => {
+    expect(Point.of(i, b).toElement()).toEqual(i);
+    expect(Point.of(u, b).toElement()).toEqual(u);
+
+    expect(Point.of(null, b).toElement()).toEqual(b);
+
+    expect(Point.of(0, jan).toElement()).toEqual(i);
+    expect(Point.of(1, jan).toElement()).toEqual(i);
+  });
+
+  it("toChildrenIndex returns the index", () => {
+    expect(Point.of(i, b).toChildrenIndex()).toEqual(0);
+    expect(Point.of(u, b).toChildrenIndex()).toEqual(1);
+
+    expect(Point.of(null, b).toChildrenIndex()).toBeUndefined();
+
+    expect(Point.of(0, jan).toChildrenIndex()).toBeUndefined();
+    expect(Point.of(1, jan).toChildrenIndex()).toBeUndefined();
+  });
+
   it("isInTest returns in text", () => {
     expect(Point.atLeaf(i, b).isInText()).toBe(true);
   });
