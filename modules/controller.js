@@ -79,6 +79,7 @@ export class Controller {
     document.addEventListener("pointerdown", this);
     document.addEventListener("pointermove", this);
     document.addEventListener("pointerup", this);
+    document.addEventListener("selectionchange", this);
     document.addEventListener("submit", this);
 
     bindings.setAll("Enter", META, (range, mode) => {
@@ -489,6 +490,9 @@ export class Controller {
         case "select":
           this.select(event);
           break;
+        case "selectionchange":
+          this.selectionchange(event);
+          break;
       }
     }
   }
@@ -751,6 +755,27 @@ export class Controller {
       }
     }
     this.pointerId = undefined;
+  }
+
+  selectionchange(_) {
+    const range = this.selection.getInlineRange();
+    const element = range?.at.toElement();
+
+    if (element) {
+      if (this.mode) {
+        if (element?.tagName !== "TEXTAREA") {
+          this.tools.attribute.hideEditor();
+        }
+      } else {
+        if (element?.tagName === "A") {
+          this.tools.attribute.showEditor(range);
+        } else {
+          this.tools.attribute.hideEditor();
+        }
+      }
+    } else {
+      this.tools.attribute.hideEditor();
+    }
   }
 
   // A CustomEvent that sets the offsets of the current Selection Range.

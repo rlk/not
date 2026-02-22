@@ -46,7 +46,7 @@ class Search extends Tool {
     if (isFunctionKeyDown(event)) {
       return false;
     } else {
-      return event.target?.closest("search");
+      return event.target?.closest?.("search");
     }
   }
 
@@ -174,7 +174,7 @@ class Attribute extends Tool {
   }
 
   handlesEvent(event) {
-    return event.target?.closest("footer");
+    return event.target?.closest?.("footer");
   }
 
   handleEvent(event) {
@@ -226,13 +226,14 @@ class Attribute extends Tool {
     console.log(`tools.attribute focusout`);
   }
 
-  // showEditor(element, range) {
-  //   this.footerElement.hidden = false;
-  // }
+  showEditor(range) {
+    this.inputElement.value = range.at.toElement().getAttribute("href");
+    this.footerElement.hidden = false;
+  }
 
-  // hideEditor(element) {
-  //   this.footerElement.hidden = true;
-  // }
+  hideEditor() {
+    this.footerElement.hidden = true;
+  }
 
   enter(range, pop) {
     const element = range.at.toElement();
