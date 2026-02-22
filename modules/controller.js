@@ -67,7 +67,6 @@ export class Controller {
     document.addEventListener("compositionstart", this);
     document.addEventListener("copy", this);
     document.addEventListener("cut", this);
-    document.addEventListener("dragenter", this);
     document.addEventListener("dragover", this);
     document.addEventListener("focusin", this);
     document.addEventListener("focusout", this);
@@ -697,6 +696,7 @@ export class Controller {
   }
 
   pointerdown(event) {
+    event.preventDefault();
     if (!this.pointerId) {
       this.pointerId = event.pointerId;
       this.clientX = event.clientX;

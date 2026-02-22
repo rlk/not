@@ -325,18 +325,6 @@ export class Selection {
     return undefined;
   }
 
-  // Returns the Element containing the current DOM Selection.
-  // getInlineElement() {
-  //   if (this.document.getSelection().rangeCount > 0) {
-  //     const range = this.document.getSelection().getRangeAt(0);
-  //     const node = range.commonAncestorContainer;
-  //     if (node) {
-  //       return (node === 1) ? node : node.parentElement;
-  //     }
-  //   }
-  //   return null;
-  // }
-
   // Sets the offsets of the current DOM Range (for testing).
   setInlineOffsets(startOffset, endOffset) {
     const selection = this.document.getSelection();
