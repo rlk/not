@@ -152,16 +152,16 @@ export class Selection {
     }
   }
 
-  focus() {
+  activate() {
     this.#setClasses();
   }
 
-  blur() {
+  deactivate() {
     this.#clearClasses();
   }
 
   // Transitions in to editing an editable. Protects against double invocation.
-  toInlineMode(target) {
+  enterEditable(target) {
     if (target && target !== this.activeEditable) {
       target.setAttribute("contenteditable", "plaintext-only");
       this.activeEditable = target;
@@ -182,7 +182,7 @@ export class Selection {
   }
 
   // Transitions out of editing an editable. Protects against double invocation.
-  toBlockMode(target, select) {
+  leaveEditable(target, select) {
     if (target && target === this.activeEditable) {
       target.removeAttribute("contenteditable");
       this.activeEditable = undefined;
@@ -197,14 +197,6 @@ export class Selection {
       }
 
       this.document.getSelection().removeAllRanges();
-    }
-  }
-
-  // Move the block selection directly to `target` regardless of state.
-  goTo(target, select) {
-    if (isSelectableInMain(target.closest(selectableSelector))) {
-      this.activeEditable = target;
-      this.toBlockMode(target, select);
     }
   }
 
@@ -308,16 +300,16 @@ export class Selection {
   }
 
   // Returns the Element containing the current DOM Selection.
-  getInlineElement() {
-    if (this.document.getSelection().rangeCount > 0) {
-      const range = this.document.getSelection().getRangeAt(0);
-      const node = range.commonAncestorContainer;
-      if (node) {
-        return (node === 1) ? node : node.parentElement;
-      }
-    }
-    return null;
-  }
+  // getInlineElement() {
+  //   if (this.document.getSelection().rangeCount > 0) {
+  //     const range = this.document.getSelection().getRangeAt(0);
+  //     const node = range.commonAncestorContainer;
+  //     if (node) {
+  //       return (node === 1) ? node : node.parentElement;
+  //     }
+  //   }
+  //   return null;
+  // }
 
   // Sets the offsets of the current DOM Range (for testing).
   setInlineOffsets(startOffset, endOffset) {

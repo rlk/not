@@ -12,24 +12,25 @@ class Tool {
     this.storage = storage;
     this.selection = selection;
     this.data = data;
+    this.range = undefined;
+    this.pop = undefined;
 
     this.inputElement = document.getElementById(id);
     this.inputElement.focus ??= () => {};
     this.inputElement.blur ??= () => {};
   }
 
-  isActive() {
-    return this.document.activeElement === this.inputElement;
-  }
-
-  focus() {
-    this.selection.blur();
+  enter(range, pop) {
+    this.range = range;
+    this.pop = pop;
+    this.selection.deactivate();
     this.inputElement.focus();
   }
 
-  blur() {
+  leave() {
     this.inputElement.blur();
-    this.selection.focus();
+    this.selection.activate();
+    this.pop?.();
   }
 }
 
@@ -40,11 +41,6 @@ class Search extends Tool {
     this.formElement = document.getElementById("search-form");
     this.createElement = document.getElementById("create");
     this.resultsElement = document.getElementById("results");
-
-    this.createElement.addEventListener("click", this);
-    this.inputElement.addEventListener("input", this);
-    this.inputElement.addEventListener("keydown", this);
-    this.formElement.addEventListener("submit", this);
   }
 
   handlesEvent(event) {
@@ -84,6 +80,7 @@ class Search extends Tool {
     const value = event.target.value.trim();
     this.createElement.firstElementChild.textContent = value;
     this.showCreate();
+    console.log("value ${value}");
   }
 
   keydown(event) {
@@ -94,9 +91,9 @@ class Search extends Tool {
     }
 
     if (event.metaKey && event.key === "s") {
-      this.blur();
-      this.selection.focus();
       event.preventDefault();
+      this.leave();
+      this.selection.activate();
     }
   }
 
@@ -107,6 +104,7 @@ class Search extends Tool {
   }
 
   submit(event) {
+    event.preventDefault();
     if (this.inputElement.value === "") {
       this.#showResults([]);
       this.hideCreate();
@@ -116,7 +114,6 @@ class Search extends Tool {
         (results) => this.#showResults(results),
       );
     }
-    event.preventDefault();
   }
 
   // Creates a search result list item that can load its keyed data.
@@ -151,14 +148,14 @@ class Search extends Tool {
     this.createElement.hidden = true;
   }
 
-  focus() {
+  enter(range, pop) {
     this.showCreate();
-    super.focus();
+    super.enter(range, pop);
   }
 
-  blur() {
+  leave() {
     this.hideCreate();
-    super.blur();
+    super.leave();
   }
 }
 
@@ -171,12 +168,7 @@ class Attribute extends Tool {
 
     this.formElement = document.getElementById("attribute-form");
     this.footerElement = document.querySelector("footer");
-    this.targetElement = undefined;
-    this.targetRange = undefined;
-
-    this.inputElement.addEventListener("keydown", this);
-    this.formElement.addEventListener("submit", this);
-    this.formElement.addEventListener("focusin", this);
+    this.element = undefined;
   }
 
   handlesEvent(event) {
@@ -207,35 +199,50 @@ class Attribute extends Tool {
       event.preventDefault();
       this.formElement.requestSubmit();
     }
-  }
 
-  submit(event) {
-    const value = this.inputElement.value;
-
-    event.preventDefault();
-
-    if (this.targetElement && this.targetElement.tagName === "A") {
-      this.editor.attribute(this.targetRange, this.targetElement, "href", value);
+    if (event.metaKey && event.key === "e") {
+      event.preventDefault();
+      this.leave();
+      this.selection.activate();
     }
   }
 
-  showEditor(element, range) {
-    this.inputElement.value = element.getAttribute("href");
-    this.targetElement = element;
-    this.targetRange = range;
-    this.footerElement.hidden = false;
-  }
+  submit(event) {
+    event.preventDefault();
 
-  hideEditor(element) {
-    this.footerElement.hidden = true;
+    const value = this.inputElement.value;
+
+    if (this.element && this.element.tagName === "A") {
+      this.editor.attribute(this.range, this.element, "href", value);
+    }
   }
 
   focusin() {
-    console.log("tools.attribute focusin");
+    console.log(`tools.attribute focusin`);
   }
 
   focusout() {
-    console.log("tools.attribute focusout");
+    console.log(`tools.attribute focusout`);
+  }
+
+  // showEditor(element, range) {
+  //   this.footerElement.hidden = false;
+  // }
+
+  // hideEditor(element) {
+  //   this.footerElement.hidden = true;
+  // }
+
+  enter(range, pop) {
+    const element = range.at.isInText()
+      ? range.at.container.parentElement
+      : range.at.reference;
+
+    console.log(`attribute.focus\n${element.outerHTML}\n${range}`);
+
+    this.inputElement.value = element.getAttribute("href");
+    this.element = element;
+    super.enter(range, pop);
   }
 }
 
@@ -251,8 +258,8 @@ export class Tools {
     this.attribute = new Attribute(document, storage, selection, editor, data);
 
     this.data.refresh = () => {
-      this.search.blur();
-      this.attribute.blur();
+      this.search.leave();
+      this.attribute.leave();
       selection.refresh();
       editor.refresh();
     };

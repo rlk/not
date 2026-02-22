@@ -177,7 +177,7 @@ describe("Selection", () => {
   it("focuses out on a selectable", () => {
     const target = document.querySelector("#aa");
     selection.activeEditable = target;
-    selection.toBlockMode(target);
+    selection.leaveEditable(target);
     expect(selection.getBlockRange())
       .toEqualRange(Range.at("#aa").in(document));
   });
@@ -185,7 +185,7 @@ describe("Selection", () => {
   it("focuses in on an editable", () => {
     const target = document.querySelector("#aa > p");
     selection.activeEditable = undefined;
-    selection.toInlineMode(target);
+    selection.enterEditable(target);
     expect(selection.getInlineRange())
       .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
   });

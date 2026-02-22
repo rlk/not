@@ -89,9 +89,9 @@ describe("tools", () => {
   it("focuses search and blurs selection", () => {
     using search = spy(tools.search.inputElement, "focus");
     using create = spy(tools.search, "showCreate");
-    using select = spy(selection, "blur");
+    using select = spy(selection, "deactivate");
 
-    tools.search.focus();
+    tools.search.enter();
 
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
@@ -101,9 +101,9 @@ describe("tools", () => {
   it("focuses selection and blurs search", () => {
     using search = spy(tools.search.inputElement, "blur");
     using create = spy(tools.search, "hideCreate");
-    using select = spy(selection, "focus");
+    using select = spy(selection, "activate");
 
-    tools.search.blur();
+    tools.search.leave();
 
     assertSpyCalls(search, 1);
     assertSpyCalls(create, 1);
@@ -121,9 +121,9 @@ function makeEvent(type, entries) {
 }
 
 class MockSelection {
-  blur() {}
-  focus() {}
   refresh() {}
+  activate() {}
+  deactivate() {}
 }
 
 class MockEditor {

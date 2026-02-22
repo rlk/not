@@ -45,7 +45,7 @@ export class Controller {
         ? range.at.reference
         : range.at.reference.querySelector(editableSelector);
 
-      this.selection.toInlineMode(editable);
+      this.selection.enterEditable(editable);
       this.mode = false;
       this.#disableItems();
 
@@ -62,7 +62,7 @@ export class Controller {
         ? range.at.toElement()
         : range.at.toElement().closest(editableSelector);
 
-      this.selection.toBlockMode(editable, select);
+      this.selection.leaveEditable(editable, select);
       this.mode = true;
       this.#disableItems();
 
@@ -74,36 +74,49 @@ export class Controller {
     }
   }
 
-  checkFooter() {
-    const footer = this.document.querySelector("footer");
-    const element = this.selection.getInlineElement();
-    const range = this.selection.getInlineRange();
-
-    if (footer && element && element.tagName === "A") {
-      this.tools.attribute.showEditor(element, range);
-    // } else {
-    //   this.tools.attribute.hideEditor(element);
+  toPreviousState(element, range, mode) {
+    console.log(`previous ${element} ${range} ${mode}`);
+    element.focus();
+    if (mode) {
+      this.selection.setBlockRange(range);
+    } else {
+      this.selection.setInlineRange(range);
     }
+    this.mode = mode;
   }
 
+  // checkFooter() {
+  //   const footer = this.document.querySelector("footer");
+  //   const element = this.selection.getInlineElement();
+  //   const range = this.selection.getInlineRange();
+
+  //   if (footer && element && element.tagName === "A") {
+  //     this.tools.attribute.showEditor(element, range);
+  //   } else {
+  //     this.tools.attribute.hideEditor(element);
+  //   }
+  // }
+
   #setup(document, bindings, selection, editor, tools, data) {
+    document.addEventListener("beforeinput", this);
+    document.addEventListener("click", this);
+    document.addEventListener("compositionend", this);
+    document.addEventListener("compositionstart", this);
+    document.addEventListener("copy", this);
+    document.addEventListener("cut", this);
     document.addEventListener("dragenter", this);
     document.addEventListener("dragover", this);
-    document.addEventListener("focusout", this);
     document.addEventListener("focusin", this);
-    document.addEventListener("cut", this);
-    document.addEventListener("copy", this);
-    document.addEventListener("paste", this);
-    document.addEventListener("compositionstart", this);
-    document.addEventListener("compositionend", this);
-    document.addEventListener("beforeinput", this);
+    document.addEventListener("focusout", this);
+    document.addEventListener("input", this);
     document.addEventListener("keydown", this);
     document.addEventListener("mousedown", this);
-    document.addEventListener("click", this);
+    document.addEventListener("paste", this);
+    document.addEventListener("pointercancel", this);
     document.addEventListener("pointerdown", this);
     document.addEventListener("pointermove", this);
     document.addEventListener("pointerup", this);
-    document.addEventListener("pointercancel", this);
+    document.addEventListener("submit", this);
 
     bindings.setAll("Enter", META, (range, mode) => {
       return this.toInlineMode(editor.createSibling(range, mode));
@@ -264,7 +277,14 @@ export class Controller {
       return selection.moveEnd(range);
     });
 
-    bindings.setAll("s", META, (_) => tools.search.focus());
+    bindings.setAll("e", META, (range, _) => {
+      return tools.attribute.enter(range, () => {
+        this.toInlineMode(range, true);
+      });
+    });
+    bindings.setAll("s", META, (range, _) => {
+      return tools.search.enter(range);
+    });
 
     bindings.setBlock("F1", NONE, (_) => tools.search.select(0));
     bindings.setBlock("F2", NONE, (_) => tools.search.select(1));
@@ -446,70 +466,68 @@ export class Controller {
   }
 
   handleEvent(event) {
-    if (
-      this.tools.search.handlesEvent(event) ||
-      this.tools.attribute.handlesEvent(event)
-    ) {
-      return;
+    if (this.tools.search.handlesEvent(event)) {
+      this.tools.search.handleEvent(event);
+    } else if (this.tools.attribute.handlesEvent(event)) {
+      this.tools.attribute.handleEvent(event);
+    } else {
+      switch (event.type) {
+        case "beforeinput":
+          this.beforeinput(event);
+          break;
+        case "click":
+          this.click(event);
+          break;
+        case "compositionend":
+          this.compositionend(event);
+          break;
+        case "compositionstart":
+          this.compositionstart(event);
+          break;
+        case "copy":
+          this.copy(event);
+          break;
+        case "cut":
+          this.cut(event);
+          break;
+        case "dragover":
+          this.dragover(event);
+          break;
+        case "drop":
+          this.drop(event);
+          break;
+        case "focusin":
+          this.focusin(event);
+          break;
+        case "focusout":
+          this.focusout(event);
+          break;
+        case "keydown":
+          this.keydown(event);
+          break;
+        case "mousedown":
+          this.mousedown(event);
+          break;
+        case "paste":
+          this.paste(event);
+          break;
+        case "pointercancel":
+          this.pointercancel(event);
+          break;
+        case "pointerdown":
+          this.pointerdown(event);
+          break;
+        case "pointermove":
+          this.pointermove(event);
+          break;
+        case "pointerup":
+          this.pointerup(event);
+          break;
+        case "select":
+          this.select(event);
+          break;
+      }
     }
-    switch (event.type) {
-      case "dragover":
-        this.dragover(event);
-        break;
-      case "drop":
-        this.drop(event);
-        break;
-      case "focusout":
-        this.focusout(event);
-        break;
-      case "focusin":
-        this.focusin(event);
-        break;
-      case "cut":
-        this.cut(event);
-        break;
-      case "copy":
-        this.copy(event);
-        break;
-      case "paste":
-        this.paste(event);
-        break;
-      case "compositionstart":
-        this.compositionstart(event);
-        break;
-      case "compositionend":
-        this.compositionend(event);
-        break;
-      case "beforeinput":
-        this.beforeinput(event);
-        break;
-      case "keydown":
-        this.keydown(event);
-        break;
-      case "mousedown":
-        this.mousedown(event);
-        break;
-      case "click":
-        this.click(event);
-        break;
-      case "pointerdown":
-        this.pointerdown(event);
-        break;
-      case "pointermove":
-        this.pointermove(event);
-        break;
-      case "pointerup":
-        this.pointerup(event);
-        break;
-      case "pointercancel":
-        this.pointercancel(event);
-        break;
-      case "select":
-        this.select(event);
-        break;
-    }
-
-    this.checkFooter();
   }
 
   // Drag-and-drop is prevented, as the position of the drop target can't be
@@ -537,34 +555,34 @@ export class Controller {
 
   cut(event) {
     if (this.mode) {
+      event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
       this.data.storeAsync();
-      event.preventDefault();
     }
   }
 
   copy(event) {
     if (this.mode) {
+      event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .copyBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      event.preventDefault();
     }
   }
 
   paste(event) {
     if (this.mode) {
+      event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
       this.data.storeAsync();
-      event.preventDefault();
     }
   }
 
@@ -703,10 +721,6 @@ export class Controller {
         return;
       } else if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));
-      } else {
-        this.document.activeElement.blur();
-        this.selection.goTo(event.target, event.shiftKey);
-        event.preventDefault();
       }
     }
   }

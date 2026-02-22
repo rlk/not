@@ -607,16 +607,16 @@ describe("controller", () => {
 describe("event handler", () => {
   let controller;
   let target;
-  let inlineSpy;
-  let blockSpy;
+  let enterSpy;
+  let leaveSpy;
   let focusSpy;
   let blurSpy;
 
   beforeEach(async () => {
     controller = await setup();
 
-    inlineSpy = spy(controller.selection, "toInlineMode");
-    blockSpy = spy(controller.selection, "toBlockMode");
+    enterSpy = spy(controller.selection, "enterEditable");
+    leaveSpy = spy(controller.selection, "leaveEditable");
 
     target = controller.document.querySelector("h1");
     target.focus = () => {};
@@ -689,12 +689,12 @@ describe("event handler", () => {
 
     controller.handleEvent(focusin);
     expect(controller.mode).toBe(false);
-    assertSpyCalls(inlineSpy, 1);
+    assertSpyCalls(enterSpy, 1);
     assertSpyCalls(focusSpy, 0);
 
     controller.handleEvent(focusout);
     expect(controller.mode).toBe(true);
-    assertSpyCalls(blockSpy, 1);
+    assertSpyCalls(leaveSpy, 1);
     assertSpyCalls(blurSpy, 0);
   });
 
@@ -857,17 +857,17 @@ describe("data bindings", () => {
   });
 
   it("focuses the search bar in block mode", () => {
-    using focusSpy = spy(controller.tools.search, "focus");
+    using enterSpy = spy(controller.tools.search, "enter");
 
     controller.handleEvent(keydown("s", { metaKey: true }));
-    assertSpyCalls(focusSpy, 1);
+    assertSpyCalls(enterSpy, 1);
   });
 
   it("focuses the search bar in inline mode", () => {
-    using focusSpy = spy(controller.tools.search, "focus");
+    using enterSpy = spy(controller.tools.search, "enter");
 
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(keydown("s", { metaKey: true }));
-    assertSpyCalls(focusSpy, 1);
+    assertSpyCalls(enterSpy, 1);
   });
 });
