@@ -192,7 +192,7 @@ export class Selection {
         }
       } else {
         const text = this.document.createTextNode("");
-        target.appendChild(text);
+        editable.appendChild(text);
         this.setInlineRange(Range.of(Point.of(0, text)));
       }
     }
@@ -206,8 +206,17 @@ export class Selection {
     if (editable) {
       editable.removeAttribute("contenteditable");
       this.#setClasses();
+      this.selectBlock(editable, select);
+    }
+    return editable;
+  }
 
-      const selectable = editable.closest(selectableSelector);
+  // Move the block selection directly to `target` regardless of state.
+  selectBlock(target, select) {
+    if (isSelectableInMain(target.closest(selectableSelector))) {
+      this.#setClasses();
+
+      const selectable = target.closest(selectableSelector);
       if (select) {
         this.setBlockRange(Range.over(selectable));
       } else {
@@ -216,7 +225,6 @@ export class Selection {
 
       this.document.getSelection().removeAllRanges();
     }
-    return editable;
   }
 
   scrollTo(target, alignment = "nearest") {

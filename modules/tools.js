@@ -80,7 +80,6 @@ class Search extends Tool {
     const value = event.target.value.trim();
     this.createElement.firstElementChild.textContent = value;
     this.showCreate();
-    console.log("value ${value}");
   }
 
   keydown(event) {
@@ -234,11 +233,7 @@ class Attribute extends Tool {
   // }
 
   enter(range, pop) {
-    const element = range.at.isInText()
-      ? range.at.container.parentElement
-      : range.at.reference;
-
-    console.log(`attribute.focus\n${element.outerHTML}\n${range}`);
+    const element = range.at.toElement();
 
     this.inputElement.value = element.getAttribute("href");
     this.element = element;

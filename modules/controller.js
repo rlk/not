@@ -2,17 +2,11 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import {
-  editableSelector,
-  isEditable,
-  isInMain,
-  rootTag,
-  selectableSelector,
-} from "./document.js";
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
+import { isInMain, rootTag, selectableSelector } from "./document.js";
+import { Drag } from "./drag.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
-import { Drag } from "./drag.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, data, tools) {
@@ -690,6 +684,10 @@ export class Controller {
         return;
       } else if (event.target.classList.contains("editable")) {
         this.toInlineMode(Range.over(event.target));
+      } else {
+        event.preventDefault();
+        this.document.activeElement.blur();
+        this.selection.selectBlock(event.target, event.shiftKey);
       }
     }
   }
