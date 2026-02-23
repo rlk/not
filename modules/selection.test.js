@@ -41,7 +41,7 @@ describe("Selection", () => {
               <p id="xx"></p>
             </ol>
           </li>
-          <li id="e"><p>e</p>
+          <li id="e"><p>e</p></li>
         </ol>
       </article>
     </main>
@@ -69,9 +69,39 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#aa").in(document));
   });
 
+  it("moves up option", () => {
+    expect(selection.moveUp(Range.at("#bb").in(document), true))
+      .toEqualRange(Range.at("#ab").in(document));
+  });
+
   it("moves down", () => {
     expect(selection.moveDown(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#ab").in(document));
+  });
+
+  it("moves down option", () => {
+    expect(selection.moveDown(Range.at("#ab").in(document), true))
+      .toEqualRange(Range.at("#bb").in(document));
+  });
+
+  it("moves left", () => {
+    expect(selection.moveLeft(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves left option", () => {
+    expect(selection.moveLeft(Range.at("#ab").in(document), true))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves right", () => {
+    expect(selection.moveRight(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ab").in(document));
+  });
+
+  it("moves right option", () => {
+    expect(selection.moveRight(Range.at("#ab").in(document), true))
+      .toEqualRange(Range.at("#ac").in(document));
   });
 
   it("moves to home", () => {
@@ -79,7 +109,12 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#a").in(document));
   });
 
-  it("moves to end", () => {
+  it("moves to end child", () => {
+    expect(selection.moveEnd(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("moves to end sibling", () => {
     expect(selection.moveEnd(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#ac").in(document));
   });
@@ -111,6 +146,16 @@ describe("Selection", () => {
 
   it("selects down", () => {
     expect(selection.selectDown(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("selects left", () => {
+    expect(selection.selectLeft(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#ab").to("#ac").in(document));
+  });
+
+  it("selects right", () => {
+    expect(selection.selectRight(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
@@ -154,14 +199,84 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#e").in(document));
   });
 
-  it("does extends selection left", () => {
-    expect(selection.selectLeft(Range.at("#ab").to("#ac").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ac").in(document));
+  it("does not extend selection up", () => {
+    expect(selection.selectUp(Range.at("#aa").to("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
-  it("does extends selection right", () => {
-    expect(selection.selectRight(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ac").in(document));
+  it("does not extend selection down", () => {
+    expect(selection.selectDown(Range.at("#ab").toEnd().in(document)))
+      .toEqualRange(Range.at("#ab").toEnd().in(document));
+  });
+
+  it("does not extend selection left", () => {
+    expect(selection.selectLeft(Range.at("#aa").to("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("does not extend selection right", () => {
+    expect(selection.selectRight(Range.at("#ab").toEnd().in(document)))
+      .toEqualRange(Range.at("#ab").toEnd().in(document));
+  });
+
+  it("enters an editable with text range", () => {
+    const range = Range.at("#aa > p").atText(0).toText(2).in(document);
+    const element = selection.enterEditable(range);
+
+    expect(element).toEqual(document.querySelector("#aa > p"));
+    expect(selection.getInlineRange()).toEqual(range);
+  });
+
+  it("styles current", () => {
+    const element = document.querySelector("article");
+
+    selection.activate();
+    expect(element.classList.contains("current")).toBe(true);
+
+    selection.deactivate();
+    expect(element.classList.contains("current")).toBe(false);
+  });
+
+  it("styles editable", () => {
+    const element = document.querySelector("article > p");
+
+    selection.activate();
+    expect(element.classList.contains("editable")).toBe(true);
+
+    selection.deactivate();
+    expect(element.classList.contains("editable")).toBe(false);
+  });
+
+  it("styles selected", () => {
+    selection.setBlockRange(Range.at("#aa").to("#ab").in(document));
+    selection.activate();
+
+    expect(document.getElementById("aa").classList.contains("selected"))
+      .toBe(true);
+    expect(document.getElementById("ab").classList.contains("selected"))
+      .toBe(false);
+    expect(document.getElementById("ac").classList.contains("selected"))
+      .toBe(false);
+  });
+
+  it("enters an editable", () => {
+    const range = Range.at("#aa").in(document);
+    const element = selection.enterEditable(range);
+
+    expect(element).toEqual(document.querySelector("#aa > p"));
+    expect(selection.getInlineRange()).toEqual(
+      Range.at("#aa > p").atText(0).toText(2).in(document),
+    );
+  });
+
+  it("leaves an editable", () => {
+    const range = Range.at("#aa > p").in(document);
+    const element = selection.leaveEditable(range);
+
+    expect(element).toEqual(document.querySelector("#aa > p"));
+    expect(selection.getBlockRange()).toEqual(
+      Range.at("#aa").in(document),
+    );
   });
 
   it("scrolls", () => {
@@ -173,22 +288,6 @@ describe("Selection", () => {
     selection.center(Range.at("#aa").in(document));
     expect(scrollOptions.block).toBe("center");
   });
-
-  // it("focuses out on a selectable", () => {
-  //   const target = document.querySelector("#aa");
-  //   selection.activeEditable = target;
-  //   selection.leaveEditable(target);
-  //   expect(selection.getBlockRange())
-  //     .toEqualRange(Range.at("#aa").in(document));
-  // });
-
-  // it("focuses in on an editable", () => {
-  //   const target = document.querySelector("#aa > p");
-  //   selection.activeEditable = undefined;
-  //   selection.enterEditable(target);
-  //   expect(selection.getInlineRange())
-  //     .toEqualRange(Range.at("#aa > p").atText(0).toText(2).in(document));
-  // });
 
   it("set and getBlockRange work", () => {
     const range = Range.at("#ab").to("#ac").in(document);

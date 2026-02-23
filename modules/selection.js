@@ -26,7 +26,6 @@ function nearest(range, selector) {
   if (element.closest(selector)) {
     return element.closest(selector);
   }
-  return null;
 }
 
 // Returns the non-empty range over the given empty range.
@@ -77,7 +76,7 @@ function atNextSibling(range) {
 // Returns the empty range at the last sibling.
 function atLastSibling(range) {
   const target = range.at.container.lastElementChild;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.of(Point.of(target));
 }
 
 // Returns the empty range at the last child.
@@ -369,27 +368,27 @@ export class Selection {
       : atLast(range);
   }
 
-  moveHome(range, _option) {
+  moveHome(range, _) {
     return atContainingSelectable(range) ?? range;
   }
 
-  moveEnd(range, _option) {
-    return atLastChild(range) ?? atLastSibling(range) ?? range;
+  moveEnd(range, _) {
+    return atLastChild(range) ?? atLastSibling(range);
   }
 
-  selectUp(range, _option) {
+  selectUp(range, _) {
     return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
   }
 
-  selectDown(range, _option) {
+  selectDown(range, _) {
     return range.isEmpty() ? overBlock(range) : withNextSibling(range);
   }
 
-  selectLeft(range, _option) {
+  selectLeft(range, _) {
     return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
   }
 
-  selectRight(range, _option) {
+  selectRight(range, _) {
     return range.isEmpty() ? overBlock(range) : withNextSibling(range);
   }
 }
