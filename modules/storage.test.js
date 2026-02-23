@@ -211,6 +211,22 @@ describe("Storage", () => {
     expect(got.html).toEqual(html);
   });
 
+  it("getAsync not present", async () => {
+    const key = 99999;
+
+    storage.onupgrade(db);
+    storage.onsuccess(db);
+
+    const promise = storage.getAsync(key);
+    db.transactions[0].oncomplete();
+
+    try {
+      await promise;
+    } catch (error) {
+      expect(error).toBeUndefined();
+    }
+  });
+
   it("deleteAsync", async () => {
     const html = "<body><h1>Title</h1><p>Text</p></body>";
 
@@ -246,5 +262,19 @@ describe("Storage", () => {
     expect(got[0].key).toBe(key1);
     expect(got[1].key).toBe(key2);
     expect(got[1].score).toBeGreaterThan(got[0].score);
+  });
+
+  it("searchAsync not present", async () => {
+    storage.onupgrade(db);
+    storage.onsuccess(db);
+
+    const promise = storage.searchAsync("alpha");
+    db.transactions[0].oncomplete();
+
+    try {
+      await promise;
+    } catch (error) {
+      expect(error).toBeUndefined();
+    }
   });
 });
