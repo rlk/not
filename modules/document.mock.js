@@ -116,3 +116,46 @@ class MockSelection {
     }
   }
 }
+
+// https://developer.mozilla.org/en-US/docs/Web/API/EventTarget
+export class MockEventTarget {
+  listeners = new Map();
+  addEventListener(name, func) {
+    this.listeners.set(name, func);
+  }
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Element
+export class MockElement extends MockEventTarget {
+  elements = [];
+  attributes = new Map();
+  constructor(ownerDocument, tagName) {
+    super();
+    this.ownerDocument = ownerDocument;
+    this.tagName = tagName;
+  }
+  setAttribute(name, value) {
+    this.attributes.set(name, value);
+  }
+  append(element) {
+    this.elements.push(element);
+  }
+  querySelector(selector) {
+    return this.elements.find((e) => e.classList === selector.slice(1));
+  }
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Document
+export class MockDocument extends MockEventTarget {
+  elements = []
+  createElement(tagName) {
+    return this.elements[this.elements.length] = new MockElement(this, tagName);
+  }
+  querySelector(selector) {
+    return this.elements.find((e) => e.classList === selector.slice(1));
+  }
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Window
+export class MockWindow extends MockEventTarget {
+}
