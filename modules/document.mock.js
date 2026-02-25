@@ -123,12 +123,30 @@ export class MockEventTarget {
   addEventListener(name, func) {
     this.listeners.set(name, func);
   }
+  getEventListener(name) {
+    return this.listeners.get(name);
+  }
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList
+export class MockDOMTokenList {
+  tokens = new Set();
+  add(token) {
+    this.tokens.add(token);
+  }
+  remove(token) {
+    this.tokens.delete(token);
+  }
+  contains(token) {
+    return this.tokens.has(token);
+  }
 }
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Element
 export class MockElement extends MockEventTarget {
-  elements = [];
+  children = [];
   attributes = new Map();
+  classList = new MockDOMTokenList();
   constructor(ownerDocument, tagName) {
     super();
     this.ownerDocument = ownerDocument;
@@ -138,10 +156,13 @@ export class MockElement extends MockEventTarget {
     this.attributes.set(name, value);
   }
   append(element) {
-    this.elements.push(element);
+    this.children.push(element);
+  }
+  contains(element) {
+    return this.children.includes(element);
   }
   querySelector(selector) {
-    return this.elements.find((e) => e.classList === selector.slice(1));
+    return this.children.find((e) => e.classList.contains(selector.slice(1)));
   }
 }
 
@@ -152,7 +173,7 @@ export class MockDocument extends MockEventTarget {
     return this.elements[this.elements.length] = new MockElement(this, tagName);
   }
   querySelector(selector) {
-    return this.elements.find((e) => e.classList === selector.slice(1));
+    return this.elements.find((e) => e.classList.contains(selector.slice(1)));
   }
 }
 

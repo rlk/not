@@ -14,14 +14,14 @@ function menuOpen(menu, open) {
   }
 }
 
-export function createMenu(document, text) {
+export function createMenu(document, text, scope = globalThis) {
   const menu = document.createElement("div");
   const title = document.createElement("button");
   const items = document.createElement("ul");
 
-  menu.className = "menu";
-  title.className = "menu-title";
-  items.className = "menu-items";
+  menu.classList.add("menu");
+  title.classList.add("menu-title");
+  items.classList.add("menu-items");
 
   title.setAttribute("aria-haspopup", "listbox");
   title.setAttribute("aria-expanded", "false");
@@ -35,8 +35,8 @@ export function createMenu(document, text) {
     menuOpen(menu, !menu.classList.contains("open"));
   });
 
-  globalThis.addEventListener("click", (element) => {
-    if (!menu.contains(element.target)) {
+  scope.addEventListener("click", (event) => {
+    if (!menu.contains(event.target)) {
       menuOpen(menu, false);
     }
   });
@@ -50,7 +50,7 @@ export function addMenuItem(menu, text, key, modifiers, func) {
 
   const add = (text, style) => {
     const span = menu.ownerDocument.createElement("span");
-    span.className = style;
+    span.classList.add(style);
     span.append(text);
     item.append(span);
   };
@@ -70,7 +70,7 @@ export function addMenuItem(menu, text, key, modifiers, func) {
     add(key, "menu-key");
   }
 
-  item.className = "menu-item";
+  item.classList.add("menu-item");
   item.setAttribute("role", "option");
 
   item.addEventListener("click", () => {
