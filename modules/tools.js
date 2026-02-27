@@ -107,11 +107,15 @@ class Search extends Tool {
       this.#showResults([]);
       this.hideCreate();
     } else {
-      this.data.searchAsync(
+      return this.data.searchAsync(
         this.inputElement.value?.trim(),
         (results) => this.#showResults(results),
       );
     }
+  }
+
+  load(key) {
+    return this.data.loadAsync(key);
   }
 
   // Creates a search result list item that can load its keyed data.
@@ -120,7 +124,7 @@ class Search extends Tool {
 
     item.append("…");
     item.addEventListener("click", (_) => {
-      this.data.loadAsync(key);
+      this.load(key);
     });
     this.storage.getAsync(key).then((note) => {
       item.textContent = note.blurb;
@@ -202,17 +206,18 @@ class Attribute extends Tool {
   keydown(event) {
     if (event.type === "keydown" && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      this.formElement.requestSubmit();
+      this.submit();
     }
 
     if (event.metaKey && event.key === "e") {
       event.preventDefault();
       this.leave();
+      this.selection.activate();
     }
   }
 
   submit(event) {
-    event.preventDefault();
+    event?.preventDefault();
 
     const value = this.inputElement.value;
 

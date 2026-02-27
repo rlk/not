@@ -9,6 +9,7 @@ import { Data } from "./data.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
 import { Note } from "./note.js";
+import { Range } from "./range.js";
 import { MockStorage } from "./storage.mock.js";
 import { Tools } from "./tools.js";
 
@@ -16,7 +17,7 @@ function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-describe("tools", () => {
+describe("tools.search", () => {
   let document;
   let storage;
   let selection;
@@ -42,11 +43,8 @@ describe("tools", () => {
   it("initializes", () => {
     expect(tools.search.formElement).toBeDefined();
     expect(tools.search.inputElement).toBeDefined();
-    expect(tools.search.resultsElement).toBeDefined();
+    expect(tools.search.resultsElement.children.length).toBeDefined();
     expect(tools.search.createElement).toBeDefined();
-
-    expect(tools.attribute.formElement).toBeDefined();
-    expect(tools.attribute.inputElement).toBeDefined();
 
     expect(storage.map.size).toBe(1);
     expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
@@ -56,7 +54,9 @@ describe("tools", () => {
     expect(storage.map.size).toBe(1);
 
     tools.search.createElement.firstElementChild.textContent = "Created";
-    tools.search.handleEvent(makeEvent("keydown", { key: "Enter", metaKey: true }));
+    tools.search.handleEvent(
+      makeEvent("keydown", { key: "Enter", metaKey: true }),
+    );
     await flush();
 
     expect(storage.map.size).toBe(2);
@@ -79,12 +79,75 @@ describe("tools", () => {
   });
 
   it("updates the new title", () => {
-    tools.search.createElement.firstElementChild.textContent = "before";
+    const create = tools.search.createElement.firstElementChild;
 
-    tools.search.handleEvent(makeEvent("input", { target: { value: "after" } }));
-
-    expect(tools.search.createElement.firstElementChild.textContent).toBe("after");
+    create.textContent = "before";
+    tools.search.handleEvent(
+      makeEvent("input", { target: { value: "after" } }),
+    );
+    expect(create.textContent).toBe("after");
   });
+
+  it("searches", async () => {
+    await storage.putAsync(Note.newEmpty("alpha"));
+    await storage.putAsync(Note.newEmpty("alpha alpha"));
+
+    tools.search.inputElement.value = "alpha";
+    await tools.search.submit(makeEvent("submit"));
+
+    expect(tools.search.resultsElement.children.length).toBe(2);
+    const one = tools.search.resultsElement.children[1];
+    const two = tools.search.resultsElement.children[0];
+
+    expect(one.textContent).toBe("alpha");
+    expect(two.textContent).toBe("alpha alpha");
+  });
+
+  it("searches again", async () => {
+    await storage.putAsync(Note.newEmpty("alpha"));
+    await storage.putAsync(Note.newEmpty("alpha alpha"));
+    await storage.putAsync(Note.newEmpty("bravo"));
+    await storage.putAsync(Note.newEmpty("bravo bravo"));
+
+    tools.search.inputElement.value = "alpha";
+    await tools.search.submit(makeEvent("submit"));
+
+    tools.search.inputElement.value = "bravo";
+    await tools.search.submit(makeEvent("submit"));
+
+    expect(tools.search.resultsElement.children.length).toBe(2);
+    const one = tools.search.resultsElement.children[1];
+    const two = tools.search.resultsElement.children[0];
+
+    expect(one.textContent).toBe("bravo");
+    expect(two.textContent).toBe("bravo bravo");
+  });
+
+  it("clears results", async () => {
+    await storage.putAsync(Note.newEmpty("alpha"));
+    await storage.putAsync(Note.newEmpty("alpha alpha"));
+
+    tools.search.inputElement.value = "alpha";
+    await tools.search.submit(makeEvent("submit"));
+
+    tools.search.inputElement.value = "";
+    await tools.search.submit(makeEvent("submit"));
+
+    expect(tools.search.resultsElement.children.length).toBe(0);
+  });
+
+  // it("activates result", async () => {
+  //   await storage.putAsync(Note.newEmpty("alpha"));
+  //   await storage.putAsync(Note.newEmpty("alpha alpha"));
+
+  //   tools.search.inputElement.value = "alpha";
+  //   await tools.search.submit(makeEvent("submit"));
+
+  //   tools.search.handleEvent(makeEvent("click"));
+  //   await flush();
+
+  //   expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
+  // });
 
   it("focuses search", () => {
     using search = spy(tools.search.inputElement, "focus");
@@ -107,6 +170,110 @@ describe("tools", () => {
   });
 });
 
+describe("tools.attribute", () => {
+  let document;
+  let storage;
+  let selection;
+  let editor;
+  let data;
+  let tools;
+  let anchor;
+  let footer;
+
+  Note.parser = new MockDOMParser();
+
+  beforeEach(async () => {
+    localStorage.removeItem("notStorageLastKey");
+
+    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    storage = new MockStorage();
+    selection = new MockSelection();
+    editor = new MockEditor();
+    data = new Data(document, storage, (_) => true);
+    tools = new Tools(document, storage, selection, editor, data);
+    anchor = document.querySelector("P > A");
+    footer = document.querySelector("FOOTER");
+
+    await flush();
+  });
+
+  it("initializes", () => {
+    expect(tools.attribute.formElement).toBeDefined();
+    expect(tools.attribute.inputElement).toBeDefined();
+  });
+
+  it("sets a value", () => {
+    tools.attribute.enter(Range.over(anchor), () => {});
+
+    tools.attribute.inputElement.value = "!!!";
+    tools.attribute.handleEvent(makeEvent("submit"));
+
+    expect(anchor.getAttribute("href")).toBe("!!!");
+  });
+
+  it("submits on Enter", () => {
+    tools.attribute.enter(Range.over(anchor), () => {});
+
+    tools.attribute.inputElement.value = "!!!";
+    tools.attribute.handleEvent(
+      makeEvent("keydown", { key: "Enter", metaKey: true }),
+    );
+
+    expect(anchor.getAttribute("href")).toBe("!!!");
+  });
+
+  it("leaves on ⌘E", () => {
+    using leaveSpy = spy(selection, "activate");
+
+    tools.attribute.enter(Range.over(anchor), () => {});
+    tools.attribute.handleEvent(
+      makeEvent("keydown", { key: "e", metaKey: true }),
+    );
+
+    assertSpyCalls(leaveSpy, 1);
+  });
+
+  it("shows and hides", () => {
+    expect(tools.attribute.inputElement.value).toBe(undefined);
+
+    expect(footer.hidden).toBe(undefined);
+    tools.attribute.showEditor(Range.over(anchor));
+    expect(footer.hidden).toBe(false);
+    tools.attribute.hideEditor();
+    expect(footer.hidden).toBe(true);
+
+    expect(tools.attribute.inputElement.value).toBe("http://www.example.com");
+  });
+
+  it("tracks dirt", () => {
+    const classList = tools.attribute.inputElement.classList;
+
+    tools.attribute.enter(Range.over(anchor), () => {});
+
+    tools.attribute.handleEvent(makeEvent("input"));
+    expect(classList.contains("dirty")).toBe(true);
+
+    tools.attribute.handleEvent(makeEvent("submit"));
+    expect(classList.contains("dirty")).toBe(false);
+  });
+
+  it("focuses attribute", () => {
+    using inputSpy = spy(tools.attribute.inputElement, "focus");
+
+    tools.attribute.enter(Range.over(anchor), () => {});
+
+    assertSpyCalls(inputSpy, 1);
+  });
+
+  it("blurs attribute", () => {
+    using inputSpy = spy(tools.attribute.inputElement, "blur");
+
+    tools.attribute.leave();
+
+    assertSpyCalls(inputSpy, 1);
+  });
+});
+
 function makeEvent(type, entries) {
   return {
     type: type,
@@ -124,4 +291,7 @@ class MockSelection {
 
 class MockEditor {
   refresh() {}
+  attribute(_, element, name, value) {
+    element.setAttribute(name, value);
+  }
 }
