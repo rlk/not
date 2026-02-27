@@ -38,12 +38,14 @@ function getBoundingClientRect() {
       this.___boundingClientRect.y + parseInt(match[2], 10),
       this.___boundingClientRect.width,
       this.___boundingClientRect.height,
-    )
+    );
   }
   return this.___boundingClientRect;
 }
 
 function patch(element, rect) {
+  element.scrollTop = 0;
+
   element.___neNode = element.cloneNode;
   element.cloneNode = cloneNode;
 
@@ -68,9 +70,13 @@ function moveCount(range, count) {
 }
 
 function undo() {
-  this.___previousElement.___boundingClientRect = this.___previousClientRect;
-  this.___previousElement = undefined;
-  this.___previousClientRect = undefined;
+  if (this.___previousElement) {
+    this.___previousElement.___boundingClientRect = this.___previousClientRect;
+    this.___previousElement = undefined;
+    this.___previousClientRect = undefined;
+    return true;
+  }
+  return false;
 }
 
 describe("drag", () => {
@@ -108,102 +114,155 @@ describe("drag", () => {
   });
 
   it("constructs", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
+    const drag = new Drag(document, editor, 40, 40, c);
     const copy = document.querySelector("dragCopy");
 
     expect(drag.count()).toBe(0);
     expect(copy).toBeDefined();
-
-    // drag.move({ clientX: 10, clientY: 10 });
-
-    // animate();
-    // animate();
-
-    // drag.end();
   });
 
   it("moves -3", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 20 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 10 });
 
     expect(drag.count()).toBe(-3);
   });
 
   it("moves -2", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 30 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 20 });
 
     expect(drag.count()).toBe(-2);
   });
 
   it("moves -1", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 40 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 30 });
 
     expect(drag.count()).toBe(-1);
   });
 
   it("moves 0", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 60, clientY: 50 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 60, clientY: 40 });
 
     expect(drag.count()).toBe(0);
   });
 
   it("moves +1", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 60 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 50 });
 
     expect(drag.count()).toBe(+1);
   });
 
   it("moves +2", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 70 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 60 });
 
     expect(drag.count()).toBe(+2);
   });
 
   it("moves +3", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 80 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 70 });
 
     expect(drag.count()).toBe(+3);
   });
 
   it("moves +1 x 3", () => {
-    const _ = patch(document.getElementById("x"), newRect(0, 0, 90, 90));
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
     const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
 
-    const drag = new Drag(document, editor, 50, 50, c);
-    drag.move({ clientX: 50, clientY: 60 });
-    drag.move({ clientX: 50, clientY: 70 });
-    drag.move({ clientX: 50, clientY: 80 });
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 50 });
+    drag.move({ clientX: 40, clientY: 60 });
+    drag.move({ clientX: 40, clientY: 70 });
 
     expect(drag.count()).toBe(+3);
+  });
+
+  it("scrolls up", () => {
+    const x = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
+    const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
+
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 10 });
+
+    const top0 = x.scrollTop;
+    animate();
+    const top1 = x.scrollTop;
+    animate();
+    const top2 = x.scrollTop;
+
+    expect(top1).toBeLessThan(top0);
+    expect(top2).toBeLessThan(top1);
+  });
+
+  it("scrolls down", () => {
+    const x = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
+    const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
+
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 70 });
+
+    const top0 = x.scrollTop;
+    animate();
+    const top1 = x.scrollTop;
+    animate();
+    const top2 = x.scrollTop;
+
+    expect(top1).toBeGreaterThan(top0);
+    expect(top2).toBeGreaterThan(top1);
+  });
+
+  it("ends", () => {
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
+    const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
+
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 50 });
+
+    drag.end();
+
+    expect(document.querySelector("dragOrig")).toBeNull();
+    expect(editor.undo()).toBe(true);
+  });
+
+  it("cancels", () => {
+    const _ = patch(document.getElementById("x"), newRect(0, 0, 80, 80));
+    const c = patch(document.getElementById("c"), newRect(0, 0, 10, 10));
+
+    const drag = new Drag(document, editor, 40, 40, c);
+    drag.move({ clientX: 40, clientY: 50 });
+
+    drag.cancel();
+
+    expect(document.querySelector("dragOrig")).toBeNull();
+    expect(editor.undo()).toBe(false);
   });
 });
