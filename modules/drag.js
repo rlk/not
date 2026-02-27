@@ -2,7 +2,6 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { selectableSelector } from "./document.js";
 import { Range } from "./range.js";
 
 export class Drag {
@@ -25,7 +24,6 @@ export class Drag {
       this.scrollElement = this.document.querySelector("MAIN");
       this.scrollRect = this.scrollElement.getBoundingClientRect();
       this.scrollId = globalThis.requestAnimationFrame(() => this.scroll());
-      event.preventDefault();
     }
   }
 
@@ -37,12 +35,19 @@ export class Drag {
     this.dragOrig.classList.add("dragOrig");
     this.dragCopy.classList.add("dragCopy");
 
+    this.dragCopy.getBoundingClientRect ??= this.dragOrig.getBoundingClientRect;
+    this.dragCopy.style ??= {};
+
     this.dragCopy.style.top = `${rect.top}px`;
     this.dragCopy.style.left = `${rect.left}px`;
     this.dragCopy.style.width = `${rect.width}px`;
     this.dragCopy.style.height = `${rect.height}px`;
 
     this.document.body.appendChild(this.dragCopy);
+  }
+
+  count() {
+    return this.dragCount;
   }
 
   scroll() {
@@ -103,7 +108,7 @@ export class Drag {
         this.dragCount + 3,
       ];
 
-      const [d, n] = tests
+      const [_, n] = tests
         .map((n) => [dist(n), n])
         .reduce(([a, m], [d, n]) => d < a ? [d, n] : [a, m], [
           dist(this.dragCount),
