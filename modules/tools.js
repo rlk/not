@@ -69,9 +69,15 @@ class Search extends Tool {
     }
   }
 
-  click(_) {
-    if (this.createElement.firstElementChild.textContent.length > 0) {
+  click(event) {
+    if (
+      this.createElement.firstElementChild === event.target &&
+      this.createElement.firstElementChild.textContent.length > 0
+    ) {
       this.data.createAsync(this.createElement.firstElementChild.textContent);
+    }
+    if (event.target?.id) {
+      this.data.loadAsync(parseInt(event.target.id));
     }
   }
 
@@ -96,8 +102,9 @@ class Search extends Tool {
   }
 
   select(index) {
-    if (this.resultsElement.children[index]) {
-      this.resultsElement.children[index].dispatchEvent(new Event("click"));
+    const target = this.resultsElement.children[index];
+    if (target) {
+      return this.data.loadAsync(parseInt(target.id));
     }
   }
 
@@ -114,18 +121,13 @@ class Search extends Tool {
     }
   }
 
-  load(key) {
-    return this.data.loadAsync(key);
-  }
-
   // Creates a search result list item that can load its keyed data.
   #createResult(key) {
     const item = this.document.createElement("li");
 
+    item.id = key;
     item.append("…");
-    item.addEventListener("click", (_) => {
-      this.load(key);
-    });
+    item.addEventListener("click", this);
     this.storage.getAsync(key).then((note) => {
       item.textContent = note.blurb;
     });

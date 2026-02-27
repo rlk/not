@@ -69,7 +69,9 @@ describe("tools.search", () => {
     expect(storage.map.size).toBe(1);
 
     tools.search.createElement.firstElementChild.textContent = "Created";
-    tools.search.handleEvent(makeEvent("click"));
+    tools.search.handleEvent(
+      makeEvent("click", { target: tools.search.createElement.firstElementChild }),
+    );
     await flush();
 
     expect(storage.map.size).toBe(2);
@@ -93,7 +95,8 @@ describe("tools.search", () => {
     await storage.putAsync(Note.newEmpty("alpha alpha"));
 
     tools.search.inputElement.value = "alpha";
-    await tools.search.submit(makeEvent("submit"));
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
     expect(tools.search.resultsElement.children.length).toBe(2);
     const one = tools.search.resultsElement.children[1];
@@ -110,10 +113,12 @@ describe("tools.search", () => {
     await storage.putAsync(Note.newEmpty("bravo bravo"));
 
     tools.search.inputElement.value = "alpha";
-    await tools.search.submit(makeEvent("submit"));
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
     tools.search.inputElement.value = "bravo";
-    await tools.search.submit(makeEvent("submit"));
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
     expect(tools.search.resultsElement.children.length).toBe(2);
     const one = tools.search.resultsElement.children[1];
@@ -128,26 +133,44 @@ describe("tools.search", () => {
     await storage.putAsync(Note.newEmpty("alpha alpha"));
 
     tools.search.inputElement.value = "alpha";
-    await tools.search.submit(makeEvent("submit"));
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
     tools.search.inputElement.value = "";
-    await tools.search.submit(makeEvent("submit"));
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
     expect(tools.search.resultsElement.children.length).toBe(0);
   });
 
-  // it("activates result", async () => {
-  //   await storage.putAsync(Note.newEmpty("alpha"));
-  //   await storage.putAsync(Note.newEmpty("alpha alpha"));
+  it("activates result", async () => {
+    await storage.putAsync(Note.newEmpty("alpha"));
+    await storage.putAsync(Note.newEmpty("alpha alpha"));
 
-  //   tools.search.inputElement.value = "alpha";
-  //   await tools.search.submit(makeEvent("submit"));
+    tools.search.inputElement.value = "alpha";
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
 
-  //   tools.search.handleEvent(makeEvent("click"));
-  //   await flush();
+    tools.search.handleEvent(
+      makeEvent("click", { target: tools.search.resultsElement.children[1] })
+    );
+    await flush();
 
-  //   expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
-  // });
+    expect(document.querySelector("h1").textContent).toEqual("alpha");
+  });
+
+  it("selects result", async () => {
+    await storage.putAsync(Note.newEmpty("alpha"));
+    await storage.putAsync(Note.newEmpty("alpha alpha"));
+
+    tools.search.inputElement.value = "alpha";
+    tools.search.handleEvent(makeEvent("submit"));
+    await flush();
+
+    await tools.search.select(1);
+
+    expect(document.querySelector("h1").textContent).toEqual("alpha");
+  });
 
   it("focuses search", () => {
     using search = spy(tools.search.inputElement, "focus");
