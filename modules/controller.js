@@ -193,18 +193,11 @@ export class Controller {
     bindings.setBlock("ArrowRight", NONE, (range, _) => {
       return selection.moveRight(range);
     });
-
-    bindings.setBlock("ArrowUp", SHIFT, (range, _) => {
-      return selection.selectUp(range);
+    bindings.setBlock("Home", NONE, (range, _) => {
+      return selection.moveHome(range);
     });
-    bindings.setBlock("ArrowDown", SHIFT, (range, _) => {
-      return selection.selectDown(range);
-    });
-    bindings.setBlock("ArrowLeft", SHIFT, (range, _) => {
-      return selection.selectLeft(range);
-    });
-    bindings.setBlock("ArrowRight", SHIFT, (range, _) => {
-      return selection.selectRight(range);
+    bindings.setBlock("End", NONE, (range, _) => {
+      return selection.moveEnd(range);
     });
 
     bindings.setBlock("ArrowUp", ALT, (range, _) => {
@@ -221,23 +214,29 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", META, (range, _) => {
-      return editor.moveUp(range);
+      return editor.move(range, -1);
     });
     bindings.setBlock("ArrowDown", META, (range, _) => {
-      return editor.moveDown(range);
+      return editor.move(range, +1);
     });
     bindings.setBlock("ArrowLeft", META, (range, _) => {
-      return editor.moveLeft(range);
+      return editor.move(range, -1);
     });
     bindings.setBlock("ArrowRight", META, (range, _) => {
-      return editor.moveRight(range);
+      return editor.move(range, +1);
     });
 
-    bindings.setBlock("Home", NONE, (range, _) => {
-      return selection.moveHome(range);
+    bindings.setBlock("ArrowUp", SHIFT, (range, _) => {
+      return selection.selectUp(range);
     });
-    bindings.setBlock("End", NONE, (range, _) => {
-      return selection.moveEnd(range);
+    bindings.setBlock("ArrowDown", SHIFT, (range, _) => {
+      return selection.selectDown(range);
+    });
+    bindings.setBlock("ArrowLeft", SHIFT, (range, _) => {
+      return selection.selectLeft(range);
+    });
+    bindings.setBlock("ArrowRight", SHIFT, (range, _) => {
+      return selection.selectRight(range);
     });
 
     bindings.setInline("e", META, (range, _) => {

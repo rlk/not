@@ -893,6 +893,20 @@ describe("event handler", () => {
 describe("cursor control", () => {
   let controller;
 
+  let moveUpSpy;
+  let moveDownSpy;
+  let moveLeftSpy;
+  let moveRightSpy;
+  let moveHomeSpy;
+  let moveEndSpy;
+
+  let selectUpSpy;
+  let selectDownSpy;
+  let selectLeftSpy;
+  let selectRightSpy;
+
+  let moveSpy;
+
   beforeEach(async () => {
     controller = await setup();
 
@@ -923,82 +937,122 @@ describe("cursor control", () => {
         </main>
       </body>
     `)).then((key) => controller.data.loadAsync(key));
-  });
 
-  it("starts at the root", () => {
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article").in(controller.document),
+    controller.selection.setBlockRange(
+      Range.at("ol > li > ol > li").in(controller.document),
     );
+
+    moveUpSpy = spy(controller.selection, "moveUp");
+    moveDownSpy = spy(controller.selection, "moveDown");
+    moveLeftSpy = spy(controller.selection, "moveLeft");
+    moveRightSpy = spy(controller.selection, "moveRight");
+    moveHomeSpy = spy(controller.selection, "moveHome");
+    moveEndSpy = spy(controller.selection, "moveEnd");
+
+    selectUpSpy = spy(controller.selection, "selectUp");
+    selectDownSpy = spy(controller.selection, "selectDown");
+    selectLeftSpy = spy(controller.selection, "selectLeft");
+    selectRightSpy = spy(controller.selection, "selectRight");
+
+    moveSpy = spy(controller.editor, "move");
   });
 
-  it("moves down from parent to first child", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ol > li").in(controller.document),
-    );
-  });
-
-  it("moves up from first child to parent", () => {
-    controller.handleEvent(keydown("ArrowDown"));
+  it("moves up", () => {
     controller.handleEvent(keydown("ArrowUp"));
-
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article").in(controller.document),
-    );
+    assertSpyCalls(moveUpSpy, 1);
   });
 
-  it("moves down to sibling", () => {
+  it("moves down", () => {
     controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
-
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ol > li + li").in(controller.document),
-    );
+    assertSpyCalls(moveDownSpy, 1);
   });
 
-  it("moves up to sibling", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+  it("moves left", () => {
+    controller.handleEvent(keydown("ArrowLeft"));
+    assertSpyCalls(moveLeftSpy, 1);
+  });
+
+  it("moves right", () => {
+    controller.handleEvent(keydown("ArrowRight"));
+    assertSpyCalls(moveRightSpy, 1);
+  });
+
+  it("moves home", () => {
+    controller.handleEvent(keydown("Home"));
+    assertSpyCalls(moveHomeSpy, 1);
+  });
+
+  it("moves end", () => {
+    controller.handleEvent(keydown("End"));
+    assertSpyCalls(moveEndSpy, 1);
+  });
+
+  it("moves up to cousin", () => {
     controller.handleEvent(keydown("ArrowUp", { altKey: true }));
-
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range.at("article > ol > li").in(controller.document),
-    );
+    assertSpyCalls(moveUpSpy, 1);
+    expect(moveUpSpy.calls[0].args[1]).toBe(true);
   });
 
-  // it("moves from arbitrary child to parent", () => {
-  //   controller.handleEvent(keydown("ArrowDown"));
-  //   controller.handleEvent(keydown("ArrowDown", { altKey: true }));
-  //   controller.handleEvent(keydown("ArrowLeft"));
+  it("moves down to cousin", () => {
+    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
+    assertSpyCalls(moveDownSpy, 1);
+    expect(moveDownSpy.calls[0].args[1]).toBe(true);
+  });
 
-  //   expect(controller.selection.getBlockRange()).toEqualRange(
-  //     Range.at("article").in(controller.document),
-  //   );
-  // });
+  it("moves left to cousin", () => {
+    controller.handleEvent(keydown("ArrowLeft", { altKey: true }));
+    assertSpyCalls(moveLeftSpy, 1);
+    expect(moveLeftSpy.calls[0].args[1]).toBe(true);
+  });
 
-  it("selects down", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
+  it("moves right to cousin", () => {
+    controller.handleEvent(keydown("ArrowRight", { altKey: true }));
+    assertSpyCalls(moveRightSpy, 1);
+    expect(moveRightSpy.calls[0].args[1]).toBe(true);
+  });
 
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range
-        .at("article > ol > li")
-        .to("article > ol > li + li")
-        .in(controller.document),
-    );
+  it("moves up", () => {
+    controller.handleEvent(keydown("ArrowUp", { metaKey: true }));
+    assertSpyCalls(moveSpy, 1);
+    expect(moveSpy.calls[0].args[1]).toBe(-1);
+  });
+
+  it("moves down", () => {
+    controller.handleEvent(keydown("ArrowDown", { metaKey: true }));
+    assertSpyCalls(moveSpy, 1);
+    expect(moveSpy.calls[0].args[1]).toBe(+1);
+  });
+
+  it("moves left", () => {
+    controller.handleEvent(keydown("ArrowLeft", { metaKey: true }));
+    assertSpyCalls(moveSpy, 1);
+    expect(moveSpy.calls[0].args[1]).toBe(-1);
+  });
+
+  it("moves right", () => {
+    controller.handleEvent(keydown("ArrowRight", { metaKey: true }));
+    assertSpyCalls(moveSpy, 1);
+    expect(moveSpy.calls[0].args[1]).toBe(+1);
   });
 
   it("selects up", () => {
-    controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("ArrowUp", { shiftKey: true }));
+    assertSpyCalls(selectUpSpy, 1);
+  });
 
-    expect(controller.selection.getBlockRange()).toEqualRange(
-      Range
-        .at("article > ol > li")
-        .to("article > ol > li + li")
-        .in(controller.document),
-    );
+  it("selects down", () => {
+    controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
+    assertSpyCalls(selectDownSpy, 1);
+  });
+
+  it("selects left", () => {
+    controller.handleEvent(keydown("ArrowLeft", { shiftKey: true }));
+    assertSpyCalls(selectLeftSpy, 1);
+  });
+
+  it("selects right", () => {
+    controller.handleEvent(keydown("ArrowRight", { shiftKey: true }));
+    assertSpyCalls(selectRightSpy, 1);
   });
 });
 
