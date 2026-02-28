@@ -439,24 +439,6 @@ export class Editor {
     ));
   }
 
-  // Bindable function to move blocks down through the DOM.
-  moveUp(range, count = 1) {
-    return this.#push(Command.create(
-      range,
-      true,
-      (command) => moveCount(command, range, -count),
-    ));
-  }
-
-  // Bindable function to move blocks up through the DOM.
-  moveDown(range, count = 1) {
-    return this.#push(Command.create(
-      range,
-      true,
-      (command) => moveCount(command, range, count),
-    ));
-  }
-
   // Bindable function to move blocks through the DOM.
   moveCount(range, count) {
     return this.#push(Command.create(
@@ -464,16 +446,6 @@ export class Editor {
       true,
       (command) => moveCount(command, range, count),
     ));
-  }
-
-  // Bindable function to move blocks left through the DOM.
-  moveLeft(range) {
-    return range;
-  }
-
-  // Bindable function to move blocks right through the DOM.
-  moveRight(range) {
-    return range;
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

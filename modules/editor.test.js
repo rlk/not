@@ -20,6 +20,8 @@ expect.extend({
   toEqualPoint,
 });
 
+const URL = "http://www.example.com";
+
 const editorTestCases = [
   {
     desc: "insert",
@@ -320,6 +322,20 @@ const editorTestCases = [
     expectRange: Range.at("ol > li"),
   },
   {
+    desc: "make unordered deep",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="unordered"><li><p>JAN</p>
+        <ol class="unordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.unordered(range, true, true),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
     desc: "make table",
     assumeHTML: `
       <ol class="ordered"><li><p>JAN</p>
@@ -348,39 +364,81 @@ const editorTestCases = [
     expectRange: Range.at("ol > li"),
   },
   {
-    desc: "make unordered deep",
-    assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
-      </li></ol>`,
-    expectHTML: `
-      <ol class="unordered"><li><p>JAN</p>
-        <ol class="unordered"><li><p>FEB</p></li></ol>
-      </li></ol>`,
-    edit: (editor, range) => editor.unordered(range, true, true),
-    assumeRange: Range.at("ol > li"),
-    expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make i",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN <i>FEB</i> MAR</p>",
-    edit: (editor, range) => editor.i(range),
+    desc: "make a",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <a target='_blank' href='${URL}'/>FEB</a> MAR</p>`,
+    edit: (editor, range) => editor.a(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("i").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("a").atText(0).to("p").toText(0, 2),
   },
   {
-    desc: "make bold",
-    assumeHTML: "<p>JAN FEB MAR</p>",
-    expectHTML: "<p>JAN <b>FEB</b> MAR</p>",
+    desc: "make em",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <em>FEB</em> MAR</p>`,
+    edit: (editor, range) => editor.em(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("em").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make b",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <b>FEB</b> MAR</p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("b").atText(0).to("p").toText(0, 2),
   },
   {
-    desc: "unmake bold",
-    assumeHTML: "<p><b>JAN FEB MAR</b></p>",
-    expectHTML: "<p><b>JAN</b> FEB <b>MAR</b></p>",
+    desc: "make i",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <i>FEB</i> MAR</p>`,
+    edit: (editor, range) => editor.i(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("i").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make u",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <u>FEB</u> MAR</p>`,
+    edit: (editor, range) => editor.u(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("u").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make s",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <s>FEB</s> MAR</p>`,
+    edit: (editor, range) => editor.s(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("s").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make sub",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <sub>FEB</sub> MAR</p>`,
+    edit: (editor, range) => editor.sub(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("sub").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make sup",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <sup>FEB</sup> MAR</p>`,
+    edit: (editor, range) => editor.sup(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("sup").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "make code",
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <code>FEB</code> MAR</p>`,
+    edit: (editor, range) => editor.code(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("code").atText(0).to("p").toText(0, 2),
+  },
+  {
+    desc: "unmake b",
+    assumeHTML: `<p><b>JAN FEB MAR</b></p>`,
+    expectHTML: `<p><b>JAN</b> FEB <b>MAR</b></p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("b").atText(3).toText(8),
     expectRange: Range.at("p").atText(0, 1).to("b:nth-child(2)").toText(),
@@ -589,7 +647,8 @@ describe("editor moves", () => {
   });
 
   it("moves down", () => {
-    expect(htmlAfter((editor) => editor.moveDown(Range.at("#H").in(document))))
-      .toMatch(/F.*G.*I.*H.*J/);
+    expect(htmlAfter((editor) => {
+      return editor.moveCount(Range.at("#H").in(document), 1);
+    })).toMatch(/F.*G.*I.*H.*J/);
   });
 });
