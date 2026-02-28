@@ -261,152 +261,94 @@ export class Controller {
 
     const edit = createMenu(document, "Edit");
 
-    addMenuItem(edit, "Undo", "Z", META, () => {
-      this.activateBinding("z", META);
-    });
-    addMenuItem(edit, "Redo", "Y", META, () => {
-      this.activateBinding("y", META);
-    });
+    this.addMenuItemBinding(edit, "Undo", "Z", META, "z", META);
+    this.addMenuItemBinding(edit, "Redo", "Y", META, "y", META);
 
     addMenuRule(edit);
 
-    addMenuItem(edit, "Edit", "⏎", NONE, () => {
-      this.activateBinding("Enter", NONE);
-    });
-    addMenuItem(edit, "New Sibling", "⏎", META, () => {
-      this.activateBinding("Enter", META);
-    });
-    addMenuItem(edit, "New Child", "⏎", ALT, () => {
-      this.activateBinding("Enter", ALT);
-    });
+    this.addMenuItemBinding(edit, "Edit", "⏎", "Enter", NONE);
+    this.addMenuItemBinding(edit, "New Sibling", "⏎", "Enter", META);
+    this.addMenuItemBinding(edit, "New Child", "⏎", "Enter", ALT);
 
     addMenuRule(edit);
 
     this.blockItems.add(
-      addMenuItem(edit, "Delete", "⌫", NONE, () => {
-        this.activateBinding("Backspace", NONE);
-      }),
+      this.addMenuItemBinding(edit, "Delete", "⌫", "Backspace")
     );
 
     const go = createMenu(document, "Go");
 
     this.blockItems.add(
-      addMenuItem(go, "Next", "↓", NONE, () => {
-        this.activateBinding("ArrowDown", NONE);
-      }),
+      this.addMenuItemBinding(go, "Next", "↓", "ArrowDown")
     );
     this.blockItems.add(
-      addMenuItem(go, "Previous", "↑", NONE, () => {
-        this.activateBinding("ArrowUp", NONE);
-      }),
+      this.addMenuItemBinding(go, "Previous", "↑", "ArrowUp")
     );
     this.blockItems.add(
-      addMenuItem(go, "Parent", "↖", NONE, () => {
-        this.activateBinding("Home", NONE);
-      }),
+      this.addMenuItemBinding(go, "Parent", "↖", "Home")
     );
     this.blockItems.add(
-      addMenuItem(go, "Last Child", "↘", NONE, () => {
-        this.activateBinding("End", NONE);
-      }),
+      this.addMenuItemBinding(go, "Last Child", "↘", "End")
     );
 
     addMenuRule(go);
 
     this.blockItems.add(
-      addMenuItem(go, "Next Sibling", "→", ALT, () => {
-        this.activateBinding("ArrowRight", ALT);
-      }),
+      this.addMenuItemBinding(go, "Next Sibling", "→", "ArrowRight", ALT)
     );
     this.blockItems.add(
-      addMenuItem(go, "Previous Sibling", "←", ALT, () => {
-        this.activateBinding("ArrowLeft", ALT);
-      }),
+      this.addMenuItemBinding(go, "Previous Sibling", "←", "ArrowLeft", ALT)
     );
     this.blockItems.add(
-      addMenuItem(go, "Next Cousin", "↓", ALT, () => {
-        this.activateBinding("ArrowDown", ALT);
-      }),
+      this.addMenuItemBinding(go, "Next Cousin", "↓", "ArrowDown", ALT)
     );
     this.blockItems.add(
-      addMenuItem(go, "Previous Cousin", "↑", ALT, () => {
-        this.activateBinding("ArrowUp", ALT);
-      }),
+      this.addMenuItemBinding(go, "Previous Cousin", "↑", "ArrowUp", ALT)
     );
 
     const format = createMenu(document, "Format");
 
-    addMenuItem(format, "Heading", "1", META + SHIFT, () => {
-      this.activateBinding("1", META + SHIFT);
-    });
-    addMenuItem(format, "Paragraph", "2", META + SHIFT, () => {
-      this.activateBinding("2", META + SHIFT);
-    });
+    this.addMenuItemBinding(format, "Heading", "1", "1", META + SHIFT);
+    this.addMenuItemBinding(format, "Paragraph", "2", "2", META + SHIFT);
 
     addMenuRule(format);
 
-    addMenuItem(format, "Table", "6", META + SHIFT, () => {
-      this.activateBinding("6", META + SHIFT);
-    });
-    addMenuItem(format, "Numbered List", "7", META + SHIFT, () => {
-      this.activateBinding("7", META + SHIFT);
-    });
-    addMenuItem(format, "Bulleted List", "8", META + SHIFT, () => {
-      this.activateBinding("8", META + SHIFT);
-    });
-    addMenuItem(format, "Flat", "0", META + SHIFT, () => {
-      this.activateBinding("0", META + SHIFT);
-    });
+    this.addMenuItemBinding(format, "Table", "6", "6", META + SHIFT);
+    this.addMenuItemBinding(format, "Numbered List", "7", "7", META + SHIFT);
+    this.addMenuItemBinding(format, "Bulleted List", "8", "8", META + SHIFT);
+    this.addMenuItemBinding(format, "Flat", "0", "0", META + SHIFT);
 
     const text = createMenu(document, "Text");
 
     this.inlineItems.add(
-      addMenuItem(text, "Link", "K", META, () => {
-        this.activateBinding("k", META);
-      }),
+      this.addMenuItemBinding(text, "Link", "K", META, "k", META)
     );
 
     addMenuRule(text);
 
     this.inlineItems.add(
-      addMenuItem(text, "Highlight", "H", META, () => {
-        this.activateBinding("h", META);
-      }),
+      this.addMenuItemBinding(text, "Highlight", "H", "h", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Bold", "B", META, () => {
-        this.activateBinding("b", META);
-      }),
+      this.addMenuItemBinding(text, "Bold", "B", "b", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Italic", "I", META, () => {
-        this.activateBinding("i", META);
-      }),
+      this.addMenuItemBinding(text, "Italic", "I", "i", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Underline", "U", META, () => {
-        this.activateBinding("u", META);
-      }),
+      this.addMenuItemBinding(text, "Underline", "U", "u", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Strikethrough", "-", META, () => {
-        this.activateBinding("-", META);
-      }),
+      this.addMenuItemBinding(text, "Strikethrough", "-", "-", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Subscript", ",", META, () => {
-        this.activateBinding(",", META);
-      }),
+      this.addMenuItemBinding(text, "Subscript", ",", ",", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Superscript", "'", META, () => {
-        this.activateBinding("'", META);
-      }),
+      this.addMenuItemBinding(text, "Superscript", "'", "'", META)
     );
     this.inlineItems.add(
-      addMenuItem(text, "Monospace", ".", META, () => {
-        this.activateBinding("`", META);
-      }),
+      this.addMenuItemBinding(text, "Monospace", ".", "`", META)
     );
   }
 
@@ -672,7 +614,6 @@ export class Controller {
   }
 
   mousedown(event) {
-    // TODO: Don't allow a menu to remove focus from an editable.
     if (
       event.target.classList.contains("menu-title") ||
       event.target.classList.contains("menu-item")
@@ -781,6 +722,20 @@ export class Controller {
   // A CustomEvent that sets the offsets of the current Selection Range.
   select(event) {
     this.selection.setInlineOffsets(event.detail.start, event.detail.end);
+  }
+
+  addMenuItemBinding(menu, text, menuKey, boundKey, modifiers = NONE) {
+    return addMenuItem(
+      menu,
+      text,
+      menuKey,
+      modifiers,
+      this.thunkBinding(boundKey, modifiers),
+    );
+  }
+
+  thunkBinding(key, modifiers) {
+    return () => this.activateBinding(key, modifiers);
   }
 
   activateBinding(key, modifiers) {
