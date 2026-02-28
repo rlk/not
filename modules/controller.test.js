@@ -1095,17 +1095,45 @@ describe("data bindings", () => {
   });
 
   it("focuses the search bar in block mode", () => {
+    const target = controller.tools.search.inputElement;
+
     using enterSpy = spy(controller.tools.search, "enter");
+    using leaveSpy = spy(controller.tools.search, "leave");
 
     controller.handleEvent(keydown("s", { metaKey: true }));
     assertSpyCalls(enterSpy, 1);
+
+    controller.handleEvent(keydown("s", { metaKey: true, target: target }));
+    assertSpyCalls(leaveSpy, 1);
   });
 
   it("focuses the search bar in inline mode", () => {
+    const target = controller.tools.search.inputElement;
+
     using enterSpy = spy(controller.tools.search, "enter");
+    using leaveSpy = spy(controller.tools.search, "leave");
 
     controller.handleEvent(keydown("Enter"));
+
     controller.handleEvent(keydown("s", { metaKey: true }));
     assertSpyCalls(enterSpy, 1);
+
+    controller.handleEvent(keydown("s", { metaKey: true, target: target }));
+    assertSpyCalls(leaveSpy, 1);
+  });
+
+  it("focuses the attribute bar in inline mode", () => {
+    const target = controller.tools.attribute.inputElement;
+
+    using enterSpy = spy(controller.tools.attribute, "enter");
+    using leaveSpy = spy(controller.tools.attribute, "leave");
+
+    controller.handleEvent(keydown("Enter"));
+
+    controller.handleEvent(keydown("e", { metaKey: true }));
+    assertSpyCalls(enterSpy, 1);
+
+    controller.handleEvent(keydown("e", { metaKey: true, target: target }));
+    assertSpyCalls(leaveSpy, 1);
   });
 });
