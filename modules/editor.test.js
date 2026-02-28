@@ -87,6 +87,26 @@ const editorTestCases = [
     expectRange: Range.at("ol > li > ol > li").toNext(),
   },
   {
+    desc: "create child inline",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p>JAN</p>
+          <ol>
+            <li><p></p></li>
+          </ol>
+        </li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createChild(range, false),
+    assumeRange: Range.at("ol > li > p").atText(0).toText(3),
+    expectRange: Range.at("ol > li > ol > li").toNext(),
+  },
+  {
     desc: "create sibling at point",
     assumeHTML: `
       <ol>
@@ -101,6 +121,23 @@ const editorTestCases = [
       </ol>`,
     edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li:nth-child(2)").toNext(),
+  },
+  {
+    desc: "create sibling inline",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p></p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createSibling(range, false),
+    assumeRange: Range.at("ol > li > p").atText(0).toText(3),
     expectRange: Range.at("ol > li:nth-child(2)").toNext(),
   },
   {
@@ -364,6 +401,20 @@ const editorTestCases = [
     expectRange: Range.at("ol > li"),
   },
   {
+    desc: "make flat in text",
+    assumeHTML: `
+      <ol class="ordered"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol class="flat"><li><p>JAN</p>
+        <ol class="ordered"><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.flat(range),
+    assumeRange: Range.at("ol > li > p").atText(0).toText(3),
+    expectRange: Range.at("ol > li > p").atText(0).toText(3),
+  },
+  {
     desc: "make a",
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <a target='_blank' href='${URL}'/>FEB</a> MAR</p>`,
@@ -443,6 +494,15 @@ const editorTestCases = [
     assumeRange: Range.at("b").atText(3).toText(8),
     expectRange: Range.at("p").atText(0, 1).to("b:nth-child(2)").toText(),
   },
+  {
+    desc: "attribute",
+    assumeHTML: `<p><a href="foo">JAN</a></p>`,
+    expectHTML: `<p><a href="bar">JAN</a></p>`,
+    edit: (editor, range) =>
+      editor.attribute(range, range.at.reference, "href", "bar"),
+    assumeRange: Range.at("a"),
+    expectRange: Range.at("a"),
+  },
 ];
 
 describe("editor", () => {
@@ -501,6 +561,74 @@ describe("editor", () => {
             expect(test(data)).toBeTruthy();
           });
         }
+      });
+    },
+  );
+});
+
+const editorTestThrowingCases = [
+  {
+    desc: "create child",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createChild(range, true),
+    assumeRange: Range.at("ol > li > p"),
+    expectMatch: /Can't/,
+  },
+  {
+    desc: "create sibling",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createSibling(range, true),
+    assumeRange: Range.at("ol > li > p"),
+    expectMatch: /Can't/,
+  },
+  {
+    desc: "delete block",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.deleteBlock(range, true),
+    assumeRange: Range.at("ol > li > p"),
+    expectMatch: /Can't/,
+  },
+  {
+    desc: "paste block",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.pasteBlock(range, true),
+    assumeRange: Range.at("ol > li > p"),
+    expectMatch: /Can't/,
+  },
+];
+
+describe("editor", () => {
+  editorTestThrowingCases.forEach(
+    ({ desc, assumeHTML, edit, assumeRange, expectMatch }) => {
+      describe(desc, () => {
+        let document;
+        let editor;
+
+        beforeAll(() => {
+          document = parser.parseFromString(assumeHTML, "text/html");
+          editor = new Editor(document);
+        });
+
+        it(`throws ${desc}`, () => {
+          expect(() => edit(editor, assumeRange.in(document)))
+            .toThrow(expectMatch);
+        });
       });
     },
   );
@@ -604,6 +732,16 @@ describe("editor alert", () => {
   it("beeps on empty redo stack", () => {
     editor.redo();
     assertSpyCalls(bellSpy, 2);
+  });
+
+  it("purges the stacks", () => {
+    editor.undoStack = [ 1, 2, 3 ];
+    editor.redoStack = [ 4, 5, 6 ];
+
+    editor.refresh();
+
+    expect(editor.undoStack.length).toBe(0);
+    expect(editor.redoStack.length).toBe(0);
   });
 });
 
