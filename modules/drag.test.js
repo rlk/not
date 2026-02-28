@@ -55,7 +55,7 @@ function patch(element, rect) {
   return element;
 }
 
-function moveCount(range, count) {
+function move(range, count) {
   const move = range.at.reference;
   const rect = move.___boundingClientRect;
 
@@ -109,7 +109,7 @@ describe("drag", () => {
   beforeEach(() => {
     document = new MockDOMParser().parseFromString(html, "text/html");
     editor = new Editor(document);
-    editor.moveCount = moveCount;
+    editor.move = move;
     editor.undo = undo;
   });
 

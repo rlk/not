@@ -87,7 +87,7 @@ export class Drag {
       }
 
       const dist = (count) => {
-        this.editor.moveCount(Range.over(this.dragOrig), count);
+        this.editor.move(Range.over(this.dragOrig), count);
 
         const orig = this.dragOrig.getBoundingClientRect();
         const copy = this.dragCopy.getBoundingClientRect();
@@ -118,7 +118,7 @@ export class Drag {
       this.dragCount = n;
 
       if (this.dragCount !== 0) {
-        this.editor.moveCount(Range.over(this.dragOrig), this.dragCount);
+        this.editor.move(Range.over(this.dragOrig), this.dragCount);
       }
 
       this.follow(event);

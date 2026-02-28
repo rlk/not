@@ -648,7 +648,7 @@ describe("editor moves", () => {
 
   it("moves down", () => {
     expect(htmlAfter((editor) => {
-      return editor.moveCount(Range.at("#H").in(document), 1);
+      return editor.move(Range.at("#H").in(document), 1);
     })).toMatch(/F.*G.*I.*H.*J/);
   });
 });

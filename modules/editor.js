@@ -440,7 +440,7 @@ export class Editor {
   }
 
   // Bindable function to move blocks through the DOM.
-  moveCount(range, count) {
+  move(range, count) {
     return this.#push(Command.create(
       range,
       true,
