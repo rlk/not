@@ -683,6 +683,52 @@ describe("event handler", () => {
     assertSpyCalls(blurSpy, 1);
   });
 
+  it("preserves selection after inline create child", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
+
+    const range = Range.at("[contenteditable]")
+      .atText(0).toText(1).in(controller.document);
+
+    controller.selection.setInlineRange(range);
+    controller.handleEvent(keydown("Enter", { altKey: true, shiftKey: true }));
+
+    expect(controller.mode).toBe(false);
+    expect(controller.selection.getInlineRange()).toEqualRange(range);
+  });
+
+  it("preserves selection after inline create sibling", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter"));
+    controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
+
+    const range = Range.at("[contenteditable]")
+      .atText(0).toText(1).in(controller.document);
+
+    controller.selection.setInlineRange(range);
+    controller.handleEvent(keydown("Enter", { metaKey: true, shiftKey: true }));
+
+    expect(controller.mode).toBe(false);
+    expect(controller.selection.getInlineRange()).toEqualRange(range);
+  });
+
+  it("selects block after block shift create child", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter", { altKey: true, shiftKey: true }));
+
+    expect(controller.mode).toBe(true);
+    expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
+  });
+
+  it("selects block after block shift create sibling", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter", { metaKey: true, shiftKey: true }));
+
+    expect(controller.mode).toBe(true);
+    expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
+  });
+
   it("sets block mode with focus", () => {
     const focusin = createEvent({ type: "focusin", target: target });
     const focusout = createEvent({ type: "focusout", target: target });

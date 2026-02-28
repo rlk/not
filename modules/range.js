@@ -90,6 +90,9 @@ export class Range {
     at(selector) {
       this.func = function (document) {
         const element = document.querySelector(selector);
+        if (element === null) {
+          throw new Error(`element ${selector} not found`);
+        }
         return Range.of(
           Point.of(element),
           Point.of(element),
