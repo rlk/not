@@ -64,8 +64,6 @@ class Search extends Tool {
       case "submit":
         this.submit(event);
         break;
-      default:
-        break;
     }
   }
 
@@ -190,13 +188,8 @@ class Attribute extends Tool {
       case "submit":
         this.submit(event);
         break;
-      case "focusin":
-        this.focusin(event);
-        break;
       case "focusout":
         this.focusout(event);
-        break;
-      default:
         break;
     }
   }
@@ -230,11 +223,8 @@ class Attribute extends Tool {
     this.leave();
   }
 
-  focusin() {
-    console.log(`tools.attribute focusin`);
-  }
-
   focusout() {
+    console.log(`tools.attribute focusout`);
     this.inputElement.classList.remove("dirty");
   }
 

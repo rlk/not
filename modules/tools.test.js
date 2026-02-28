@@ -50,10 +50,33 @@ describe("tools.search", () => {
     expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
   });
 
+  it("handles events", () => {
+    const input = tools.search.inputElement;
+    const other = document.querySelector("MAIN");
+
+    expect(tools.search.handlesEvent(
+      makeEvent("click", { target: input }),
+    )).toBeTruthy();
+
+    expect(tools.search.handlesEvent(
+      makeEvent("click", { target: other }),
+    )).toBeFalsy();
+
+    expect(tools.search.handlesEvent(
+      makeEvent("keydown", { key: "F1" }),
+    )).toBeFalsy();
+
+    expect(tools.search.handlesEvent(
+      makeEvent("keydown", { key: "x", target: input }),
+    )).toBeTruthy();
+  });
+
   it("creates new on keydown", async () => {
+    const create = tools.search.createElement.firstElementChild;
+
     expect(storage.map.size).toBe(1);
 
-    tools.search.createElement.firstElementChild.textContent = "Created";
+    create.textContent = "Created";
     tools.search.handleEvent(
       makeEvent("keydown", { key: "Enter", metaKey: true }),
     );
@@ -66,11 +89,13 @@ describe("tools.search", () => {
   });
 
   it("creates new on click", async () => {
+    const create = tools.search.createElement.firstElementChild;
+
     expect(storage.map.size).toBe(1);
 
-    tools.search.createElement.firstElementChild.textContent = "Created";
+    create.textContent = "Created";
     tools.search.handleEvent(
-      makeEvent("click", { target: tools.search.createElement.firstElementChild }),
+      makeEvent("click", { target: create }),
     );
     await flush();
 
@@ -152,7 +177,7 @@ describe("tools.search", () => {
     await flush();
 
     tools.search.handleEvent(
-      makeEvent("click", { target: tools.search.resultsElement.children[1] })
+      makeEvent("click", { target: tools.search.resultsElement.children[1] }),
     );
     await flush();
 
@@ -170,6 +195,16 @@ describe("tools.search", () => {
     await tools.search.select(1);
 
     expect(document.querySelector("h1").textContent).toEqual("alpha");
+  });
+
+  it("leaves on ⌘S", () => {
+    using leaveSpy = spy(selection, "activate");
+
+    tools.search.handleEvent(
+      makeEvent("keydown", { key: "s", metaKey: true }),
+    );
+
+    assertSpyCalls(leaveSpy, 1);
   });
 
   it("focuses search", () => {
@@ -225,6 +260,23 @@ describe("tools.attribute", () => {
     expect(tools.attribute.inputElement).toBeDefined();
   });
 
+  it("handles events", () => {
+    const input = tools.attribute.inputElement;
+    const other = document.querySelector("MAIN");
+
+    expect(tools.attribute.handlesEvent(
+      makeEvent("click", { target: input }),
+    )).toBeTruthy();
+
+    expect(tools.attribute.handlesEvent(
+      makeEvent("click", { target: other }),
+    )).toBeFalsy();
+
+    expect(tools.attribute.handlesEvent(
+      makeEvent("keydown", { target: input, key: "x" }),
+    )).toBeTruthy();
+  });
+
   it("sets a value", () => {
     tools.attribute.enter(Range.over(anchor), () => {});
 
@@ -268,7 +320,7 @@ describe("tools.attribute", () => {
     expect(tools.attribute.inputElement.value).toBe("http://www.example.com");
   });
 
-  it("tracks dirt", () => {
+  it("tracks dirt with submit", () => {
     const classList = tools.attribute.inputElement.classList;
 
     tools.attribute.enter(Range.over(anchor), () => {});
@@ -277,6 +329,18 @@ describe("tools.attribute", () => {
     expect(classList.contains("dirty")).toBe(true);
 
     tools.attribute.handleEvent(makeEvent("submit"));
+    expect(classList.contains("dirty")).toBe(false);
+  });
+
+  it("tracks dirt with focusout", () => {
+    const classList = tools.attribute.inputElement.classList;
+
+    tools.attribute.enter(Range.over(anchor), () => {});
+
+    tools.attribute.handleEvent(makeEvent("input"));
+    expect(classList.contains("dirty")).toBe(true);
+
+    tools.attribute.handleEvent(makeEvent("focusout"));
     expect(classList.contains("dirty")).toBe(false);
   });
 
