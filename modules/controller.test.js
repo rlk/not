@@ -307,6 +307,34 @@ describe("controller", () => {
     );
   });
 
+  it("styles a", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("k", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <a.*>bravo<.a> charlie<.p><.li><.ol>/,
+    );
+  });
+
+  it("styles em", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("h", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ol>/,
+    );
+  });
+
   it("styles b", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
@@ -335,6 +363,76 @@ describe("controller", () => {
     );
   });
 
+  it("styles u", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("u", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <u>bravo<.u> charlie<.p><.li><.ol>/,
+    );
+  });
+
+  it("styles s", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("-", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <s>bravo<.s> charlie<.p><.li><.ol>/,
+    );
+  });
+
+  it("styles sub", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown(",", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <sub>bravo<.sub> charlie<.p><.li><.ol>/,
+    );
+  });
+
+  it("styles sup", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown("'", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <sup>bravo<.sup> charlie<.p><.li><.ol>/,
+    );
+  });
+
+  it("styles code", async () => {
+    await expect(modifiedDocument([
+      ...enterFirstItem,
+      ...insertAlphaBravoCharlie,
+
+      select(6, 11),
+      keydown(".", { metaKey: true }),
+
+      ...leave,
+    ])).resolves.toMatch(
+      /<ol><li><p>alpha <code>bravo<.code> charlie<.p><.li><.ol>/,
+    );
+  });
+
   it("makes heading", async () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
@@ -355,13 +453,13 @@ describe("controller", () => {
     );
   });
 
-  it("makes flat list", async () => {
+  it("makes table", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
       keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("0", { metaKey: true, shiftKey: true }),
+      keydown("6", { metaKey: true, shiftKey: true }),
     ])).resolves.toMatch(
-      /<ol class="flat"><li><p><.p><.li><.ol>/,
+      /<ol class="table"><li><p><.p><.li><.ol>/,
     );
   });
 
@@ -385,13 +483,53 @@ describe("controller", () => {
     );
   });
 
-  it("makes table", async () => {
+  it("makes flat list", async () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
       keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("6", { metaKey: true, shiftKey: true }),
+      keydown("0", { metaKey: true, shiftKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="flat"><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes table deep", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("ﬂ", { metaKey: true, shiftKey: true, altKey: true }),
     ])).resolves.toMatch(
       /<ol class="table"><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes ordered list deep", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("‡", { metaKey: true, shiftKey: true, altKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="ordered"><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes unordered list deep", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("7", { metaKey: true, shiftKey: true }),
+      keydown("°", { metaKey: true, shiftKey: true, altKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="unordered"><li><p><.p><.li><.ol>/,
+    );
+  });
+
+  it("makes flat list deep", async () => {
+    await expect(modifiedDocument([
+      keydown("ArrowDown"),
+      keydown("8", { metaKey: true, shiftKey: true }),
+      keydown("‚", { metaKey: true, shiftKey: true, altKey: true }),
+    ])).resolves.toMatch(
+      /<ol class="flat"><li><p><.p><.li><.ol>/,
     );
   });
 

@@ -123,7 +123,7 @@ export class Controller {
     bindings.setAll("0", META + SHIFT, (range, mode) => {
       return editor.flat(range, false, mode);
     });
-    bindings.setAll("ﬂ", META + SHIFT, (range, mode) => {
+    bindings.setAll("ﬂ", META + ALT + SHIFT, (range, mode) => {
       return editor.table(range, true, mode);
     });
     bindings.setAll("‡", META + ALT + SHIFT, (range, mode) => {
