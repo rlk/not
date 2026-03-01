@@ -904,6 +904,26 @@ describe("event handler", () => {
     controller.handleEvent(keydown(" "));
     assertSpyCalls(centerSpy, 1);
   });
+
+  it("preserves inline mode on menu title click", () => {
+    const target = controller.document.querySelector(".menu-title");
+    const event = createEvent({type: "mousedown", target: target});
+    using preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("preserves inline mode on menu item click", () => {
+    const target = controller.document.querySelector(".menu-item");
+    const event = createEvent({type: "mousedown", target: target});
+    using preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
 });
 
 describe("cursor control", () => {
