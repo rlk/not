@@ -59,6 +59,22 @@ function paste(clipboardData) {
   return createEvent({ type: "paste", clipboardData: clipboardData });
 }
 
+function pointerdown(target, entries) {
+  return createEvent({ type: "pointerdown", target: target, ...entries });
+}
+
+function pointermove(target, entries) {
+  return createEvent({ type: "pointermove", target: target, ...entries });
+}
+
+function pointerup(target, entries) {
+  return createEvent({ type: "pointerup", target: target, ...entries });
+}
+
+function pointercancel(target, entries) {
+  return createEvent({ type: "pointercancel", target: target, ...entries });
+}
+
 async function setup() {
   localStorage.removeItem("notStorageLastKey");
 
@@ -1056,7 +1072,7 @@ describe("cursor control", () => {
   });
 });
 
-describe("data bindings", () => {
+describe("tool bindings", () => {
   let controller;
 
   beforeEach(async () => {
@@ -1135,5 +1151,96 @@ describe("data bindings", () => {
 
     controller.handleEvent(keydown("e", { metaKey: true, target: target }));
     assertSpyCalls(leaveSpy, 1);
+  });
+});
+
+describe("drag", () => {
+  let controller;
+  let scroll;
+  let target;
+  let captured;
+
+  const rect = {
+    top: 0,
+    left: 0,
+    width: 100,
+    height: 100,
+  };
+
+  beforeEach(async () => {
+    controller = await setup();
+    globalThis.requestAnimationFrame = () => {};
+
+    scroll = controller.document.querySelector("main");
+    target = controller.document.querySelector("article > ol > li");
+
+    scroll.getBoundingClientRect = () => rect;
+    target.getBoundingClientRect = () => rect;
+
+    target.releasePointerCapture = () => {
+      captured = false;
+    };
+    target.setPointerCapture = () => {
+      captured = true;
+    };
+    captured = false;
+  });
+
+  it("initialized after move", () => {
+    controller.handleEvent(
+      pointerdown(target, { pointerId: 1, clientX: 0, clientY: 0 }),
+    );
+    controller.handleEvent(createEvent(
+      pointermove(target, { pointerId: 1, clientX: 5, clientY: 5 }),
+    ));
+    expect(controller.drag).toBeDefined();
+  });
+
+  it("begins and ends", () => {
+    controller.handleEvent(
+      pointerdown(target, { pointerId: 1, clientX: 0, clientY: 0 }),
+    );
+    controller.handleEvent(createEvent(
+      pointermove(target, { pointerId: 1, clientX: 5, clientY: 5 }),
+    ));
+    expect(captured).toBe(true);
+
+    using moveSpy = spy(controller.drag, "move");
+    using endSpy = spy(controller.drag, "end");
+
+    controller.handleEvent(createEvent(
+      pointermove(target, { pointerId: 1, clientX: 9, clientY: 9 }),
+    ));
+    controller.handleEvent(createEvent(
+      pointerup(target, { pointerId: 1 }),
+    ));
+    expect(captured).toBe(false);
+
+    assertSpyCalls(moveSpy, 1);
+    assertSpyCalls(endSpy, 1);
+  });
+
+  it("begins and cancels", () => {
+    controller.handleEvent(
+      pointerdown(target, { pointerId: 1, clientX: 0, clientY: 0 }),
+    );
+    controller.handleEvent(createEvent(
+      pointermove(target, { pointerId: 1, clientX: 5, clientY: 5 }),
+    ));
+    expect(captured).toBe(true);
+
+    using moveSpy = spy(controller.drag, "move");
+    using cancelSpy = spy(controller.drag, "cancel");
+
+    controller.handleEvent(createEvent(
+      pointermove(target, { pointerId: 1, clientX: 9, clientY: 9 }),
+    ));
+    controller.handleEvent(createEvent(
+      pointercancel(target, { pointerId: 1 }),
+    ));
+    expect(captured).toBe(false);
+
+    assertSpyCalls(moveSpy, 1);
+    assertSpyCalls(cancelSpy, 1);
   });
 });
