@@ -131,7 +131,7 @@ const leave = [
 
 const dataTransfer = { getData: (_) => "data" };
 
-describe("controller", () => {
+describe("controller editing", () => {
   let clipboardData;
 
   beforeEach(() => {
@@ -758,7 +758,7 @@ describe("controller", () => {
   });
 });
 
-describe("event handler", () => {
+describe("controller event handling", () => {
   let controller;
   let target;
   let enterSpy;
@@ -780,22 +780,6 @@ describe("event handler", () => {
     blurSpy = spy(target, "blur");
   });
 
-  it("stops dragover", () => {
-    const event = createEvent({ type: "dragover", dataTransfer: {} });
-    const preventDefaultSpy = spy(event, "preventDefault");
-
-    controller.handleEvent(event);
-    assertSpyCalls(preventDefaultSpy, 1);
-  });
-
-  it("stops drop", () => {
-    const event = createEvent({ type: "drop", dataTransfer: {} });
-    const preventDefaultSpy = spy(event, "preventDefault");
-
-    controller.handleEvent(event);
-    assertSpyCalls(preventDefaultSpy, 1);
-  });
-
   it("starts in block mode", () => {
     expect(controller.mode).toBe(true);
   });
@@ -805,6 +789,21 @@ describe("event handler", () => {
 
     expect(controller.mode).toBe(false);
     assertSpyCalls(focusSpy, 1);
+  });
+
+  it("sets block mode with focus", () => {
+    const focusin = createEvent({ type: "focusin", target: target });
+    const focusout = createEvent({ type: "focusout", target: target });
+
+    controller.handleEvent(focusin);
+    expect(controller.mode).toBe(false);
+    assertSpyCalls(enterSpy, 1);
+    assertSpyCalls(focusSpy, 0);
+
+    controller.handleEvent(focusout);
+    expect(controller.mode).toBe(true);
+    assertSpyCalls(leaveSpy, 1);
+    assertSpyCalls(blurSpy, 0);
   });
 
   it("returns to block mode on Enter", () => {
@@ -837,7 +836,50 @@ describe("event handler", () => {
     assertSpyCalls(blurSpy, 1);
   });
 
-  it("preserves selection after inline create child", () => {
+  it("centers the view", () => {
+    using centerSpy = spy(controller.selection, "center");
+
+    controller.handleEvent(keydown(" "));
+    assertSpyCalls(centerSpy, 1);
+  });
+
+  it("stops dragover", () => {
+    const event = createEvent({ type: "dragover", dataTransfer: {} });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("stops drop", () => {
+    const event = createEvent({ type: "drop", dataTransfer: {} });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("preserves inline mode on menu title click", () => {
+    const target = controller.document.querySelector(".menu-title");
+    const event = createEvent({type: "mousedown", target: target});
+    using preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("preserves inline mode on menu item click", () => {
+    const target = controller.document.querySelector(".menu-item");
+    const event = createEvent({type: "mousedown", target: target});
+    using preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+
+    assertSpyCalls(preventDefaultSpy, 1);
+  });
+
+  it("preserves selection on inline create child", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
@@ -852,7 +894,7 @@ describe("event handler", () => {
     expect(controller.selection.getInlineRange()).toEqualRange(range);
   });
 
-  it("preserves selection after inline create sibling", () => {
+  it("preserves selection on inline create sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("Enter"));
     controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
@@ -882,51 +924,9 @@ describe("event handler", () => {
     expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
   });
-
-  it("sets block mode with focus", () => {
-    const focusin = createEvent({ type: "focusin", target: target });
-    const focusout = createEvent({ type: "focusout", target: target });
-
-    controller.handleEvent(focusin);
-    expect(controller.mode).toBe(false);
-    assertSpyCalls(enterSpy, 1);
-    assertSpyCalls(focusSpy, 0);
-
-    controller.handleEvent(focusout);
-    expect(controller.mode).toBe(true);
-    assertSpyCalls(leaveSpy, 1);
-    assertSpyCalls(blurSpy, 0);
-  });
-
-  it("centers the view", () => {
-    using centerSpy = spy(controller.selection, "center");
-
-    controller.handleEvent(keydown(" "));
-    assertSpyCalls(centerSpy, 1);
-  });
-
-  it("preserves inline mode on menu title click", () => {
-    const target = controller.document.querySelector(".menu-title");
-    const event = createEvent({type: "mousedown", target: target});
-    using preventDefaultSpy = spy(event, "preventDefault");
-
-    controller.handleEvent(event);
-
-    assertSpyCalls(preventDefaultSpy, 1);
-  });
-
-  it("preserves inline mode on menu item click", () => {
-    const target = controller.document.querySelector(".menu-item");
-    const event = createEvent({type: "mousedown", target: target});
-    using preventDefaultSpy = spy(event, "preventDefault");
-
-    controller.handleEvent(event);
-
-    assertSpyCalls(preventDefaultSpy, 1);
-  });
 });
 
-describe("cursor control", () => {
+describe("controller cursor", () => {
   let controller;
 
   let moveUpSpy;
@@ -1092,7 +1092,7 @@ describe("cursor control", () => {
   });
 });
 
-describe("tool bindings", () => {
+describe("controller tool binding", () => {
   let controller;
 
   beforeEach(async () => {
@@ -1174,7 +1174,7 @@ describe("tool bindings", () => {
   });
 });
 
-describe("drag", () => {
+describe("controller drag", () => {
   let controller;
   let scroll;
   let target;
@@ -1206,7 +1206,7 @@ describe("drag", () => {
     captured = false;
   });
 
-  it("initialized after move", () => {
+  it("is initialized after move", () => {
     controller.handleEvent(
       pointerdown(target, { pointerId: 1, clientX: 0, clientY: 0 }),
     );
