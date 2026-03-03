@@ -629,7 +629,6 @@ export class Controller {
         this.toInlineMode(Range.over(event.target));
       } else {
         event.preventDefault();
-        this.document.activeElement.blur();
         this.selection.selectBlock(event.target, event.shiftKey);
       }
     }

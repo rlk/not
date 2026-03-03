@@ -39,24 +39,28 @@ function beforeinput(inputType, entries) {
   return createEvent({ type: "beforeinput", inputType: inputType, ...entries });
 }
 
-function keydown(key, entries) {
-  return createEvent({ type: "keydown", key: key, ...entries });
-}
-
-function select(start, end) {
-  return createEvent({ type: "select", detail: { start: start, end: end } });
-}
-
-function cut(clipboardData) {
-  return createEvent({ type: "cut", clipboardData: clipboardData });
+function click(target, entries) {
+  return createEvent({ type: "click", target: target, ...entries });
 }
 
 function copy(clipboardData) {
   return createEvent({ type: "copy", clipboardData: clipboardData });
 }
 
+function cut(clipboardData) {
+  return createEvent({ type: "cut", clipboardData: clipboardData });
+}
+
+function keydown(key, entries) {
+  return createEvent({ type: "keydown", key: key, ...entries });
+}
+
 function paste(clipboardData) {
   return createEvent({ type: "paste", clipboardData: clipboardData });
+}
+
+function pointercancel(target, entries) {
+  return createEvent({ type: "pointercancel", target: target, ...entries });
 }
 
 function pointerdown(target, entries) {
@@ -71,8 +75,8 @@ function pointerup(target, entries) {
   return createEvent({ type: "pointerup", target: target, ...entries });
 }
 
-function pointercancel(target, entries) {
-  return createEvent({ type: "pointercancel", target: target, ...entries });
+function select(start, end) {
+  return createEvent({ type: "select", detail: { start: start, end: end } });
 }
 
 async function setup() {
@@ -769,6 +773,21 @@ describe("controller event handling", () => {
   beforeEach(async () => {
     controller = await setup();
 
+    await controller.data.storage.putAsync(Note.of(`
+      <body>
+        <main>
+          <article>
+            <h1>Title</h1>
+            <ol>
+              <li>
+                <p>Here's a <a href="http://www.example.com">Link</a></p>
+              </li>
+            </ol>
+          </article>
+        </main>
+      </body>
+    `)).then((key) => controller.data.loadAsync(key));
+
     enterSpy = spy(controller.selection, "enterEditable");
     leaveSpy = spy(controller.selection, "leaveEditable");
 
@@ -882,7 +901,6 @@ describe("controller event handling", () => {
   it("preserves selection on inline create child", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("Enter"));
-    controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
 
     const range = Range.at("[contenteditable]")
       .atText(0).toText(1).in(controller.document);
@@ -897,7 +915,6 @@ describe("controller event handling", () => {
   it("preserves selection on inline create sibling", () => {
     controller.handleEvent(keydown("ArrowDown"));
     controller.handleEvent(keydown("Enter"));
-    controller.handleEvent(beforeinput("insertText", { data: "alpha" }));
 
     const range = Range.at("[contenteditable]")
       .atText(0).toText(1).in(controller.document);
@@ -923,6 +940,24 @@ describe("controller event handling", () => {
 
     expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
+  });
+
+  it("clicks on a tag first", () => {
+    const target = controller.document.querySelector("P > A");
+
+    controller.handleEvent(click(target));
+
+    expect(controller.mode).toBe(true);
+  });
+
+  it("clicks once for editable and twice for inline", () => {
+    const target = controller.document.querySelector("P");
+
+    controller.handleEvent(click(target));
+    expect(target.classList.contains("editable")).toBe(true);
+
+    controller.handleEvent(click(target));
+    expect(controller.mode).toBe(false);
   });
 });
 
