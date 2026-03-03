@@ -79,6 +79,10 @@ function select(start, end) {
   return createEvent({ type: "select", detail: { start: start, end: end } });
 }
 
+function selectionchange() {
+  return createEvent({ type: "selectionchange"});
+}
+
 async function setup() {
   localStorage.removeItem("notStorageLastKey");
 
@@ -862,6 +866,14 @@ describe("controller event handling", () => {
     assertSpyCalls(centerSpy, 1);
   });
 
+  it("can thunk a binding", () => {
+    using centerSpy = spy(controller.selection, "center");
+
+    controller.thunkBinding(" ", 0)();
+
+    assertSpyCalls(centerSpy, 1);
+  });
+
   it("stops dragover", () => {
     const event = createEvent({ type: "dragover", dataTransfer: {} });
     const preventDefaultSpy = spy(event, "preventDefault");
@@ -974,6 +986,50 @@ describe("controller event handling", () => {
 
     controller.handleEvent(click(target));
     expect(controller.mode).toBe(false);
+  });
+
+  it("hides attribute editor with no inline selection", () => {
+    using hideSpy = spy(controller.tools.attribute, "hideEditor");
+    const target = controller.document.querySelector("ARTICLE");
+
+    controller.selection.selectBlock(target);
+    controller.handleEvent(selectionchange());
+
+    assertSpyCalls(hideSpy, 1);
+  });
+
+  it("hides attribute editor in block", () => {
+    using hideSpy = spy(controller.tools.attribute, "hideEditor");
+    const range = Range.at("P").atText(0).toText(1).in(controller.document);
+
+    controller.selection.setInlineRange(range);
+    controller.handleEvent(selectionchange());
+
+    assertSpyCalls(hideSpy, 1);
+  });
+
+  it("shows attribute editor in inline mode in anchor", () => {
+    using showSpy = spy(controller.tools.attribute, "showEditor");
+    const range = Range.at("P > A").atText(0).toText(1).in(controller.document);
+
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter"));
+    controller.selection.setInlineRange(range);
+    controller.handleEvent(selectionchange());
+
+    assertSpyCalls(showSpy, 1);
+  });
+
+  it("hides attribute editor in inline mode in non-anchor", () => {
+    using hideSpy = spy(controller.tools.attribute, "hideEditor");
+    const range = Range.at("P").atText(0).toText(1).in(controller.document);
+
+    controller.handleEvent(keydown("ArrowDown"));
+    controller.handleEvent(keydown("Enter"));
+    controller.selection.setInlineRange(range);
+    controller.handleEvent(selectionchange());
+
+    assertSpyCalls(hideSpy, 1);
   });
 });
 

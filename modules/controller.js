@@ -702,11 +702,11 @@ export class Controller {
 
     if (element) {
       if (this.mode) {
-        if (element?.tagName !== "TEXTAREA") {
+        if (element.tagName !== "TEXTAREA") {
           this.tools.attribute.hideEditor();
         }
       } else {
-        if (element?.tagName === "A") {
+        if (element.tagName === "A") {
           this.tools.attribute.showEditor(range);
         } else {
           this.tools.attribute.hideEditor();
