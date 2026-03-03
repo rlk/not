@@ -670,6 +670,7 @@ describe("controller editing", () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
       keydown("Enter", { metaKey: true }),
+      keydown("Enter"),
       keydown("z", { metaKey: true }),
     ])).resolves.toMatch(
       /<ol><li><p><.p><.li><.ol>/,
@@ -680,6 +681,7 @@ describe("controller editing", () => {
     await expect(modifiedDocument([
       keydown("ArrowDown"),
       keydown("Enter", { metaKey: true }),
+      keydown("Enter"),
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
     ])).resolves.toMatch(
@@ -691,7 +693,6 @@ describe("controller editing", () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
       ...insertAlpha,
-      ...leave,
 
       keydown("z", { metaKey: true }),
     ])).resolves.toMatch(
@@ -703,7 +704,6 @@ describe("controller editing", () => {
     await expect(modifiedDocument([
       ...enterFirstItem,
       ...insertAlpha,
-      ...leave,
 
       keydown("z", { metaKey: true }),
       keydown("y", { metaKey: true }),
@@ -877,6 +877,22 @@ describe("controller event handling", () => {
     controller.handleEvent(event);
     assertSpyCalls(preventDefaultSpy, 1);
   });
+
+  it("ignores ⌥Z", () => {
+    const event = keydown("z", { altKey: true });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 0);
+  })
+
+  it("ignores ⌥Y", () => {
+    const event = keydown("y", { altKey: true });
+    const preventDefaultSpy = spy(event, "preventDefault");
+
+    controller.handleEvent(event);
+    assertSpyCalls(preventDefaultSpy, 0);
+  })
 
   it("preserves inline mode on menu title click", () => {
     const target = controller.document.querySelector(".menu-title");
