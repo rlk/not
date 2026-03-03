@@ -84,6 +84,11 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#bb").in(document));
   });
 
+  it("move down option fallback", () => {
+    expect(selection.moveDown(Range.at("#ca").in(document), true))
+      .toEqualRange(Range.at("#cb").in(document));
+  });
+
   it("moves left", () => {
     expect(selection.moveLeft(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
