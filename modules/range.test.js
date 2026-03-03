@@ -202,6 +202,11 @@ describe("Range", () => {
     expect(range.to).toEqual(Point.of(2, i.childNodes[0]));
   });
 
+  it("Builder at throws", () => {
+    const builder = Range.at("xyzzy");
+    expect(() => builder.in(document)).toThrow(/not found/);
+  });
+
   it("Builder atNext throws length", () => {
     const builder = Range.at("u").atEnd().atNext();
     expect(() => builder.in(document)).toThrow(/with no sibling/);
