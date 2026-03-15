@@ -2,14 +2,15 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { Note } from "./modules/note.js";
 import { Bindings } from "./modules/bindings.js";
-import { Storage } from "./modules/storage.js";
-import { Selection } from "./modules/selection.js";
-import { Editor } from "./modules/editor.js";
-import { Tools } from "./modules/tools.js";
-import { Data } from "./modules/data.js";
 import { Controller } from "./modules/controller.js";
+import { Data } from "./modules/data.js";
+import { Editor } from "./modules/editor.js";
+import { File } from "./modules/file.js";
+import { Note } from "./modules/note.js";
+import { Selection } from "./modules/selection.js";
+import { Storage } from "./modules/storage.js";
+import { Tools } from "./modules/tools.js";
 
 Note.parser = new DOMParser();
 
@@ -21,6 +22,7 @@ const bindings = new Bindings();
 const storage = new Storage();
 const selection = new Selection(document);
 const editor = new Editor(document);
+const file = new File(document);
 const data = new Data(document, storage, confirm);
 const tools = new Tools(document, storage, selection, editor, data);
 
@@ -29,6 +31,7 @@ globalThis.NOT = new Controller(
   bindings,
   selection,
   editor,
+  file,
   data,
   tools,
 );

@@ -2,21 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import {
-  editableSelector,
-  normalize,
-  rootSelector,
-} from "./document.js";
+import { editableSelector, normalize, rootSelector } from "./document.js";
 
 export class Note {
   static regex = /[\p{L}\p{N}]+/gu;
   static parser;
 
   constructor(html) {
-    const document = normalize(
-      Note.parser.parseFromString(html, "text/html"),
-      true,
-    );
+    const document = normalize(Note.getDocument(html), true);
 
     this.blurb = Note.getBlurb(document);
     this.words = Note.getWords(document);
@@ -37,6 +30,10 @@ export class Note {
     );
   }
 
+  static getDocument(html) {
+    return Note.parser.parseFromString(html, "text/html");
+  }
+
   // Returns a brief text identifying the content of the document.
   static getBlurb(document) {
     const root = document.querySelector(rootSelector);
@@ -47,7 +44,7 @@ export class Note {
     if (editable) {
       return editable.textContent.slice(0, 256);
     }
-    return ""
+    return "";
   }
 
   // Returns a sanitized and sorted list of all unique words in `document`.
@@ -82,10 +79,13 @@ export class Note {
     return map;
   }
 
+  // Returns the root content of `document`.
+  static getRoot(document) {
+    return document.querySelector(rootSelector);
+  }
+
   static load(document, note) {
-    const loaded = normalize(
-      Note.parser.parseFromString(note.html, "text/html"),
-    );
+    const loaded = normalize(Note.getDocument(note.html));
     const dst = document.querySelector(rootSelector);
     const src = loaded.querySelector(rootSelector);
 

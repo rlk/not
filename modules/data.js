@@ -97,7 +97,7 @@ export class Data {
         this.backKeys.push(key);
         Note.load(this.document, note);
         this.refresh?.();
-        this.updateTitle();
+        this.#updateTitle();
         localStorage.setItem(LAST_USED_KEY_ITEM, key);
       });
     }
@@ -106,13 +106,13 @@ export class Data {
   // Promises to store the current Note.
   storeAsync() {
     const key = this.backKeys.at(-1);
-    this.updateTitle();
+    this.#updateTitle();
     return this.storage.putAsync(Note.of(this.document.body.outerHTML), key);
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
   deleteAsync() {
-    return this.confirmDeleteAsync()
+    return this.#confirmDeleteAsync()
       .then((ok) => {
         if (ok) {
           const root = this.document.querySelector(rootSelector);
@@ -123,7 +123,7 @@ export class Data {
           if (this.backKeys.length > 0) {
             const key = this.backKeys.pop();
             return this.storage.deleteAsync(key)
-              .then(() => this.purgeHistory(key))
+              .then(() => this.#purgeHistory(key))
               .then(() => this.goBackAsync());
           }
         }
@@ -131,8 +131,30 @@ export class Data {
       });
   }
 
+  exportAsync() {
+    return this.storage.exportAsync().then((results) => {
+      const html = this.document.createElement("html");
+      const body = this.document.createElement("body");
+      const main = this.document.createElement("main");
+
+      html.append(body);
+      body.append(main);
+
+      results.forEach((note) => {
+        main.append(Note.getRoot(Note.getDocument(note.html)));
+      });
+
+      return html.outerHTML;
+    });
+  }
+
+  importAsync(text) {
+    console.log(text);
+    return Promise.resolve(true);
+  }
+
   // Confirms a deletion.
-  confirmDeleteAsync() {
+  #confirmDeleteAsync() {
     return new Promise((resolve) => {
       resolve(this.confirm([
         `Deleting the title will delete this Note ‼️`,
@@ -143,14 +165,14 @@ export class Data {
   }
 
   // Removes all instances of `key` from the history and eleminates repeats.
-  purgeHistory(key) {
+  #purgeHistory(key) {
     let a = this.backKeys;
     a = a.filter((x) => x !== key);
     a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
     this.backKeys = a;
   }
 
-  updateTitle() {
+  #updateTitle() {
     const top = this.document.querySelector(editableSelector);
     if (top) {
       this.document.title = top.textContent;

@@ -429,7 +429,6 @@ export class Editor {
 
   // Bindable function to set an attribute.
   attribute(range, element, name, value) {
-    console.log(range, element.outerHTML, name, value);
     return this.#push(Command.create(
       range,
       false,

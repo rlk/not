@@ -102,7 +102,7 @@ class Search extends Tool {
   select(index) {
     const target = this.resultsElement.children[index];
     if (target) {
-      return this.data.loadAsync(parseInt(target.id));
+      this.data.loadAsync(parseInt(target.id));
     }
   }
 
@@ -224,7 +224,6 @@ class Attribute extends Tool {
   }
 
   focusout() {
-    console.log(`tools.attribute focusout`);
     this.inputElement.classList.remove("dirty");
   }
 

@@ -66,6 +66,13 @@ export class Storage {
     }, () => then?.(request.result));
   }
 
+  getAll(then) {
+    let request;
+    this.#withObjectStore("readonly", (objectStore) => {
+      request = objectStore.getAll();
+    }, () => then?.(request.result));
+  }
+
   delete(key, then) {
     let request;
     this.#withObjectStore("readwrite", (objectStore) => {
@@ -133,6 +140,14 @@ export class Storage {
         } else {
           reject();
         }
+      });
+    });
+  }
+
+  exportAsync() {
+    return new Promise((resolve, _) => {
+      this.getAll((result) => {
+        resolve(result);
       });
     });
   }

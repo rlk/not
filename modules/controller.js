@@ -9,11 +9,12 @@ import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
 
 export class Controller {
-  constructor(document, bindings, selection, editor, data, tools) {
+  constructor(document, bindings, selection, editor, file, data, tools) {
     this.document = document;
     this.bindings = bindings;
     this.selection = selection;
     this.editor = editor;
+    this.file = file;
     this.data = data;
     this.tools = tools;
 

@@ -12,6 +12,7 @@ import { MockDataTransfer } from "./datatransfer.mock.js";
 import { normalize } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
+import { File } from "./file.js";
 import { indexHTML } from "./index.html.js";
 import { Note } from "./note.js";
 import { Range, toEqualRange } from "./range.js";
@@ -93,6 +94,7 @@ async function setup() {
   const storage = new MockStorage();
   const selection = new Selection(document);
   const editor = new Editor(document);
+  const file = new File(document);
   const data = new Data(document, storage, (_) => true);
   const tools = new Tools(document, storage, selection, editor, data);
 
@@ -101,6 +103,7 @@ async function setup() {
     bindings,
     selection,
     editor,
+    file,
     data,
     tools,
   );

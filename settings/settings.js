@@ -2,12 +2,24 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { Data } from "../modules/data.js";
+import { File } from "../modules/file.js";
 import { Note } from "../modules/note.js";
 import { Storage } from "../modules/storage.js";
 
 Note.parser = new DOMParser();
 
 const storage = new Storage();
+const file = new File(globalThis.document);
+const data = new Data(globalThis.document, storage, () => true);
+
+function exportData() {
+  data.exportAsync().then((text) => file.write(text, File.name(new Date())));
+}
+
+function importData() {
+  file.read().then((text) => data.importAsync(text));
+}
 
 function shuffle(a) {
   let i = a.length;
@@ -105,22 +117,22 @@ function stressTest() {
 }
 
 function generateTestData() {
-  const words = ["Kirk", "Spock", "McCoy"];
+  // const words = ["Kirk", "Spock", "McCoy"];
 
-  [0, 1, 2].forEach((i) => {
-    [0, 1, 2].forEach((j) => {
-      [0, 1, 2].forEach((k) => {
-        if (i + j + k > 0) {
-          const counts = [i * 10, j * 10, k * 10];
-          const title = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
+  // [0, 1, 2].forEach((i) => {
+  //   [0, 1, 2].forEach((j) => {
+  //     [0, 1, 2].forEach((k) => {
+  //       if (i + j + k > 0) {
+  //         const counts = [i * 10, j * 10, k * 10];
+  //         const title = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
 
-          storage.putAsync(
-            generateNote(title.join(" ").trim(), words, counts, 1),
-          );
-        }
-      });
-    });
-  });
+  //         storage.putAsync(
+  //           generateNote(title.join(" ").trim(), words, counts, 1),
+  //         );
+  //       }
+  //     });
+  //   });
+  // });
 
   fetchAndPutAsync("../etc/constitution.html");
   fetchAndPutAsync("../etc/gatsby.html");
@@ -133,6 +145,9 @@ function factoryReset() {
   storage.purge();
   location.reload();
 }
+
+document.querySelector("#export").addEventListener("click", exportData);
+document.querySelector("#import").addEventListener("click", importData);
 
 document.querySelector("#generateTestData").addEventListener(
   "click",
