@@ -63,10 +63,13 @@ export class File {
       weekday: "short",
     };
 
-    const date = when.toLocaleString("en-CA", dateOpt).replaceAll("/", "-");
-    const time = when.toLocaleString("en-US", timeOpt).replaceAll(":", ".");
+    const date = when.toLocaleString("en-CA", dateOpt)
+      .replaceAll("/", "-");
+    const time = when.toLocaleString("en-US", timeOpt)
+      .replaceAll(":", ".")
+      .replaceAll(" ", "_");
     const day = when.toLocaleString("en-US", dayOpt);
 
-    return `Notes ${date} ${day} ${time}.html`;
+    return `Notes_${date}_${day}_${time}.html`;
   }
 }

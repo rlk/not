@@ -148,9 +148,13 @@ export class Data {
     });
   }
 
-  importAsync(text) {
-    console.log(text);
-    return Promise.resolve(true);
+  importAsync(html) {
+    const document = Note.getDocument(html);
+    const notes = Array
+      .from(document.querySelectorAll(rootSelector))
+      .map((root) => Note.of(root.outerHTML));
+
+    return this.storage.importAsync(notes);
   }
 
   // Confirms a deletion.

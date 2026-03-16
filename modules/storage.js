@@ -52,13 +52,6 @@ export class Storage {
     this.db = null;
   }
 
-  put(value, key, then) {
-    let request;
-    this.#withObjectStore("readwrite", (objectStore) => {
-      request = objectStore.put(value, key);
-    }, () => then?.(request.result));
-  }
-
   get(key, then) {
     let request;
     this.#withObjectStore("readonly", (objectStore) => {
@@ -71,6 +64,19 @@ export class Storage {
     this.#withObjectStore("readonly", (objectStore) => {
       request = objectStore.getAll();
     }, () => then?.(request.result));
+  }
+
+  put(value, key, then) {
+    let request;
+    this.#withObjectStore("readwrite", (objectStore) => {
+      request = objectStore.put(value, key);
+    }, () => then?.(request.result));
+  }
+
+  putAll(values, then) {
+    this.#withObjectStore("readwrite", (objectStore) => {
+      values.forEach((value) => objectStore.put(value));
+    }, () => then?.(true));
   }
 
   delete(key, then) {
@@ -147,6 +153,14 @@ export class Storage {
   exportAsync() {
     return new Promise((resolve, _) => {
       this.getAll((result) => {
+        resolve(result);
+      });
+    });
+  }
+
+  importAsync(values) {
+    return new Promise((resolve, _) => {
+      this.putAll(values, (result) => {
         resolve(result);
       });
     });
