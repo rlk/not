@@ -150,7 +150,7 @@ export class Storage {
     });
   }
 
-  exportAsync() {
+  getAllAsync() {
     return new Promise((resolve, _) => {
       this.getAll((result) => {
         resolve(result);
@@ -158,7 +158,7 @@ export class Storage {
     });
   }
 
-  importAsync(values) {
+  putAllAsync(values) {
     return new Promise((resolve, _) => {
       this.putAll(values, (result) => {
         resolve(result);

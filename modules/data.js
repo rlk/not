@@ -132,7 +132,7 @@ export class Data {
   }
 
   exportAsync() {
-    return this.storage.exportAsync().then((results) => {
+    return this.storage.getAllAsync().then((results) => {
       const html = this.document.createElement("html");
       const body = this.document.createElement("body");
       const main = this.document.createElement("main");
@@ -154,7 +154,7 @@ export class Data {
       .from(document.querySelectorAll(rootSelector))
       .map((root) => Note.of(root.outerHTML));
 
-    return this.storage.importAsync(notes);
+    return this.storage.putAllAsync(notes);
   }
 
   // Confirms a deletion.

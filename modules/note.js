@@ -84,6 +84,11 @@ export class Note {
     return document.querySelector(rootSelector);
   }
 
+  // Returns a Promise bearing the SHA 256 hash of the given message.
+  static getHash(message) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(message));
+  }
+
   static load(document, note) {
     const loaded = normalize(Note.getDocument(note.html));
     const dst = document.querySelector(rootSelector);
