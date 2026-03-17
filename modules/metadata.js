@@ -1,0 +1,80 @@
+// Copyright 2026 Robert Kooima
+//
+// This file is licensed under the MIT License; see LICENSE for details.
+
+import { editableSelector, rootSelector } from "./document.js";
+
+export class Metadata {
+  static regex = /[\p{L}\p{N}]+/gu;
+  static parser;
+
+  constructor(text, hash) {
+    this.text = text;
+    this.hash = hash;
+
+    const document = Metadata.parser.parseFromString(text, "text/html");
+
+    this.blurb = Metadata.getBlurb(document);
+    this.words = Metadata.getWords(document);
+    this.score = Metadata.getScore(document);
+
+    Object.freeze(this);
+  }
+
+  static async of(text) {
+    const hash = await Metadata.getHash(text);
+    return new Metadata(text, hash);
+  }
+
+  static async getHash(text) {
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+
+    return new Uint8Array(hash).toHex();
+  }
+
+  // Returns the contents of the root block (usually the title) if it exists.
+  static getBlurb(document) {
+    const root = document.querySelector(rootSelector);
+    if (root && root.firstElementChild) {
+      return root.firstElementChild.textContent.slice(0, 256);
+    }
+    return "⋯";
+  }
+
+  // Returns a sanitized and sorted list of all unique words in `document`.
+  // This is the keyspace of a secondary index used to perform keyword search.
+  static getWords(document) {
+    const set = new Set();
+
+    document.querySelectorAll(editableSelector)?.forEach((element) => {
+      element.textContent.match(this.regex)?.forEach((word) => {
+        set.add(word.toLowerCase());
+      });
+    });
+
+    return [...set].sort();
+  }
+
+  // Returns a map giving the score of `document` relative to each word in it.
+  // Each word appearance counts as 1 with higher scores in larger headings.
+  // This is used to sort the results of a keyword search by relevance.
+  static getScore(document) {
+    const map = new Map();
+
+    document.querySelectorAll(editableSelector)?.forEach((element) => {
+      const values = {
+        "H1": 9,
+        "H2": 6,
+        "H3": 3,
+      };
+      element.textContent.match(this.regex)?.forEach((word) => {
+        const lower = word.toLowerCase();
+        const score = map.get(lower);
+        map.set(lower, (score || 0) + (values[element.nodeName] || 1));
+      });
+    });
+
+    return map;
+  }
+}
