@@ -10,11 +10,10 @@ import { Metadata } from "./metadata.js";
 describe("Metadata constructor", () => {
   Metadata.parser = new MockDOMParser();
 
-  it("stores the text and hash", async () => {
-    const text = "<article><h1>H1</h1><p>P</p></article>";
-    const md = await Metadata.of(text);
-    expect(md.text).toEqual(text);
+  it("sets hash and date", async () => {
+    const md = await Metadata.of("<article><h1>H1</h1><p>P</p></article>");
     expect(md.hash).toEqual(expect.stringMatching(/^c382.*4bfd$/));
+    expect(md.date).not.toBeUndefined();
   });
 });
 

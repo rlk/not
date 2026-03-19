@@ -5,7 +5,8 @@
 import { Data } from "../modules/data.js";
 import { File } from "../modules/file.js";
 import { Note } from "../modules/note.js";
-import { Storage } from "../modules/storage.js";
+import { Storage, Stowage } from "../modules/storage.js";
+import { Metadata } from "../modules/metadata.js";
 
 Note.parser = new DOMParser();
 
@@ -163,3 +164,17 @@ document.querySelector("#factoryReset").addEventListener(
   "click",
   factoryReset,
 );
+
+
+Metadata.parser = new DOMParser();
+
+const stowage = new Stowage();
+
+// const key = await Metadata.of("<p>BOO</p>").then((md) => stowage.putMeta(md));
+// const val = await stowage.getMeta(key);
+
+const text = "<p>BOO</p>";
+const result = await Metadata.of(text)
+  .then((meta) => stowage.saveWithSharedKey(meta, text));
+
+console.log(result);

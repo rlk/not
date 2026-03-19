@@ -8,11 +8,9 @@ export class Metadata {
   static regex = /[\p{L}\p{N}]+/gu;
   static parser;
 
-  constructor(text, hash) {
-    this.text = text;
+  constructor(hash, document) {
+    this.date = new Date();
     this.hash = hash;
-
-    const document = Metadata.parser.parseFromString(text, "text/html");
 
     this.blurb = Metadata.getBlurb(document);
     this.words = Metadata.getWords(document);
@@ -22,8 +20,9 @@ export class Metadata {
   }
 
   static async of(text) {
+    const document = Metadata.parser.parseFromString(text, "text/html");
     const hash = await Metadata.getHash(text);
-    return new Metadata(text, hash);
+    return new Metadata(hash, document);
   }
 
   static async getHash(text) {

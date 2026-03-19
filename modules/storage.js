@@ -2,6 +2,81 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+export class Stowage {
+  constructor() {
+    this.db = null;
+    this.dbName = "notStowage";
+    this.dbVersion = 1;
+    this.metaStoreName = "metadata";
+    this.dataStoreName = "data";
+  }
+
+  onupgrade(db) {
+    const o = db.createObjectStore(this.metaStoreName, { autoIncrement: true });
+
+    o.createIndex("words", "words", { multiEntry: true });
+    o.createIndex("hash", "hash");
+    o.createIndex("date", "date");
+
+    db.createObjectStore(this.dataStoreName);
+  }
+
+  onopen(db, resolve) {
+    this.db = db;
+    this.db.onerror = (event) => {
+      throw new Error(`DB error: ${event.target.error?.message}`);
+    };
+    this.db.onversionchange = () => {
+      this.db.close();
+      this.db = null;
+    };
+    resolve(this.db);
+  }
+
+  getDatabase() {
+    return new Promise((resolve) => {
+      if (this.db) {
+        resolve(this.db);
+      } else {
+        const request = globalThis.indexedDB.open(this.dbName, this.dbVersion);
+        request.onupgradeneeded = (ev) => this.onupgrade(ev.target.result);
+        request.onsuccess = (ev) => this.onopen(ev.target.result, resolve);
+      }
+    });
+  }
+
+  putBoth(db, meta, data, inKey) {
+    return new Promise((resolve, reject) => {
+      let outKey;
+
+      const tx = db.transaction(
+        [this.metaStoreName, this.dataStoreName],
+        "readwrite",
+      );
+      const metaStore = tx.objectStore(this.metaStoreName);
+      const dataStore = tx.objectStore(this.dataStoreName);
+
+      const metaRequest = metaStore.put(meta, inKey);
+
+      metaRequest.onsuccess = (e) => {
+        outKey = e.target.result;
+
+        const dataRequest = dataStore.put(data, outKey);
+
+        dataRequest.onerror = () => tx.abort();
+      };
+
+      tx.oncomplete = () => resolve(outKey);
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  saveWithSharedKey(meta, data, key) {
+    return this.getDatabase().then((db) => this.putBoth(db, meta, data, key));
+  }
+}
+
 export class Storage {
   constructor() {
     this.db = null;
