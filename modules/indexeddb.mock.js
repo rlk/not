@@ -2,10 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+// IDBMockFactory mocks the IndexedDB API. That API is event-based, so to
+// support unit testing of IndexedDB clients, IDBMockFactory holds a queue
+// of EventTargets instantiated by IndexedDB operations. Tests may look to
+// IDBMockFactory.targets to find requests and invoke callbacks on them.
+
 export class MockIDBIndex {
-  static cursorRequest = {};
   static openCursor() {
-    return this.cursorRequest;
+    return MockIDBFactory.newTarget({});
   }
 }
 
@@ -74,15 +78,14 @@ export class MockIDBFactory {
   static deleteDatabase() {}
 }
 
-export function event(result) {
-  return { target: { result: result } };
-}
-
-export function cursorEvent(key, value) {
-  const result = { primaryKey: key, value: value, continue: () => undefined };
+export function resultEvent(result) {
   return { target: { result: result } };
 }
 
 export function errorEvent(message) {
   return { target: { error: { message: message } } };
+}
+
+export function cursorEvent(key, value) {
+  return resultEvent({ primaryKey: key, value: value, continue: () => null });
 }

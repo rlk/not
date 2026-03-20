@@ -8,11 +8,11 @@ import { MockDOMParser } from "./document.mock.js";
 import {
   cursorEvent,
   errorEvent,
-  event,
   MockIDBDatabase,
   MockIDBFactory,
   MockIDBIndex,
   MockIDBKeyRange,
+  resultEvent,
 } from "./indexeddb.mock.js";
 import { Note } from "./note.js";
 import { Metadata } from "./metadata.js";
@@ -43,9 +43,10 @@ describe("Stowage", () => {
     key = 9;
 
     const result = storage.getDB();
+    const request = indexedDB.targets[0];
 
-    indexedDB.targets[0].onupgradeneeded(event(indexedDB.targets[0].result));
-    indexedDB.targets[0].onsuccess(event(indexedDB.targets[0].result));
+    request.onupgradeneeded(resultEvent(request.result));
+    request.onsuccess(resultEvent(request.result));
 
     db = await result;
   });
@@ -59,7 +60,7 @@ describe("Stowage", () => {
 
     await flush();
 
-    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
     const got = await result;
@@ -73,7 +74,7 @@ describe("Stowage", () => {
 
     await flush();
 
-    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
     const got = await result;
@@ -88,7 +89,7 @@ describe("Stowage", () => {
 
     await flush();
 
-    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
     expect(result).resolves.toEqual(meta);
@@ -101,7 +102,7 @@ describe("Stowage", () => {
 
     await flush();
 
-    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
     await expect(result).resolves.toEqual(data);
@@ -112,10 +113,51 @@ describe("Stowage", () => {
 
     await flush();
 
-    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
     await expect(result).rejects.toThrow(/666/);
+  });
+
+  it("delete", async () => {
+    db.objectStores.get("meta").objects.set(key, meta);
+    db.objectStores.get("data").objects.set(key, data);
+
+    const result = storage.delete(key);
+
+    await flush();
+
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(db.objectStores.get("meta").objects.get(got)).toBeUndefined();
+    expect(db.objectStores.get("data").objects.get(got)).toBeUndefined();
+  });
+
+  it("search", async () => {
+    const key1 = 1;
+    const key2 = 2;
+    const meta1 = await Metadata.of("<h1>1</h1><p>alpha</p>");
+    const meta2 = await Metadata.of("<h1>2</h1><p>alpha alpha</p>");
+
+    db.objectStores.get("meta").objects.set(key1, meta1);
+    db.objectStores.get("meta").objects.set(key2, meta2);
+
+    const result = storage.search("alpha");
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(cursorEvent(key1, meta1));
+    indexedDB.targets[2].onsuccess(cursorEvent(key2, meta2));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(got.length).toBe(2);
+    expect(got[0].key).toBe(key1);
+    expect(got[1].key).toBe(key2);
+    expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
   it("resets on versionchange", () => {
