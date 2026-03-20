@@ -15,7 +15,7 @@ export class Stowage {
     this.dataOpts = undefined;
   }
 
-  #getDB() {
+  getDB() {
     return new Promise((resolve) => {
       if (this.db) {
         resolve(this.db);
@@ -60,7 +60,7 @@ export class Stowage {
         if (result) {
           resolve(result);
         } else {
-          reject();
+          reject(new Error(`key ${key} was not found`));
         }
       };
 
@@ -125,15 +125,19 @@ export class Stowage {
   }
 
   getMeta(key) {
-    return this.#getDB().then((db) => this.#getMeta(db, key));
+    return this.getDB().then((db) => this.#getMeta(db, key));
+  }
+
+  getData(key) {
+    return this.getDB().then((db) => this.#getData(db, key));
   }
 
   putMeta(meta, key) {
-    return this.#getDB().then((db) => this.#putMeta(db, meta, key));
+    return this.getDB().then((db) => this.#putMeta(db, meta, key));
   }
 
   put(meta, data, key) {
-    return this.#getDB().then((db) => this.#put(db, meta, data, key));
+    return this.getDB().then((db) => this.#put(db, meta, data, key));
   }
 
   findHash() {

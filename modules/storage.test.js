@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { expect } from "@std/expect";
-import { beforeEach, describe, it } from "@std/testing/bdd";
+import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
 import { MockDOMParser } from "./document.mock.js";
 import {
   cursorEvent,
@@ -31,21 +31,31 @@ describe("Stowage", () => {
   const indexedDB = MockIDBFactory;
 
   let storage;
+  let meta;
+  let data;
+  let key;
   let db;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     storage = new Stowage();
-    db = new MockIDBDatabase();
+    data = "<body><h1>Title</h1><p>Text</p></body>";
+    meta = await Metadata.of(data);
+    key = 9;
+
+    const result = storage.getDB();
+
+    indexedDB.targets[0].onupgradeneeded(event(indexedDB.targets[0].result));
+    indexedDB.targets[0].onsuccess(event(indexedDB.targets[0].result));
+
+    db = await result;
   });
 
-  it("putAsync", async () => {
-    const data = "<body><h1>Title</h1><p>Text</p></body>";
-    const meta = Metadata.of(data);
+  afterEach(() => {
+    indexedDB.targets = [];
+  });
 
+  it("put", async () => {
     const result = storage.put(meta, data);
-
-    indexedDB.targets[0].onupgradeneeded(event(db));
-    indexedDB.targets[0].onsuccess(event(db));
 
     await flush();
 
@@ -56,6 +66,66 @@ describe("Stowage", () => {
 
     expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
     expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
+  });
+
+  it("putMeta", async () => {
+    const result = storage.putMeta(meta);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+  });
+
+  it("getMeta", async () => {
+    db.objectStores.get("meta").objects.set(key, meta);
+
+    const result = storage.getMeta(key);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    expect(result).resolves.toEqual(meta);
+  });
+
+  it("getData", async () => {
+    db.objectStores.get("data").objects.set(key, data);
+
+    const result = storage.getData(key);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    await expect(result).resolves.toEqual(data);
+  });
+
+  it("getMeta not present", async () => {
+    const result = storage.getMeta(666);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    await expect(result).rejects.toThrow(/666/);
+  });
+
+  it("resets on versionchange", () => {
+    expect(storage.db).toBeTruthy();
+    db.onversionchange();
+    expect(storage.db).toBeFalsy();
+  });
+
+  it("throws on error", () => {
+    expect(() => storage.db.onerror(errorEvent("sorry"))).toThrow(/sorry/);
   });
 });
 

@@ -69,7 +69,7 @@ export class MockIDBFactory {
     return target;
   }
   static open() {
-    return MockIDBFactory.newTarget({});
+    return MockIDBFactory.newTarget({ result: new MockIDBDatabase()});
   }
   static deleteDatabase() {}
 }
