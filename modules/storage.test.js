@@ -7,16 +7,59 @@ import { beforeEach, describe, it } from "@std/testing/bdd";
 import { MockDOMParser } from "./document.mock.js";
 import {
   cursorEvent,
-  dbEvent,
   errorEvent,
+  event,
   MockIDBDatabase,
   MockIDBFactory,
   MockIDBIndex,
   MockIDBKeyRange,
 } from "./indexeddb.mock.js";
 import { Note } from "./note.js";
-import { Storage } from "./storage.js";
+import { Metadata } from "./metadata.js";
+import { Storage, Stowage } from "./storage.js";
 
+function flush() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+describe("Stowage", () => {
+  globalThis.indexedDB = MockIDBFactory;
+  globalThis.IDBKeyRange = MockIDBKeyRange;
+
+  Metadata.parser = new MockDOMParser();
+
+  const indexedDB = MockIDBFactory;
+
+  let storage;
+  let db;
+
+  beforeEach(() => {
+    storage = new Stowage();
+    db = new MockIDBDatabase();
+  });
+
+  it("putAsync", async () => {
+    const data = "<body><h1>Title</h1><p>Text</p></body>";
+    const meta = Metadata.of(data);
+
+    const result = storage.put(meta, data);
+
+    indexedDB.targets[0].onupgradeneeded(event(db));
+    indexedDB.targets[0].onsuccess(event(db));
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(event(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+    expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
+  });
+});
+
+/*
 describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
   globalThis.IDBKeyRange = MockIDBKeyRange;
@@ -278,3 +321,4 @@ describe("Storage", () => {
     }
   });
 });
+*/

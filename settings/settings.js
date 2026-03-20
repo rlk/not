@@ -174,7 +174,12 @@ const stowage = new Stowage();
 // const val = await stowage.getMeta(key);
 
 const text = "<p>BOO</p>";
-const result = await Metadata.of(text)
-  .then((meta) => stowage.saveWithSharedKey(meta, text));
 
-console.log(result);
+const key = await Metadata.of(text).then((meta) => stowage.put(meta, text));
+console.log(key);
+
+const meta = await stowage.getMeta(key);
+console.log(meta);
+
+const key2 = await Metadata.of(text).then((meta) => stowage.put(meta, text, key));
+console.log(key2);

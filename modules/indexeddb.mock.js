@@ -14,19 +14,23 @@ export class MockIDBKeyRange {
 }
 
 export class MockIDBObjectStore {
-  static key = 1;
   objects = new Map();
+  key = 1;
+  getKey(inKey) {
+    return inKey ? inKey : this.key++;
+  }
   get(key) {
-    return { result: this.objects.get(key) };
+    const value = this.objects.get(key);
+    return MockIDBFactory.newTarget({ result: value });
   }
   put(value, key) {
-    key = key ?? MockIDBObjectStore.key++;
+    key = this.getKey(key);
     this.objects.set(key, value);
-    return { result: key };
+    return MockIDBFactory.newTarget({ result: key });
   }
   delete(key) {
     this.objects.delete(key);
-    return { result: undefined };
+    return MockIDBFactory.newTarget({ result: undefined });
   }
   index() {
     return MockIDBIndex;
@@ -35,40 +39,43 @@ export class MockIDBObjectStore {
 }
 
 export class MockIDBTransaction {
-  constructor(name, type, currentObjectStore) {
+  constructor(name, type, objectStores) {
     this.name = name;
     this.type = type;
-    this.currentObjectStore = currentObjectStore;
+    this.objectStores = objectStores;
   }
-  objectStore() {
-    return this.currentObjectStore;
+  objectStore(name) {
+    return this.objectStores.get(name);
   }
 }
 
 export class MockIDBDatabase {
   objectStores = new Map();
-  transactions = [];
   createObjectStore(name) {
     return this.objectStores.set(name, new MockIDBObjectStore()).get(name);
   }
   transaction(name, type) {
-    const tr = new MockIDBTransaction(name, type, this.objectStores.get(name));
-    this.transactions.push(tr);
-    return tr;
+    return MockIDBFactory.newTarget(
+      new MockIDBTransaction(name, type, this.objectStores),
+    );
   }
   close() {}
 }
 
 export class MockIDBFactory {
-  static openDBRequest = {};
+  static targets = [];
+  static newTarget(target) {
+    this.targets.push(target);
+    return target;
+  }
   static open() {
-    return this.openDBRequest;
+    return MockIDBFactory.newTarget({});
   }
   static deleteDatabase() {}
 }
 
-export function dbEvent(db) {
-  return { target: { result: db } };
+export function event(result) {
+  return { target: { result: result } };
 }
 
 export function cursorEvent(key, value) {

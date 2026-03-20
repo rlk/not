@@ -7,73 +7,142 @@ export class Stowage {
     this.db = null;
     this.dbName = "notStowage";
     this.dbVersion = 1;
-    this.metaStoreName = "metadata";
-    this.dataStoreName = "data";
+
+    this.metaName = "meta";
+    this.metaOpts = { autoIncrement: true };
+
+    this.dataName = "data";
+    this.dataOpts = undefined;
   }
 
-  onupgrade(db) {
-    const o = db.createObjectStore(this.metaStoreName, { autoIncrement: true });
-
-    o.createIndex("words", "words", { multiEntry: true });
-    o.createIndex("hash", "hash");
-    o.createIndex("date", "date");
-
-    db.createObjectStore(this.dataStoreName);
-  }
-
-  onopen(db, resolve) {
-    this.db = db;
-    this.db.onerror = (event) => {
-      throw new Error(`DB error: ${event.target.error?.message}`);
-    };
-    this.db.onversionchange = () => {
-      this.db.close();
-      this.db = null;
-    };
-    resolve(this.db);
-  }
-
-  getDatabase() {
+  #getDB() {
     return new Promise((resolve) => {
       if (this.db) {
         resolve(this.db);
       } else {
         const request = globalThis.indexedDB.open(this.dbName, this.dbVersion);
-        request.onupgradeneeded = (ev) => this.onupgrade(ev.target.result);
-        request.onsuccess = (ev) => this.onopen(ev.target.result, resolve);
+
+        request.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          const metaStore = db.createObjectStore(this.metaName, this.metaOpts);
+
+          metaStore.createIndex("words", "words", { multiEntry: true });
+          metaStore.createIndex("hash", "hash");
+          metaStore.createIndex("date", "date");
+
+          db.createObjectStore(this.dataName, this.dataOpts);
+        };
+
+        request.onsuccess = (ev) => {
+          this.db = ev.target.result;
+          this.db.onerror = (ev) => {
+            throw new Error(`DB error: ${ev.target.error?.message}`);
+          };
+          this.db.onversionchange = () => {
+            this.db.close();
+            this.db = null;
+          };
+          resolve(this.db);
+        };
       }
     });
   }
 
-  putBoth(db, meta, data, inKey) {
+  #get(db, storeName, key) {
     return new Promise((resolve, reject) => {
-      let outKey;
+      let result;
 
-      const tx = db.transaction(
-        [this.metaStoreName, this.dataStoreName],
-        "readwrite",
-      );
-      const metaStore = tx.objectStore(this.metaStoreName);
-      const dataStore = tx.objectStore(this.dataStoreName);
+      const tx = db.transaction(storeName, "readonly");
 
-      const metaRequest = metaStore.put(meta, inKey);
-
-      metaRequest.onsuccess = (e) => {
-        outKey = e.target.result;
-
-        const dataRequest = dataStore.put(data, outKey);
-
-        dataRequest.onerror = () => tx.abort();
-      };
-
-      tx.oncomplete = () => resolve(outKey);
       tx.onabort = () => reject(tx.error);
       tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => {
+        if (result) {
+          resolve(result);
+        } else {
+          reject();
+        }
+      };
+
+      const store = tx.objectStore(storeName);
+      const request = store.get(key);
+
+      request.onsuccess = (ev) => {
+        result = ev.target.result;
+      };
     });
   }
 
-  saveWithSharedKey(meta, data, key) {
-    return this.getDatabase().then((db) => this.putBoth(db, meta, data, key));
+  #getMeta(db, key) {
+    return this.#get(db, this.metaName, key);
+  }
+
+  #getData(db, key) {
+    return this.#get(db, this.dataName, key);
+  }
+
+  #putMeta(db, meta, srcKey) {
+    return new Promise((resolve, reject) => {
+      let dstKey;
+
+      const tx = db.transaction(this.metaName, "readwrite");
+
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => resolve(dstKey);
+
+      const metaStore = tx.objectStore(this.metaName);
+      const metaRequest = metaStore.put(meta, srcKey);
+
+      metaRequest.onsuccess = (ev) => {
+        dstKey = ev.target.result;
+      };
+    });
+  }
+
+  #put(db, meta, data, srcKey) {
+    return new Promise((resolve, reject) => {
+      let dstKey;
+
+      const tx = db.transaction([this.metaName, this.dataName],  "readwrite");
+
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => resolve(dstKey);
+
+      const metaStore = tx.objectStore(this.metaName);
+      const metaRequest = metaStore.put(meta, srcKey);
+
+      metaRequest.onsuccess = (ev) => {
+        dstKey = ev.target.result;
+
+        const dataStore = tx.objectStore(this.dataName);
+        const dataRequest = dataStore.put(data, dstKey);
+
+        dataRequest.onerror = () => tx.abort();
+      };
+    });
+  }
+
+  getMeta(key) {
+    return this.#getDB().then((db) => this.#getMeta(db, key));
+  }
+
+  putMeta(meta, key) {
+    return this.#getDB().then((db) => this.#putMeta(db, meta, key));
+  }
+
+  put(meta, data, key) {
+    return this.#getDB().then((db) => this.#put(db, meta, data, key));
+  }
+
+  findHash() {
+  }
+
+  findLast() {
+  }
+
+  search() {
   }
 }
 
