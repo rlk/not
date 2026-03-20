@@ -160,6 +160,41 @@ describe("Stowage", () => {
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
+  it("search not present", async () => {
+    const result = storage.search("spock");
+
+    await flush();
+
+    indexedDB.targets[1].oncomplete();
+
+    await expect(result).rejects.toThrow(/spock/);
+  });
+
+  it("findHash", async () => {
+    db.objectStores.get("meta").objects.set(key, meta);
+
+    const result = storage.findHash(meta.hash);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(got).toEqual(key);
+  });
+
+  it("findHash not present", async () => {
+    const result = storage.findHash("deadbeef");
+
+    await flush();
+
+    indexedDB.targets[1].oncomplete();
+
+    await expect(result).rejects.toThrow(/deadbeef/);
+  });
+
   it("resets on versionchange", () => {
     expect(storage.db).toBeTruthy();
     db.onversionchange();

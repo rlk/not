@@ -60,7 +60,7 @@ export class Stowage {
         if (result) {
           resolve(result);
         } else {
-          reject(new Error(`key ${key} was not found in ${storeName}`));
+          reject(new Error(`key ${key} was not found`));
         }
       };
 
@@ -104,7 +104,7 @@ export class Stowage {
     return new Promise((resolve, reject) => {
       let dstKey;
 
-      const tx = db.transaction([this.metaName, this.dataName],  "readwrite");
+      const tx = db.transaction([this.metaName, this.dataName], "readwrite");
 
       tx.onabort = () => reject(tx.error);
       tx.onerror = () => reject(tx.error);
@@ -126,7 +126,7 @@ export class Stowage {
 
   #delete(db, key) {
     return new Promise((resolve) => {
-      const tx = db.transaction([this.metaName, this.dataName],  "readwrite");
+      const tx = db.transaction([this.metaName, this.dataName], "readwrite");
 
       tx.onabort = () => reject(tx.error);
       tx.onerror = () => reject(tx.error);
@@ -141,11 +141,17 @@ export class Stowage {
     return new Promise((resolve, reject) => {
       const results = [];
 
-      const tx = db.transaction(this.metaName,  "readonly");
+      const tx = db.transaction(this.metaName, "readonly");
 
       tx.onabort = () => reject(tx.error);
       tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => resolve(results);
+      tx.oncomplete = () => {
+        if (results.length > 0) {
+          resolve(results);
+        } else {
+          reject(new Error(`keyword ${word} was not found`));
+        }
+      };
 
       const store = tx.objectStore(this.metaName);
       const index = store.index("words");
@@ -162,6 +168,37 @@ export class Stowage {
         }
       };
     });
+  }
+
+  #findHash(db, hash) {
+    return new Promise((resolve, reject) => {
+      let key;
+
+      const tx = db.transaction(this.metaName, "readonly");
+
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => {
+        if (key) {
+          resolve(key);
+        } else {
+          reject(new Error(`hash ${hash} was not found`));
+        }
+      };
+
+      const store = tx.objectStore(this.metaName);
+      const index = store.index("hash");
+      const request = index.openCursor(IDBKeyRange.only(hash));
+
+      request.onsuccess = (ev) => {
+        if (ev.target.result) {
+          key = ev.target.result.primaryKey;
+        }
+      };
+    });
+  }
+
+  #findLast(db) {
   }
 
   getMeta(key) {
@@ -188,10 +225,12 @@ export class Stowage {
     return this.getDB().then((db) => this.#search(db, word));
   }
 
-  findHash() {
+  findHash(hash) {
+    return this.getDB().then((db) => this.#findHash(db, hash));
   }
 
   findLast() {
+    return this.getDB().then((db) => this.#findLast(db));
   }
 }
 

@@ -183,3 +183,6 @@ console.log(meta);
 
 const key2 = await Metadata.of(text).then((meta) => stowage.put(meta, text, key));
 console.log(key2);
+
+const key3 = await stowage.findHash(meta.hash);
+console.log(key3);
