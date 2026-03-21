@@ -213,8 +213,14 @@ export class Stowage {
     return this.getDB().then((db) => this.#putMeta(db, meta, key));
   }
 
-  put(meta, data, key) {
+  putBoth(meta, data, key) {
     return this.getDB().then((db) => this.#put(db, meta, data, key));
+  }
+
+  put(meta, data, key) {
+    return this.findHash(meta.hash)
+      .then((k) => this.putMeta(meta, k))
+      .catch(() => this.putBoth(meta, data, key));
   }
 
   delete(key) {

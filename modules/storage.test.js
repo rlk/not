@@ -5,6 +5,7 @@
 import { expect } from "@std/expect";
 import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
 import { MockDOMParser } from "./document.mock.js";
+import { assertSpyCalls, spy } from "@std/testing/mock";
 import {
   cursorEvent,
   errorEvent,
@@ -55,31 +56,17 @@ describe("Stowage", () => {
     indexedDB.targets = [];
   });
 
-  it("put", async () => {
-    const result = storage.put(meta, data);
+  it("getData", async () => {
+    db.objectStores.get("data").objects.set(key, data);
+
+    const result = storage.getData(key);
 
     await flush();
 
     indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
     indexedDB.targets[1].oncomplete();
 
-    const got = await result;
-
-    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
-    expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
-  });
-
-  it("putMeta", async () => {
-    const result = storage.putMeta(meta);
-
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
-
-    const got = await result;
-
-    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+    await expect(result).resolves.toEqual(data);
   });
 
   it("getMeta", async () => {
@@ -95,19 +82,6 @@ describe("Stowage", () => {
     expect(result).resolves.toEqual(meta);
   });
 
-  it("getData", async () => {
-    db.objectStores.get("data").objects.set(key, data);
-
-    const result = storage.getData(key);
-
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
-
-    await expect(result).resolves.toEqual(data);
-  });
-
   it("getMeta not present", async () => {
     const result = storage.getMeta(666);
 
@@ -117,6 +91,86 @@ describe("Stowage", () => {
     indexedDB.targets[1].oncomplete();
 
     await expect(result).rejects.toThrow(/666/);
+  });
+
+  it("putMeta", async () => {
+    const result = storage.putMeta(meta);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+  });
+
+  it("putBoth", async () => {
+    const result = storage.putBoth(meta, data);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
+    indexedDB.targets[1].oncomplete();
+
+    const got = await result;
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+    expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
+  });
+
+  it("put and not present", async () => {
+    using metaSpy = spy(storage, "putMeta");
+    using bothSpy = spy(storage, "putBoth");
+
+    const result = storage.put(meta, data);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(resultEvent());
+    indexedDB.targets[1].oncomplete();
+
+    await flush();
+
+    indexedDB.targets[4].onsuccess(resultEvent(indexedDB.targets[4].result));
+    indexedDB.targets[3].oncomplete();
+
+    const got = await result;
+
+    assertSpyCalls(metaSpy, 0);
+    assertSpyCalls(bothSpy, 1);
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+    expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
+  });
+
+  it("put and already present", async () => {
+    using metaSpy = spy(storage, "putMeta");
+    using bothSpy = spy(storage, "putBoth");
+
+    db.objectStores.get("meta").objects.set(key, meta);
+    db.objectStores.get("data").objects.set(key, data);
+
+    const result = storage.put(meta, data);
+
+    await flush();
+
+    indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
+    indexedDB.targets[1].oncomplete();
+
+    await flush();
+
+    indexedDB.targets[4].onsuccess(resultEvent(indexedDB.targets[4].result));
+    indexedDB.targets[3].oncomplete();
+
+    const got = await result;
+
+    assertSpyCalls(metaSpy, 1);
+    assertSpyCalls(bothSpy, 0);
+
+    expect(db.objectStores.get("meta").objects.get(got)).toEqual(meta);
+    expect(db.objectStores.get("data").objects.get(got)).toEqual(data);
   });
 
   it("delete", async () => {
@@ -160,7 +214,7 @@ describe("Stowage", () => {
     expect(got[1].score).toBeGreaterThan(got[0].score);
   });
 
-  it("search not present", async () => {
+  it("search and not present", async () => {
     const result = storage.search("spock");
 
     await flush();
@@ -185,7 +239,7 @@ describe("Stowage", () => {
     expect(got).toEqual(key);
   });
 
-  it("findHash not present", async () => {
+  it("findHash and not present", async () => {
     const result = storage.findHash("deadbeef");
 
     await flush();
