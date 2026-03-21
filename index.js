@@ -5,14 +5,14 @@
 import { Bindings } from "./modules/bindings.js";
 import { Controller } from "./modules/controller.js";
 import { Data } from "./modules/data.js";
+import { setParser } from "./modules/document.js";
 import { Editor } from "./modules/editor.js";
 import { File } from "./modules/file.js";
-import { Note } from "./modules/note.js";
 import { Selection } from "./modules/selection.js";
 import { Storage } from "./modules/storage.js";
 import { Tools } from "./modules/tools.js";
 
-Note.parser = new DOMParser();
+setParser(new DOMParser());
 
 function confirm(message) {
   return globalThis.confirm(message);

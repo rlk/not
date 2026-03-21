@@ -2,11 +2,10 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { editableSelector, rootSelector } from "./document.js";
+import { editableSelector, parseDocument, rootSelector } from "./document.js";
 
 export class Metadata {
   static regex = /[\p{L}\p{N}]+/gu;
-  static parser;
 
   constructor(hash, document) {
     this.date = new Date();
@@ -20,7 +19,7 @@ export class Metadata {
   }
 
   static async of(text) {
-    const document = Metadata.parser.parseFromString(text, "text/html");
+    const document = parseDocument(text);
     const hash = await Metadata.getHash(text);
     return new Metadata(hash, document);
   }

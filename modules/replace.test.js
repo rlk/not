@@ -2,14 +2,15 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { beforeAll, describe, it } from "@std/testing/bdd";
-import { MockDOMParser } from "./document.mock.js";
 import { expect } from "@std/expect";
+import { beforeAll, describe, it } from "@std/testing/bdd";
 import { replace } from "./change.js";
 import { Command } from "./command.js";
+import { parseDocument, setParser } from "./document.js";
+import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 function createTextElement(document, name, text) {
   const element = document.createElement(name);
@@ -224,7 +225,7 @@ describe("replace", () => {
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         range = selection.in(document);
         command = Command.createInline(
           range,
@@ -302,7 +303,7 @@ describe("replace with null", () => {
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         range = selection.in(document);
         command = Command.createInline(
           range,

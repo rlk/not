@@ -6,12 +6,15 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
-import { Note } from "./note.js";
+import { Metadata } from "./metadata.js";
 import { Range } from "./range.js";
 import { MockStorage } from "./storage.mock.js";
 import { Tools } from "./tools.js";
+
+setParser(new MockDOMParser());
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -25,12 +28,10 @@ describe("tools.search", () => {
   let data;
   let tools;
 
-  Note.parser = new MockDOMParser();
-
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    document = parseDocument(indexHTML);
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
@@ -238,12 +239,10 @@ describe("tools.attribute", () => {
   let anchor;
   let footer;
 
-  Note.parser = new MockDOMParser();
-
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    document = parseDocument(indexHTML);
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();

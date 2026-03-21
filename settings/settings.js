@@ -3,12 +3,12 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Data } from "../modules/data.js";
+import { setParser } from "../modules/document.js";
 import { File } from "../modules/file.js";
-import { Note } from "../modules/note.js";
-import { Storage, Stowage } from "../modules/storage.js";
 import { Metadata } from "../modules/metadata.js";
+import { Storage } from "../modules/storage.js";
 
-Note.parser = new DOMParser();
+setParser(new DOMParser());
 
 const storage = new Storage();
 const file = new File(globalThis.document);
@@ -164,25 +164,3 @@ document.querySelector("#factoryReset").addEventListener(
   "click",
   factoryReset,
 );
-
-
-Metadata.parser = new DOMParser();
-
-const stowage = new Stowage();
-
-// const key = await Metadata.of("<p>BOO</p>").then((md) => stowage.putMeta(md));
-// const val = await stowage.getMeta(key);
-
-const text = "<p>BOO</p>";
-
-const key = await Metadata.of(text).then((meta) => stowage.put(meta, text));
-console.log(key);
-
-const meta = await stowage.getMeta(key);
-console.log(meta);
-
-const key2 = await Metadata.of(text).then((meta) => stowage.put(meta, text, key));
-console.log(key2);
-
-const key3 = await stowage.findHash(meta.hash);
-console.log(key3);

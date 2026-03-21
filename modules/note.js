@@ -6,7 +6,6 @@ import { editableSelector, normalize, rootSelector } from "./document.js";
 
 export class Note {
   static regex = /[\p{L}\p{N}]+/gu;
-  static parser;
 
   constructor(html) {
     const document = normalize(Note.getDocument(html), true);
@@ -28,10 +27,6 @@ export class Note {
       `<html><body><main><article><h1>${heading}</h1><ol><li><p>` +
         `</p></li></ol></article></main></body></html>`,
     );
-  }
-
-  static getDocument(html) {
-    return Note.parser.parseFromString(html, "text/html");
   }
 
   // Returns a brief text identifying the content of the document.

@@ -5,11 +5,12 @@
 import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
+import { setParser, parseDocument } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 const point0 = Point.of(0, { nodeType: 3 });
 const point3 = Point.of(3, { nodeType: 3 });
@@ -151,7 +152,7 @@ describe("Command operations", () => {
       let operation;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         operation = make(document);
       });
 

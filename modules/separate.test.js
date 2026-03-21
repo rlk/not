@@ -6,12 +6,13 @@ import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { exportForTesting } from "./change.js";
 import { Command } from "./command.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range, toEqualRange } from "./range.js";
 
 const { separate } = exportForTesting;
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualRange,
@@ -189,7 +190,7 @@ describe("document.separate", () => {
         let command;
 
         beforeAll(() => {
-          document = parser.parseFromString(html, "text/html");
+          document = parseDocument(html);
           range = assumeRange.in(document);
           command = Command.createInline(
             range,

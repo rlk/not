@@ -5,7 +5,7 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
-import { toEqualHTML } from "./document.js";
+import { toEqualHTML, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
 import {
@@ -17,16 +17,14 @@ import {
   moveUp,
 } from "./block.js";
 
+setParser(new MockDOMParser());
+
 expect.extend({
   toEqualHTML,
 });
 
-function parse(html) {
-  return new MockDOMParser().parseFromString(html, "text/html");
-}
-
 function getHTML(html, rangeBuilder, func) {
-  const document = new MockDOMParser().parseFromString(html, "text/html");
+  const document = parseDocument(html);
   const range = rangeBuilder.in(document);
 
   const _ = Command.create(range, false, (command) => func(command, range));
@@ -38,7 +36,7 @@ describe("block", () => {
   it("returns the head", () => {
     const html = `<article><h1>Title</h1></article>`;
 
-    const document = parse(html);
+    const document = parseDocument(html);
     const block = document.querySelector("article");
 
     expect(blockHead(block).tagName).toBe("H1");
@@ -54,7 +52,7 @@ describe("block", () => {
       </article>
     `;
 
-    const document = parse(html);
+    const document = parseDocument(html);
     const block = document.querySelector("article");
     const want = document.querySelector("#B");
 
@@ -64,7 +62,7 @@ describe("block", () => {
   it("returns no last child", () => {
     const html = `<article><h1>Title</h1></article>`;
 
-    const document = parse(html);
+    const document = parseDocument(html);
     const block = document.querySelector("article");
 
     expect(lastBlockChild(block)).toBe(null);
@@ -80,7 +78,7 @@ describe("block", () => {
       </article>
     `;
 
-    const document = parse(html);
+    const document = parseDocument(html);
     const block = document.querySelector("article");
     const want = document.querySelector("#A");
 
@@ -90,7 +88,7 @@ describe("block", () => {
   it("returns no first child", () => {
     const html = `<article><h1>Title</h1></article>`;
 
-    const document = parse(html);
+    const document = parseDocument(html);
     const block = document.querySelector("article");
 
     expect(firstBlockChild(block)).toBe(null);

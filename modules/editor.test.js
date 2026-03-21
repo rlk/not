@@ -6,13 +6,18 @@ import { expect } from "@std/expect";
 import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { MockDataTransfer } from "./datatransfer.mock.js";
-import { normalize, toEqualDocument } from "./document.js";
+import {
+  normalize,
+  parseDocument,
+  setParser,
+  toEqualDocument,
+} from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualDocument,
@@ -527,9 +532,9 @@ describe("editor", () => {
         let data;
 
         beforeAll(() => {
-          assumeDocument = parser.parseFromString(assumeHTML, "text/html");
-          expectDocument = parser.parseFromString(expectHTML, "text/html");
-          document = parser.parseFromString(assumeHTML, "text/html");
+          assumeDocument = parseDocument(assumeHTML);
+          expectDocument = parseDocument(expectHTML);
+          document = parseDocument(assumeHTML);
           editor = new Editor(document);
           data = new MockDataTransfer(clipboard);
         });
@@ -621,7 +626,7 @@ describe("editor", () => {
         let editor;
 
         beforeAll(() => {
-          document = parser.parseFromString(assumeHTML, "text/html");
+          document = parseDocument(assumeHTML);
           editor = new Editor(document);
         });
 
@@ -641,7 +646,7 @@ describe("editor merges commands", () => {
   let text;
 
   beforeAll(() => {
-    document = parser.parseFromString(html, "text/html");
+    document = parseDocument(html);
     editor = new Editor(document);
     text = document.body.firstChild.firstChild;
   });
@@ -680,7 +685,7 @@ describe("editor doesn't merge commands", () => {
   let text;
 
   beforeAll(() => {
-    document = parser.parseFromString(html, "text/html");
+    document = parseDocument(html);
     editor = new Editor(document);
     text = document.body.firstChild.firstChild;
   });
@@ -719,7 +724,7 @@ describe("editor alert", () => {
   let bellSpy;
 
   beforeAll(() => {
-    document = parser.parseFromString(html, "text/html");
+    document = parseDocument(html);
     editor = new Editor(document);
     bellSpy = spy(editor, "bell");
   });
@@ -735,8 +740,8 @@ describe("editor alert", () => {
   });
 
   it("purges the stacks", () => {
-    editor.undoStack = [ 1, 2, 3 ];
-    editor.redoStack = [ 4, 5, 6 ];
+    editor.undoStack = [1, 2, 3];
+    editor.redoStack = [4, 5, 6];
 
     editor.refresh();
 
@@ -780,7 +785,7 @@ describe("editor moves", () => {
   let editor;
 
   beforeEach(() => {
-    document = new MockDOMParser().parseFromString(html, "text/html");
+    document = parseDocument(html);
     editor = new Editor(document);
   });
 

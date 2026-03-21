@@ -4,20 +4,20 @@
 
 import { expect } from "@std/expect";
 import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
-import { MockDOMParser } from "./document.mock.js";
 import { assertSpyCalls, spy } from "@std/testing/mock";
+import { setParser } from "./document.js";
+import { MockDOMParser } from "./document.mock.js";
 import {
   cursorEvent,
   errorEvent,
-  MockIDBDatabase,
   MockIDBFactory,
-  MockIDBIndex,
   MockIDBKeyRange,
   resultEvent,
 } from "./indexeddb.mock.js";
-import { Note } from "./note.js";
 import { Metadata } from "./metadata.js";
-import { Storage, Stowage } from "./storage.js";
+import { Stowage } from "./storage.js";
+
+  setParser(new MockDOMParser());
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -26,8 +26,6 @@ function flush() {
 describe("Stowage", () => {
   globalThis.indexedDB = MockIDBFactory;
   globalThis.IDBKeyRange = MockIDBKeyRange;
-
-  Metadata.parser = new MockDOMParser();
 
   const indexedDB = MockIDBFactory;
 
@@ -259,267 +257,3 @@ describe("Stowage", () => {
     expect(() => storage.db.onerror(errorEvent("sorry"))).toThrow(/sorry/);
   });
 });
-
-/*
-describe("Storage", () => {
-  globalThis.indexedDB = MockIDBFactory;
-  globalThis.IDBKeyRange = MockIDBKeyRange;
-  Note.parser = new MockDOMParser();
-
-  let storage;
-  let db;
-
-  beforeEach(() => {
-    db = new MockIDBDatabase();
-    storage = new Storage();
-  });
-
-  it("error", () => {
-    storage.put(Note.of("<p>ABC</p>"));
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
-    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
-
-    expect(() => db.onerror(errorEvent("sorry")))
-      .toThrow(/error.*sorry/);
-  });
-
-  it("versionchange", () => {
-    storage.put(Note.of("<p>ABC</p>"));
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
-    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
-
-    expect(storage.db).toBeTruthy();
-    db.onversionchange();
-    expect(storage.db).toBeFalsy();
-  });
-
-  it("purge", () => {
-    storage.put(Note.of("<p>ABC</p>"));
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
-    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
-
-    expect(storage.db).toBeTruthy();
-    storage.purge();
-    expect(storage.db).toBeFalsy();
-  });
-
-  it("put", () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    let key;
-    storage.put(Note.of(html), undefined, (result) => {
-      key = result;
-    });
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
-    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
-    db.transactions[0].oncomplete();
-
-    expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
-  });
-
-  it("put with key", () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = 9;
-
-    let got;
-    storage.put(Note.of(html), key, (result) => {
-      got = result;
-    });
-
-    MockIDBFactory.openDBRequest.onupgradeneeded(dbEvent(db));
-    MockIDBFactory.openDBRequest.onsuccess(dbEvent(db));
-    db.transactions[0].oncomplete();
-
-    expect(got).toBe(key);
-    expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
-  });
-
-  it("get", () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key = db.objectStores.get("notes").put(Note.of(html)).result;
-
-    let value;
-    storage.get(key, (result) => {
-      value = result;
-    });
-
-    db.transactions[0].oncomplete();
-
-    expect(value.html).toEqual(html);
-  });
-
-  it("delete", () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key = db.objectStores.get("notes").put(Note.of(html)).result;
-
-    let got;
-    storage.delete(key, (result) => {
-      got = result;
-    });
-
-    db.transactions[0].oncomplete();
-
-    expect(got).toBeUndefined();
-    expect(db.transactions[0].objectStore().objects.size).toBe(0);
-  });
-
-  it("search", () => {
-    const note1 = Note.of("<h1>1</h1><p>alpha</p>");
-    const note2 = Note.of("<h1>2</h1><p>alpha alpha</p>");
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key1 = db.objectStores.get("notes").put(note1).result;
-    const key2 = db.objectStores.get("notes").put(note2).result;
-
-    let got;
-    storage.search("alpha", (results) => {
-      got = results;
-    });
-
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key1, note1));
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key2, note2));
-    db.transactions[0].oncomplete();
-
-    expect(got.length).toBe(2);
-    expect(got[0].key).toBe(key1);
-    expect(got[1].key).toBe(key2);
-    expect(got[1].score).toBeGreaterThan(got[0].score);
-  });
-
-  it("get not present", () => {
-    const key = 99999;
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-
-    let got;
-    storage.get(key, (result) => {
-      got = result;
-    });
-
-    db.transactions[0].oncomplete();
-
-    expect(got).toBeUndefined();
-  });
-
-  it("putAsync", async () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-
-    const promise = storage.putAsync(Note.of(html));
-    db.transactions[0].oncomplete();
-
-    const got = await promise;
-    expect(db.transactions[0].objectStore().get(got).result.html).toEqual(html);
-  });
-
-  it("putAsync with key", async () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-    const key = 99;
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-
-    const promise = storage.putAsync(Note.of(html), key);
-    db.transactions[0].oncomplete();
-
-    const got = await promise;
-    expect(got).toBe(key);
-    expect(db.transactions[0].objectStore().get(key).result.html).toEqual(html);
-  });
-
-  it("getAsync", async () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key = db.objectStores.get("notes").put(Note.of(html)).result;
-
-    const promise = storage.getAsync(key);
-    db.transactions[0].oncomplete();
-
-    const got = await promise;
-    expect(got.html).toEqual(html);
-  });
-
-  it("getAsync not present", async () => {
-    const key = 99999;
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-
-    const promise = storage.getAsync(key);
-    db.transactions[0].oncomplete();
-
-    try {
-      await promise;
-    } catch (error) {
-      expect(error).toBeUndefined();
-    }
-  });
-
-  it("deleteAsync", async () => {
-    const html = "<body><h1>Title</h1><p>Text</p></body>";
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key = db.objectStores.get("notes").put(Note.of(html)).result;
-
-    const promise = storage.deleteAsync(key);
-    db.transactions[0].oncomplete();
-
-    const got = await promise;
-    expect(got).toBeUndefined();
-    expect(db.transactions[0].objectStore().objects.size).toBe(0);
-  });
-
-  it("searchAsync", async () => {
-    const note1 = Note.of("<h1>1</h1><p>alpha</p>");
-    const note2 = Note.of("<h1>2</h1><p>alpha alpha</p>");
-
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-    const key1 = db.objectStores.get("notes").put(note1).result;
-    const key2 = db.objectStores.get("notes").put(note2).result;
-
-    const promise = storage.searchAsync("alpha");
-
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key1, note1));
-    MockIDBIndex.cursorRequest.onsuccess(cursorEvent(key2, note2));
-    db.transactions[0].oncomplete();
-
-    const got = await promise;
-    expect(got.length).toBe(2);
-    expect(got[0].key).toBe(key1);
-    expect(got[1].key).toBe(key2);
-    expect(got[1].score).toBeGreaterThan(got[0].score);
-  });
-
-  it("searchAsync not present", async () => {
-    storage.onupgrade(db);
-    storage.onsuccess(db);
-
-    const promise = storage.searchAsync("alpha");
-    db.transactions[0].oncomplete();
-
-    try {
-      await promise;
-    } catch (error) {
-      expect(error).toBeUndefined();
-    }
-  });
-});
-*/

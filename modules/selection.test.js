@@ -4,10 +4,13 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { editableSelector } from "./document.js";
 import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
+
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualRange,
@@ -51,7 +54,7 @@ describe("Selection", () => {
   let scrollOptions;
 
   beforeEach(() => {
-    document = new MockDOMParser().parseFromString(html, "text/html");
+    document = parseDocument(html);
     selection = new Selection(document);
     scrollOptions = undefined;
 

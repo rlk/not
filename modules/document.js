@@ -2,6 +2,8 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+let parser;
+
 export const rootSelector = "article";
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
 export const listSelector = "ol";
@@ -84,6 +86,24 @@ export function isSelectable(element) {
 
 export function isSelectableInMain(element) {
   return isSelectable(element) && isInMain(element);
+}
+
+export function setParser(newParser) {
+  parser = newParser;
+}
+
+export function parseDocument(html) {
+  return parser.parseFromString(html, "text/html");
+}
+
+export function replaceDocument(document, html) {
+  const loaded = normalize(html);
+  const dst = document.querySelector(rootSelector);
+  const src = loaded.querySelector(rootSelector);
+
+  if (dst && src) {
+    dst.replaceWith(src);
+  }
 }
 
 // Generates a sibling Node iterable from `first` ending before `last`.
@@ -303,4 +323,9 @@ export function nodeToString(n, i = "") {
     ? `${i}${n}\n`
     : `${i}${n.nodeName} ${n.nodeValue ? `"${n.nodeValue}"` : ""}\n` +
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
+}
+
+export function emptyHTML(title) {
+  return `<html><body><main><article><h1>${title}</h1><ol><li><p>` +
+    `</p></li></ol></article></main></body></html>`;
 }

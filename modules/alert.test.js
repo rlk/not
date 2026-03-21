@@ -6,8 +6,11 @@ import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { assertSpyCall, spy } from "@std/testing/mock";
 import { Alert } from "./alert.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
+
+setParser(new MockDOMParser());
 
 class MockAudioContext {
   constructor() {
@@ -40,7 +43,7 @@ describe("Alert", () => {
   };
 
   beforeAll(() => {
-    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    document = parseDocument(indexHTML);
     alert = new Alert(document, "foo", 123, 4.0);
 
     setSpy = spy(alert.audioContext.oscillator.frequency, "setValueAtTime");

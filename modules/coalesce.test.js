@@ -6,13 +6,14 @@ import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { exportForTesting } from "./change.js";
 import { Command } from "./command.js";
+import { setParser, parseDocument } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
 
 const { coalesce } = exportForTesting;
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualRange,
@@ -72,7 +73,7 @@ describe("document.coalesce", () => {
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         range = Range.at("body").in(document);
         command = Command.createInline(
           range,
@@ -161,7 +162,7 @@ describe("coalesce", () => {
         let command;
 
         beforeAll(() => {
-          document = parser.parseFromString(html, "text/html");
+          document = parseDocument(html);
           range = assumeRange.in(document);
           command = Command.createInline(
             range,

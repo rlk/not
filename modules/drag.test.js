@@ -4,9 +4,12 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Drag } from "./drag.js";
 import { Editor } from "./editor.js";
+
+setParser(new MockDOMParser());
 
 function newRect(x, y, w, h) {
   return {
@@ -107,7 +110,7 @@ describe("drag", () => {
   };
 
   beforeEach(() => {
-    document = new MockDOMParser().parseFromString(html, "text/html");
+    document = parseDocument(html);
     editor = new Editor(document);
     editor.move = move;
     editor.undo = undo;

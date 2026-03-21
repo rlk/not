@@ -9,7 +9,7 @@ import { Command } from "./command.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 const releaseTestCases = [
   {
@@ -99,7 +99,7 @@ describe("release", () => {
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         range = selection.in(document);
         command = Command.createInline(
           range,

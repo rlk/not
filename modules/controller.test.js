@@ -9,16 +9,18 @@ import { Bindings } from "./bindings.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
 import { MockDataTransfer } from "./datatransfer.mock.js";
-import { normalize } from "./document.js";
+import { normalize, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
 import { File } from "./file.js";
 import { indexHTML } from "./index.html.js";
-import { Note } from "./note.js";
+import { Metadata } from "./metadata.js";
 import { Range, toEqualRange } from "./range.js";
 import { Selection } from "./selection.js";
 import { MockStorage } from "./storage.mock.js";
 import { Tools } from "./tools.js";
+
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualRange,
@@ -81,15 +83,13 @@ function select(start, end) {
 }
 
 function selectionchange() {
-  return createEvent({ type: "selectionchange"});
+  return createEvent({ type: "selectionchange" });
 }
 
 async function setup() {
   localStorage.removeItem("notStorageLastKey");
 
-  Note.parser = new MockDOMParser();
-
-  const document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+  const document = parseDocument(indexHTML);
   const bindings = new Bindings();
   const storage = new MockStorage();
   const selection = new Selection(document);
@@ -899,7 +899,7 @@ describe("controller event handling", () => {
 
     controller.handleEvent(event);
     assertSpyCalls(preventDefaultSpy, 0);
-  })
+  });
 
   it("ignores ⌥Y", () => {
     const event = keydown("y", { altKey: true });
@@ -907,11 +907,11 @@ describe("controller event handling", () => {
 
     controller.handleEvent(event);
     assertSpyCalls(preventDefaultSpy, 0);
-  })
+  });
 
   it("preserves inline mode on menu title click", () => {
     const target = controller.document.querySelector(".menu-title");
-    const event = createEvent({type: "mousedown", target: target});
+    const event = createEvent({ type: "mousedown", target: target });
     using preventDefaultSpy = spy(event, "preventDefault");
 
     controller.handleEvent(event);
@@ -921,7 +921,7 @@ describe("controller event handling", () => {
 
   it("preserves inline mode on menu item click", () => {
     const target = controller.document.querySelector(".menu-item");
-    const event = createEvent({type: "mousedown", target: target});
+    const event = createEvent({ type: "mousedown", target: target });
     using preventDefaultSpy = spy(event, "preventDefault");
 
     controller.handleEvent(event);

@@ -4,10 +4,11 @@
 
 import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point, toEqualPoint } from "./point.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualPoint,
@@ -23,7 +24,7 @@ describe("Point", () => {
   let feb;
 
   beforeAll(() => {
-    document = parser.parseFromString(html, "text/html");
+    document = parseDocument(html);
     b = document.querySelector("b");
     i = document.querySelector("i");
     u = document.querySelector("u");

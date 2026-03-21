@@ -6,10 +6,11 @@ import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { capture } from "./change.js";
 import { Command } from "./command.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 const captureTestCases = [
   {
@@ -92,7 +93,7 @@ describe("capture", () => {
       let command;
 
       beforeAll(() => {
-        document = parser.parseFromString(html, "text/html");
+        document = parseDocument(html);
         range = selection.in(document);
         command = Command.createInline(
           range,

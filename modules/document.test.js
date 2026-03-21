@@ -15,6 +15,8 @@ import {
   normalizeNode,
   normalizeNodes,
   previousMatches,
+  parseDocument,
+  setParser,
   siblingNodes,
   siblings,
   toEqualDocument,
@@ -24,11 +26,7 @@ expect.extend({
   toEqualDocument,
 });
 
-const parser = new MockDOMParser();
-
-function parse(html) {
-  return new MockDOMParser().parseFromString(html, "text/html");
-}
+setParser(new MockDOMParser());
 
 describe("document", () => {
   const html = `
@@ -68,7 +66,7 @@ describe("document", () => {
   let document;
 
   beforeEach(() => {
-    document = parse(html);
+    document = parseDocument(html);
   });
 
   it("recognizes editable", () => {
@@ -173,9 +171,9 @@ describe("normalization", () => {
   let cleanedDocument;
 
   beforeEach(() => {
-    initialDocument = parse(initialHTML);
-    similarDocument = parse(similarHTML);
-    cleanedDocument = parse(cleanedHTML);
+    initialDocument = parseDocument(initialHTML);
+    similarDocument = parseDocument(similarHTML);
+    cleanedDocument = parseDocument(cleanedHTML);
   });
 
   it("compares documents", () => {
@@ -207,13 +205,13 @@ describe("normalization", () => {
 
 describe("nodeToString", () => {
   it("writes a node", () => {
-    const document = parser.parseFromString("<b>JAN</b>", "text/html");
+    const document = parseDocument("<b>JAN</b>");
     const got = nodeToString(document.body);
     expect(got).toMatch(/BODY.*B.*text.*JAN/s);
   });
 
   it("writes null", () => {
-    const document = parser.parseFromString("<b>JAN</b>", "text/html");
+    const document = parseDocument("<b>JAN</b>");
     const got = nodeToString(document.body.firstChild.nextSibling);
     expect(got).toMatch(/null/s);
   });

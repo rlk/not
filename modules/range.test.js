@@ -4,11 +4,12 @@
 
 import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
 
-const parser = new MockDOMParser();
+setParser(new MockDOMParser());
 
 expect.extend({
   toEqualRange,
@@ -25,7 +26,7 @@ describe("Range", () => {
   let z;
 
   beforeAll(() => {
-    document = parser.parseFromString(html, "text/html");
+    document = parseDocument(html, "text/html");
     b = document.querySelector("b");
     i = document.querySelector("i");
     u = document.querySelector("u");

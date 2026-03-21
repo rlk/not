@@ -4,12 +4,13 @@
 
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Metadata } from "./metadata.js";
 
-describe("Metadata constructor", () => {
-  Metadata.parser = new MockDOMParser();
+setParser(new MockDomParser());
 
+describe("Metadata constructor", () => {
   it("sets hash and date", async () => {
     const md = await Metadata.of("<article><h1>H1</h1><p>P</p></article>");
     expect(md.hash).toEqual(expect.stringMatching(/^c382.*4bfd$/));
@@ -18,8 +19,6 @@ describe("Metadata constructor", () => {
 });
 
 describe("Metadata blurb extractor", () => {
-  Metadata.parser = new MockDOMParser();
-
   it("chooses the root text", async () => {
     const md = await Metadata.of("<article><h1>H1</h1><p>P</p></article>");
     expect(md.blurb).toEqual("H1");
@@ -32,8 +31,6 @@ describe("Metadata blurb extractor", () => {
 });
 
 describe("Metadata words extractor", () => {
-  Metadata.parser = new MockDOMParser();
-
   it("enumerates all editables", async () => {
     const md = await Metadata.of("<p>alpha</p><p>bravo</p><p>charlie</p>");
     expect(md.words).toEqual(["alpha", "bravo", "charlie"]);
@@ -71,8 +68,6 @@ describe("Metadata words extractor", () => {
 });
 
 describe("Metadata score extractor", () => {
-  Metadata.parser = new MockDOMParser();
-
   it("scores equal count equally", async () => {
     const md = await Metadata.of("<p>alpha alpha bravo bravo</p>");
     expect(md.score.get("alpha")).toEqual(md.score.get("bravo"));
