@@ -35,7 +35,7 @@ describe("tools.search", () => {
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
-    data = new Data(document, storage, (_) => true);
+    data = await Data.create(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
 
     await flush();
@@ -246,7 +246,7 @@ describe("tools.attribute", () => {
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
-    data = new Data(document, storage, (_) => true);
+    data = await Data.create(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
     anchor = document.querySelector("P > A");
     footer = document.querySelector("FOOTER");

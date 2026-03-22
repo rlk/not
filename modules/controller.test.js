@@ -95,7 +95,7 @@ async function setup() {
   const selection = new Selection(document);
   const editor = new Editor(document);
   const file = new File(document);
-  const data = new Data(document, storage, (_) => true);
+  const data = await Data.create(document, storage, (_) => true);
   const tools = new Tools(document, storage, selection, editor, data);
 
   const controller = new Controller(

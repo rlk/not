@@ -24,10 +24,16 @@ export class Data {
 
     this.backKeys = [];
     this.foreKeys = [];
+  }
 
-    this.loadAsync(+localStorage.getItem(LAST_USED_KEY_ITEM) || 0)
-      .catch(() => this.luckyAsync("Untitled"))
-      .catch(() => this.createAsync("Untitled"));
+  static async create(document, storage, confirm) {
+    const data = new Data(document, storage, confirm);
+
+    await data.loadAsync(+localStorage.getItem(LAST_USED_KEY_ITEM) || 0)
+      .catch(() => data.luckyAsync("Untitled"))
+      .catch(() => data.createAsync("Untitled"));
+
+    return data;
   }
 
   #startSpinner() {
@@ -101,9 +107,9 @@ export class Data {
     if (this.backKeys.at(-1) === key) {
       Promise.resolve();
     } else {
-      return this.storage.getData(key).then((html) => {
+      return this.storage.getData(key).then((data) => {
         this.backKeys.push(key);
-        replaceDocument(this.document, parseDocument(html));
+        replaceDocument(this.document, parseDocument(data));
         this.refresh?.();
         this.#updateTitle();
         localStorage.setItem(LAST_USED_KEY_ITEM, key);

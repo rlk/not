@@ -28,12 +28,10 @@ describe("data", () => {
 
     document = parseDocument(indexHTML);
     storage = new MockStorage();
-    data = new Data(document, storage, (_) => true);
-
-    await flush();
+    data = await Data.create(document, storage, (_) => true);
   });
 
-  it("initializes", () => {
+  it("initializes", async () => {
     expect(storage.meta.size).toBe(1);
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
   });
@@ -90,9 +88,7 @@ describe("data with stored notes", () => {
 
     document = parseDocument(indexHTML);
     storage = new MockStorage();
-    data = new Data(document, storage, (_) => true);
-
-    await flush();
+    data = await Data.create(document, storage, (_) => true);
 
     const html1 = emptyHTML("alpha");
     const html2 = emptyHTML("alpha alpha");

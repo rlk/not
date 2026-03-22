@@ -23,7 +23,7 @@ const storage = new Storage();
 const selection = new Selection(document);
 const editor = new Editor(document);
 const file = new File(document);
-const data = new Data(document, storage, confirm);
+const data = await Data.create(document, storage, confirm);
 const tools = new Tools(document, storage, selection, editor, data);
 
 globalThis.NOT = new Controller(
