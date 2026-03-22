@@ -370,9 +370,9 @@ export class Controller {
     }
   }
 
-  handleEvent(event) {
+  async handleEvent(event) {
     if (this.tools.search.handlesEvent(event)) {
-      this.tools.search.handleEvent(event);
+      await this.tools.search.handleEvent(event);
     } else if (this.tools.attribute.handlesEvent(event)) {
       this.tools.attribute.handleEvent(event);
     } else {

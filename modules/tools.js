@@ -50,32 +50,34 @@ class Search extends Tool {
     }
   }
 
-  handleEvent(event) {
+  async handleEvent(event) {
     switch (event.type) {
       case "click":
-        this.click(event);
+        await this.click(event);
         break;
       case "input":
-        this.input(event);
+        await this.input(event);
         break;
       case "keydown":
-        this.keydown(event);
+        await this.keydown(event);
         break;
       case "submit":
-        this.submit(event);
+        await this.submit(event);
         break;
     }
   }
 
-  click(event) {
+  async click(event) {
     if (
       this.createElement.firstElementChild === event.target &&
       this.createElement.firstElementChild.textContent.length > 0
     ) {
-      this.data.createAsync(this.createElement.firstElementChild.textContent);
+      await this.data.createAsync(
+        this.createElement.firstElementChild.textContent,
+      );
     }
     if (event.target?.id) {
-      this.data.loadAsync(parseInt(event.target.id));
+      await this.data.loadAsync(parseInt(event.target.id));
     }
   }
 
@@ -85,10 +87,12 @@ class Search extends Tool {
     this.showCreate();
   }
 
-  keydown(event) {
+  async keydown(event) {
     if (event.metaKey && event.key === "Enter") {
       if (this.createElement.firstElementChild.textContent.length > 0) {
-        this.data.createAsync(this.createElement.firstElementChild.textContent);
+        await this.data.createAsync(
+          this.createElement.firstElementChild.textContent,
+        );
       }
     }
 
@@ -99,24 +103,27 @@ class Search extends Tool {
     }
   }
 
-  select(index) {
+  async select(index) {
     const target = this.resultsElement.children[index];
     if (target) {
-      this.data.loadAsync(parseInt(target.id));
+      await this.data.loadAsync(parseInt(target.id));
     }
   }
 
-  submit(event) {
+  async submit(event) {
     event?.preventDefault();
-    if (this.inputElement.value === "") {
-      this.#showResults([]);
+
+    const input = this.inputElement.value?.trim();
+    let results = [];
+
+    if (input === "") {
       this.hideCreate();
     } else {
-      return this.data.searchAsync(
-        this.inputElement.value?.trim(),
-        (results) => this.#showResults(results),
-      );
+      results = await this.data.searchAsync(input);
     }
+
+    this.#showResults(results);
+    return results;
   }
 
   // Creates a search result list item that can load its keyed data.
@@ -126,8 +133,8 @@ class Search extends Tool {
     item.id = key;
     item.append("…");
     item.addEventListener("click", this);
-    this.storage.getAsync(key).then((note) => {
-      item.textContent = note.blurb;
+    this.storage.getMeta(key).then((meta) => {
+      item.textContent = meta.blurb;
     });
     return item;
   }

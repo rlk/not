@@ -47,7 +47,7 @@ export class Data {
   // Promises to search the database for every word in `text`. Combines the
   // results and returns them sorted by descending score. If no results are
   // found, the promise rejects.
-  searchAndRankAsync(text) {
+  searchAsync(text) {
     const words = text.split(/\s+/);
     this.#startSpinner();
 
@@ -67,14 +67,14 @@ export class Data {
 
   // Promises to search the database for every word in `text` and supply the
   // ranked results by calling the given function.
-  searchAsync(text, func) {
-    if (text?.length > 0) {
-      return this.searchAndRankAsync(text)
-        .then((results) => func(results))
-        .catch(() => func([]));
-    }
-    return Promise.resolve();
-  }
+  // searchAsync(text, func) {
+  //   if (text?.length > 0) {
+  //     return this.searchAndRankAsync(text)
+  //       .then((results) => func(results))
+  //       .catch(() => func([]));
+  //   }
+  //   return Promise.resolve();
+  // }
 
   // Promises to search the database for every word in `text` and load the
   // highest ranking result.

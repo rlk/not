@@ -6,7 +6,7 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
-import { parseDocument, setParser } from "./document.js";
+import { emptyHTML, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
 import { Metadata } from "./metadata.js";
@@ -16,10 +16,6 @@ import { Tools } from "./tools.js";
 
 setParser(new MockDOMParser());
 
-function flush() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
 describe("tools.search", () => {
   let document;
   let storage;
@@ -28,6 +24,12 @@ describe("tools.search", () => {
   let data;
   let tools;
 
+  const put = async (title) => {
+    const data = emptyHTML(title);
+    const meta = await Metadata.of(data)
+    return storage.put(meta, data);
+  }
+
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
@@ -35,10 +37,9 @@ describe("tools.search", () => {
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
-    data = await Data.create(document, storage, (_) => true);
+    data = new Data(document, storage, (_) => true);
+    // data = await Data.create(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
-
-    await flush();
   });
 
   it("initializes", () => {
@@ -47,8 +48,8 @@ describe("tools.search", () => {
     expect(tools.search.resultsElement.children.length).toBeDefined();
     expect(tools.search.createElement).toBeDefined();
 
-    expect(storage.map.size).toBe(1);
-    expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
+    expect(storage.meta.size).toBe(0);
+    expect(storage.data.size).toBe(0);
   });
 
   it("handles events", () => {
@@ -75,34 +76,30 @@ describe("tools.search", () => {
   it("creates new on keydown", async () => {
     const create = tools.search.createElement.firstElementChild;
 
-    expect(storage.map.size).toBe(1);
-
     create.textContent = "Created";
-    tools.search.handleEvent(
+    await tools.search.handleEvent(
       makeEvent("keydown", { key: "Enter", metaKey: true }),
     );
-    await flush();
 
-    expect(storage.map.size).toBe(2);
+    expect(storage.meta.size).toBe(1);
+    expect(storage.data.size).toBe(1);
 
-    expect(Array.from(storage.map.values()).at(1).blurb).toEqual("Created");
+    expect(storage.meta.get(1).blurb).toEqual("Created");
     expect(document.querySelector("h1").textContent).toEqual("Created");
   });
 
   it("creates new on click", async () => {
     const create = tools.search.createElement.firstElementChild;
 
-    expect(storage.map.size).toBe(1);
-
     create.textContent = "Created";
-    tools.search.handleEvent(
+    await tools.search.handleEvent(
       makeEvent("click", { target: create }),
     );
-    await flush();
 
-    expect(storage.map.size).toBe(2);
+    expect(storage.meta.size).toBe(1);
+    expect(storage.data.size).toBe(1);
 
-    expect(Array.from(storage.map.values()).at(1).blurb).toEqual("Created");
+    expect(storage.meta.get(1).blurb).toEqual("Created");
     expect(document.querySelector("h1").textContent).toEqual("Created");
   });
 
@@ -117,12 +114,11 @@ describe("tools.search", () => {
   });
 
   it("searches", async () => {
-    await storage.putAsync(Note.newEmpty("alpha"));
-    await storage.putAsync(Note.newEmpty("alpha alpha"));
+    await put("alpha");
+    await put("alpha alpha");
 
     tools.search.inputElement.value = "alpha";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     expect(tools.search.resultsElement.children.length).toBe(2);
     const one = tools.search.resultsElement.children[1];
@@ -133,18 +129,16 @@ describe("tools.search", () => {
   });
 
   it("searches again", async () => {
-    await storage.putAsync(Note.newEmpty("alpha"));
-    await storage.putAsync(Note.newEmpty("alpha alpha"));
-    await storage.putAsync(Note.newEmpty("bravo"));
-    await storage.putAsync(Note.newEmpty("bravo bravo"));
+    await put("alpha");
+    await put("alpha alpha");
+    await put("bravo");
+    await put("bravo bravo");
 
     tools.search.inputElement.value = "alpha";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     tools.search.inputElement.value = "bravo";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     expect(tools.search.resultsElement.children.length).toBe(2);
     const one = tools.search.resultsElement.children[1];
@@ -155,53 +149,48 @@ describe("tools.search", () => {
   });
 
   it("clears results", async () => {
-    await storage.putAsync(Note.newEmpty("alpha"));
-    await storage.putAsync(Note.newEmpty("alpha alpha"));
+    await put("alpha");
+    await put("alpha alpha");
 
     tools.search.inputElement.value = "alpha";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     tools.search.inputElement.value = "";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     expect(tools.search.resultsElement.children.length).toBe(0);
   });
 
   it("activates result", async () => {
-    await storage.putAsync(Note.newEmpty("alpha"));
-    await storage.putAsync(Note.newEmpty("alpha alpha"));
+    await put("alpha");
+    await put("alpha alpha");
 
     tools.search.inputElement.value = "alpha";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
-    tools.search.handleEvent(
+    await tools.search.handleEvent(
       makeEvent("click", { target: tools.search.resultsElement.children[1] }),
     );
-    await flush();
 
     expect(document.querySelector("h1").textContent).toEqual("alpha");
   });
 
   it("selects result", async () => {
-    await storage.putAsync(Note.newEmpty("alpha"));
-    await storage.putAsync(Note.newEmpty("alpha alpha"));
+    await put("alpha");
+    await put("alpha alpha");
 
     tools.search.inputElement.value = "alpha";
-    tools.search.handleEvent(makeEvent("submit"));
-    await flush();
+    await tools.search.handleEvent(makeEvent("submit"));
 
     await tools.search.select(1);
 
     expect(document.querySelector("h1").textContent).toEqual("alpha");
   });
 
-  it("leaves on ⌘S", () => {
+  it("leaves on ⌘S", async () => {
     using leaveSpy = spy(selection, "activate");
 
-    tools.search.handleEvent(
+    await tools.search.handleEvent(
       makeEvent("keydown", { key: "s", metaKey: true }),
     );
 
@@ -246,12 +235,10 @@ describe("tools.attribute", () => {
     storage = new MockStorage();
     selection = new MockSelection();
     editor = new MockEditor();
-    data = await Data.create(document, storage, (_) => true);
+    data = new Data(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
     anchor = document.querySelector("P > A");
     footer = document.querySelector("FOOTER");
-
-    await flush();
   });
 
   it("initializes", () => {
