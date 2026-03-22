@@ -96,8 +96,8 @@ export function parseDocument(html) {
   return parser.parseFromString(html, "text/html");
 }
 
-export function replaceDocument(document, html) {
-  const loaded = normalize(html);
+export function replaceDocument(document, node) {
+  const loaded = normalize(node);
   const dst = document.querySelector(rootSelector);
   const src = loaded.querySelector(rootSelector);
 

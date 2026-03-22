@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-export class Stowage {
+export class Storage {
   constructor() {
     this.db = null;
     this.dbName = "notStowage";
@@ -239,7 +239,7 @@ export class Stowage {
     return this.getDB().then((db) => this.#findLast(db));
   }
 }
-
+/*
 export class Storage {
   constructor() {
     this.db = null;
@@ -404,3 +404,4 @@ export class Storage {
     });
   }
 }
+*/

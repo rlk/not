@@ -2,8 +2,14 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { Note } from "./note.js";
-import { editableSelector, rootSelector } from "./document.js";
+import { Metadata } from "./metadata.js";
+import {
+  editableSelector,
+  emptyHTML,
+  parseDocument,
+  replaceDocument,
+  rootSelector,
+} from "./document.js";
 
 const LAST_USED_KEY_ITEM = "notStorageLastKey";
 
@@ -34,13 +40,13 @@ export class Data {
 
   // Promises to search the database for every word in `text`. Combines the
   // results and returns them sorted by descending score. If no results are
-  // found, reject the Promise (skipping any then and triggering any catch).
+  // found, the promise rejects.
   searchAndRankAsync(text) {
     const words = text.split(/\s+/);
     this.#startSpinner();
 
     return Promise.all(
-      words.map((word) => this.storage.searchAsync(word.toLowerCase())),
+      words.map((word) => this.storage.search(word.toLowerCase())),
     ).then((values) => {
       const scores = new Map();
       values.forEach((results) => {
@@ -73,7 +79,9 @@ export class Data {
 
   // Promises to create a new Note with the given heading.
   createAsync(heading) {
-    return this.storage.putAsync(Note.newEmpty(heading))
+    const data = emptyHTML(heading);
+    return Metadata.of(data)
+      .then((meta) => this.storage.put(meta, data))
       .then((key) => this.loadAsync(key));
   }
 
@@ -93,9 +101,9 @@ export class Data {
     if (this.backKeys.at(-1) === key) {
       Promise.resolve();
     } else {
-      return this.storage.getAsync(key).then((note) => {
+      return this.storage.getData(key).then((html) => {
         this.backKeys.push(key);
-        Note.load(this.document, note);
+        replaceDocument(this.document, parseDocument(html));
         this.refresh?.();
         this.#updateTitle();
         localStorage.setItem(LAST_USED_KEY_ITEM, key);
@@ -106,8 +114,9 @@ export class Data {
   // Promises to store the current Note.
   storeAsync() {
     const key = this.backKeys.at(-1);
+    const data = this.document.body.outerHTML;
     this.#updateTitle();
-    return this.storage.putAsync(Note.of(this.document.body.outerHTML), key);
+    return Metadata.of(data).then((meta) => this.storage.put(meta, data, key));
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
@@ -122,7 +131,7 @@ export class Data {
 
           if (this.backKeys.length > 0) {
             const key = this.backKeys.pop();
-            return this.storage.deleteAsync(key)
+            return this.storage.delete(key)
               .then(() => this.#purgeHistory(key))
               .then(() => this.goBackAsync());
           }
@@ -132,29 +141,29 @@ export class Data {
   }
 
   exportAsync() {
-    return this.storage.getAllAsync().then((results) => {
-      const html = this.document.createElement("html");
-      const body = this.document.createElement("body");
-      const main = this.document.createElement("main");
+    // return this.storage.getAllAsync().then((results) => {
+    //   const html = this.document.createElement("html");
+    //   const body = this.document.createElement("body");
+    //   const main = this.document.createElement("main");
 
-      html.append(body);
-      body.append(main);
+    //   html.append(body);
+    //   body.append(main);
 
-      results.forEach((note) => {
-        main.append(Note.getRoot(Note.getDocument(note.html)));
-      });
+    //   results.forEach((note) => {
+    //     main.append(Note.getRoot(Note.getDocument(note.html)));
+    //   });
 
-      return html.outerHTML;
-    });
+    //   return html.outerHTML;
+    // });
   }
 
   importAsync(html) {
-    const document = Note.getDocument(html);
-    const notes = Array
-      .from(document.querySelectorAll(rootSelector))
-      .map((root) => Note.of(root.outerHTML));
+    // const document = Note.getDocument(html);
+    // const notes = Array
+    //   .from(document.querySelectorAll(rootSelector))
+    //   .map((root) => Note.of(root.outerHTML));
 
-    return this.storage.putAllAsync(notes);
+    // return this.storage.putAllAsync(notes);
   }
 
   // Confirms a deletion.

@@ -26,7 +26,8 @@ export class Metadata {
 
   static async getHash(text) {
     const data = new TextEncoder().encode(text);
-    const hash = await crypto.subtle.digest("SHA-256", data);
+    const hash = data.toHex();
+    // const hash = await crypto.subtle.digest("SHA-256", data);
 
     return new Uint8Array(hash).toHex();
   }

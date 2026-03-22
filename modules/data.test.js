@@ -6,10 +6,13 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
+import { emptyHTML, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
-import { Note } from "./note.js";
+import { Metadata } from "./metadata.js";
 import { MockStorage } from "./storage.mock.js";
+
+setParser(new MockDOMParser());
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -20,12 +23,10 @@ describe("data", () => {
   let storage;
   let data;
 
-  Note.parser = new MockDOMParser();
-
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    document = parseDocument(indexHTML);
     storage = new MockStorage();
     data = new Data(document, storage, (_) => true);
 
@@ -33,30 +34,30 @@ describe("data", () => {
   });
 
   it("initializes", () => {
-    expect(storage.map.size).toBe(1);
-    expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
+    expect(storage.meta.size).toBe(1);
+    expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
   });
 
   it("stores change", async () => {
     await data.storeAsync();
-    expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Untitled");
+    expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
 
     document.querySelector("h1").textContent = "Changed";
 
     await data.storeAsync();
-    expect(Array.from(storage.map.values()).at(0).blurb).toEqual("Changed");
+    expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Changed");
   });
 
   it("deletes the only note", async () => {
     data.confirm = (_) => true;
 
-    const keys0 = Array.from(storage.map.keys());
+    const keys0 = Array.from(storage.meta.keys());
 
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
     await data.deleteAsync();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
 
-    const keys1 = Array.from(storage.map.keys());
+    const keys1 = Array.from(storage.meta.keys());
 
     expect(keys0).not.toEqual(keys1);
   });
@@ -64,13 +65,13 @@ describe("data", () => {
   it("doesn't delete the only note", async () => {
     data.confirm = (_) => false;
 
-    const keys0 = Array.from(storage.map.keys());
+    const keys0 = Array.from(storage.meta.keys());
 
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
     await data.deleteAsync();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
 
-    const keys1 = Array.from(storage.map.keys());
+    const keys1 = Array.from(storage.meta.keys());
 
     expect(keys0).toEqual(keys1);
   });
@@ -84,22 +85,25 @@ describe("data with stored notes", () => {
   let key1;
   let key2;
 
-  Note.parser = new MockDOMParser();
-
   beforeEach(async () => {
     localStorage.removeItem("notStorageLastKey");
 
-    document = new MockDOMParser().parseFromString(indexHTML, "text/html");
+    document = parseDocument(indexHTML);
     storage = new MockStorage();
     data = new Data(document, storage, (_) => true);
 
     await flush();
 
-    key1 = await storage.putAsync(Note.newEmpty("alpha"));
-    key2 = await storage.putAsync(Note.newEmpty("alpha alpha"));
+    const html1 = emptyHTML("alpha");
+    const html2 = emptyHTML("alpha alpha");
+    const html3 = emptyHTML("bravo");
+    const html4 = emptyHTML("bravo bravo");
 
-    await storage.putAsync(Note.newEmpty("bravo"));
-    await storage.putAsync(Note.newEmpty("bravo bravo"));
+    key1 = await Metadata.of(html1).then((meta) => storage.put(meta, html1));
+    key2 = await Metadata.of(html2).then((meta) => storage.put(meta, html2));
+
+    await Metadata.of(html3).then((meta) => storage.put(meta, html3));
+    await Metadata.of(html4).then((meta) => storage.put(meta, html4));
   });
 
   it("gets lucky", async () => {
@@ -143,22 +147,22 @@ describe("data with stored notes", () => {
 
     await data.deleteAsync();
     expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
-    expect(storage.map.get(key1)).toBeUndefined();
+    expect(storage.meta.get(key1)).toBeUndefined();
 
     await data.deleteAsync();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
-    expect(storage.map.get(key2)).toBeUndefined();
+    expect(storage.meta.get(key2)).toBeUndefined();
   });
 
   it("eliminates redundant loads", async () => {
-    using loadSpy = spy(Note, "load");
-    assertSpyCalls(loadSpy, 0);
+    using getSpy = spy(storage, "getData");
+    assertSpyCalls(getSpy, 0);
 
     await data.loadAsync(key1);
-    assertSpyCalls(loadSpy, 1);
+    assertSpyCalls(getSpy, 1);
 
     await data.loadAsync(key1);
-    assertSpyCalls(loadSpy, 1);
+    assertSpyCalls(getSpy, 1);
   });
 });
 

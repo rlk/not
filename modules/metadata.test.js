@@ -4,11 +4,11 @@
 
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import { parseDocument, setParser } from "./document.js";
+import { setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Metadata } from "./metadata.js";
 
-setParser(new MockDomParser());
+setParser(new MockDOMParser());
 
 describe("Metadata constructor", () => {
   it("sets hash and date", async () => {
