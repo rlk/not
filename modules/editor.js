@@ -134,7 +134,7 @@ export class Editor {
       this.#overSelectable(this.#replace(command, range));
       return result;
     }
-    throw new Error(`Can't paste a block at ${target.nodeName}`);
+    throw new Error(`Can't delete a block at ${target.nodeName}`);
   }
 
   #pasteBlock(command, range, data) {

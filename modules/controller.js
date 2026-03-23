@@ -57,7 +57,7 @@ export class Controller {
         editable.blur();
       }
 
-      this.data.storeAsync();
+      /* async */ this.data.storeAsync();
     }
   }
 
@@ -273,37 +273,37 @@ export class Controller {
     addMenuRule(edit);
 
     this.blockItems.add(
-      this.addMenuItemBinding(edit, "Delete", "⌫", "Backspace")
+      this.addMenuItemBinding(edit, "Delete", "⌫", "Backspace"),
     );
 
     const go = createMenu(document, "Go");
 
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next", "↓", "ArrowDown")
+      this.addMenuItemBinding(go, "Next", "↓", "ArrowDown"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous", "↑", "ArrowUp")
+      this.addMenuItemBinding(go, "Previous", "↑", "ArrowUp"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Parent", "↖", "Home")
+      this.addMenuItemBinding(go, "Parent", "↖", "Home"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Last Child", "↘", "End")
+      this.addMenuItemBinding(go, "Last Child", "↘", "End"),
     );
 
     addMenuRule(go);
 
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Sibling", "→", "ArrowRight", ALT)
+      this.addMenuItemBinding(go, "Next Sibling", "→", "ArrowRight", ALT),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Sibling", "←", "ArrowLeft", ALT)
+      this.addMenuItemBinding(go, "Previous Sibling", "←", "ArrowLeft", ALT),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Cousin", "↓", "ArrowDown", ALT)
+      this.addMenuItemBinding(go, "Next Cousin", "↓", "ArrowDown", ALT),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Cousin", "↑", "ArrowUp", ALT)
+      this.addMenuItemBinding(go, "Previous Cousin", "↑", "ArrowUp", ALT),
     );
 
     const format = createMenu(document, "Format");
@@ -321,34 +321,34 @@ export class Controller {
     const text = createMenu(document, "Text");
 
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Link", "K", META, "k", META)
+      this.addMenuItemBinding(text, "Link", "K", META, "k", META),
     );
 
     addMenuRule(text);
 
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Highlight", "H", "h", META)
+      this.addMenuItemBinding(text, "Highlight", "H", "h", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Bold", "B", "b", META)
+      this.addMenuItemBinding(text, "Bold", "B", "b", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Italic", "I", "i", META)
+      this.addMenuItemBinding(text, "Italic", "I", "i", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Underline", "U", "u", META)
+      this.addMenuItemBinding(text, "Underline", "U", "u", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Strikethrough", "-", "-", META)
+      this.addMenuItemBinding(text, "Strikethrough", "-", "-", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Subscript", ",", ",", META)
+      this.addMenuItemBinding(text, "Subscript", ",", ",", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Superscript", "'", "'", META)
+      this.addMenuItemBinding(text, "Superscript", "'", "'", META),
     );
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Monospace", ".", "`", META)
+      this.addMenuItemBinding(text, "Monospace", ".", "`", META),
     );
   }
 
@@ -378,61 +378,61 @@ export class Controller {
     } else {
       switch (event.type) {
         case "beforeinput":
-          await this.beforeinput(event);
+          this.beforeinput(event);
           break;
         case "click":
-          await this.click(event);
+          this.click(event);
           break;
         case "compositionend":
-          await this.compositionend(event);
+          this.compositionend(event);
           break;
         case "compositionstart":
-          await this.compositionstart(event);
+          this.compositionstart(event);
           break;
         case "copy":
-          await this.copy(event);
+          this.copy(event);
           break;
         case "cut":
-          await this.cut(event);
+          this.cut(event);
           break;
         case "dragover":
-          await this.dragover(event);
+          this.dragover(event);
           break;
         case "drop":
-          await this.drop(event);
+          this.drop(event);
           break;
         case "focusin":
-          await this.focusin(event);
+          this.focusin(event);
           break;
         case "focusout":
-          await this.focusout(event);
+          this.focusout(event);
           break;
         case "keydown":
           await this.keydown(event);
           break;
         case "mousedown":
-          await this.mousedown(event);
+          this.mousedown(event);
           break;
         case "paste":
-          await this.paste(event);
+          this.paste(event);
           break;
         case "pointercancel":
-          await this.pointercancel(event);
+          this.pointercancel(event);
           break;
         case "pointerdown":
-          await this.pointerdown(event);
+          this.pointerdown(event);
           break;
         case "pointermove":
-          await this.pointermove(event);
+          this.pointermove(event);
           break;
         case "pointerup":
-          await this.pointerup(event);
+          this.pointerup(event);
           break;
         case "select":
-          await this.select(event);
+          this.select(event);
           break;
         case "selectionchange":
-          await this.selectionchange(event);
+          this.selectionchange(event);
           break;
       }
     }
@@ -461,14 +461,14 @@ export class Controller {
 
   // Clipboard event interception in block mode.
 
-  async cut(event) {
+  cut(event) {
     if (this.mode) {
       event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      await this.data.storeAsync();
+      /* async */ this.data.storeAsync();
     }
   }
 
@@ -482,7 +482,7 @@ export class Controller {
     }
   }
 
-  async paste(event) {
+  paste(event) {
     if (this.mode) {
       event.preventDefault();
       this.selection.setBlockRange(
@@ -490,7 +490,7 @@ export class Controller {
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
-      await this.data.storeAsync();
+      /* async */ this.data.storeAsync();
     }
   }
 
@@ -671,7 +671,7 @@ export class Controller {
     }
   }
 
-  async pointerup(event) {
+  pointerup(event) {
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         event.preventDefault();
@@ -680,20 +680,20 @@ export class Controller {
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        await this.data.storeAsync();
+        /* async */ this.data.storeAsync();
       }
     }
     this.pointerId = undefined;
   }
 
-  async pointercancel(event) {
+  pointercancel(event) {
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         this.drag.cancel();
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        await this.data.storeAsync();
+        /* async */ this.data.storeAsync();
       }
     }
     this.pointerId = undefined;
@@ -751,7 +751,7 @@ export class Controller {
               this.selection.setInlineRange(command.getUndoRange());
             }
           }
-          await this.data.storeAsync();
+          /* async */ this.data.storeAsync();
           return true;
         }
         break;
@@ -767,7 +767,7 @@ export class Controller {
               this.selection.setInlineRange(command.getRedoRange());
             }
           }
-          await this.data.storeAsync();
+          /* async */ this.data.storeAsync();
           return true;
         }
         break;
@@ -781,7 +781,7 @@ export class Controller {
               this.selection.setBlockRange(
                 await func(this.selection.getBlockRange(), this.mode),
               );
-              await this.data.storeAsync();
+              /* async */ this.data.storeAsync();
               return true;
             }
           } else {

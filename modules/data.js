@@ -155,7 +155,7 @@ export class Data {
     // });
   }
 
-  importAsync(html) {
+  importAsync(_html) {
     // const document = Note.getDocument(html);
     // const notes = Array
     //   .from(document.querySelectorAll(rootSelector))
