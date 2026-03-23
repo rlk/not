@@ -73,13 +73,13 @@ export class MockIDBFactory {
     return target;
   }
   static open() {
-    return MockIDBFactory.newTarget({ result: new MockIDBDatabase()});
+    return MockIDBFactory.newTarget({ result: new MockIDBDatabase() });
   }
   static deleteDatabase() {}
 }
 
-export function resultEvent(result) {
-  return { target: { result: result } };
+export function targetEvent(target) {
+  return { target: target };
 }
 
 export function errorEvent(message) {
@@ -87,5 +87,7 @@ export function errorEvent(message) {
 }
 
 export function cursorEvent(key, value) {
-  return resultEvent({ primaryKey: key, value: value, continue: () => null });
+  return {
+    target: { result: { primaryKey: key, value: value, continue: () => null } },
+  };
 }

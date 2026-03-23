@@ -12,15 +12,15 @@ import {
   errorEvent,
   MockIDBFactory,
   MockIDBKeyRange,
-  resultEvent,
+  targetEvent,
 } from "./indexeddb.mock.js";
 import { Metadata } from "./metadata.js";
 import { Storage } from "./storage.js";
 
 setParser(new MockDOMParser());
 
-function flush() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+function next(func) {
+  return new Promise((resolve) => setTimeout(resolve, 0)).then(func);
 }
 
 describe("Storage", () => {
@@ -44,8 +44,8 @@ describe("Storage", () => {
     const result = storage.getDB();
     const request = indexedDB.targets[0];
 
-    request.onupgradeneeded(resultEvent(request.result));
-    request.onsuccess(resultEvent(request.result));
+    request.onupgradeneeded(targetEvent(request));
+    request.onsuccess(targetEvent(request));
 
     db = await result;
   });
@@ -59,10 +59,10 @@ describe("Storage", () => {
 
     const result = storage.getData(key);
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
     await expect(result).resolves.toEqual(data);
   });
@@ -72,21 +72,21 @@ describe("Storage", () => {
 
     const result = storage.getMeta(key);
 
-    await flush();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
-
-    expect(result).resolves.toEqual(meta);
+    await expect(result).resolves.toEqual(meta);
   });
 
   it("getMeta not present", async () => {
     const result = storage.getMeta(666);
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
     await expect(result).rejects.toThrow(/666/);
   });
@@ -94,10 +94,10 @@ describe("Storage", () => {
   it("putMeta", async () => {
     const result = storage.putMeta(meta);
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
     const got = await result;
 
@@ -107,10 +107,10 @@ describe("Storage", () => {
   it("putBoth", async () => {
     const result = storage.putBoth(meta, data);
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(resultEvent(indexedDB.targets[2].result));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
     const got = await result;
 
@@ -124,15 +124,15 @@ describe("Storage", () => {
 
     const result = storage.put(meta, data);
 
-    await flush();
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
 
-    indexedDB.targets[2].onsuccess(resultEvent());
-    indexedDB.targets[1].oncomplete();
-
-    await flush();
-
-    indexedDB.targets[4].onsuccess(resultEvent(indexedDB.targets[4].result));
-    indexedDB.targets[3].oncomplete();
+    next(() => {
+      indexedDB.targets[4].onsuccess(targetEvent(indexedDB.targets[4]));
+      indexedDB.targets[3].oncomplete();
+    });
 
     const got = await result;
 
@@ -152,15 +152,15 @@ describe("Storage", () => {
 
     const result = storage.put(meta, data);
 
-    await flush();
+    next(() => {
+      indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
+      indexedDB.targets[1].oncomplete();
+    });
 
-    indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
-    indexedDB.targets[1].oncomplete();
-
-    await flush();
-
-    indexedDB.targets[4].onsuccess(resultEvent(indexedDB.targets[4].result));
-    indexedDB.targets[3].oncomplete();
+    next(() => {
+      indexedDB.targets[4].onsuccess(targetEvent(indexedDB.targets[4]));
+      indexedDB.targets[3].oncomplete();
+    });
 
     const got = await result;
 
@@ -177,9 +177,9 @@ describe("Storage", () => {
 
     const result = storage.delete(key);
 
-    await flush();
-
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[1].oncomplete();
+    });
 
     const got = await result;
 
@@ -198,11 +198,11 @@ describe("Storage", () => {
 
     const result = storage.search("alpha");
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(cursorEvent(key1, meta1));
-    indexedDB.targets[2].onsuccess(cursorEvent(key2, meta2));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(cursorEvent(key1, meta1));
+      indexedDB.targets[2].onsuccess(cursorEvent(key2, meta2));
+      indexedDB.targets[1].oncomplete();
+    });
 
     const got = await result;
 
@@ -215,9 +215,9 @@ describe("Storage", () => {
   it("search and not present", async () => {
     const result = storage.search("spock");
 
-    await flush();
-
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[1].oncomplete();
+    });
 
     await expect(result).rejects.toThrow(/spock/);
   });
@@ -227,10 +227,10 @@ describe("Storage", () => {
 
     const result = storage.findHash(meta.hash);
 
-    await flush();
-
-    indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
+      indexedDB.targets[1].oncomplete();
+    });
 
     const got = await result;
 
@@ -240,9 +240,9 @@ describe("Storage", () => {
   it("findHash and not present", async () => {
     const result = storage.findHash("deadbeef");
 
-    await flush();
-
-    indexedDB.targets[1].oncomplete();
+    next(() => {
+      indexedDB.targets[1].oncomplete();
+    });
 
     await expect(result).rejects.toThrow(/deadbeef/);
   });
