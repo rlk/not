@@ -97,9 +97,9 @@ export class Controller {
       return mode ? result : range;
     });
 
-    bindings.setBlock("Backspace", NONE, (range, _) => {
+    bindings.setBlock("Backspace", NONE, async (range, _) => {
       if (range.at.reference.tagName === rootTag) {
-        data.deleteAsync().then(() => tools.search.submit());
+        await data.deleteAsync().then(() => tools.search.submit());
         return range;
       } else {
         return editor.deleteBlock(range);
@@ -374,65 +374,65 @@ export class Controller {
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
     } else if (this.tools.attribute.handlesEvent(event)) {
-      this.tools.attribute.handleEvent(event);
+      await this.tools.attribute.handleEvent(event);
     } else {
       switch (event.type) {
         case "beforeinput":
-          this.beforeinput(event);
+          await this.beforeinput(event);
           break;
         case "click":
-          this.click(event);
+          await this.click(event);
           break;
         case "compositionend":
-          this.compositionend(event);
+          await this.compositionend(event);
           break;
         case "compositionstart":
-          this.compositionstart(event);
+          await this.compositionstart(event);
           break;
         case "copy":
-          this.copy(event);
+          await this.copy(event);
           break;
         case "cut":
-          this.cut(event);
+          await this.cut(event);
           break;
         case "dragover":
-          this.dragover(event);
+          await this.dragover(event);
           break;
         case "drop":
-          this.drop(event);
+          await this.drop(event);
           break;
         case "focusin":
-          this.focusin(event);
+          await this.focusin(event);
           break;
         case "focusout":
-          this.focusout(event);
+          await this.focusout(event);
           break;
         case "keydown":
           await this.keydown(event);
           break;
         case "mousedown":
-          this.mousedown(event);
+          await this.mousedown(event);
           break;
         case "paste":
-          this.paste(event);
+          await this.paste(event);
           break;
         case "pointercancel":
-          this.pointercancel(event);
+          await this.pointercancel(event);
           break;
         case "pointerdown":
-          this.pointerdown(event);
+          await this.pointerdown(event);
           break;
         case "pointermove":
-          this.pointermove(event);
+          await this.pointermove(event);
           break;
         case "pointerup":
-          this.pointerup(event);
+          await this.pointerup(event);
           break;
         case "select":
-          this.select(event);
+          await this.select(event);
           break;
         case "selectionchange":
-          this.selectionchange(event);
+          await this.selectionchange(event);
           break;
       }
     }
@@ -461,14 +461,14 @@ export class Controller {
 
   // Clipboard event interception in block mode.
 
-  cut(event) {
+  async cut(event) {
     if (this.mode) {
       event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      this.data.storeAsync();
+      await this.data.storeAsync();
     }
   }
 
@@ -482,7 +482,7 @@ export class Controller {
     }
   }
 
-  paste(event) {
+  async paste(event) {
     if (this.mode) {
       event.preventDefault();
       this.selection.setBlockRange(
@@ -490,7 +490,7 @@ export class Controller {
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
-      this.data.storeAsync();
+      await this.data.storeAsync();
     }
   }
 
@@ -671,28 +671,29 @@ export class Controller {
     }
   }
 
-  pointerup(event) {
+  async pointerup(event) {
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
+        event.preventDefault();
+
         this.drag.end();
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        this.data.storeAsync();
-        event.preventDefault();
+        await this.data.storeAsync();
       }
     }
     this.pointerId = undefined;
   }
 
-  pointercancel(event) {
+  async pointercancel(event) {
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         this.drag.cancel();
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        this.data.storeAsync();
+        await this.data.storeAsync();
       }
     }
     this.pointerId = undefined;
@@ -778,16 +779,16 @@ export class Controller {
             const func = this.bindings.getBlock(key, modifiers);
             if (func) {
               this.selection.setBlockRange(
-                func(this.selection.getBlockRange(), this.mode),
+                await func(this.selection.getBlockRange(), this.mode),
               );
-              this.data.storeAsync();
+              await this.data.storeAsync();
               return true;
             }
           } else {
             const func = this.bindings.getInline(key, modifiers);
             if (func) {
               this.selection.setInlineRange(
-                func(this.selection.getInlineRange(), this.mode),
+                await func(this.selection.getInlineRange(), this.mode),
               );
               return true;
             }

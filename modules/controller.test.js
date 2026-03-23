@@ -733,7 +733,6 @@ describe("controller editing", () => {
     );
   });
 
-  /*
   it("deletes the root", async () => {
     await expect(modifiedDocument([
       keydown("Enter"),
@@ -764,7 +763,6 @@ describe("controller editing", () => {
       /<ol><li><p><.p><.li><.ol>/,
     );
   });
-  */
 });
 
 describe("controller event handling", () => {
@@ -959,17 +957,21 @@ describe("controller event handling", () => {
     expect(controller.selection.getInlineRange()).toEqualRange(range);
   });
 
-  it("selects block after block shift create child", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("Enter", { altKey: true, shiftKey: true }));
+  it("selects block after block shift create child", async () => {
+    await controller.handleEvent(keydown("ArrowDown"));
+    await controller.handleEvent(
+      keydown("Enter", { altKey: true, shiftKey: true }),
+    );
 
     expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);
   });
 
-  it("selects block after block shift create sibling", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    controller.handleEvent(keydown("Enter", { metaKey: true, shiftKey: true }));
+  it("selects block after block shift create sibling", async () => {
+    await controller.handleEvent(keydown("ArrowDown"));
+    await controller.handleEvent(
+      keydown("Enter", { metaKey: true, shiftKey: true }),
+    );
 
     expect(controller.mode).toBe(true);
     expect(controller.selection.getBlockRange().isEmpty()).toBe(false);

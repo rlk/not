@@ -115,6 +115,9 @@ export class Data {
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
+  // TODO:
+  // - Rewrite this to use the Data metadata.
+  // - Deal with the block selection reset.
   deleteAsync() {
     return this.#confirmDeleteAsync()
       .then((ok) => {

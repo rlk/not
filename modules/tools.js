@@ -116,10 +116,10 @@ class Search extends Tool {
     const input = this.inputElement.value?.trim();
     let results = [];
 
-    if (input === "") {
-      this.hideCreate();
-    } else {
+    if (input && input.length > 0) {
       results = await this.data.searchAsync(input);
+    } else {
+      this.hideCreate();
     }
 
     this.#showResults(results);
