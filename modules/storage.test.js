@@ -15,15 +15,15 @@ import {
   resultEvent,
 } from "./indexeddb.mock.js";
 import { Metadata } from "./metadata.js";
-import { Stowage } from "./storage.js";
+import { Storage } from "./storage.js";
 
-  setParser(new MockDOMParser());
+setParser(new MockDOMParser());
 
 function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-describe("Stowage", () => {
+describe("Storage", () => {
   globalThis.indexedDB = MockIDBFactory;
   globalThis.IDBKeyRange = MockIDBKeyRange;
 
@@ -36,7 +36,7 @@ describe("Stowage", () => {
   let db;
 
   beforeEach(async () => {
-    storage = new Stowage();
+    storage = new Storage();
     data = "<body><h1>Title</h1><p>Text</p></body>";
     meta = await Metadata.of(data);
     key = 9;

@@ -14,10 +14,6 @@ import { MockStorage } from "./storage.mock.js";
 
 setParser(new MockDOMParser());
 
-function flush() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
 describe("data", () => {
   let document;
   let storage;
@@ -31,7 +27,7 @@ describe("data", () => {
     data = await Data.create(document, storage, (_) => true);
   });
 
-  it("initializes", async () => {
+  it("initializes", () => {
     expect(storage.meta.size).toBe(1);
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
   });
@@ -109,28 +105,15 @@ describe("data with stored notes", () => {
   });
 
   it("searches and ranks results", async () => {
-    let got = [];
+    const promise = data.searchAsync("alpha");
 
-    data.searchAsync("alpha", (results) => {
-      got = results;
-    });
-
-    await flush();
-
-    expect(got[0]).toEqual(key2);
-    expect(got[1]).toEqual(key1);
+    expect(promise).resolves.toEqual([key2, key1]);
   });
 
   it("searches and finds nothing", async () => {
-    let got = [];
+    const promise = data.searchAsync("xyzzy");
 
-    data.searchAsync("xyzzy", (results) => {
-      got = results;
-    });
-
-    await flush();
-
-    expect(got).toEqual([]);
+    expect(promise).rejects.toThrow(/xyzzy/);
   });
 
   it("deletes and goes back", async () => {
@@ -161,22 +144,3 @@ describe("data with stored notes", () => {
     assertSpyCalls(getSpy, 1);
   });
 });
-
-function makeEvent(type, entries) {
-  return {
-    type: type,
-    stopPropagation: () => {},
-    preventDefault: () => {},
-    ...entries,
-  };
-}
-
-class MockSelection {
-  blur() {}
-  focus() {}
-  refresh() {}
-}
-
-class MockEditor {
-  refresh() {}
-}

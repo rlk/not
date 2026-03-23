@@ -408,7 +408,7 @@ export class Controller {
           this.focusout(event);
           break;
         case "keydown":
-          this.keydown(event);
+          await this.keydown(event);
           break;
         case "mousedown":
           this.mousedown(event);
@@ -600,14 +600,15 @@ export class Controller {
     event.preventDefault();
   }
 
-  keydown(event) {
+  async keydown(event) {
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +
       (event.shiftKey ? SHIFT : 0);
 
     if (!this.compositionSession) {
-      if (this.activateBinding(event.key, this.modifiers)) {
+      const handled = await this.activateBinding(event.key, this.modifiers);
+      if (handled) {
         event.preventDefault();
       }
     }
@@ -737,7 +738,7 @@ export class Controller {
     return () => this.activateBinding(key, modifiers);
   }
 
-  activateBinding(key, modifiers) {
+  async activateBinding(key, modifiers) {
     switch (key) {
       case "z": {
         if (modifiers & META) {
@@ -749,7 +750,7 @@ export class Controller {
               this.selection.setInlineRange(command.getUndoRange());
             }
           }
-          this.data.storeAsync();
+          await this.data.storeAsync();
           return true;
         }
         break;
@@ -765,7 +766,7 @@ export class Controller {
               this.selection.setInlineRange(command.getRedoRange());
             }
           }
-          this.data.storeAsync();
+          await this.data.storeAsync();
           return true;
         }
         break;

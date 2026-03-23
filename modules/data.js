@@ -65,21 +65,10 @@ export class Data {
       .finally(() => this.#stopSpinner());
   }
 
-  // Promises to search the database for every word in `text` and supply the
-  // ranked results by calling the given function.
-  // searchAsync(text, func) {
-  //   if (text?.length > 0) {
-  //     return this.searchAndRankAsync(text)
-  //       .then((results) => func(results))
-  //       .catch(() => func([]));
-  //   }
-  //   return Promise.resolve();
-  // }
-
   // Promises to search the database for every word in `text` and load the
   // highest ranking result.
   luckyAsync(text) {
-    return this.searchAndRankAsync(text)
+    return this.searchAsync(text)
       .then((results) => this.loadAsync(results[0]));
   }
 
