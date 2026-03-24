@@ -91,11 +91,16 @@ describe("data with stored notes", () => {
     const html3 = emptyHTML("bravo");
     const html4 = emptyHTML("bravo bravo");
 
-    key1 = await Metadata.of(html1).then((meta) => storage.put(meta, html1));
-    key2 = await Metadata.of(html2).then((meta) => storage.put(meta, html2));
+    const meta1 = Metadata.at(await Metadata.of(html1), new Data(1));
+    const meta2 = Metadata.at(await Metadata.of(html2), new Data(2));
+    const meta3 = Metadata.at(await Metadata.of(html3), new Data(3));
+    const meta4 = Metadata.at(await Metadata.of(html4), new Data(4));
 
-    await Metadata.of(html3).then((meta) => storage.put(meta, html3));
-    await Metadata.of(html4).then((meta) => storage.put(meta, html4));
+    key1 = await storage.put(meta1, html1);
+    key2 = await storage.put(meta2, html2);
+
+    await storage.put(meta3, html3);
+    await storage.put(meta4, html4);
   });
 
   it("gets lucky", async () => {

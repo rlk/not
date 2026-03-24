@@ -11,6 +11,8 @@ import {
   rootSelector,
 } from "./document.js";
 
+const DEFAULT_TITLE = "Untitled";
+
 export class Data {
   static confirm;
 
@@ -26,9 +28,9 @@ export class Data {
     const data = new Data(document, storage, confirm);
 
     try {
-      await data.luckyAsync("Untitled");
+      await data.luckyAsync(DEFAULT_TITLE);
     } catch (_) {
-      await data.createAsync("Untitled");
+      await data.createAsync(DEFAULT_TITLE);
     }
     return data;
   }
@@ -116,7 +118,7 @@ export class Data {
         const key = await this.storage.findLast();
         await this.loadAsync(key);
       } catch (_) {
-        await this.createAsync("Untitled");
+        await this.createAsync(DEFAULT_TITLE);
       }
     } catch (_) {
       /* beep */

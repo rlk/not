@@ -7,13 +7,13 @@ import { editableSelector, parseDocument, rootSelector } from "./document.js";
 export class Metadata {
   static regex = /[\p{L}\p{N}]+/gu;
 
-  constructor(hash, document) {
-    this.date = new Date();
+  constructor(hash, date, blurb, words, score) {
     this.hash = hash;
+    this.date = date;
 
-    this.blurb = Metadata.getBlurb(document);
-    this.words = Metadata.getWords(document);
-    this.score = Metadata.getScore(document);
+    this.blurb = blurb;
+    this.words = words;
+    this.score = score;
 
     Object.freeze(this);
   }
@@ -21,7 +21,17 @@ export class Metadata {
   static async of(text) {
     const document = parseDocument(text);
     const hash = await Metadata.getHash(text);
-    return new Metadata(hash, document);
+    return new Metadata(
+      hash,
+      new Date(),
+      Metadata.getBlurb(document),
+      Metadata.getWords(document),
+      Metadata.getScore(document),
+    );
+  }
+
+  static at(that, date) {
+    return new Metadata(that.hash, date, that.blurb, that.words, that.score);
   }
 
   static async getHash(text) {
