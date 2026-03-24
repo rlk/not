@@ -107,13 +107,13 @@ describe("data with stored notes", () => {
   it("searches and ranks results", async () => {
     const promise = data.searchAsync("alpha");
 
-    expect(promise).resolves.toEqual([key2, key1]);
+    await expect(promise).resolves.toEqual([key2, key1]);
   });
 
   it("searches and finds nothing", async () => {
     const promise = data.searchAsync("xyzzy");
 
-    expect(promise).rejects.toThrow(/xyzzy/);
+    await expect(promise).rejects.toThrow(/xyzzy/);
   });
 
   it("deletes and goes back", async () => {

@@ -11,8 +11,6 @@ import {
   rootSelector,
 } from "./document.js";
 
-const LAST_USED_KEY_ITEM = "notStorageLastKey";
-
 export class Data {
   static confirm;
 
@@ -21,18 +19,17 @@ export class Data {
     this.storage = storage;
     this.confirm = confirm;
     this.refresh = undefined;
-
-    this.backKeys = [];
-    this.foreKeys = [];
+    this.key = undefined;
   }
 
   static async create(document, storage, confirm) {
     const data = new Data(document, storage, confirm);
 
-    await data.loadAsync(+localStorage.getItem(LAST_USED_KEY_ITEM) || 0)
-      .catch(() => data.luckyAsync("Untitled"))
-      .catch(() => data.createAsync("Untitled"));
-
+    try {
+      await data.luckyAsync("Untitled");
+    } catch (_) {
+      await data.createAsync("Untitled");
+    }
     return data;
   }
 
@@ -67,75 +64,63 @@ export class Data {
 
   // Promises to search the database for every word in `text` and load the
   // highest ranking result.
-  luckyAsync(text) {
-    return this.searchAsync(text)
-      .then((results) => this.loadAsync(results[0]));
+  async luckyAsync(text) {
+    const results = await this.searchAsync(text);
+    await this.loadAsync(results[0]);
   }
 
   // Promises to create a new Note with the given heading.
-  createAsync(heading) {
+  async createAsync(heading) {
     const data = emptyHTML(heading);
-    return Metadata.of(data)
-      .then((meta) => this.storage.put(meta, data))
-      .then((key) => this.loadAsync(key));
+    const meta = await Metadata.of(data);
+
+    const key = await this.storage.put(meta, data);
+    await this.loadAsync(key);
   }
 
-  // Promises to pop the back stack, load, and return the note given there.
-  // If the stack is empty, go to the Untitled Note.
-  goBackAsync() {
-    if (this.backKeys.length > 0) {
-      return this.loadAsync(this.backKeys.pop());
-    } else {
-      return this.luckyAsync("Untitled")
-        .catch(() => this.createAsync("Untitled"));
+  async loadAsync(key) {
+    if (key !== this.key) {
+      const data = await this.storage.getData(key);
+      const meta = await Metadata.of(data);
+
+      // Apply the loaded data to the DOM.
+      replaceDocument(this.document, parseDocument(data));
+
+      this.key = key;
+      this.refresh?.();
+      this.#updateTitle();
+
+      // Refresh the date of the given key.
+      await this.storage.putMeta(meta, key);
     }
   }
 
-  // Promises to load the Note with the given key (if it's not already loaded).
-  loadAsync(key) {
-    if (this.backKeys.at(-1) === key) {
-      Promise.resolve();
-    } else {
-      return this.storage.getData(key).then((data) => {
-        this.backKeys.push(key);
-        replaceDocument(this.document, parseDocument(data));
-        this.refresh?.();
-        this.#updateTitle();
-        localStorage.setItem(LAST_USED_KEY_ITEM, key);
-      });
-    }
-  }
+  async storeAsync() {
+    const data = this.document.querySelector(rootSelector).outerHTML;
+    const meta = await Metadata.of(data);
 
-  // Promises to store the current Note.
-  storeAsync() {
-    const key = this.backKeys.at(-1);
-    const data = this.document.body.outerHTML;
     this.#updateTitle();
-    return Metadata.of(data).then((meta) => this.storage.put(meta, data, key));
+
+    return this.storage.put(meta, data, this.key);
   }
 
   // Promises to delete the Note in respons to a deletion of the root item.
   // TODO:
-  // - Rewrite this to use the Data metadata.
   // - Deal with the block selection reset.
-  deleteAsync() {
-    return this.#confirmDeleteAsync()
-      .then((ok) => {
-        if (ok) {
-          const root = this.document.querySelector(rootSelector);
-          while (root.hasChildNodes()) {
-            root.removeChild(root.lastChild);
-          }
+  async deleteAsync() {
+    try {
+      await this.#confirmDeleteAsync();
+      await this.storage.delete(this.key);
 
-          if (this.backKeys.length > 0) {
-            const key = this.backKeys.pop();
-            return this.storage.delete(key)
-              .then(() => this.#purgeHistory(key))
-              .then(() => this.goBackAsync());
-          }
-        }
-        return Promise.resolve();
-      });
+      try {
+        const key = await this.storage.findLast();
+        await this.loadAsync(key);
+      } catch (_) {
+        await this.createAsync("Untitled");
+      }
+    } catch (_) {
+      /* beep */
+    }
   }
 
   exportAsync() {
@@ -164,23 +149,21 @@ export class Data {
     // return this.storage.putAllAsync(notes);
   }
 
-  // Confirms a deletion.
+  // Confirms a deletion. Resolves to true on ok, rejects on cancel.
   #confirmDeleteAsync() {
-    return new Promise((resolve) => {
-      resolve(this.confirm([
+    return new Promise((resolve, reject) => {
+      const ok = this.confirm([
         `Deleting the title will delete this Note ‼️`,
         `This cannot be undone.`,
         `Proceed?`,
-      ].join("\n")));
-    });
-  }
+      ].join("\n"));
 
-  // Removes all instances of `key` from the history and eleminates repeats.
-  #purgeHistory(key) {
-    let a = this.backKeys;
-    a = a.filter((x) => x !== key);
-    a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
-    this.backKeys = a;
+      if (ok) {
+        resolve(true);
+      } else {
+        reject(new Error("Cancelled"));
+      }
+    });
   }
 
   #updateTitle() {

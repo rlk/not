@@ -247,6 +247,31 @@ describe("Storage", () => {
     await expect(result).rejects.toThrow(/deadbeef/);
   });
 
+  it("findLast", async () => {
+    db.objectStores.get("meta").objects.set(key, meta);
+
+    const result = storage.findLast();
+
+    next(() => {
+      indexedDB.targets[2].onsuccess(cursorEvent(key, meta));
+      indexedDB.targets[1].oncomplete();
+    });
+
+    const got = await result;
+
+    expect(got).toEqual(key);
+  });
+
+  it("findLast and not present", async () => {
+    const result = storage.findLast();
+
+    next(() => {
+      indexedDB.targets[1].oncomplete();
+    });
+
+    await expect(result).rejects.toThrow(/no last/);
+  });
+
   it("resets on versionchange", () => {
     expect(storage.db).toBeTruthy();
     db.onversionchange();

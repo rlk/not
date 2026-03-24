@@ -82,4 +82,20 @@ export class MockStorage {
       }
     });
   }
+
+  findHash(hash) {
+    return new Promise((resolve) =>
+      resolve([...this.meta].find((_, meta) => meta.hash === hash)[0])
+    );
+  }
+
+  findLast() {
+    return new Promise((resolve) =>
+      resolve(
+        [...this.meta].reduce((last, curr) =>
+          curr[1].date > last[1].date ? curr : last
+        )[0],
+      )
+    );
+  }
 }
