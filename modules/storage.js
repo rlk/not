@@ -17,7 +17,7 @@ export class Storage {
     this.bothNames = [this.metaName, this.dataName];
   }
 
-  getDB() {
+  getDatabase() {
     return new Promise((resolve) => {
       if (this.db) {
         resolve(this.db);
@@ -50,8 +50,8 @@ export class Storage {
     });
   }
 
-  getTX(db, storeNames, mode, onfailure, onsuccess) {
-    const tx = db.transaction(storeNames, mode);
+  getTransaction(db, stores, mode, onfailure, onsuccess) {
+    const tx = db.transaction(stores, mode);
 
     tx.onabort = () => onfailure(tx.error);
     tx.onerror = () => onfailure(tx.error);
@@ -60,11 +60,19 @@ export class Storage {
     return tx;
   }
 
+  roTransaction(db, stores, onfailure, onsuccess) {
+    return this.getTransaction(db, stores, "readonly", onfailure, onsuccess);
+  }
+
+  rwTransaction(db, stores, onfailure, onsuccess) {
+    return this.getTransaction(db, stores, "readwrite", onfailure, onsuccess);
+  }
+
   #get(db, storeName, key) {
     return new Promise((resolve, reject) => {
       let result;
 
-      const tx = this.getTX(db, storeName, "readonly", reject, () => {
+      const tx = this.roTransaction(db, storeName, reject, () => {
         if (result) {
           resolve(result);
         } else {
@@ -82,22 +90,22 @@ export class Storage {
   }
 
   async getMeta(key) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
     return this.#get(db, this.metaName, key);
   }
 
   async getData(key) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
     return this.#get(db, this.dataName, key);
   }
 
   async putMeta(meta, srcKey) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
       let dstKey;
 
-      const tx = this.getTX(db, this.metaName, "readwrite", reject, () => {
+      const tx = this.rwTransaction(db, this.metaName, reject, () => {
         resolve(dstKey);
       });
 
@@ -111,12 +119,12 @@ export class Storage {
   }
 
   async putBoth(meta, data, srcKey) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
       let dstKey;
 
-      const tx = this.getTX(db, this.bothNames, "readwrite", reject, () => {
+      const tx = this.rwTransaction(db, this.bothNames, reject, () => {
         resolve(dstKey);
       });
 
@@ -141,10 +149,10 @@ export class Storage {
   }
 
   async delete(key) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
-      const tx = this.getTX(db, this.bothNames, "readwrite", reject, () => {
+      const tx = this.rwTransaction(db, this.bothNames, reject, () => {
         resolve(key);
       });
 
@@ -154,12 +162,12 @@ export class Storage {
   }
 
   async search(word) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
       const results = [];
 
-      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
+      const tx = this.roTransaction(db, this.metaName, reject, () => {
         if (results.length > 0) {
           resolve(results);
         } else {
@@ -185,12 +193,12 @@ export class Storage {
   }
 
   async findHash(hash) {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
       let key;
 
-      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
+      const tx = this.roTransaction(db, this.metaName, reject, () => {
         if (key) {
           resolve(key);
         } else {
@@ -211,12 +219,12 @@ export class Storage {
   }
 
   async findLast() {
-    const db = await this.getDB();
+    const db = await this.getDatabase();
 
     return new Promise((resolve, reject) => {
       let key;
 
-      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
+      const tx = this.roTransaction(db, this.metaName, reject, () => {
         if (key) {
           resolve(key);
         } else {

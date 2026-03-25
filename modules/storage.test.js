@@ -41,7 +41,7 @@ describe("Storage", () => {
     meta = await Metadata.of(data);
     key = 9;
 
-    const result = storage.getDB();
+    const result = storage.getDatabase();
     const request = indexedDB.targets[0];
 
     request.onupgradeneeded(targetEvent(request));
