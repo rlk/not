@@ -122,31 +122,32 @@ class Search extends Tool {
       this.hideCreate();
     }
 
-    this.#showResults(results);
+    await this.#showResults(results);
     return results;
   }
 
   // Creates a search result list item that can load its keyed data.
-  #createResult(key) {
+  async #createResult(key) {
     const item = this.document.createElement("li");
+    const meta = await this.storage.getMeta(key);
 
     item.id = key;
     item.append("…");
     item.addEventListener("click", this);
-    this.storage.getMeta(key).then((meta) => {
-      item.textContent = meta.blurb;
-    });
+    item.textContent = meta.blurb;
+
     return item;
   }
 
   // Creates a list of search results.
-  #showResults(results) {
+  async #showResults(results) {
     while (this.resultsElement.hasChildNodes()) {
       this.resultsElement.removeChild(this.resultsElement.lastChild);
     }
-    results.slice(0, 9).forEach((result) => {
-      this.resultsElement.append(this.#createResult(result));
-    });
+    for (const result of results.slice(0, 9)) {
+      const item = await this.#createResult(result);
+      this.resultsElement.append(item);
+    };
   }
 
   showCreate() {
