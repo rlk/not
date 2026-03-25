@@ -13,6 +13,8 @@ export class Storage {
 
     this.dataName = "data";
     this.dataOpts = undefined;
+
+    this.bothNames = [this.metaName, this.dataName];
   }
 
   getDB() {
@@ -48,21 +50,27 @@ export class Storage {
     });
   }
 
+  getTX(db, storeNames, mode, onfailure, onsuccess) {
+    const tx = db.transaction(storeNames, mode);
+
+    tx.onabort = () => onfailure(tx.error);
+    tx.onerror = () => onfailure(tx.error);
+    tx.oncomplete = onsuccess;
+
+    return tx;
+  }
+
   #get(db, storeName, key) {
     return new Promise((resolve, reject) => {
       let result;
 
-      const tx = db.transaction(storeName, "readonly");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => {
+      const tx = this.getTX(db, storeName, "readonly", reject, () => {
         if (result) {
           resolve(result);
         } else {
           reject(new Error(`key ${key} was not found`));
         }
-      };
+      });
 
       const store = tx.objectStore(storeName);
       const request = store.get(key);
@@ -89,11 +97,9 @@ export class Storage {
     return new Promise((resolve, reject) => {
       let dstKey;
 
-      const tx = db.transaction(this.metaName, "readwrite");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => resolve(dstKey);
+      const tx = this.getTX(db, this.metaName, "readwrite", reject, () => {
+        resolve(dstKey);
+      });
 
       const metaStore = tx.objectStore(this.metaName);
       const metaRequest = metaStore.put(meta, srcKey);
@@ -110,11 +116,9 @@ export class Storage {
     return new Promise((resolve, reject) => {
       let dstKey;
 
-      const tx = db.transaction([this.metaName, this.dataName], "readwrite");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => resolve(dstKey);
+      const tx = this.getTX(db, this.bothNames, "readwrite", reject, () => {
+        resolve(dstKey);
+      });
 
       const metaStore = tx.objectStore(this.metaName);
       const metaRequest = metaStore.put(meta, srcKey);
@@ -122,10 +126,7 @@ export class Storage {
       metaRequest.onsuccess = (ev) => {
         dstKey = ev.target.result;
 
-        const dataStore = tx.objectStore(this.dataName);
-        const dataRequest = dataStore.put(data, dstKey);
-
-        dataRequest.onerror = () => tx.abort();
+        tx.objectStore(this.dataName).put(data, dstKey);
       };
     });
   }
@@ -142,12 +143,10 @@ export class Storage {
   async delete(key) {
     const db = await this.getDB();
 
-    return new Promise((resolve) => {
-      const tx = db.transaction([this.metaName, this.dataName], "readwrite");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => resolve(key);
+    return new Promise((resolve, reject) => {
+      const tx = this.getTX(db, this.bothNames, "readwrite", reject, () => {
+        resolve(key);
+      });
 
       tx.objectStore(this.metaName).delete(key);
       tx.objectStore(this.dataName).delete(key);
@@ -160,17 +159,13 @@ export class Storage {
     return new Promise((resolve, reject) => {
       const results = [];
 
-      const tx = db.transaction(this.metaName, "readonly");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => {
+      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
         if (results.length > 0) {
           resolve(results);
         } else {
           reject(new Error(`keyword ${word} was not found`));
         }
-      };
+      });
 
       const store = tx.objectStore(this.metaName);
       const index = store.index("words");
@@ -195,17 +190,13 @@ export class Storage {
     return new Promise((resolve, reject) => {
       let key;
 
-      const tx = db.transaction(this.metaName, "readonly");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => {
+      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
         if (key) {
           resolve(key);
         } else {
           reject(new Error(`hash ${hash} was not found`));
         }
-      };
+      });
 
       const store = tx.objectStore(this.metaName);
       const index = store.index("hash");
@@ -225,17 +216,13 @@ export class Storage {
     return new Promise((resolve, reject) => {
       let key;
 
-      const tx = db.transaction(this.metaName, "readonly");
-
-      tx.onabort = () => reject(tx.error);
-      tx.onerror = () => reject(tx.error);
-      tx.oncomplete = () => {
+      const tx = this.getTX(db, this.metaName, "readonly", reject, () => {
         if (key) {
           resolve(key);
         } else {
           reject(new Error(`no last entry`));
         }
-      };
+      });
 
       const store = tx.objectStore(this.metaName);
       const index = store.index("date");

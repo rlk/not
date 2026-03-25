@@ -281,4 +281,26 @@ describe("Storage", () => {
   it("throws on error", () => {
     expect(() => storage.db.onerror(errorEvent("sorry"))).toThrow(/sorry/);
   });
+
+  it("getData rejects on error", async () => {
+    const result = storage.getData(key);
+
+    next(() => {
+      indexedDB.targets[1].error = new Error("error");
+      indexedDB.targets[1].onerror();
+    });
+
+    await expect(result).rejects.toThrow(/error/);
+  });
+
+  it("getData rejects on abort", async () => {
+    const result = storage.getData(key);
+
+    next(() => {
+      indexedDB.targets[1].error = new Error("abort");
+      indexedDB.targets[1].onabort();
+    });
+
+    await expect(result).rejects.toThrow(/abort/);
+  });
 });
