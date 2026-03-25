@@ -73,15 +73,19 @@ export class Storage {
     });
   }
 
-  #getMeta(db, key) {
+  async getMeta(key) {
+    const db = await this.getDB();
     return this.#get(db, this.metaName, key);
   }
 
-  #getData(db, key) {
+  async getData(key) {
+    const db = await this.getDB();
     return this.#get(db, this.dataName, key);
   }
 
-  #putMeta(db, meta, srcKey) {
+  async putMeta(meta, srcKey) {
+    const db = await this.getDB();
+
     return new Promise((resolve, reject) => {
       let dstKey;
 
@@ -100,7 +104,9 @@ export class Storage {
     });
   }
 
-  #put(db, meta, data, srcKey) {
+  async putBoth(meta, data, srcKey) {
+    const db = await this.getDB();
+
     return new Promise((resolve, reject) => {
       let dstKey;
 
@@ -124,7 +130,18 @@ export class Storage {
     });
   }
 
-  #delete(db, key) {
+  async put(meta, data, srcKey) {
+    try {
+      const dstKey = await this.findHash(meta.hash);
+      return this.putMeta(meta, dstKey);
+    } catch (_) {
+      return this.putBoth(meta, data, srcKey);
+    }
+  }
+
+  async delete(key) {
+    const db = await this.getDB();
+
     return new Promise((resolve) => {
       const tx = db.transaction([this.metaName, this.dataName], "readwrite");
 
@@ -137,7 +154,9 @@ export class Storage {
     });
   }
 
-  #search(db, word) {
+  async search(word) {
+    const db = await this.getDB();
+
     return new Promise((resolve, reject) => {
       const results = [];
 
@@ -170,7 +189,9 @@ export class Storage {
     });
   }
 
-  #findHash(db, hash) {
+  async findHash(hash) {
+    const db = await this.getDB();
+
     return new Promise((resolve, reject) => {
       let key;
 
@@ -198,7 +219,9 @@ export class Storage {
     });
   }
 
-  #findLast(db) {
+  async findLast() {
+    const db = await this.getDB();
+
     return new Promise((resolve, reject) => {
       let key;
 
@@ -224,43 +247,5 @@ export class Storage {
         }
       };
     });
-  }
-
-  getMeta(key) {
-    return this.getDB().then((db) => this.#getMeta(db, key));
-  }
-
-  getData(key) {
-    return this.getDB().then((db) => this.#getData(db, key));
-  }
-
-  putMeta(meta, key) {
-    return this.getDB().then((db) => this.#putMeta(db, meta, key));
-  }
-
-  putBoth(meta, data, key) {
-    return this.getDB().then((db) => this.#put(db, meta, data, key));
-  }
-
-  put(meta, data, key) {
-    return this.findHash(meta.hash)
-      .then((k) => this.putMeta(meta, k))
-      .catch(() => this.putBoth(meta, data, key));
-  }
-
-  delete(key) {
-    return this.getDB().then((db) => this.#delete(db, key));
-  }
-
-  search(word) {
-    return this.getDB().then((db) => this.#search(db, word));
-  }
-
-  findHash(hash) {
-    return this.getDB().then((db) => this.#findHash(db, hash));
-  }
-
-  findLast() {
-    return this.getDB().then((db) => this.#findLast(db));
   }
 }
