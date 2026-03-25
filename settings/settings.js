@@ -15,11 +15,11 @@ const file = new File(globalThis.document);
 const data = new Data(globalThis.document, storage, () => true);
 
 function exportData() {
-  data.exportAsync().then((text) => file.write(text, File.name(new Date())));
+  data.exportAll().then((text) => file.write(text, File.name(new Date())));
 }
 
 function importData() {
-  file.read().then((text) => data.importAsync(text));
+  file.read().then((text) => data.importAll(text));
 }
 
 function shuffle(a) {

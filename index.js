@@ -20,10 +20,10 @@ function confirm(message) {
 
 const bindings = new Bindings();
 const storage = new Storage();
+const data = await Data.init(document, storage, confirm);
 const selection = new Selection(document);
 const editor = new Editor(document);
 const file = new File(document);
-const data = await Data.create(document, storage, confirm);
 const tools = new Tools(document, storage, selection, editor, data);
 
 globalThis.NOT = new Controller(

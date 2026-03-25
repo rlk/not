@@ -30,15 +30,12 @@ describe("tools.search", () => {
     return storage.put(meta, data);
   }
 
-  beforeEach(async () => {
-    localStorage.removeItem("notStorageLastKey");
-
+  beforeEach(() => {
     document = parseDocument(indexHTML);
     storage = new MockStorage();
+    data = new Data(document, storage, (_) => true);
     selection = new MockSelection();
     editor = new MockEditor();
-    data = new Data(document, storage, (_) => true);
-    // data = await Data.create(document, storage, (_) => true);
     tools = new Tools(document, storage, selection, editor, data);
   });
 
@@ -228,9 +225,7 @@ describe("tools.attribute", () => {
   let anchor;
   let footer;
 
-  beforeEach(async () => {
-    localStorage.removeItem("notStorageLastKey");
-
+  beforeEach(() => {
     document = parseDocument(indexHTML);
     storage = new MockStorage();
     selection = new MockSelection();

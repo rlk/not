@@ -24,13 +24,13 @@ export class Data {
     this.key = undefined;
   }
 
-  static async create(document, storage, confirm) {
+  static async init(document, storage, confirm) {
     const data = new Data(document, storage, confirm);
 
     try {
-      await data.luckyAsync(DEFAULT_TITLE);
+      await data.lucky(DEFAULT_TITLE);
     } catch (_) {
-      await data.createAsync(DEFAULT_TITLE);
+      await data.create(DEFAULT_TITLE);
     }
     return data;
   }
@@ -43,44 +43,39 @@ export class Data {
     this.document.getElementById("spinner")?.classList?.remove("spinning");
   }
 
-  // Promises to search the database for every word in `text`. Combines the
-  // results and returns them sorted by descending score. If no results are
-  // found, the promise rejects.
-  searchAsync(text) {
-    const words = text.split(/\s+/);
+  async search(text) {
     this.#startSpinner();
 
-    return Promise.all(
-      words.map((word) => this.storage.search(word.toLowerCase())),
-    ).then((values) => {
-      const scores = new Map();
-      values.forEach((results) => {
-        results.forEach((result) => {
-          scores.set(result.key, result.score + (scores.get(result.key) ?? 0));
-        });
+    const values = await Promise.all(
+      text.split(/\s+/).map((word) => this.storage.search(word.toLowerCase())),
+    );
+
+    const scores = new Map();
+    values.forEach((results) => {
+      results.forEach((result) => {
+        scores.set(result.key, result.score + (scores.get(result.key) ?? 0));
       });
-      return [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
-    })
-      .finally(() => this.#stopSpinner());
+    });
+    const ranking = [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+
+    this.#stopSpinner();
+    return ranking;
   }
 
-  // Promises to search the database for every word in `text` and load the
-  // highest ranking result.
-  async luckyAsync(text) {
-    const results = await this.searchAsync(text);
-    await this.loadAsync(results[0]);
+  async lucky(text) {
+    const results = await this.search(text);
+    await this.load(results[0]);
   }
 
-  // Promises to create a new Note with the given heading.
-  async createAsync(heading) {
+  async create(heading) {
     const data = emptyHTML(heading);
     const meta = await Metadata.of(data);
 
     const key = await this.storage.put(meta, data);
-    await this.loadAsync(key);
+    await this.load(key);
   }
 
-  async loadAsync(key) {
+  async load(key) {
     if (key !== this.key) {
       const data = await this.storage.getData(key);
       const meta = await Metadata.of(data);
@@ -97,7 +92,7 @@ export class Data {
     }
   }
 
-  async storeAsync() {
+  async store() {
     const data = this.document.querySelector(rootSelector).outerHTML;
     const meta = await Metadata.of(data);
 
@@ -106,26 +101,25 @@ export class Data {
     return this.storage.put(meta, data, this.key);
   }
 
-  // Promises to delete the Note in respons to a deletion of the root item.
   // TODO:
   // - Deal with the block selection reset.
-  async deleteAsync() {
+  async delete() {
     try {
-      await this.#confirmDeleteAsync();
+      await this.#confirmDelete();
       await this.storage.delete(this.key);
 
       try {
         const key = await this.storage.findLast();
-        await this.loadAsync(key);
+        await this.load(key);
       } catch (_) {
-        await this.createAsync(DEFAULT_TITLE);
+        await this.create(DEFAULT_TITLE);
       }
     } catch (_) {
       /* beep */
     }
   }
 
-  exportAsync() {
+  exportAll() {
     // return this.storage.getAllAsync().then((results) => {
     //   const html = this.document.createElement("html");
     //   const body = this.document.createElement("body");
@@ -142,7 +136,7 @@ export class Data {
     // });
   }
 
-  importAsync(_html) {
+  importAll(_html) {
     // const document = Note.getDocument(html);
     // const notes = Array
     //   .from(document.querySelectorAll(rootSelector))
@@ -152,7 +146,7 @@ export class Data {
   }
 
   // Confirms a deletion. Resolves to true on ok, rejects on cancel.
-  #confirmDeleteAsync() {
+  #confirmDelete() {
     return new Promise((resolve, reject) => {
       const ok = this.confirm([
         `Deleting the title will delete this Note ‼️`,

@@ -57,7 +57,7 @@ export class Controller {
         editable.blur();
       }
 
-      /* async */ this.data.storeAsync();
+      void this.data.store();
     }
   }
 
@@ -99,7 +99,7 @@ export class Controller {
 
     bindings.setBlock("Backspace", NONE, async (range, _) => {
       if (range.at.reference.tagName === rootTag) {
-        await data.deleteAsync().then(() => tools.search.submit());
+        await data.delete().then(() => tools.search.submit());
         return range;
       } else {
         return editor.deleteBlock(range);
@@ -468,7 +468,7 @@ export class Controller {
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      /* async */ this.data.storeAsync();
+      void this.data.store();
     }
   }
 
@@ -490,7 +490,7 @@ export class Controller {
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
-      /* async */ this.data.storeAsync();
+      void this.data.store();
     }
   }
 
@@ -680,7 +680,7 @@ export class Controller {
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        /* async */ this.data.storeAsync();
+        void this.data.store();
       }
     }
     this.pointerId = undefined;
@@ -693,7 +693,7 @@ export class Controller {
         this.drag = undefined;
 
         event.target.releasePointerCapture(event.pointerId);
-        /* async */ this.data.storeAsync();
+        void this.data.store();
       }
     }
     this.pointerId = undefined;
@@ -751,7 +751,7 @@ export class Controller {
               this.selection.setInlineRange(command.getUndoRange());
             }
           }
-          /* async */ this.data.storeAsync();
+          void this.data.store();
           return true;
         }
         break;
@@ -767,7 +767,7 @@ export class Controller {
               this.selection.setInlineRange(command.getRedoRange());
             }
           }
-          /* async */ this.data.storeAsync();
+          void this.data.store();
           return true;
         }
         break;
@@ -781,7 +781,7 @@ export class Controller {
               this.selection.setBlockRange(
                 await func(this.selection.getBlockRange(), this.mode),
               );
-              /* async */ this.data.storeAsync();
+              void this.data.store();
               return true;
             }
           } else {

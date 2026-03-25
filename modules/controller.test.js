@@ -83,15 +83,13 @@ function selectionchange() {
 }
 
 async function setup() {
-  localStorage.removeItem("notStorageLastKey");
-
   const document = parseDocument(indexHTML);
   const bindings = new Bindings();
   const storage = new MockStorage();
   const selection = new Selection(document);
   const editor = new Editor(document);
   const file = new File(document);
-  const data = await Data.create(document, storage, (_) => true);
+  const data = await Data.init(document, storage, (_) => true);
   const tools = new Tools(document, storage, selection, editor, data);
 
   const controller = new Controller(
@@ -793,7 +791,7 @@ describe("controller event handling", () => {
 
     const meta = await Metadata.of(data);
     await controller.data.storage.put(meta, data)
-      .then((key) => controller.data.loadAsync(key));
+      .then((key) => controller.data.load(key));
 
     enterSpy = spy(controller.selection, "enterEditable");
     leaveSpy = spy(controller.selection, "leaveEditable");
@@ -1089,7 +1087,7 @@ describe("controller cursor", () => {
 
     const meta = await Metadata.of(data);
     await controller.data.storage.put(meta, data)
-      .then((key) => controller.data.loadAsync(key));
+      .then((key) => controller.data.load(key));
 
     controller.selection.setBlockRange(
       Range.at("ol > li > ol > li").in(controller.document),

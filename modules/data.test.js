@@ -20,11 +20,9 @@ describe("data", () => {
   let data;
 
   beforeEach(async () => {
-    localStorage.removeItem("notStorageLastKey");
-
     document = parseDocument(indexHTML);
     storage = new MockStorage();
-    data = await Data.create(document, storage, (_) => true);
+    data = await Data.init(document, storage, (_) => true);
   });
 
   it("initializes", () => {
@@ -33,12 +31,12 @@ describe("data", () => {
   });
 
   it("stores change", async () => {
-    await data.storeAsync();
+    await data.store();
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
 
     document.querySelector("h1").textContent = "Changed";
 
-    await data.storeAsync();
+    await data.store();
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Changed");
   });
 
@@ -48,7 +46,7 @@ describe("data", () => {
     const keys0 = Array.from(storage.meta.keys());
 
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
-    await data.deleteAsync();
+    await data.delete();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
 
     const keys1 = Array.from(storage.meta.keys());
@@ -62,7 +60,7 @@ describe("data", () => {
     const keys0 = Array.from(storage.meta.keys());
 
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
-    await data.deleteAsync();
+    await data.delete();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
 
     const keys1 = Array.from(storage.meta.keys());
@@ -80,11 +78,9 @@ describe("data with stored notes", () => {
   let key2;
 
   beforeEach(async () => {
-    localStorage.removeItem("notStorageLastKey");
-
     document = parseDocument(indexHTML);
     storage = new MockStorage();
-    data = await Data.create(document, storage, (_) => true);
+    data = await Data.init(document, storage, (_) => true);
 
     const html1 = emptyHTML("alpha");
     const html2 = emptyHTML("alpha alpha");
@@ -104,36 +100,36 @@ describe("data with stored notes", () => {
   });
 
   it("gets lucky", async () => {
-    await data.luckyAsync("alpha");
+    await data.lucky("alpha");
 
     expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
   });
 
   it("searches and ranks results", async () => {
-    const promise = data.searchAsync("alpha");
+    const result = data.search("alpha");
 
-    await expect(promise).resolves.toEqual([key2, key1]);
+    await expect(result).resolves.toEqual([key2, key1]);
   });
 
   it("searches and finds nothing", async () => {
-    const promise = data.searchAsync("xyzzy");
+    const result = data.search("xyzzy");
 
-    await expect(promise).rejects.toThrow(/xyzzy/);
+    await expect(result).rejects.toThrow(/xyzzy/);
   });
 
   it("deletes and goes back", async () => {
     data.confirm = (_) => true;
 
-    await data.loadAsync(key1);
-    await data.loadAsync(key2);
-    await data.loadAsync(key1);
+    await data.load(key1);
+    await data.load(key2);
+    await data.load(key1);
     expect(document.querySelector("h1").textContent).toEqual("alpha");
 
-    await data.deleteAsync();
+    await data.delete();
     expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
     expect(storage.meta.get(key1)).toBeUndefined();
 
-    await data.deleteAsync();
+    await data.delete();
     expect(document.querySelector("h1").textContent).toEqual("Untitled");
     expect(storage.meta.get(key2)).toBeUndefined();
   });
@@ -142,10 +138,10 @@ describe("data with stored notes", () => {
     using getSpy = spy(storage, "getData");
     assertSpyCalls(getSpy, 0);
 
-    await data.loadAsync(key1);
+    await data.load(key1);
     assertSpyCalls(getSpy, 1);
 
-    await data.loadAsync(key1);
+    await data.load(key1);
     assertSpyCalls(getSpy, 1);
   });
 });

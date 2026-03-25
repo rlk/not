@@ -72,12 +72,12 @@ class Search extends Tool {
       this.createElement.firstElementChild === event.target &&
       this.createElement.firstElementChild.textContent.length > 0
     ) {
-      await this.data.createAsync(
+      await this.data.create(
         this.createElement.firstElementChild.textContent,
       );
     }
     if (event.target?.id) {
-      await this.data.loadAsync(parseInt(event.target.id));
+      await this.data.load(parseInt(event.target.id));
     }
   }
 
@@ -90,7 +90,7 @@ class Search extends Tool {
   async keydown(event) {
     if (event.metaKey && event.key === "Enter") {
       if (this.createElement.firstElementChild.textContent.length > 0) {
-        await this.data.createAsync(
+        await this.data.create(
           this.createElement.firstElementChild.textContent,
         );
       }
@@ -106,7 +106,7 @@ class Search extends Tool {
   async select(index) {
     const target = this.resultsElement.children[index];
     if (target) {
-      await this.data.loadAsync(parseInt(target.id));
+      await this.data.load(parseInt(target.id));
     }
   }
 
@@ -117,7 +117,7 @@ class Search extends Tool {
     let results = [];
 
     if (input && input.length > 0) {
-      results = await this.data.searchAsync(input);
+      results = await this.data.search(input);
     } else {
       this.hideCreate();
     }
