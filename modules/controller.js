@@ -103,7 +103,7 @@ export class Controller {
           selection.refresh();
           tools.search.submit();
         });
-        return range;
+        return selection.getBlockRange();;
       } else {
         return editor.deleteBlock(range);
       }
