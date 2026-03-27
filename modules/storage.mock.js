@@ -33,6 +33,13 @@ export class MockStorage {
     });
   }
 
+  // getKeys resolves to the set of all metadata keys.
+  getKeys() {
+    return new Promise((resolve) => {
+      resolve(this.data.keys());
+    });
+  }
+
   // putMeta generates a key if not given one.
   putMeta(meta, key) {
     key = this.getKey(key);

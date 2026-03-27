@@ -5,7 +5,8 @@
 import { Metadata } from "./metadata.js";
 import {
   editableSelector,
-  emptyHTML,
+  emptyArticle,
+  normalizeNode,
   parseDocument,
   replaceDocument,
   rootSelector,
@@ -44,7 +45,7 @@ export class Data {
   }
 
   async search(text) {
-    this.#startSpinner();
+    // this.#startSpinner();
 
     const values = await Promise.all(
       text.split(/\s+/).map((word) => this.storage.search(word.toLowerCase())),
@@ -58,7 +59,7 @@ export class Data {
     });
     const ranking = [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
 
-    this.#stopSpinner();
+    // this.#stopSpinner();
     return ranking;
   }
 
@@ -68,7 +69,7 @@ export class Data {
   }
 
   async create(heading) {
-    const data = emptyHTML(heading);
+    const data = emptyArticle(heading);
     const meta = await Metadata.of(data);
 
     const key = await this.storage.put(meta, data);
@@ -93,7 +94,8 @@ export class Data {
   }
 
   async store() {
-    const data = this.document.querySelector(rootSelector).outerHTML;
+    const root = this.document.querySelector(rootSelector);
+    const data = normalizeNode(root).outerHTML;
     const meta = await Metadata.of(data);
 
     this.#updateTitle();
@@ -101,8 +103,6 @@ export class Data {
     return this.storage.put(meta, data, this.key);
   }
 
-  // TODO:
-  // - Deal with the block selection reset.
   async delete() {
     try {
       await this.#confirmDelete();
@@ -119,30 +119,41 @@ export class Data {
     }
   }
 
-  exportAll() {
-    // return this.storage.getAllAsync().then((results) => {
-    //   const html = this.document.createElement("html");
-    //   const body = this.document.createElement("body");
-    //   const main = this.document.createElement("main");
+  async exportAll() {
+    const html = this.document.createElement("html");
+    const body = this.document.createElement("body");
+    const main = this.document.createElement("main");
 
-    //   html.append(body);
-    //   body.append(main);
+    html.append(body);
+    body.append(main);
 
-    //   results.forEach((note) => {
-    //     main.append(Note.getRoot(Note.getDocument(note.html)));
-    //   });
+    const keys = await this.storage.getKeys();
 
-    //   return html.outerHTML;
-    // });
+    for (const key of keys) {
+      const meta = await this.storage.getMeta(key);
+      const data = await this.storage.getData(key);
+      const node = parseDocument(data).querySelector(rootSelector);
+
+      node.dataset.date = meta.date.toISOString();
+
+      main.append(node);
+    }
+    return html.outerHTML;
   }
 
-  importAll(_html) {
-    // const document = Note.getDocument(html);
-    // const notes = Array
-    //   .from(document.querySelectorAll(rootSelector))
-    //   .map((root) => Note.of(root.outerHTML));
+  async importAll(html) {
+    const document = parseDocument(html);
 
-    // return this.storage.putAllAsync(notes);
+    for (const node of Array.from(document.querySelectorAll(rootSelector))) {
+      const date = new Date(node.dataset.date);
+
+      delete node.dataset.date;
+
+      const data = node.outerHTML;
+      const meta = await Metadata.of(data, date);
+
+      await this.storage.put(meta, data);
+    }
   }
 
   // Confirms a deletion. Resolves to true on ok, rejects on cancel.

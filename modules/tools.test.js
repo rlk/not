@@ -6,7 +6,7 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
-import { emptyHTML, parseDocument, setParser } from "./document.js";
+import { emptyArticle, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
 import { Metadata } from "./metadata.js";
@@ -25,7 +25,7 @@ describe("tools.search", () => {
   let tools;
 
   const put = async (title) => {
-    const data = emptyHTML(title);
+    const data = emptyArticle(title);
     const meta = await Metadata.of(data)
     return storage.put(meta, data);
   }

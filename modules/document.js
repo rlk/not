@@ -260,12 +260,12 @@ function clone(node) {
   return node.cloneNode(true);
 }
 
-export function normalize(node, forStorage = false) {
+export function normalize(node) {
   Array.from(node.childNodes).filter(isBad).forEach((child) => {
     node.removeChild(child);
   });
   Array.from(node.childNodes).forEach((child) => {
-    normalize(child, forStorage);
+    normalize(child);
   });
 
   if (node.nodeType === 1) {
@@ -283,8 +283,8 @@ export function normalize(node, forStorage = false) {
 }
 
 // Normalizes the given node, returning a modified copy.
-export function normalizeNode(node, forStorage = false) {
-  return normalize(clone(node), forStorage);
+export function normalizeNode(node) {
+  return normalize(clone(node));
 }
 
 // Filters and normalizes the given node list, returning a modified copy.
@@ -325,7 +325,6 @@ export function nodeToString(n, i = "") {
       Array.from(n.childNodes).map((c) => nodeToString(c, i + `  `)).join(``);
 }
 
-export function emptyHTML(title) {
-  return `<html><body><main><article><h1>${title}</h1><ol><li><p>` +
-    `</p></li></ol></article></main></body></html>`;
+export function emptyArticle(title) {
+  return `<article><h1>${title}</h1><ol><li><p></p></li></ol></article>`;
 }

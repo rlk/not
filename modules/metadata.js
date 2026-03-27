@@ -18,20 +18,16 @@ export class Metadata {
     Object.freeze(this);
   }
 
-  static async of(text) {
+  static async of(text, date = new Date()) {
     const document = parseDocument(text);
     const hash = await Metadata.getHash(text);
     return new Metadata(
       hash,
-      new Date(),
+      date,
       Metadata.getBlurb(document),
       Metadata.getWords(document),
       Metadata.getScore(document),
     );
-  }
-
-  static at(that, date) {
-    return new Metadata(that.hash, date, that.blurb, that.words, that.score);
   }
 
   static async getHash(text) {

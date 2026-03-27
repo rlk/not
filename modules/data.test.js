@@ -6,7 +6,7 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { Data } from "./data.js";
-import { emptyHTML, parseDocument, setParser } from "./document.js";
+import { emptyArticle, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { indexHTML } from "./index.html.js";
 import { Metadata } from "./metadata.js";
@@ -82,15 +82,15 @@ describe("data with stored notes", () => {
     storage = new MockStorage();
     data = await Data.init(document, storage, (_) => true);
 
-    const html1 = emptyHTML("alpha");
-    const html2 = emptyHTML("alpha alpha");
-    const html3 = emptyHTML("bravo");
-    const html4 = emptyHTML("bravo bravo");
+    const html1 = emptyArticle("alpha");
+    const html2 = emptyArticle("alpha alpha");
+    const html3 = emptyArticle("bravo");
+    const html4 = emptyArticle("bravo bravo");
 
-    const meta1 = Metadata.at(await Metadata.of(html1), new Data(1));
-    const meta2 = Metadata.at(await Metadata.of(html2), new Data(2));
-    const meta3 = Metadata.at(await Metadata.of(html3), new Data(3));
-    const meta4 = Metadata.at(await Metadata.of(html4), new Data(4));
+    const meta1 = await Metadata.of(html1, new Data(1));
+    const meta2 = await Metadata.of(html2, new Data(2));
+    const meta3 = await Metadata.of(html3, new Data(3));
+    const meta4 = await Metadata.of(html4, new Data(4));
 
     key1 = await storage.put(meta1, html1);
     key2 = await storage.put(meta2, html2);

@@ -91,6 +91,19 @@ describe("Storage", () => {
     await expect(result).rejects.toThrow(/666/);
   });
 
+  it("getKeys", async () => {
+    db.objectStores.get("meta").objects.set(key, meta);
+
+    const result = storage.getKeys(key);
+
+    next(() => {
+      indexedDB.targets[2].onsuccess(targetEvent(indexedDB.targets[2]));
+      indexedDB.targets[1].oncomplete();
+    });
+
+    await expect(result).resolves.toEqual([key]);
+  });
+
   it("putMeta", async () => {
     const result = storage.putMeta(meta);
 

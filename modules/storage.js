@@ -68,7 +68,9 @@ export class Storage {
     return this.getTransaction(db, stores, "readwrite", onfailure, onsuccess);
   }
 
-  #get(db, storeName, key) {
+  async get(storeName, key) {
+    const db = await this.getDatabase();
+
     return new Promise((resolve, reject) => {
       let result;
 
@@ -89,14 +91,31 @@ export class Storage {
     });
   }
 
-  async getMeta(key) {
-    const db = await this.getDatabase();
-    return this.#get(db, this.metaName, key);
+  getMeta(key) {
+    return this.get(this.metaName, key);
   }
 
-  async getData(key) {
+  getData(key) {
+    return this.get(this.dataName, key);
+  }
+
+  async getKeys() {
     const db = await this.getDatabase();
-    return this.#get(db, this.dataName, key);
+
+    return new Promise((resolve, reject) => {
+      let result;
+
+      const tx = this.roTransaction(db, this.metaName, reject, () => {
+        resolve(result);
+      });
+
+      const store = tx.objectStore(this.metaName);
+      const request = store.getAllKeys();
+
+      request.onsuccess = (ev) => {
+        result = ev.target.result;
+      };
+    });
   }
 
   async putMeta(meta, srcKey) {

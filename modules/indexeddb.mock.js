@@ -23,6 +23,9 @@ export class MockIDBObjectStore {
   getKey(inKey) {
     return inKey ? inKey : this.key++;
   }
+  getAllKeys() {
+    return MockIDBFactory.newTarget({ result: Array.from(this.objects.keys()) });
+  }
   get(key) {
     const value = this.objects.get(key);
     return MockIDBFactory.newTarget({ result: value });
