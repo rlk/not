@@ -117,7 +117,11 @@ class Search extends Tool {
     let results = [];
 
     if (input && input.length > 0) {
-      results = await this.data.search(input);
+      try {
+        results = await this.data.search(input);
+      } catch (_) {
+        results = [];
+      }
     } else {
       this.hideCreate();
     }

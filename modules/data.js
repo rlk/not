@@ -28,11 +28,10 @@ export class Data {
   static async init(document, storage, confirm) {
     const data = new Data(document, storage, confirm);
 
-    try {
-      await data.lucky(DEFAULT_TITLE);
-    } catch (_) {
-      await data.create(DEFAULT_TITLE);
-    }
+    await data.last()
+      .catch(() => data.lucky(DEFAULT_TITLE))
+      .catch(() => data.create(DEFAULT_TITLE));
+
     return data;
   }
 
@@ -61,6 +60,11 @@ export class Data {
 
     // this.#stopSpinner();
     return ranking;
+  }
+
+  async last() {
+    const key = await this.storage.findLast();
+    await this.load(key);
   }
 
   async lucky(text) {
@@ -145,7 +149,7 @@ export class Data {
     const document = parseDocument(html);
 
     for (const node of Array.from(document.querySelectorAll(rootSelector))) {
-      const date = new Date(node.dataset.date);
+      const date = node.dataset.date ? new Date(node.dataset.date) : new Date();
 
       delete node.dataset.date;
 

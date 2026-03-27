@@ -262,4 +262,15 @@ export class Storage {
       };
     });
   }
+
+  purge() {
+    return new Promise((resolve) => {
+      const request = globalThis.indexedDB.deleteDatabase(this.dbName);
+
+      request.onsuccess = (ev) => {
+        this.db = null;
+        resolve();
+      }
+    });
+  }
 }

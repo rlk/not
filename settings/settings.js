@@ -10,6 +10,35 @@ import { Storage } from "../modules/storage.js";
 
 setParser(new DOMParser());
 
+const words = [
+  "alpha",
+  "bravo",
+  "charlie",
+  "delta",
+  "echo",
+  "foxtrot",
+  "golf",
+  "hotel",
+  "india",
+  "juliett",
+  "kilo",
+  "lima",
+  "mike",
+  "november",
+  "oscar",
+  "papa",
+  "quebec",
+  "romeo",
+  "sierra",
+  "tango",
+  "uniform",
+  "victor",
+  "whiskey",
+  "x-ray",
+  "yankee",
+  "zulu",
+];
+
 const storage = new Storage();
 const file = new File(globalThis.document);
 const data = new Data(globalThis.document, storage, () => true);
@@ -22,124 +51,77 @@ function importData() {
   file.read().then((text) => data.importAll(text));
 }
 
+function random(a, b) {
+  return a + Math.floor(Math.random() * (b - a));
+}
+
 function shuffle(a) {
-  let i = a.length;
-  while (i != 0) {
-    let j = Math.floor(Math.random() * i);
-    i--;
+  for (let i = 0; i < a.length - 1; i++) {
+    const j = random(i, a.length);
     [a[i], a[j]] = [a[j], a[i]];
   }
 }
 
-function generateNote(title, words, counts, items) {
-  const html = document.createElement("html");
-  const body = document.createElement("body");
-  const main = document.createElement("main");
+function generate(itemCount, wordCounts) {
   const article = document.createElement("article");
   const h1 = document.createElement("h1");
-  const ul = document.createElement("ul");
+  const ol = document.createElement("ol");
 
-  html.append(body);
-  body.append(main);
-  main.append(article);
+  const title = wordCounts
+    .map((n, i) => n > 0 ? `${n} ${words[i]}` : ``)
+    .filter((s) => s.length > 0)
+    .join(" ");
+
   article.append(h1);
-  article.append(ul);
+  article.append(ol);
   h1.append(title);
 
-  for (let i = 0; i < items; i++) {
+  for (let i = 0; i < itemCount; i++) {
     const li = document.createElement("li");
     const p = document.createElement("p");
 
-    const text = counts.map((n, i) => Array(n).fill(words[i])).flat();
+    const text = wordCounts.map((n, i) => Array(n).fill(words[i])).flat();
     shuffle(text);
 
-    ul.append(li);
+    ol.append(li);
     li.append(p);
 
     p.append(text.join(" ").trim());
   }
 
-  return new Note(html.outerHTML);
+  return article;
 }
 
-function fetchAndPutAsync(name) {
-  return globalThis.fetch(name)
-    .then((response) => response.text())
-    .then((html) => storage.putAsync(new Note(html)));
-}
-
-function stressTest() {
-  const words = [
-    "alpha",
-    "bravo",
-    "charlie",
-    "delta",
-    "echo",
-    "foxtrot",
-    "golf",
-    "hotel",
-    "india",
-    "juliett",
-    "kilo",
-    "lima",
-    "mike",
-    "november",
-    "oscar",
-    "papa",
-    "quebec",
-    "romeo",
-    "sierra",
-    "tango",
-    "uniform",
-    "victor",
-    "whiskey",
-    "x-ray",
-    "yankee",
-    "zulu",
-  ];
-  const wordCount = Array.from({ length: 26 }, (_, i) => i);
-  const noteCount = 1000;
-  const itemCount = 100;
-
+async function generateAll(noteCount, itemCount) {
   for (let i = 0; i < noteCount; i++) {
-    const id = String(Math.round(Math.random() * 1e6)).padStart(6, "0");
-    const title = `Test ${id}`;
+    const wordCounts = Array(26)
+      .fill(random(1, 10), 0, 1)
+      .fill(random(1, 10), 1, 2)
+      .fill(random(1, 10), 2, 3)
+      .fill(0, 3);
 
-    shuffle(wordCount);
+    shuffle(wordCounts);
 
-    storage.putAsync(generateNote(title, words, wordCount, itemCount))
-      .then(() => {
-        navigator.storage.estimate().then((estimate) => {
-          const usage = (estimate.usage / (1024 * 1024)).toFixed(2);
-          console.log(`Generated ${title}. Total usage: ${usage} MB`);
-        });
-      });
+    const data = generate(itemCount, wordCounts).outerHTML;
+    const meta = await Metadata.of(data);
+
+    await storage.put(meta, data);
   }
 }
 
-function generateTestData() {
-  // const words = ["Kirk", "Spock", "McCoy"];
+async function fetchAndPut(name) {
+  const response = await globalThis.fetch(name);
+  const text = await response.text();
 
-  // [0, 1, 2].forEach((i) => {
-  //   [0, 1, 2].forEach((j) => {
-  //     [0, 1, 2].forEach((k) => {
-  //       if (i + j + k > 0) {
-  //         const counts = [i * 10, j * 10, k * 10];
-  //         const title = counts.map((n, i) => n > 0 ? `${n} ${words[i]}` : ``);
+  return data.importAll(text);
+}
 
-  //         storage.putAsync(
-  //           generateNote(title.join(" ").trim(), words, counts, 1),
-  //         );
-  //       }
-  //     });
-  //   });
-  // });
-
-  fetchAndPutAsync("../etc/constitution.html");
-  fetchAndPutAsync("../etc/gatsby.html");
-  fetchAndPutAsync("../etc/table.html");
-  fetchAndPutAsync("../etc/test.html");
-  fetchAndPutAsync("../etc/tree.html");
+function importExamples() {
+  void fetchAndPut("../etc/constitution.html");
+  void fetchAndPut("../etc/gatsby.html");
+  void fetchAndPut("../etc/table.html");
+  void fetchAndPut("../etc/test.html");
+  void fetchAndPut("../etc/tree.html");
 }
 
 function factoryReset() {
@@ -147,17 +129,21 @@ function factoryReset() {
   location.reload();
 }
 
-document.querySelector("#export").addEventListener("click", exportData);
-document.querySelector("#import").addEventListener("click", importData);
+document.querySelector("#exportAll").addEventListener("click", exportData);
+document.querySelector("#importAll").addEventListener("click", importData);
 
-document.querySelector("#generateTestData").addEventListener(
+document.querySelector("#importExamples").addEventListener(
   "click",
-  generateTestData,
+  importExamples,
 );
 
-document.querySelector("#stressTest").addEventListener(
+document.querySelector("#generateSmall").addEventListener(
   "click",
-  stressTest,
+  () => generateAll(100, 10),
+);
+document.querySelector("#generateLarge").addEventListener(
+  "click",
+  () => generateAll(100, 1000),
 );
 
 document.querySelector("#factoryReset").addEventListener(
