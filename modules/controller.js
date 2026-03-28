@@ -321,7 +321,7 @@ export class Controller {
     const text = createMenu(document, "Text");
 
     this.inlineItems.add(
-      this.addMenuItemBinding(text, "Link", "K", META, "k", META),
+      this.addMenuItemBinding(text, "Link", "K", "k", META),
     );
 
     addMenuRule(text);

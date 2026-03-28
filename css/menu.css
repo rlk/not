@@ -1,8 +1,7 @@
 .menu-bar {
   display: flex;
-  font-family: sans-serif;
   color: #222;
-  font-family: -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 .menu {

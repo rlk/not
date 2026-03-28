@@ -61,6 +61,7 @@ async function importFetch(name) {
 function importExamples() {
   void importFetch("../etc/constitution.html");
   void importFetch("../etc/gatsby.html");
+  void importFetch("../etc/keys.html");
   void importFetch("../etc/table.html");
   void importFetch("../etc/test.html");
   void importFetch("../etc/tree.html");
