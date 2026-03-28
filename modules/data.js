@@ -93,7 +93,7 @@ export class Data {
       this.#updateTitle();
 
       // Refresh the date of the given key.
-      await this.storage.putMeta(meta, key);
+      // await this.storage.putMeta(meta, key);
     }
   }
 

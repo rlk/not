@@ -99,10 +99,7 @@ export class Controller {
 
     bindings.setBlock("Backspace", NONE, async (range, _) => {
       if (range.at.reference.tagName === rootTag) {
-        await data.delete().then(() => {
-          selection.refresh();
-          tools.search.submit();
-        });
+        await data.delete();
         return selection.getBlockRange();;
       } else {
         return editor.deleteBlock(range);
@@ -784,7 +781,7 @@ export class Controller {
               this.selection.setBlockRange(
                 await func(this.selection.getBlockRange(), this.mode),
               );
-              void this.data.store();
+              // void this.data.store();
               return true;
             }
           } else {

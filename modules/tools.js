@@ -6,6 +6,29 @@ function isFunctionKeyDown(event) {
   return event.type === "keydown" && event.key.match(/F\d+/);
 }
 
+function dateString(when) {
+  const dateOpt = {
+    day: "2-digit",
+    year: "numeric",
+    month: "2-digit",
+  };
+  const timeOpt = {
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  };
+  const dayOpt = {
+    weekday: "short",
+  };
+
+  const time = when.toLocaleString("en-US", timeOpt);
+  const day = when.toLocaleString("en-US", dayOpt);
+  const date = when.toLocaleString("en-CA", dateOpt);
+
+  return `${time} ${day} ${date}`;
+}
+
 class Tool {
   constructor(document, storage, selection, data, id) {
     this.document = document;
@@ -76,7 +99,7 @@ class Search extends Tool {
         this.createElement.firstElementChild.textContent,
       );
     }
-    if (event.target?.id) {
+    if (parseInt(event.target.id)) {
       await this.data.load(parseInt(event.target.id));
     }
   }
@@ -133,12 +156,28 @@ class Search extends Tool {
   // Creates a search result list item that can load its keyed data.
   async #createResult(key) {
     const item = this.document.createElement("li");
-    const meta = await this.storage.getMeta(key);
+    const text = this.document.createElement("span");
+    const space = this.document.createElement("span");
+    const date = this.document.createElement("span");
+    // const meta = await this.storage.getMeta(key);
 
     item.id = key;
-    item.append("…");
+    item.append(text);
+    item.append(space);
+    item.append(date);
     item.addEventListener("click", this);
-    item.textContent = meta.blurb;
+
+    text.className = "blurb";
+    space.className = "space";
+    date.className = "date";
+
+    text.append("⋯");
+    date.append("⋯");
+
+    this.storage.getMeta(key).then((meta) => {
+      text.textContent = meta.blurb;
+      date.textContent = dateString(meta.date);
+    });
 
     return item;
   }
@@ -151,7 +190,7 @@ class Search extends Tool {
     for (const result of results.slice(0, 9)) {
       const item = await this.#createResult(result);
       this.resultsElement.append(item);
-    };
+    }
   }
 
   showCreate() {
@@ -269,6 +308,7 @@ export class Tools {
     this.attribute = new Attribute(document, storage, selection, editor, data);
 
     this.data.refresh = () => {
+      this.search.submit();
       this.search.leave();
       this.attribute.leave();
       selection.refresh();

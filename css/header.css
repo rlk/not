@@ -28,7 +28,23 @@ output > ol > li {
   align-items: baseline;
   gap: 0.5em;
   overflow: hidden;
+}
+
+output > ol > li > span.blurb {
+  pointer-events: none;
   white-space: nowrap;
+}
+
+output > ol > li > span.space {
+  pointer-events: none;
+  flex-grow: 1;
+}
+
+output > ol > li > span.date {
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 80%;
+  color: var(--muted-text);
 }
 
 output > ol > li:hover {

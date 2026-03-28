@@ -11,32 +11,32 @@ import { Storage } from "../modules/storage.js";
 setParser(new DOMParser());
 
 const words = [
-  "alpha",
-  "bravo",
-  "charlie",
-  "delta",
-  "echo",
-  "foxtrot",
-  "golf",
-  "hotel",
-  "india",
-  "juliett",
-  "kilo",
-  "lima",
-  "mike",
-  "november",
-  "oscar",
-  "papa",
-  "quebec",
-  "romeo",
-  "sierra",
-  "tango",
-  "uniform",
-  "victor",
-  "whiskey",
-  "x-ray",
-  "yankee",
-  "zulu",
+  "Alpha",
+  "Bravo",
+  "Charlie",
+  "Delta",
+  "Echo",
+  "Foxtrot",
+  "Golf",
+  "Hotel",
+  "India",
+  "Juliett",
+  "Kilo",
+  "Lima",
+  "Mike",
+  "November",
+  "Oscar",
+  "Papa",
+  "Quebec",
+  "Romeo",
+  "Sierra",
+  "Tango",
+  "Uniform",
+  "Victor",
+  "Whiskey",
+  "X-ray",
+  "Yankee",
+  "Zulu",
 ];
 
 const storage = new Storage();
@@ -68,7 +68,7 @@ function generate(itemCount, wordCounts) {
   const ol = document.createElement("ol");
 
   const title = wordCounts
-    .map((n, i) => n > 0 ? `${n} ${words[i]}` : ``)
+    .map((n, i) => n > 0 ? `${words[i]} ${n}` : ``)
     .filter((s) => s.length > 0)
     .join(" ");
 
@@ -103,7 +103,7 @@ async function generateAll(noteCount, itemCount) {
     shuffle(wordCounts);
 
     const data = generate(itemCount, wordCounts).outerHTML;
-    const meta = await Metadata.of(data);
+    const meta = await Metadata.of(data, new Date(1000 * i));
 
     await storage.put(meta, data);
   }
@@ -143,7 +143,7 @@ document.querySelector("#generateSmall").addEventListener(
 );
 document.querySelector("#generateLarge").addEventListener(
   "click",
-  () => generateAll(100, 1000),
+  () => generateAll(1000, 1000),
 );
 
 document.querySelector("#factoryReset").addEventListener(
