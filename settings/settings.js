@@ -51,6 +51,21 @@ function importData() {
   file.read().then((text) => data.importAll(text));
 }
 
+async function importFetch(name) {
+  const response = await globalThis.fetch(name);
+  const text = await response.text();
+
+  return data.importAll(text);
+}
+
+function importExamples() {
+  void importFetch("../etc/constitution.html");
+  void importFetch("../etc/gatsby.html");
+  void importFetch("../etc/table.html");
+  void importFetch("../etc/test.html");
+  void importFetch("../etc/tree.html");
+}
+
 function random(a, b) {
   return a + Math.floor(Math.random() * (b - a));
 }
@@ -109,24 +124,15 @@ async function generateAll(noteCount, itemCount) {
   }
 }
 
-async function fetchAndPut(name) {
-  const response = await globalThis.fetch(name);
-  const text = await response.text();
-
-  return data.importAll(text);
-}
-
-function importExamples() {
-  void fetchAndPut("../etc/constitution.html");
-  void fetchAndPut("../etc/gatsby.html");
-  void fetchAndPut("../etc/table.html");
-  void fetchAndPut("../etc/test.html");
-  void fetchAndPut("../etc/tree.html");
-}
-
 function factoryReset() {
   storage.purge();
   location.reload();
+}
+
+async function logStorage() {
+  const estimate = await navigator.storage.estimate();
+  const mb = estimate.usage / 1024.0 / 1024.0;
+  console.log(`NOT storage estimate: ${mb.toPrecision(4)} MB`);
 }
 
 document.querySelector("#exportAll").addEventListener("click", exportData);
@@ -139,11 +145,11 @@ document.querySelector("#importExamples").addEventListener(
 
 document.querySelector("#generateSmall").addEventListener(
   "click",
-  () => generateAll(100, 10),
+  () => generateAll(100, 10).then(() => logStorage()),
 );
 document.querySelector("#generateLarge").addEventListener(
   "click",
-  () => generateAll(1000, 1000),
+  () => generateAll(1000, 1000).then(() => logStorage()),
 );
 
 document.querySelector("#factoryReset").addEventListener(

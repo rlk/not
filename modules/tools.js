@@ -6,29 +6,6 @@ function isFunctionKeyDown(event) {
   return event.type === "keydown" && event.key.match(/F\d+/);
 }
 
-function dateString(when) {
-  const dateOpt = {
-    day: "2-digit",
-    year: "numeric",
-    month: "2-digit",
-  };
-  const timeOpt = {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  };
-  const dayOpt = {
-    weekday: "short",
-  };
-
-  const time = when.toLocaleString("en-US", timeOpt);
-  const day = when.toLocaleString("en-US", dayOpt);
-  const date = when.toLocaleString("en-CA", dateOpt);
-
-  return `${time} ${day} ${date}`;
-}
-
 class Tool {
   constructor(document, storage, selection, data, id) {
     this.document = document;
@@ -159,7 +136,6 @@ class Search extends Tool {
     const text = this.document.createElement("span");
     const space = this.document.createElement("span");
     const date = this.document.createElement("span");
-    // const meta = await this.storage.getMeta(key);
 
     item.id = key;
     item.append(text);
@@ -176,7 +152,7 @@ class Search extends Tool {
 
     this.storage.getMeta(key).then((meta) => {
       text.textContent = meta.blurb;
-      date.textContent = dateString(meta.date);
+      date.textContent = meta.date.toLocaleString();
     });
 
     return item;

@@ -1,23 +1,15 @@
-menu {
-  list-style: none;
-  padding-left: 1em;
-}
-
-menu > li {
-  display: flex;
+div {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5em 1.0em;
   align-items: center;
-  gap: 1em;
+  margin: 1em;
 }
 
 button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 11em;
-  min-height: 3em;
-  border-radius: 2em;
+  padding: 0.5em 0.75em;
+  border-radius: 0.5em;
   border-width: 0;
-  vertical-align: middle;
   outline-width: 2px;
   outline-style: none;
   outline-color: #bbb;
@@ -39,9 +31,4 @@ button:active {
   background-color: pink;
   outline-color: red;
   color: red;
-}
-
-button > .icon {
-  padding-right: 0.25em;
-  font-size: 150%;
 }
