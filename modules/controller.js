@@ -5,6 +5,7 @@
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
 import { isInMain, rootTag, selectableSelector } from "./document.js";
 import { Drag } from "./drag.js";
+import { File } from "./file.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
 
@@ -29,7 +30,7 @@ export class Controller {
     this.clientY = undefined;
     this.pointerId = undefined;
 
-    this.#setup(document, bindings, selection, editor, tools, data);
+    this.#setup(document, bindings, selection, editor, file, data, tools);
     this.#disableItems();
   }
 
@@ -61,7 +62,7 @@ export class Controller {
     }
   }
 
-  #setup(document, bindings, selection, editor, tools, data) {
+  #setup(document, bindings, selection, editor, file, data, tools) {
     document.addEventListener("beforeinput", this);
     document.addEventListener("click", this);
     document.addEventListener("compositionend", this);
@@ -100,7 +101,7 @@ export class Controller {
     bindings.setBlock("Backspace", NONE, async (range, _) => {
       if (range.at.reference.tagName === rootTag) {
         await data.delete();
-        return selection.getBlockRange();;
+        return selection.getBlockRange();
       } else {
         return editor.deleteBlock(range);
       }
@@ -238,6 +239,16 @@ export class Controller {
     });
     bindings.setBlock("ArrowRight", SHIFT, (range, _) => {
       return selection.selectRight(range);
+    });
+
+    bindings.setAll("PageDown", ALT + META, async (_) => {
+      await data.exportOne().then((x) => file.write(x, File.name(new Date())));
+    });
+    bindings.setAll("PageDown", ALT + META + SHIFT, async (_) => {
+      await data.exportAll().then((x) => file.write(x, File.name(new Date())));
+    });
+    bindings.setAll("PageUp", ALT + META, async (_) => {
+      await file.read().then((x) => data.importAll(x));
     });
 
     bindings.setInline("e", META, (range, _) => {
@@ -601,6 +612,7 @@ export class Controller {
   }
 
   async keydown(event) {
+    console.log(event);
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +
@@ -781,7 +793,6 @@ export class Controller {
               this.selection.setBlockRange(
                 await func(this.selection.getBlockRange(), this.mode),
               );
-              // void this.data.store();
               return true;
             }
           } else {
