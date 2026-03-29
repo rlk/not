@@ -150,7 +150,7 @@ class Search extends Tool {
     text.append("⋯");
     date.append("⋯");
 
-    this.storage.getMeta(key).then((meta) => {
+    await this.storage.getMeta(key).then((meta) => {
       text.textContent = meta.blurb;
       date.textContent = meta.date.toLocaleString();
     });

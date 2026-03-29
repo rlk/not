@@ -118,11 +118,11 @@ describe("tools.search", () => {
     await tools.search.handleEvent(makeEvent("submit"));
 
     expect(tools.search.resultsElement.children.length).toBe(2);
-    const one = tools.search.resultsElement.children[1];
-    const two = tools.search.resultsElement.children[0];
+    const r0 = tools.search.resultsElement.children[0];
+    const r1 = tools.search.resultsElement.children[1];
 
-    expect(one.textContent).toBe("alpha");
-    expect(two.textContent).toBe("alpha alpha");
+    expect(r0.firstElementChild.textContent).toBe("alpha alpha");
+    expect(r1.firstElementChild.textContent).toBe("alpha");
   });
 
   it("searches again", async () => {
@@ -138,11 +138,11 @@ describe("tools.search", () => {
     await tools.search.handleEvent(makeEvent("submit"));
 
     expect(tools.search.resultsElement.children.length).toBe(2);
-    const one = tools.search.resultsElement.children[1];
-    const two = tools.search.resultsElement.children[0];
+    const r0 = tools.search.resultsElement.children[0];
+    const r1 = tools.search.resultsElement.children[1];
 
-    expect(one.textContent).toBe("bravo");
-    expect(two.textContent).toBe("bravo bravo");
+    expect(r0.firstElementChild.textContent).toBe("bravo bravo");
+    expect(r1.firstElementChild.textContent).toBe("bravo");
   });
 
   it("clears results", async () => {
