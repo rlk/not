@@ -267,7 +267,7 @@ export class Storage {
     return new Promise((resolve) => {
       const request = globalThis.indexedDB.deleteDatabase(this.dbName);
 
-      request.onsuccess = (ev) => {
+      request.onsuccess = (_) => {
         this.db = null;
         resolve();
       }
