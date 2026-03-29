@@ -76,28 +76,24 @@ describe("data with stored notes", () => {
 
   let key1;
   let key2;
+  let key3;
+  let key4;
 
   beforeEach(async () => {
     document = parseDocument(indexHTML);
     storage = new MockStorage();
-    data = await Data.init(document, storage, (_) => true);
 
     const html1 = emptyArticle("alpha");
     const html2 = emptyArticle("alpha alpha");
-    const html3 = emptyArticle("bravo");
-    const html4 = emptyArticle("bravo bravo");
 
-    const meta1 = await Metadata.of(html1, new Data(1));
-    const meta2 = await Metadata.of(html2, new Data(2));
-    const meta3 = await Metadata.of(html3, new Data(3));
-    const meta4 = await Metadata.of(html4, new Data(4));
+    const meta1 = await Metadata.of(html1, new Data(2000));
+    const meta2 = await Metadata.of(html2, new Data(1000));
 
     key1 = await storage.put(meta1, html1);
     key2 = await storage.put(meta2, html2);
 
-    await storage.put(meta3, html3);
-    await storage.put(meta4, html4);
-  });
+    data = await Data.init(document, storage, (_) => true);
+});
 
   it("gets lucky", async () => {
     await data.lucky("alpha");
@@ -117,20 +113,15 @@ describe("data with stored notes", () => {
     await expect(result).rejects.toThrow(/xyzzy/);
   });
 
-  it("deletes and goes back", async () => {
+  it("deletes and goes to last modified", async () => {
     data.confirm = (_) => true;
 
-    await data.load(key1);
-    await data.load(key2);
-    await data.load(key1);
     expect(document.querySelector("h1").textContent).toEqual("alpha");
-
     await data.delete();
-    expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
     expect(storage.meta.get(key1)).toBeUndefined();
 
+    expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
     await data.delete();
-    expect(document.querySelector("h1").textContent).toEqual("Untitled");
     expect(storage.meta.get(key2)).toBeUndefined();
   });
 
@@ -138,10 +129,10 @@ describe("data with stored notes", () => {
     using getSpy = spy(storage, "getData");
     assertSpyCalls(getSpy, 0);
 
-    await data.load(key1);
+    await data.load(key2);
     assertSpyCalls(getSpy, 1);
 
-    await data.load(key1);
+    await data.load(key2);
     assertSpyCalls(getSpy, 1);
   });
 });
