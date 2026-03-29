@@ -123,26 +123,40 @@ export class Data {
     }
   }
 
-  async exportAll() {
+  exportableDocument(...articles) {
     const html = this.document.createElement("html");
     const body = this.document.createElement("body");
     const main = this.document.createElement("main");
 
     html.append(body);
     body.append(main);
+    main.append(...articles);
 
+    return html;
+  }
+
+  async exportableArticle(key) {
+    const meta = await this.storage.getMeta(key);
+    const data = await this.storage.getData(key);
+
+    const article = parseDocument(data).querySelector(rootSelector);
+
+    article.dataset.date = meta.date.toISOString();
+
+    return article;
+  }
+
+  async exportOne() {
+    const article = await this.exportableArticle(this.key);
+    return this.exportableDocument(article).outerHTML;
+  }
+
+  async exportAll() {
     const keys = await this.storage.getKeys();
+    const promises = keys.map((key) => this.exportableArticle(key));
+    const articles = await Promise.all(promises);
 
-    for (const key of keys) {
-      const meta = await this.storage.getMeta(key);
-      const data = await this.storage.getData(key);
-      const node = parseDocument(data).querySelector(rootSelector);
-
-      node.dataset.date = meta.date.toISOString();
-
-      main.append(node);
-    }
-    return html.outerHTML;
+    return this.exportableDocument(...articles).outerHTML;
   }
 
   async importAll(html) {
