@@ -12,9 +12,7 @@ import {
   blockHead,
   firstBlockChild,
   lastBlockChild,
-  moveCount,
-  moveDown,
-  moveUp,
+  moveCount
 } from "./block.js";
 
 setParser(new MockDOMParser());
@@ -116,7 +114,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
-      return moveDown(command, range);
+      return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -147,7 +145,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
-      return moveDown(command, range);
+      return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -173,7 +171,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#B"), (command, range) => {
-      return moveDown(command, range);
+      return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -194,7 +192,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
-      return moveDown(command, range);
+      return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -220,7 +218,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
-      return moveUp(command, range);
+      return moveCount(command, range, -1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -246,7 +244,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#B"), (command, range) => {
-      return moveUp(command, range);
+      return moveCount(command, range, -1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -277,7 +275,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#C"), (command, range) => {
-      return moveUp(command, range);
+      return moveCount(command, range, -1);
     })).toEqualHTML(expectHTML);
   });
 
@@ -298,7 +296,7 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
-      return moveUp(command, range);
+      return moveCount(command, range, -1);
     })).toEqualHTML(expectHTML);
   });
 

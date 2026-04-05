@@ -28,6 +28,7 @@ export class Editor {
   }
 
   // Pushes the next command onto the undo stack and returns its result range.
+  // If possible, the next command is first merged with the last.
   #push(next) {
     if (this.undoStack.length > 0) {
       const last = this.undoStack.pop();

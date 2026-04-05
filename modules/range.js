@@ -30,7 +30,6 @@ export class Range {
     }
   }
 
-  // TODO: remove this in favor of Builder.
   static over(element) {
     return Range.of(
       Point.of(element, element.parentNode),
@@ -49,6 +48,11 @@ export class Range {
   isEmpty() {
     return this.at.container === this.to.container &&
       this.at.reference === this.to.reference;
+  }
+
+  isSingle() {
+    return this.at.container === this.to.container &&
+      this.at.reference.nextElementSibling === this.to.reference;
   }
 
   isAllSiblings() {

@@ -38,7 +38,7 @@ export function firstBlockChild(block) {
   return blockList(block)?.firstElementChild || null;
 }
 
-// Append a block to a parent, adding the block list if needed.
+// Appends a block to a parent, adding the child block list if needed.
 export function appendBlock(command, parent, block) {
   if (!blockList(parent)) {
     command.append(parent, parent.ownerDocument.createElement("OL"));
@@ -47,7 +47,7 @@ export function appendBlock(command, parent, block) {
   command.append(blockList(parent), block);
 }
 
-// Insert a block in a parent, adding the block list if needed.
+// Inserts a block in a parent, adding the child block list if needed.
 export function insertBlock(command, parent, block, sibling) {
   if (!blockList(parent)) {
     command.append(parent, parent.ownerDocument.createElement("OL"));
@@ -56,7 +56,7 @@ export function insertBlock(command, parent, block, sibling) {
   command.insert(blockList(parent), block, sibling);
 }
 
-// Remove a block from its parent, removing the block list if possible.
+// Removes a block from its parent, removing the child block list if possible.
 export function removeBlock(command, parent, block) {
   command.remove(blockList(parent), block);
 
@@ -67,8 +67,8 @@ export function removeBlock(command, parent, block) {
 
 //-----------------------------------------------------------------------------
 
-export function moveUp(command, range) {
-  const block = range.at.reference;
+// Moves a block up, using exactly one removal and one insertion operation.
+function moveUp(command, block) {
   const parent = parentBlock(block);
   const sibling = previousBlockSibling(block);
 
@@ -87,11 +87,10 @@ export function moveUp(command, range) {
       insertBlock(sub, parentBlock(parent), block, parent);
     });
   }
-  return Range.of(Point.of(block));
 }
 
-export function moveDown(command, range) {
-  const block = range.at.reference;
+// Moves a block down, using exactly one removal and one insertion operation.
+function moveDown(command, block) {
   const parent = parentBlock(block);
   const sibling = nextBlockSibling(block);
 
@@ -110,15 +109,17 @@ export function moveDown(command, range) {
       insertBlock(sub, parentBlock(parent), block, nextBlockSibling(parent));
     });
   }
-  return Range.of(Point.of(block));
 }
 
-export function moveCount(command, range, count) {
-  for (let i = 0; range && i < Math.abs(count); i++) {
+// Moves a single block by the given number of steps, negative or positive.
+// Each step uses one removal and one insertion, so once finished, the command
+// is optimized by eliminating all but the first removal and the last insertion.
+function moveOne(command, block, count) {
+  for (let i = 0; i < Math.abs(count); i++) {
     if (count < 0) {
-      range = moveUp(command, range);
+      moveUp(command, block);
     } else {
-      range = moveDown(command, range);
+      moveDown(command, block);
     }
   }
   if (command.operations.length > 2) {
@@ -127,5 +128,16 @@ export function moveCount(command, range, count) {
       command.operations.at(-1),
     ];
   }
-  return range;
+  return block;
+}
+
+// Moves a range of blocks by the given number of steps, negative or positive.
+export function moveCount(command, range, count) {
+  if (range.isEmpty()) {
+    return Range.of(Point.of(moveOne(command, range.at.reference, count)));
+  }
+  if (range.isSingle()) {
+    return Range.over(moveOne(command, range.at.reference, count));
+  }
+  return Range.of(Point.of(moveOne(command, range.at.reference, count)));
 }

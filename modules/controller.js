@@ -612,7 +612,6 @@ export class Controller {
   }
 
   async keydown(event) {
-    console.log(event);
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +
@@ -805,7 +804,7 @@ export class Controller {
             }
           }
         } catch (e) {
-          console.error(e);
+          // console.error(e);
         }
       }
     }
