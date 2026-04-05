@@ -90,19 +90,23 @@ export class MockStorage {
     });
   }
 
+  findMeta(func) {
+    return new Promise((resolve, reject) => {
+      if (this.meta.size > 0) {
+        resolve(func([...this.meta]));
+      } else {
+        reject(new Error("Can't find anything in empty storage"));
+      }
+    });
+  }
+
   findHash(hash) {
-    return new Promise((resolve) =>
-      resolve([...this.meta].find((_, meta) => meta.hash === hash)[0])
-    );
+    return this.findMeta((l) => l.find((x) => x.hash === hash));
   }
 
   findLast() {
-    return new Promise((resolve) =>
-      resolve(
-        [...this.meta].reduce((last, curr) =>
-          curr[1].date > last[1].date ? curr : last
-        )[0],
-      )
+    return this.findMeta((l) =>
+      l.reduce((x, a) => a[1].date > x[1].date ? a : x)[0]
     );
   }
 }
