@@ -360,11 +360,11 @@ export class Selection {
       : atLast(range);
   }
 
-  moveHome(range, _) {
+  moveParent(range, _) {
     return atContainingSelectable(range) ?? range;
   }
 
-  moveEnd(range, _) {
+  moveLastChild(range, _) {
     return atLastChild(range) ?? atLastSibling(range);
   }
 

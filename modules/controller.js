@@ -212,10 +212,10 @@ export class Controller {
     });
 
     bindings.setBlock("Home", NONE, (range, _) => {
-      return selection.moveHome(range);
+      return selection.moveParent(range);
     });
     bindings.setBlock("End", NONE, (range, _) => {
-      return selection.moveEnd(range);
+      return selection.moveLastChild(range);
     });
 
     bindings.setBlock("PageUp", NONE, (range, _) => {

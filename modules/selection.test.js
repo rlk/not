@@ -92,18 +92,18 @@ describe("Selection", () => {
       .toEqualRange(Range.at("#cb").in(document));
   });
 
-  it("moves to home", () => {
-    expect(selection.moveHome(Range.at("#ab").in(document)))
+  it("moves to parent", () => {
+    expect(selection.moveParent(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#a").in(document));
   });
 
   it("moves to end child", () => {
-    expect(selection.moveEnd(Range.at("#a").in(document)))
+    expect(selection.moveLastChild(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#ac").in(document));
   });
 
   it("moves to end sibling", () => {
-    expect(selection.moveEnd(Range.at("#aa").in(document)))
+    expect(selection.moveLastChild(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#ac").in(document));
   });
 
@@ -138,7 +138,7 @@ describe("Selection", () => {
   });
 
   it("does not move home from the root", () => {
-    expect(selection.moveHome(Range.at("#root").in(document)))
+    expect(selection.moveParent(Range.at("#root").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 

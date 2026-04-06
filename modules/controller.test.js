@@ -1045,8 +1045,8 @@ describe("controller cursor", () => {
   let movePreviousCousinSpy;
   let moveNextSiblingSpy;
   let moveNextCousinSpy;
-  let moveHomeSpy;
-  let moveEndSpy;
+  let moveParentSpy;
+  let moveLastChildSpy;
 
   let selectPreviousSiblingSpy;
   let selectNextSiblingSpy;
@@ -1097,8 +1097,8 @@ describe("controller cursor", () => {
     movePreviousCousinSpy = spy(selection, "movePreviousCousin");
     moveNextSiblingSpy = spy(selection, "moveNextSibling");
     moveNextCousinSpy = spy(selection, "moveNextCousin");
-    moveHomeSpy = spy(selection, "moveHome");
-    moveEndSpy = spy(selection, "moveEnd");
+    moveParentSpy = spy(selection, "moveParent");
+    moveLastChildSpy = spy(selection, "moveLastChild");
 
     selectPreviousSiblingSpy = spy(selection, "selectPreviousSibling");
     selectNextSiblingSpy = spy(selection, "selectNextSibling");
@@ -1116,14 +1116,14 @@ describe("controller cursor", () => {
     assertSpyCalls(moveNextSiblingSpy, 1);
   });
 
-  it("moves selection home", () => {
+  it("moves selection to parent", () => {
     controller.handleEvent(keydown("Home"));
-    assertSpyCalls(moveHomeSpy, 1);
+    assertSpyCalls(moveParentSpy, 1);
   });
 
-  it("moves selection end", () => {
+  it("moves selection to last child", () => {
     controller.handleEvent(keydown("End"));
-    assertSpyCalls(moveEndSpy, 1);
+    assertSpyCalls(moveLastChildSpy, 1);
   });
 
   it("moves selection to previous cousin", () => {
