@@ -342,15 +342,27 @@ export class Selection {
     selection.addRange(range);
   }
 
-  movePreviousSibling(range) {
+  movePrevious(range) {
     return range.isEmpty()
       ? atPreviousSelectable(range) ?? range
       : atFirst(range);
   }
 
-  moveNextSibling(range) {
+  moveNext(range) {
     return range.isEmpty()
       ? atNextSelectable(range) ?? range
+      : atLast(range);
+  }
+
+  movePreviousSibling(range) {
+    return range.isEmpty()
+      ? atPreviousSibling(range) ?? range
+      : atFirst(range);
+  }
+
+  moveNextSibling(range) {
+    return range.isEmpty()
+      ? atNextSibling(range) ?? range
       : atLast(range);
   }
 

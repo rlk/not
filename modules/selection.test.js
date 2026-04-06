@@ -67,6 +67,11 @@ describe("Selection", () => {
     });
   });
 
+  it("moves to previous", () => {
+    expect(selection.movePrevious(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
   it("moves to previous sibling", () => {
     expect(selection.movePreviousSibling(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
@@ -80,6 +85,11 @@ describe("Selection", () => {
   it("moves to first sibling", () => {
     expect(selection.moveFirstSibling(Range.at("#ac").in(document)))
       .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves to next", () => {
+    expect(selection.moveNext(Range.at("#ac").in(document)))
+      .toEqualRange(Range.at("#b").in(document));
   });
 
   it("moves to next sibling", () => {
