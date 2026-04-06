@@ -267,6 +267,15 @@ export class Controller {
     addMenuRule(edit);
 
     this.blockItems.add(
+      this.addMenuItemBinding(edit, "Move Up", "↑", "ArrowUp", META),
+    );
+    this.blockItems.add(
+      this.addMenuItemBinding(edit, "Move Down", "↓", "ArrowDown", META),
+    );
+
+    addMenuRule(edit);
+
+    this.blockItems.add(
       this.addMenuItemBinding(edit, "Delete", "⌫", "Backspace"),
     );
 
@@ -284,20 +293,11 @@ export class Controller {
     this.blockItems.add(
       this.addMenuItemBinding(go, "Last Child", "↘", "End"),
     );
-
-    addMenuRule(go);
-
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Sibling", "→", "ArrowRight", ALT),
+      this.addMenuItemBinding(go, "Next Cousin", "⇟", "PageDown"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Sibling", "←", "ArrowLeft", ALT),
-    );
-    this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Cousin", "↓", "ArrowDown", ALT),
-    );
-    this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Cousin", "↑", "ArrowUp", ALT),
+      this.addMenuItemBinding(go, "Previous Cousin", "⇞", "PageUp"),
     );
 
     const format = createMenu(document, "Format");
