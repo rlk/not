@@ -79,6 +79,7 @@ function moveUp(command, block) {
     command.sub((sub) => {
       appendBlock(sub, sibling, block);
     });
+    return 1;
   } else if (parent.tagName !== rootTag) {
     command.sub((sub) => {
       removeBlock(sub, parent, block);
@@ -86,7 +87,9 @@ function moveUp(command, block) {
     command.sub((sub) => {
       insertBlock(sub, parentBlock(parent), block, parent);
     });
+    return 1;
   }
+  return 0;
 }
 
 // Moves a block down, using exactly one removal and one insertion operation.
@@ -101,6 +104,7 @@ function moveDown(command, block) {
     command.sub((sub) => {
       insertBlock(sub, sibling, block, firstBlockChild(sibling));
     });
+    return 1;
   } else if (parent.tagName !== rootTag) {
     command.sub((sub) => {
       removeBlock(sub, parent, block);
@@ -108,19 +112,24 @@ function moveDown(command, block) {
     command.sub((sub) => {
       insertBlock(sub, parentBlock(parent), block, nextBlockSibling(parent));
     });
+    return 1;
   }
+  return 0;
 }
 
 // Moves a single block by the given number of steps, negative or positive.
 // Each step uses one removal and one insertion, so once finished, the command
 // is optimized by eliminating all but the first removal and the last insertion.
 function moveOne(command, block, count) {
-  for (let i = 0; i < Math.abs(count); i++) {
+  let total = 0;
+  let moved = 1;
+  for (let i = 0; moved > 0 && i < Math.abs(count); i++) {
     if (count < 0) {
-      moveUp(command, block);
+      moved = moveUp(command, block);
     } else {
-      moveDown(command, block);
+      moved = moveDown(command, block);
     }
+    total += moved;
   }
   if (command.operations.length > 2) {
     command.operations = [
@@ -128,16 +137,47 @@ function moveOne(command, block, count) {
       command.operations.at(-1),
     ];
   }
-  return block;
+  return total;
 }
 
 // Moves a range of blocks by the given number of steps, negative or positive.
+// The first block moves as far as possible. The rest move the same distance.
 export function moveCount(command, range, count) {
+  const first = range.at.reference;
+
+  // Early-out the trivial cases.
   if (range.isEmpty()) {
-    return Range.of(Point.of(moveOne(command, range.at.reference, count)));
+    moveOne(command, first, count);
+    return Range.of(Point.of(first));
   }
   if (range.isSingle()) {
-    return Range.over(moveOne(command, range.at.reference, count));
+    moveOne(command, first, count);
+    return Range.over(first);
   }
-  return Range.of(Point.of(moveOne(command, range.at.reference, count)));
+
+  const list = Array.from(range.siblings());
+  const last = list.at(-1);
+
+  if (count > 0) {
+    list.reverse();
+  }
+
+  const [head, ...tail] = list;
+
+  // Move the first, then move the rest.
+  const steps = command.sub((c) => moveOne(c, head, count));
+  if (steps > 0) {
+    for (const block of tail) {
+      command.sub((command) =>
+        moveOne(command, block, count > 0 ? steps : -steps)
+      );
+    }
+  }
+
+  // Family relationships will have changed. Return a new Range to accommodate.
+  const next = last.nextElementSibling ?? null;
+  return Range.of(
+    Point.of(first, first.parentElement),
+    Point.of(next, first.parentElement),
+  );
 }

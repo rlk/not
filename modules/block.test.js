@@ -92,7 +92,7 @@ describe("block", () => {
     expect(firstBlockChild(block)).toBe(null);
   });
 
-  it("moves a sibling down to a child", () => {
+  it("moves a sibling (at point) down to a child", () => {
     const assumeHTML = `
       <article><h1>Title</h1>
         <ol>
@@ -114,6 +114,32 @@ describe("block", () => {
     `;
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
+      return moveCount(command, range, 1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves a sibling (at range) down to a child", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="B"><p>B</p>
+            <ol>
+              <li id="A"><p>A</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A").to("#B"), (command, range) => {
       return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
@@ -403,6 +429,118 @@ describe("block", () => {
 
     expect(getHTML(assumeHTML, Range.at("#A"), (command, range) => {
       return moveCount(command, range, 2);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves two siblings up to children", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+              <li id="C"><p>C</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#B").toEnd(), (command, range) => {
+      return moveCount(command, range, -1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves the two last children down to siblings", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+              <li id="C"><p>C</p></li>
+              <li id="D"><p>D</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+            </ol>
+          </li>
+          <li id="C"><p>C</p></li>
+          <li id="D"><p>D</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#C").toEnd(), (command, range) => {
+      return moveCount(command, range, 1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("moves the all children down to siblings", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+              <li id="C"><p>C</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+          <li id="C"><p>C</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#B").toEnd(), (command, range) => {
+      return moveCount(command, range, 1);
+    })).toEqualHTML(expectHTML);
+  });
+
+  it("doesn't move two down out of the root", () => {
+    const assumeHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+    const expectHTML = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p></li>
+          <li id="B"><p>B</p></li>
+        </ol>
+      </article>
+    `;
+
+    expect(getHTML(assumeHTML, Range.at("#A").toEnd(), (command, range) => {
+      return moveCount(command, range, 1);
     })).toEqualHTML(expectHTML);
   });
 });

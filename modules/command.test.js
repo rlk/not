@@ -5,7 +5,7 @@
 import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
-import { setParser, parseDocument } from "./document.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
@@ -128,20 +128,22 @@ const operationCommandTestCases = [
     desc: "sub",
     html: "<p>JAN FEB</p>",
     want: "<p>JAN FEB MAR APR</p>",
-    make: (document) =>
-      (new Command())
-        .sub((command) => {
-          command.append(
-            document.querySelector("p"),
-            document.createTextNode(" MAR"),
-          );
-        })
-        .sub((command) => {
-          command.append(
-            document.querySelector("p"),
-            document.createTextNode(" APR"),
-          );
-        }),
+    make: (document) => {
+      const command = new Command();
+      command.sub((command) => {
+        command.append(
+          document.querySelector("p"),
+          document.createTextNode(" MAR"),
+        );
+      });
+      command.sub((command) => {
+        command.append(
+          document.querySelector("p"),
+          document.createTextNode(" APR"),
+        );
+      });
+      return command;
+    },
   },
 ];
 

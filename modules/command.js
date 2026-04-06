@@ -62,8 +62,7 @@ export class Command {
   sub(func) {
     const command = new Command(this.mode);
     this.operations.push(command);
-    func(command);
-    return this;
+    return func(command);
   }
 
   do() {
