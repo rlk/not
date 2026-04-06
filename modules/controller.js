@@ -202,10 +202,10 @@ export class Controller {
       return selection.moveEnd(range);
     });
     bindings.setBlock("PageUp", NONE, (range, _) => {
-      return selection.movePageUp(range);
+      return selection.movePreviousCousin(range);
     });
     bindings.setBlock("PageDown", NONE, (range, _) => {
-      return selection.movePageDown(range);
+      return selection.moveNextCousin(range);
     });
 
     bindings.setBlock("ArrowUp", ALT, (range, _) => {

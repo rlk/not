@@ -376,13 +376,13 @@ export class Selection {
     return atLastChild(range) ?? atLastSibling(range);
   }
 
-  movePageUp(range, _) {
-    console.log("movePageUp");
+  movePreviousCousin(range, _) {
+    console.log("movePreviousCousin");
     return range;
   }
 
-  movePageDown(range, _) {
-    console.log("movePageDown");
+  moveNextCousin(range, _) {
+    console.log("moveNextCousin");
     return range;
   }
 
