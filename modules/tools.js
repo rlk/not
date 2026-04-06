@@ -170,7 +170,8 @@ class Search extends Tool {
   }
 
   showCreate() {
-    this.createElement.hidden = this.createElement.textContent.length == 0;
+    this.createElement.hidden =
+      this.createElement.firstElementChild.textContent.length === 0;
   }
 
   hideCreate() {
