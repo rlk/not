@@ -336,35 +336,27 @@ export class Selection {
     selection.addRange(range);
   }
 
-  moveUp(range, option) {
+  movePreviousSibling(range) {
     return range.isEmpty()
-      ? (option
-        ? atPreviousCousin(range) ?? atPreviousSibling(range)
-        : atPreviousSelectable(range)) ??
-        range
+      ? atPreviousSelectable(range) ?? range
       : atFirst(range);
   }
 
-  moveDown(range, option) {
+  moveNextSibling(range) {
     return range.isEmpty()
-      ? (option
-        ? atNextCousin(range) ?? atNextSibling(range)
-        : atNextSelectable(range)) ??
-        range
+      ? atNextSelectable(range) ?? range
       : atLast(range);
   }
 
-  moveLeft(range, option) {
+  movePreviousCousin(range) {
     return range.isEmpty()
-      ? (option ? atPreviousSibling(range) : atPreviousSelectable(range)) ??
-        range
+      ? atPreviousCousin(range) ?? atPreviousSibling(range) ?? range
       : atFirst(range);
   }
 
-  moveRight(range, option) {
+  moveNextCousin(range) {
     return range.isEmpty()
-      ? (option ? atNextSibling(range) : atNextSelectable(range)) ??
-        range
+      ? atNextCousin(range) ?? atNextSibling(range) ?? range
       : atLast(range);
   }
 
@@ -374,16 +366,6 @@ export class Selection {
 
   moveEnd(range, _) {
     return atLastChild(range) ?? atLastSibling(range);
-  }
-
-  movePreviousCousin(range, _) {
-    console.log("movePreviousCousin");
-    return range;
-  }
-
-  moveNextCousin(range, _) {
-    console.log("moveNextCousin");
-    return range;
   }
 
   selectPreviousSibling(range, _) {

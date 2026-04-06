@@ -1041,10 +1041,10 @@ describe("controller event handling", () => {
 describe("controller cursor", () => {
   let controller;
 
-  let moveUpSpy;
-  let moveDownSpy;
-  let moveLeftSpy;
-  let moveRightSpy;
+  let movePreviousSiblingSpy;
+  let movePreviousCousinSpy;
+  let moveNextSiblingSpy;
+  let moveNextCousinSpy;
   let moveHomeSpy;
   let moveEndSpy;
 
@@ -1093,10 +1093,10 @@ describe("controller cursor", () => {
       Range.at("ol > li > ol > li").in(controller.document),
     );
 
-    moveUpSpy = spy(selection, "moveUp");
-    moveDownSpy = spy(selection, "moveDown");
-    moveLeftSpy = spy(selection, "moveLeft");
-    moveRightSpy = spy(selection, "moveRight");
+    movePreviousSiblingSpy = spy(selection, "movePreviousSibling");
+    movePreviousCousinSpy = spy(selection, "movePreviousCousin");
+    moveNextSiblingSpy = spy(selection, "moveNextSibling");
+    moveNextCousinSpy = spy(selection, "moveNextCousin");
     moveHomeSpy = spy(selection, "moveHome");
     moveEndSpy = spy(selection, "moveEnd");
 
@@ -1106,58 +1106,34 @@ describe("controller cursor", () => {
     moveSpy = spy(controller.editor, "move");
   });
 
-  it("moves up", () => {
+  it("moves selection to previous", () => {
     controller.handleEvent(keydown("ArrowUp"));
-    assertSpyCalls(moveUpSpy, 1);
+    assertSpyCalls(movePreviousSiblingSpy, 1);
   });
 
-  it("moves down", () => {
+  it("moves selection to next", () => {
     controller.handleEvent(keydown("ArrowDown"));
-    assertSpyCalls(moveDownSpy, 1);
+    assertSpyCalls(moveNextSiblingSpy, 1);
   });
 
-  it("moves left", () => {
-    controller.handleEvent(keydown("ArrowLeft"));
-    assertSpyCalls(moveLeftSpy, 1);
-  });
-
-  it("moves right", () => {
-    controller.handleEvent(keydown("ArrowRight"));
-    assertSpyCalls(moveRightSpy, 1);
-  });
-
-  it("moves home", () => {
+  it("moves selection home", () => {
     controller.handleEvent(keydown("Home"));
     assertSpyCalls(moveHomeSpy, 1);
   });
 
-  it("moves end", () => {
+  it("moves selection end", () => {
     controller.handleEvent(keydown("End"));
     assertSpyCalls(moveEndSpy, 1);
   });
 
-  it("moves up to cousin", () => {
-    controller.handleEvent(keydown("ArrowUp", { altKey: true }));
-    assertSpyCalls(moveUpSpy, 1);
-    expect(moveUpSpy.calls[0].args[1]).toBe(true);
+  it("moves selection to previous cousin", () => {
+    controller.handleEvent(keydown("PageUp"));
+    assertSpyCalls(movePreviousCousinSpy, 1);
   });
 
-  it("moves down to cousin", () => {
-    controller.handleEvent(keydown("ArrowDown", { altKey: true }));
-    assertSpyCalls(moveDownSpy, 1);
-    expect(moveDownSpy.calls[0].args[1]).toBe(true);
-  });
-
-  it("moves left to cousin", () => {
-    controller.handleEvent(keydown("ArrowLeft", { altKey: true }));
-    assertSpyCalls(moveLeftSpy, 1);
-    expect(moveLeftSpy.calls[0].args[1]).toBe(true);
-  });
-
-  it("moves right to cousin", () => {
-    controller.handleEvent(keydown("ArrowRight", { altKey: true }));
-    assertSpyCalls(moveRightSpy, 1);
-    expect(moveRightSpy.calls[0].args[1]).toBe(true);
+  it("moves selection to next cousin", () => {
+    controller.handleEvent(keydown("PageDown"));
+    assertSpyCalls(moveNextCousinSpy, 1);
   });
 
   it("moves up", () => {
@@ -1168,18 +1144,6 @@ describe("controller cursor", () => {
 
   it("moves down", () => {
     controller.handleEvent(keydown("ArrowDown", { metaKey: true }));
-    assertSpyCalls(moveSpy, 1);
-    expect(moveSpy.calls[0].args[1]).toBe(+1);
-  });
-
-  it("moves left", () => {
-    controller.handleEvent(keydown("ArrowLeft", { metaKey: true }));
-    assertSpyCalls(moveSpy, 1);
-    expect(moveSpy.calls[0].args[1]).toBe(-1);
-  });
-
-  it("moves right", () => {
-    controller.handleEvent(keydown("ArrowRight", { metaKey: true }));
     assertSpyCalls(moveSpy, 1);
     expect(moveSpy.calls[0].args[1]).toBe(+1);
   });
