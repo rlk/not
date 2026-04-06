@@ -1048,10 +1048,8 @@ describe("controller cursor", () => {
   let moveHomeSpy;
   let moveEndSpy;
 
-  let selectUpSpy;
-  let selectDownSpy;
-  let selectLeftSpy;
-  let selectRightSpy;
+  let selectPreviousSiblingSpy;
+  let selectNextSiblingSpy;
 
   let moveSpy;
 
@@ -1089,21 +1087,21 @@ describe("controller cursor", () => {
     await controller.data.storage.put(meta, data)
       .then((key) => controller.data.load(key));
 
-    controller.selection.setBlockRange(
+    const selection = controller.selection;
+
+    selection.setBlockRange(
       Range.at("ol > li > ol > li").in(controller.document),
     );
 
-    moveUpSpy = spy(controller.selection, "moveUp");
-    moveDownSpy = spy(controller.selection, "moveDown");
-    moveLeftSpy = spy(controller.selection, "moveLeft");
-    moveRightSpy = spy(controller.selection, "moveRight");
-    moveHomeSpy = spy(controller.selection, "moveHome");
-    moveEndSpy = spy(controller.selection, "moveEnd");
+    moveUpSpy = spy(selection, "moveUp");
+    moveDownSpy = spy(selection, "moveDown");
+    moveLeftSpy = spy(selection, "moveLeft");
+    moveRightSpy = spy(selection, "moveRight");
+    moveHomeSpy = spy(selection, "moveHome");
+    moveEndSpy = spy(selection, "moveEnd");
 
-    selectUpSpy = spy(controller.selection, "selectUp");
-    selectDownSpy = spy(controller.selection, "selectDown");
-    selectLeftSpy = spy(controller.selection, "selectLeft");
-    selectRightSpy = spy(controller.selection, "selectRight");
+    selectPreviousSiblingSpy = spy(selection, "selectPreviousSibling");
+    selectNextSiblingSpy = spy(selection, "selectNextSibling");
 
     moveSpy = spy(controller.editor, "move");
   });
@@ -1186,24 +1184,14 @@ describe("controller cursor", () => {
     expect(moveSpy.calls[0].args[1]).toBe(+1);
   });
 
-  it("selects up", () => {
+  it("selects previous sibling", () => {
     controller.handleEvent(keydown("ArrowUp", { shiftKey: true }));
-    assertSpyCalls(selectUpSpy, 1);
+    assertSpyCalls(selectPreviousSiblingSpy, 1);
   });
 
-  it("selects down", () => {
+  it("selects next sibling", () => {
     controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
-    assertSpyCalls(selectDownSpy, 1);
-  });
-
-  it("selects left", () => {
-    controller.handleEvent(keydown("ArrowLeft", { shiftKey: true }));
-    assertSpyCalls(selectLeftSpy, 1);
-  });
-
-  it("selects right", () => {
-    controller.handleEvent(keydown("ArrowRight", { shiftKey: true }));
-    assertSpyCalls(selectRightSpy, 1);
+    assertSpyCalls(selectNextSiblingSpy, 1);
   });
 });
 

@@ -376,19 +376,21 @@ export class Selection {
     return atLastChild(range) ?? atLastSibling(range);
   }
 
-  selectUp(range, _) {
+  movePageUp(range, _) {
+    console.log("movePageUp");
+    return range;
+  }
+
+  movePageDown(range, _) {
+    console.log("movePageDown");
+    return range;
+  }
+
+  selectPreviousSibling(range, _) {
     return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
   }
 
-  selectDown(range, _) {
-    return range.isEmpty() ? overBlock(range) : withNextSibling(range);
-  }
-
-  selectLeft(range, _) {
-    return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
-  }
-
-  selectRight(range, _) {
+  selectNextSibling(range, _) {
     return range.isEmpty() ? overBlock(range) : withNextSibling(range);
   }
 }

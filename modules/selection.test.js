@@ -148,32 +148,22 @@ describe("Selection", () => {
   });
 
   it("selects up", () => {
-    expect(selection.selectUp(Range.at("#ab").in(document)))
+    expect(selection.selectPreviousSibling(Range.at("#ab").in(document)))
       .toEqualRange(Range.at("#ab").to("#ac").in(document));
   });
 
   it("selects down", () => {
-    expect(selection.selectDown(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ab").in(document));
-  });
-
-  it("selects left", () => {
-    expect(selection.selectLeft(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#ab").to("#ac").in(document));
-  });
-
-  it("selects right", () => {
-    expect(selection.selectRight(Range.at("#aa").in(document)))
+    expect(selection.selectNextSibling(Range.at("#aa").in(document)))
       .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
   it("extends selection up", () => {
-    expect(selection.selectUp(Range.at("#ab").to("#ac").in(document)))
+    expect(selection.selectPreviousSibling(Range.at("#ab").to("#ac").in(document)))
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
   it("extends selection down", () => {
-    expect(selection.selectDown(Range.at("#aa").to("#ab").in(document)))
+    expect(selection.selectNextSibling(Range.at("#aa").to("#ab").in(document)))
       .toEqualRange(Range.at("#aa").to("#ac").in(document));
   });
 
@@ -208,22 +198,12 @@ describe("Selection", () => {
   });
 
   it("does not extend selection up", () => {
-    expect(selection.selectUp(Range.at("#aa").to("#ab").in(document)))
+    expect(selection.selectPreviousSibling(Range.at("#aa").to("#ab").in(document)))
       .toEqualRange(Range.at("#aa").to("#ab").in(document));
   });
 
   it("does not extend selection down", () => {
-    expect(selection.selectDown(Range.at("#ab").toEnd().in(document)))
-      .toEqualRange(Range.at("#ab").toEnd().in(document));
-  });
-
-  it("does not extend selection left", () => {
-    expect(selection.selectLeft(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ab").in(document));
-  });
-
-  it("does not extend selection right", () => {
-    expect(selection.selectRight(Range.at("#ab").toEnd().in(document)))
+    expect(selection.selectNextSibling(Range.at("#ab").toEnd().in(document)))
       .toEqualRange(Range.at("#ab").toEnd().in(document));
   });
 

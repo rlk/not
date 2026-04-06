@@ -201,6 +201,12 @@ export class Controller {
     bindings.setBlock("End", NONE, (range, _) => {
       return selection.moveEnd(range);
     });
+    bindings.setBlock("PageUp", NONE, (range, _) => {
+      return selection.movePageUp(range);
+    });
+    bindings.setBlock("PageDown", NONE, (range, _) => {
+      return selection.movePageDown(range);
+    });
 
     bindings.setBlock("ArrowUp", ALT, (range, _) => {
       return selection.moveUp(range, true);
@@ -229,16 +235,10 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", SHIFT, (range, _) => {
-      return selection.selectUp(range);
+      return selection.selectPreviousSibling(range);
     });
     bindings.setBlock("ArrowDown", SHIFT, (range, _) => {
-      return selection.selectDown(range);
-    });
-    bindings.setBlock("ArrowLeft", SHIFT, (range, _) => {
-      return selection.selectLeft(range);
-    });
-    bindings.setBlock("ArrowRight", SHIFT, (range, _) => {
-      return selection.selectRight(range);
+      return selection.selectNextSibling(range);
     });
 
     bindings.setAll("PageDown", ALT + META, async (_) => {
