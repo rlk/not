@@ -73,6 +73,12 @@ function atNextSibling(range) {
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
+// Returns the empty range at the first sibling.
+function atFirstSibling(range) {
+  const target = range.at.container.firstElementChild;
+  return Range.of(Point.of(target));
+}
+
 // Returns the empty range at the last sibling.
 function atLastSibling(range) {
   const target = range.at.container.lastElementChild;
@@ -345,6 +351,18 @@ export class Selection {
   moveNextSibling(range) {
     return range.isEmpty()
       ? atNextSelectable(range) ?? range
+      : atLast(range);
+  }
+
+  moveFirstSibling(range) {
+    return range.isEmpty()
+      ? atFirstSibling(range) ?? range
+      : atFirst(range);
+  }
+
+  moveLastSibling(range) {
+    return range.isEmpty()
+      ? atLastSibling(range) ?? range
       : atLast(range);
   }
 

@@ -191,10 +191,10 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", ALT, (range, _) => {
-      return selection.movePreviousCousin(range);
+      return selection.moveFirstSibling(range);
     });
     bindings.setBlock("ArrowDown", ALT, (range, _) => {
-      return selection.moveNextCousin(range);
+      return selection.moveLastSibling(range);
     });
 
     bindings.setBlock("ArrowUp", META, (range, _) => {
@@ -282,22 +282,37 @@ export class Controller {
     const go = createMenu(document, "Go");
 
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next", "↓", "ArrowDown"),
-    );
-    this.blockItems.add(
       this.addMenuItemBinding(go, "Previous", "↑", "ArrowUp"),
     );
+    this.blockItems.add(
+      this.addMenuItemBinding(go, "Next", "↓", "ArrowDown"),
+    );
+
+    addMenuRule(go);
+
+    this.blockItems.add(
+      this.addMenuItemBinding(go, "Last Sibling", "↑", "ArrowUp", ALT),
+    );
+    this.blockItems.add(
+      this.addMenuItemBinding(go, "First Sibling", "↓", "ArrowDown", ALT),
+    );
+
+    addMenuRule(go);
+
     this.blockItems.add(
       this.addMenuItemBinding(go, "Parent", "↖", "Home"),
     );
     this.blockItems.add(
       this.addMenuItemBinding(go, "Last Child", "↘", "End"),
     );
+
+    addMenuRule(go);
+
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Cousin", "⇟", "PageDown"),
+      this.addMenuItemBinding(go, "Previous Cousin", "⇟", "PageDown"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Cousin", "⇞", "PageUp"),
+      this.addMenuItemBinding(go, "Next Cousin", "⇞", "PageUp"),
     );
 
     const format = createMenu(document, "Format");
