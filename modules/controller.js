@@ -114,25 +114,25 @@ export class Controller {
       return editor.paragraph(range, mode);
     });
     bindings.setAll("6", META + SHIFT, (range, mode) => {
-      return editor.table(range, false, mode);
+      return editor.table(range, mode, false);
     });
     bindings.setAll("7", META + SHIFT, (range, mode) => {
-      return editor.ordered(range, false, mode);
+      return editor.ordered(range, mode, false);
     });
     bindings.setAll("8", META + SHIFT, (range, mode) => {
-      return editor.unordered(range, false, mode);
+      return editor.unordered(range, mode, false);
     });
     bindings.setAll("0", META + SHIFT, (range, mode) => {
-      return editor.flat(range, false, mode);
+      return editor.flat(range, mode, false);
     });
     bindings.setAll("ﬂ", META + ALT + SHIFT, (range, mode) => {
-      return editor.table(range, true, mode);
+      return editor.table(range, mode, true);
     });
     bindings.setAll("‡", META + ALT + SHIFT, (range, mode) => {
-      return editor.ordered(range, true, mode);
+      return editor.ordered(range, mode, true);
     });
     bindings.setAll("°", META + ALT + SHIFT, (range, mode) => {
-      return editor.unordered(range, true, mode);
+      return editor.unordered(range, mode, true);
     });
     bindings.setAll("‚", META + ALT + SHIFT, (range, mode) => {
       return editor.flat(range, true, mode);
