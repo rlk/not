@@ -184,10 +184,16 @@ export class Controller {
     });
 
     bindings.setBlock("ArrowUp", NONE, (range, _) => {
-      return selection.movePrevious(range);
+      return selection.moveUp(range);
     });
     bindings.setBlock("ArrowDown", NONE, (range, _) => {
-      return selection.moveNext(range);
+      return selection.moveDown(range);
+    });
+    bindings.setBlock("ArrowLeft", NONE, (range, _) => {
+      return selection.moveLeft(range);
+    });
+    bindings.setBlock("ArrowRight", NONE, (range, _) => {
+      return selection.moveRight(range);
     });
 
     bindings.setBlock("ArrowUp", ALT, (range, _) => {
