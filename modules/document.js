@@ -7,7 +7,7 @@ let parser;
 export const rootSelector = "article";
 export const headingSelector = "h1, h2, h3, h4, h5, h6";
 export const listSelector = "ol";
-export const tableSelector = "li:has(> .table)";
+export const tableSelector = ".table";
 export const selectableSelector = "article, li";
 export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
 

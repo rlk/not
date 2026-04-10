@@ -52,7 +52,7 @@ function atClosestSelectable(range) {
 
 // Returns the empty range at the selectable of the closest table block.
 function atClosestTable(range) {
-  const target = range.at.container.closest(tableSelector);
+  const target = range.at.container.closest(tableSelector).parentElement;
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
@@ -120,6 +120,18 @@ function atNextCousin(range) {
   return target ? Range.of(Point.of(target)) : undefined;
 }
 
+// Returns the empty range at the root.
+function atHome(range) {
+  const target = range.at.container.closest(rootSelector);
+  return target ? Range.of(Point.of(target)) : undefined;
+}
+
+// Returns the empty range at the last child.
+function atEnd(range) {
+  const target = range.at.reference.lastElementChild;
+  return target ? atEnd(Range.over(target)) : atClosestSelectable(range);
+}
+
 // Returns the range including the previous sibling.
 function withPreviousSibling(range) {
   const a = range.at.reference.previousElementSibling ?? range.at.reference;
@@ -128,6 +140,28 @@ function withPreviousSibling(range) {
     Point.of(a, range.at.container),
     Point.of(b, range.at.container),
   );
+}
+
+// Returns the range including the next sibling.
+function withNextSibling(range) {
+  const a = range.at.reference;
+  const b = range.to.reference?.nextElementSibling ?? null;
+  return Range.of(
+    Point.of(a, range.at.container),
+    Point.of(b, range.at.container),
+  );
+}
+
+// Returns the range including all previous siblings up to the first.
+function withFirstSibling(range) {
+  const result = withPreviousSibling(range);
+  return result.isEqualTo(range) ? range : withFirstSibling(result);
+}
+
+// Returns the range including all next siblings up to the last.
+function withLastSibling(range) {
+  const result = withNextSibling(range);
+  return result.isEqualTo(range) ? range : withLastSibling(result);
 }
 
 // Returns true of the range is at a table head.
@@ -140,16 +174,6 @@ function isTableHead(range) {
 function isTableData(range) {
   return range.at.container.parentElement.parentElement
     .classList.contains("table");
-}
-
-// Returns the range including the next sibling.
-function withNextSibling(range) {
-  const a = range.at.reference;
-  const b = range.to.reference?.nextElementSibling ?? null;
-  return Range.of(
-    Point.of(a, range.at.container),
-    Point.of(b, range.at.container),
-  );
 }
 
 export class Selection {
@@ -367,71 +391,15 @@ export class Selection {
     selection.addRange(range);
   }
 
-  movePrevious(range) {
-    return range.isEmpty() //
-      ? atPreviousSelectable(range) ?? range
-      : atFirst(range);
-  }
-
-  moveNext(range) {
-    return range.isEmpty() //
-      ? atNextSelectable(range) ?? range
-      : atLast(range);
-  }
-
-  movePreviousSibling(range) {
-    return range.isEmpty() //
-      ? atPreviousSibling(range) ?? range
-      : atFirst(range);
-  }
-
-  moveNextSibling(range) {
-    return range.isEmpty() //
-      ? (atNextSibling(range) ?? range)
-      : atLast(range);
-  }
-
-  moveFirstSibling(range) {
-    return range.isEmpty() //
-      ? atFirstSibling(range) ?? range
-      : atFirst(range);
-  }
-
-  moveLastSibling(range) {
-    return range.isEmpty() //
-      ? atLastSibling(range) ?? range
-      : atLast(range);
-  }
-
-  movePreviousCousin(range) {
-    return range.isEmpty() //
-      ? atPreviousCousin(range) ?? atPreviousSibling(range) ?? range
-      : atFirst(range);
-  }
-
-  moveNextCousin(range) {
-    return range.isEmpty() //
-      ? atNextCousin(range) ?? atNextSibling(range) ?? range
-      : atLast(range);
-  }
-
-  moveParent(range) {
-    return atClosestSelectable(range) ?? range;
-  }
-
-  moveLastChild(range) {
-    return atLastChild(range) ?? atLastSibling(range);
-  }
-
   moveUp(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atPreviousCousin(range) ?? atClosestTable(range) ?? range;
+        return atPreviousCousin(range) ?? atClosestTable(range);
       }
       if (isTableHead(range)) {
-        return atPreviousSibling(range) ?? atClosestTable(range) ?? range;
+        return atPreviousSibling(range) ?? atClosestTable(range);
       }
-      return atPreviousSelectable(range);
+      return atPreviousSelectable(range) ?? range;
     }
     return atFirst(range);
   }
@@ -446,7 +414,7 @@ export class Selection {
         return atNextSibling(range) ??
           atNextSibling(atClosestTable(range)) ?? range;
       }
-      return atNextSelectable(range);
+      return atNextSelectable(range) ?? range;
     }
     return atLast(range);
   }
@@ -454,7 +422,7 @@ export class Selection {
   moveLeft(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atPreviousSelectable(range) ?? range;
+        return atPreviousSelectable(range);
       }
       if (isTableHead(range)) {
         return range;
@@ -477,11 +445,61 @@ export class Selection {
     return atLast(range);
   }
 
-  selectPreviousSibling(range) {
-    return range.isEmpty() ? overBlock(range) : withPreviousSibling(range);
+  movePrevious(range) {
+    if (range.isEmpty()) {
+      return atPreviousSibling(range) ?? range;
+    }
+    return atFirst(range);
   }
 
-  selectNextSibling(range) {
-    return range.isEmpty() ? overBlock(range) : withNextSibling(range);
+  moveNext(range) {
+    if (range.isEmpty()) {
+      return (atNextSibling(range) ?? range);
+    }
+    return atLast(range);
+  }
+
+  moveFirst(range) {
+    if (range.isEmpty()) {
+      return atFirstSibling(range);
+    }
+    return atFirst(range);
+  }
+
+  moveLast(range) {
+    if (range.isEmpty()) {
+      return atLastSibling(range);
+    }
+    return atLast(range);
+  }
+
+  moveHome(range) {
+    return atHome(range);
+  }
+
+  moveEnd(range) {
+    return atEnd(range);
+  }
+
+  extendPrevious(range) {
+    if (range.isEmpty()) {
+      return overBlock(range);
+    }
+    return withPreviousSibling(range);
+  }
+
+  extendNext(range) {
+    if (range.isEmpty()) {
+      return overBlock(range);
+    }
+    return withNextSibling(range);
+  }
+
+  extendFirst(range) {
+    return withFirstSibling(overBlock(range));
+  }
+
+  extendLast(range) {
+    return withLastSibling(overBlock(range));
   }
 }

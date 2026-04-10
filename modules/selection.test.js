@@ -16,7 +16,7 @@ expect.extend({
   toEqualRange,
 });
 
-describe("Selection", () => {
+describe("Selection in list", () => {
   const html = `
     <main>
       <article id="root">
@@ -41,12 +41,11 @@ describe("Selection", () => {
               <li id="ca"><p>ca</p></li>
               <li id="cb"><p>cb</p></li>
               <li id="cc"><p>cc</p></li>
-              <p id="xx"></p>
             </ol>
           </li>
-          <li id="e"><p>e</p></li>
         </ol>
       </article>
+      <footer id="xx"></footer>
     </main>
   `;
   let document;
@@ -59,135 +58,10 @@ describe("Selection", () => {
     scrollOptions = undefined;
 
     Array.from(document.querySelectorAll(editableSelector)).forEach((e) => {
-      e.focus = function () {};
-      e.blur = function () {};
       e.scrollIntoView = function (options) {
         scrollOptions = options;
       };
     });
-  });
-
-  it("moves to previous", () => {
-    expect(selection.movePrevious(Range.at("#b").in(document)))
-      .toEqualRange(Range.at("#ac").in(document));
-  });
-
-  it("moves to previous sibling", () => {
-    expect(selection.movePreviousSibling(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").in(document));
-  });
-
-  it("moves to previous cousin", () => {
-    expect(selection.movePreviousCousin(Range.at("#bb").in(document)))
-      .toEqualRange(Range.at("#ab").in(document));
-  });
-
-  it("moves to first sibling", () => {
-    expect(selection.moveFirstSibling(Range.at("#ac").in(document)))
-      .toEqualRange(Range.at("#aa").in(document));
-  });
-
-  it("moves to next", () => {
-    expect(selection.moveNext(Range.at("#ac").in(document)))
-      .toEqualRange(Range.at("#b").in(document));
-  });
-
-  it("moves to next sibling", () => {
-    expect(selection.moveNextSibling(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#ab").in(document));
-  });
-
-  it("moves to next cousin", () => {
-    expect(selection.moveNextCousin(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#bb").in(document));
-  });
-
-  it("moves to last sibling", () => {
-    expect(selection.moveLastSibling(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#ac").in(document));
-  });
-
-  it("move to next cousin fallback", () => {
-    expect(selection.moveNextCousin(Range.at("#ca").in(document)))
-      .toEqualRange(Range.at("#cb").in(document));
-  });
-
-  it("moves to parent", () => {
-    expect(selection.moveParent(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#a").in(document));
-  });
-
-  it("moves to end child", () => {
-    expect(selection.moveLastChild(Range.at("#a").in(document)))
-      .toEqualRange(Range.at("#ac").in(document));
-  });
-
-  it("moves to end sibling", () => {
-    expect(selection.moveLastChild(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#ac").in(document));
-  });
-
-  it("deselects up", () => {
-    expect(selection.movePreviousSibling(Range.at("#aa").to("#ac").in(document)))
-      .toEqualRange(Range.at("#aa").in(document));
-  });
-
-  it("deselects down", () => {
-    expect(selection.moveNextSibling(Range.at("#aa").to("#ac").in(document)))
-      .toEqualRange(Range.at("#ab").in(document));
-  });
-
-  it("selects up", () => {
-    expect(selection.selectPreviousSibling(Range.at("#ab").in(document)))
-      .toEqualRange(Range.at("#ab").to("#ac").in(document));
-  });
-
-  it("selects down", () => {
-    expect(selection.selectNextSibling(Range.at("#aa").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ab").in(document));
-  });
-
-  it("extends selection up", () => {
-    expect(selection.selectPreviousSibling(Range.at("#ab").to("#ac").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ac").in(document));
-  });
-
-  it("extends selection down", () => {
-    expect(selection.selectNextSibling(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ac").in(document));
-  });
-
-  it("does not move home from the root", () => {
-    expect(selection.moveParent(Range.at("#root").in(document)))
-      .toEqualRange(Range.at("#root").in(document));
-  });
-
-  it("does not move prevous past the start", () => {
-    expect(selection.movePreviousSibling(Range.at("#root").in(document)))
-      .toEqualRange(Range.at("#root").in(document));
-  });
-
-  it("does not move next past the end", () => {
-    expect(selection.moveNextSibling(Range.at("#e").in(document)))
-      .toEqualRange(Range.at("#e").in(document));
-  });
-
-  it("does not extend selection previous", () => {
-    expect(selection.selectPreviousSibling(Range.at("#aa").to("#ab").in(document)))
-      .toEqualRange(Range.at("#aa").to("#ab").in(document));
-  });
-
-  it("does not extend selection next", () => {
-    expect(selection.selectNextSibling(Range.at("#ab").toEnd().in(document)))
-      .toEqualRange(Range.at("#ab").toEnd().in(document));
-  });
-
-  it("enters an editable with text range", () => {
-    const range = Range.at("#aa > p").atText(0).toText(2).in(document);
-    const element = selection.enterEditable(range);
-
-    expect(element).toEqual(document.querySelector("#aa > p"));
-    expect(selection.getInlineRange()).toEqual(range);
   });
 
   it("styles current", () => {
@@ -242,6 +116,14 @@ describe("Selection", () => {
     );
   });
 
+  it("enters an editable with text range", () => {
+    const range = Range.at("#aa > p").atText(0).toText(2).in(document);
+    const element = selection.enterEditable(range);
+
+    expect(element).toEqual(document.querySelector("#aa > p"));
+    expect(selection.getInlineRange()).toEqual(range);
+  });
+
   it("scrolls", () => {
     selection.scrollTo(document.querySelector("#aa"));
     expect(scrollOptions.block).toBe("nearest");
@@ -290,7 +172,7 @@ describe("Selection", () => {
   });
 
   it("setBlockRange throws selectable end", () => {
-    const range = Range.at("#ca").to("#xx").in(document);
+    const range = Range.at("#root").to("#xx").in(document);
     expect(() => selection.setBlockRange(range))
       .toThrow(/range end must be selectable/);
   });
@@ -309,5 +191,402 @@ describe("Selection", () => {
 
   it("getInlineRange returns no selection", () => {
     expect(selection.getInlineRange()).toBe(undefined);
+  });
+
+  it("moves up", () => {
+    expect(selection.moveUp(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("deselects up", () => {
+    expect(selection.moveUp(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("does not move up past root", () => {
+    expect(selection.moveUp(Range.at("#root").in(document)))
+      .toEqualRange(Range.at("#root").in(document));
+  });
+
+  it("moves down", () => {
+    expect(selection.moveDown(Range.at("#ac").in(document)))
+      .toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("deselects down", () => {
+    expect(selection.moveDown(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("does not move down past last", () => {
+    expect(selection.moveDown(Range.at("#cc").in(document)))
+      .toEqualRange(Range.at("#cc").in(document));
+  });
+
+  it("moves left", () => {
+    expect(selection.moveLeft(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("does not move left past root", () => {
+    expect(selection.moveLeft(Range.at("#root").in(document)))
+      .toEqualRange(Range.at("#root").in(document));
+  });
+
+  it("deselects left", () => {
+    expect(selection.moveLeft(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves right", () => {
+    expect(selection.moveRight(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("does not move right past last", () => {
+    expect(selection.moveRight(Range.at("#ac").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("deselects right", () => {
+    expect(selection.moveRight(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("moves previous", () => {
+    expect(selection.movePrevious(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("deselects previous", () => {
+    expect(selection.movePrevious(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("does not move previous past first", () => {
+    expect(selection.movePrevious(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("moves next", () => {
+    expect(selection.moveNext(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("deselects next", () => {
+    expect(selection.moveNext(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("does not move next past last", () => {
+    expect(selection.moveNext(Range.at("#c").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves first", () => {
+    expect(selection.moveFirst(Range.at("#c").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("deselects first", () => {
+    expect(selection.moveFirst(Range.at("#b").toEnd().in(document)))
+      .toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("moves last", () => {
+    expect(selection.moveLast(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("deselects last", () => {
+    expect(selection.moveLast(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves home", () => {
+    expect(selection.moveHome(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#root").in(document));
+  });
+
+  it("moves end", () => {
+    expect(selection.moveEnd(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#bc").in(document));
+  });
+
+  it("extends previous", () => {
+    expect(selection.extendPrevious(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#ab").to("#ac").in(document));
+  });
+
+  it("does not extend previous", () => {
+    expect(selection.extendPrevious(Range.at("#aa").to("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("extends next", () => {
+    expect(selection.extendNext(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("does not extend next", () => {
+    expect(selection.extendNext(Range.at("#ab").toEnd().in(document)))
+      .toEqualRange(Range.at("#ab").toEnd().in(document));
+  });
+
+  it("extends first", () => {
+    expect(selection.extendFirst(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").to("#c").in(document));
+  });
+
+  it("extends last", () => {
+    expect(selection.extendLast(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#b").toEnd().in(document));
+  });
+});
+
+describe("Selection in table", () => {
+  const html = `
+    <main>
+      <article id="root">
+        <p>root</p>
+        <ol>
+          <li id="one"><p>one</p>
+            <ol class="table">
+              <li id="a"><p>a</p>
+                <ol>
+                  <li id="aa"><p>aa</p></li>
+                  <li id="ab"><p>ab</p></li>
+                  <li id="ac"><p>ac</p></li>
+                </ol>
+              </li>
+              <li id="b"><p>b</p>
+                <ol>
+                  <li id="ba"><p>ba</p></li>
+                  <li id="bb"><p>bb</p></li>
+                  <li id="bc"><p>bc</p></li>
+                </ol>
+              </li>
+              <li id="c"><p>c</p>
+                <ol>
+                  <li id="ca"><p>ca</p></li>
+                  <li id="cb"><p>cb</p></li>
+                  <li id="cc"><p>cc</p></li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+          <li id="two"><p>two</p>
+            <ol class="table">
+              <li id="d"><p>a</p>
+              </li>
+              <li id="e"><p>a</p>
+                <ol>
+                  <li id="ea"><p>aa</p></li>
+                  <li id="eb"><p>ab</p></li>
+                  <li id="ec"><p>ac</p></li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    </main>
+  `;
+  let document;
+  let selection;
+
+  beforeEach(() => {
+    document = parseDocument(html);
+    selection = new Selection(document);
+  });
+
+  it("moves up from head", () => {
+    expect(selection.moveUp(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("moves up from data", () => {
+    expect(selection.moveUp(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves up from head out of table", () => {
+    expect(selection.moveUp(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#one").in(document));
+  });
+
+  it("moves up from data out of table", () => {
+    expect(selection.moveUp(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#one").in(document));
+  });
+
+  it("deselects up", () => {
+    expect(selection.moveUp(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves down from head", () => {
+    expect(selection.moveDown(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves down from data", () => {
+    expect(selection.moveDown(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#ca").in(document));
+  });
+
+  it("moves down from head out of table", () => {
+    expect(selection.moveDown(Range.at("#c").in(document)))
+      .toEqualRange(Range.at("#two").in(document));
+  });
+
+  it("moves down from data out of table", () => {
+    expect(selection.moveDown(Range.at("#ca").in(document)))
+      .toEqualRange(Range.at("#two").in(document));
+  });
+
+  it("does not move down from head out of table", () => {
+    expect(selection.moveDown(Range.at("#e").in(document)))
+      .toEqualRange(Range.at("#e").in(document));
+  });
+
+  it("does not move down from data out of table", () => {
+    expect(selection.moveDown(Range.at("#ea").in(document)))
+      .toEqualRange(Range.at("#ea").in(document));
+  });
+
+  it("deselects down", () => {
+    expect(selection.moveDown(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("does not move left from head", () => {
+    expect(selection.moveLeft(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("moves left from data", () => {
+    expect(selection.moveLeft(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("deselects left", () => {
+    expect(selection.moveLeft(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves right from head", () => {
+    expect(selection.moveRight(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#ba").in(document));
+  });
+
+  it("moves right from data", () => {
+    expect(selection.moveRight(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#bb").in(document));
+  });
+
+  it("does not move right from head", () => {
+    expect(selection.moveRight(Range.at("#d").in(document)))
+      .toEqualRange(Range.at("#d").in(document));
+  });
+
+  it("does not move right from data", () => {
+    expect(selection.moveRight(Range.at("#bc").in(document)))
+      .toEqualRange(Range.at("#bc").in(document));
+  });
+
+  it("deselects right", () => {
+    expect(selection.moveRight(Range.at("#aa").toEnd().in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("moves previous", () => {
+    expect(selection.movePrevious(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("deselects previous", () => {
+    expect(selection.movePrevious(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("does not move previous past first", () => {
+    expect(selection.movePrevious(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("moves next", () => {
+    expect(selection.moveNext(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("deselects next", () => {
+    expect(selection.moveNext(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("does not move next past last", () => {
+    expect(selection.moveNext(Range.at("#c").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves first", () => {
+    expect(selection.moveFirst(Range.at("#c").in(document)))
+      .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("deselects first", () => {
+    expect(selection.moveFirst(Range.at("#b").toEnd().in(document)))
+      .toEqualRange(Range.at("#b").in(document));
+  });
+
+  it("moves last", () => {
+    expect(selection.moveLast(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("deselects last", () => {
+    expect(selection.moveLast(Range.at("#a").toEnd().in(document)))
+      .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves home", () => {
+    expect(selection.moveHome(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#root").in(document));
+  });
+
+  it("moves end", () => {
+    expect(selection.moveEnd(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#bc").in(document));
+  });
+
+  it("extends previous", () => {
+    expect(selection.extendPrevious(Range.at("#ab").in(document)))
+      .toEqualRange(Range.at("#ab").to("#ac").in(document));
+  });
+
+  it("does not extend previous", () => {
+    expect(selection.extendPrevious(Range.at("#aa").to("#ab").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("extends next", () => {
+    expect(selection.extendNext(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#aa").to("#ab").in(document));
+  });
+
+  it("does not extend next", () => {
+    expect(selection.extendNext(Range.at("#ab").toEnd().in(document)))
+      .toEqualRange(Range.at("#ab").toEnd().in(document));
+  });
+
+  it("extends first", () => {
+    expect(selection.extendFirst(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#a").to("#c").in(document));
+  });
+
+  it("extends last", () => {
+    expect(selection.extendLast(Range.at("#b").in(document)))
+      .toEqualRange(Range.at("#b").toEnd().in(document));
   });
 });

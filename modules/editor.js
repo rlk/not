@@ -7,7 +7,7 @@ import { capture, release, rename, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
-import { moveCount } from "./block.js";
+import { moveCount, moveNext, movePrevious } from "./block.js";
 import {
   findNamedAncestor,
   headingSelector,
@@ -20,29 +20,30 @@ import {
 } from "./document.js";
 
 export class Editor {
-  constructor(document) {
+  constructor(document, alert = new Alert(document)) {
     this.document = document;
     this.undoStack = [];
     this.redoStack = [];
-    this.alert = new Alert(document);
+    this.alert = alert;
   }
 
   // Pushes the next command onto the undo stack and returns its result range.
   // If possible, the next command is first merged with the last.
   #push(next) {
-    if (this.undoStack.length > 0) {
-      const last = this.undoStack.pop();
-      if (last.mergesWith(next)) {
-        this.undoStack.push(last.mergedWith(next));
+    if (next.operations.length > 0) {
+      if (this.undoStack.length > 0) {
+        const last = this.undoStack.pop();
+        if (last.mergesWith(next)) {
+          this.undoStack.push(last.mergedWith(next));
+        } else {
+          this.undoStack.push(last);
+          this.undoStack.push(next);
+        }
       } else {
-        this.undoStack.push(last);
         this.undoStack.push(next);
       }
-    } else {
-      this.undoStack.push(next);
+      this.redoStack = [];
     }
-    this.redoStack = [];
-
     return next.getRedoRange();
   }
 
@@ -441,12 +442,38 @@ export class Editor {
   }
 
   // Bindable function to move blocks through the DOM.
-  move(range, count) {
-    return this.#push(Command.create(
-      range,
-      true,
-      (command) => moveCount(command, range, count),
-    ));
+  move(range, dist) {
+    return this.#push(
+      Command.create(range, true, (command) => moveCount(command, range, dist)),
+    );
+  }
+
+  // Bindable function to move blocks up through the DOM.
+  moveUp(range) {
+    return this.#push(
+      Command.create(range, true, (command) => moveCount(command, range, -1)),
+    );
+  }
+
+  // Bindable function to move blocks down through the DOM.
+  moveDown(range) {
+    return this.#push(
+      Command.create(range, true, (command) => moveCount(command, range, +1)),
+    );
+  }
+
+  // Bindable function to move blocks up through the DOM.
+  movePrevious(range) {
+    return this.#push(
+      Command.create(range, true, (command) => movePrevious(command, range)),
+    );
+  }
+
+  // Bindable function to move blocks down through the DOM.
+  moveNext(range) {
+    return this.#push(
+      Command.create(range, true, (command) => moveNext(command, range)),
+    );
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.

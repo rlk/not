@@ -65,6 +65,13 @@ export class Range {
       this.at.isInText() && this.to.isInText();
   }
 
+  isEqualTo(that) {
+    return (
+      (this.at === that.at || this.at.isEqualTo(that.at)) &&
+      (this.to === that.to || this.to.isEqualTo(that.to))
+    );
+  }
+
   toString(i = "") {
     const s = this.at.toString(i + "  ");
     const e = this.to.toString(i + "  ");

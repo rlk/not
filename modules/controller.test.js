@@ -87,7 +87,7 @@ async function setup() {
   const bindings = new Bindings();
   const storage = new MockStorage();
   const selection = new Selection(document);
-  const editor = new Editor(document);
+  const editor = new Editor(document, { bell: () => {}});
   const file = new File(document);
   const data = await Data.init(document, storage, (_) => true);
   const tools = new Tools(document, storage, selection, editor, data);
@@ -1041,17 +1041,26 @@ describe("controller event handling", () => {
 describe("controller cursor", () => {
   let controller;
 
-  let movePreviousSiblingSpy;
-  let movePreviousCousinSpy;
-  let moveNextSiblingSpy;
-  let moveNextCousinSpy;
-  let moveParentSpy;
-  let moveLastChildSpy;
+  let moveUpSpy;
+  let moveDownSpy;
+  let moveLeftSpy;
+  let moveRightSpy;
 
-  let selectPreviousSiblingSpy;
-  let selectNextSiblingSpy;
+  let movePreviousSpy;
+  let moveNextSpy;
 
-  let moveSpy;
+  let moveHomeSpy;
+  let moveEndSpy;
+
+  let extendPreviousSpy;
+  let extendNextSpy;
+  let extendFirstSpy;
+  let extendLastSpy;
+
+  let editUpSpy;
+  let editDownSpy;
+  let editPreviousSpy;
+  let editNextSpy;
 
   beforeEach(async () => {
     controller = await setup();
@@ -1093,69 +1102,106 @@ describe("controller cursor", () => {
       Range.at("ol > li > ol > li").in(controller.document),
     );
 
-    movePreviousSiblingSpy = spy(selection, "movePreviousSibling");
-    movePreviousCousinSpy = spy(selection, "movePreviousCousin");
-    moveNextSiblingSpy = spy(selection, "moveNextSibling");
-    moveNextCousinSpy = spy(selection, "moveNextCousin");
-    moveParentSpy = spy(selection, "moveParent");
-    moveLastChildSpy = spy(selection, "moveLastChild");
+    moveUpSpy = spy(selection, "moveUp");
+    moveDownSpy = spy(selection, "moveDown");
+    moveLeftSpy = spy(selection, "moveLeft");
+    moveRightSpy = spy(selection, "moveRight");
 
-    selectPreviousSiblingSpy = spy(selection, "selectPreviousSibling");
-    selectNextSiblingSpy = spy(selection, "selectNextSibling");
+    movePreviousSpy = spy(selection, "movePrevious");
+    moveNextSpy = spy(selection, "moveNext");
 
-    moveSpy = spy(controller.editor, "move");
+    moveHomeSpy = spy(selection, "moveHome");
+    moveEndSpy = spy(selection, "moveEnd");
+
+    extendPreviousSpy = spy(selection, "extendPrevious");
+    extendNextSpy = spy(selection, "extendNext");
+    extendFirstSpy = spy(selection, "extendFirst");
+    extendLastSpy = spy(selection, "extendLast");
+
+    editUpSpy = spy(controller.editor, "moveUp");
+    editDownSpy = spy(controller.editor, "moveDown");
+    editPreviousSpy = spy(controller.editor, "movePrevious");
+    editNextSpy = spy(controller.editor, "moveNext");
+  });
+
+  it("moves selection up", () => {
+    controller.handleEvent(keydown("ArrowUp"));
+    assertSpyCalls(moveUpSpy, 1);
+  });
+
+  it("moves selection down", () => {
+    controller.handleEvent(keydown("ArrowDown"));
+    assertSpyCalls(moveDownSpy, 1);
+  });
+
+  it("moves selection left", () => {
+    controller.handleEvent(keydown("ArrowLeft"));
+    assertSpyCalls(moveLeftSpy, 1);
+  });
+
+  it("moves selection right", () => {
+    controller.handleEvent(keydown("ArrowRight"));
+    assertSpyCalls(moveRightSpy, 1);
   });
 
   it("moves selection to previous", () => {
-    controller.handleEvent(keydown("ArrowUp"));
-    assertSpyCalls(movePreviousSiblingSpy, 1);
+    controller.handleEvent(keydown("PageUp"));
+    assertSpyCalls(movePreviousSpy, 1);
   });
 
   it("moves selection to next", () => {
-    controller.handleEvent(keydown("ArrowDown"));
-    assertSpyCalls(moveNextSiblingSpy, 1);
-  });
-
-  it("moves selection to parent", () => {
-    controller.handleEvent(keydown("Home"));
-    assertSpyCalls(moveParentSpy, 1);
-  });
-
-  it("moves selection to last child", () => {
-    controller.handleEvent(keydown("End"));
-    assertSpyCalls(moveLastChildSpy, 1);
-  });
-
-  it("moves selection to previous cousin", () => {
-    controller.handleEvent(keydown("PageUp"));
-    assertSpyCalls(movePreviousCousinSpy, 1);
-  });
-
-  it("moves selection to next cousin", () => {
     controller.handleEvent(keydown("PageDown"));
-    assertSpyCalls(moveNextCousinSpy, 1);
+    assertSpyCalls(moveNextSpy, 1);
   });
 
-  it("moves up", () => {
-    controller.handleEvent(keydown("ArrowUp", { metaKey: true }));
-    assertSpyCalls(moveSpy, 1);
-    expect(moveSpy.calls[0].args[1]).toBe(-1);
+  it("moves selection to home", () => {
+    controller.handleEvent(keydown("Home"));
+    assertSpyCalls(moveHomeSpy, 1);
   });
 
-  it("moves down", () => {
-    controller.handleEvent(keydown("ArrowDown", { metaKey: true }));
-    assertSpyCalls(moveSpy, 1);
-    expect(moveSpy.calls[0].args[1]).toBe(+1);
+  it("moves selection to end", () => {
+    controller.handleEvent(keydown("End"));
+    assertSpyCalls(moveEndSpy, 1);
   });
 
-  it("selects previous sibling", () => {
+  it("extends selection previous", () => {
     controller.handleEvent(keydown("ArrowUp", { shiftKey: true }));
-    assertSpyCalls(selectPreviousSiblingSpy, 1);
+    assertSpyCalls(extendPreviousSpy, 1);
   });
 
-  it("selects next sibling", () => {
+  it("extends selection next", () => {
     controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
-    assertSpyCalls(selectNextSiblingSpy, 1);
+    assertSpyCalls(extendNextSpy, 1);
+  });
+
+  it("extends selection to first", () => {
+    controller.handleEvent(keydown("PageUp", { shiftKey: true }));
+    assertSpyCalls(extendFirstSpy, 1);
+  });
+
+  it("extends selection to last", () => {
+    controller.handleEvent(keydown("PageDown", { shiftKey: true }));
+    assertSpyCalls(extendLastSpy, 1);
+  });
+
+  it("moves selection up", () => {
+    controller.handleEvent(keydown("ArrowUp", { metaKey: true }));
+    assertSpyCalls(editUpSpy, 1);
+  });
+
+  it("moves selection down", () => {
+    controller.handleEvent(keydown("ArrowDown", { metaKey: true }));
+    assertSpyCalls(editDownSpy, 1);
+  });
+
+  it("moves selection previous", () => {
+    controller.handleEvent(keydown("PageUp", { metaKey: true }));
+    assertSpyCalls(editPreviousSpy, 1);
+  });
+
+  it("moves selection next", () => {
+    controller.handleEvent(keydown("PageDown", { metaKey: true }));
+    assertSpyCalls(editNextSpy, 1);
   });
 });
 

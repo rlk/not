@@ -18,24 +18,24 @@ export function parentBlock(block) {
   return block.parentElement?.parentElement;
 }
 
-export function nextBlockSibling(block) {
-  return block.nextElementSibling || null;
-}
-
 export function previousBlockSibling(block) {
   return block.previousElementSibling || null;
+}
+
+export function nextBlockSibling(block) {
+  return block.nextElementSibling || null;
 }
 
 export function hasChildBlocks(block) {
   return blockList(block)?.children?.length > 0;
 }
 
-export function lastBlockChild(block) {
-  return blockList(block)?.lastElementChild || null;
-}
-
 export function firstBlockChild(block) {
   return blockList(block)?.firstElementChild || null;
+}
+
+export function lastBlockChild(block) {
+  return blockList(block)?.lastElementChild || null;
 }
 
 // Appends a block to a parent, adding the child block list if needed.
@@ -65,9 +65,7 @@ export function removeBlock(command, parent, block) {
   }
 }
 
-//-----------------------------------------------------------------------------
-
-// Moves a block up, using exactly one removal and one insertion operation.
+// Moves a block one step up in the traversal.
 function moveUp(command, block) {
   const parent = parentBlock(block);
   const sibling = previousBlockSibling(block);
@@ -92,7 +90,7 @@ function moveUp(command, block) {
   return 0;
 }
 
-// Moves a block down, using exactly one removal and one insertion operation.
+// Moves a block one step down in the traversal.
 function moveDown(command, block) {
   const parent = parentBlock(block);
   const sibling = nextBlockSibling(block);
@@ -180,4 +178,44 @@ export function moveCount(command, range, count) {
     Point.of(first, first.parentElement),
     Point.of(next, first.parentElement),
   );
+}
+
+// Moves a block from before the range to after it.
+export function movePrevious(command, range) {
+  const first = range.at.reference;
+  const next = range.to.reference;
+
+  const parent = parentBlock(first);
+  const sibling = previousBlockSibling(first);
+
+  if (sibling) {
+    command.remove(blockList(parent), sibling);
+    command.insert(blockList(parent), sibling, next);
+
+    return Range.of(
+      Point.of(first, first.parentElement),
+      Point.of(sibling, first.parentElement),
+    );
+  }
+  return range;
+}
+
+// Moves a block from after the range to before it.
+export function moveNext(command, range) {
+  const first = range.at.reference;
+  const next = range.to.reference;
+
+  if (next) {
+    const parent = parentBlock(first);
+    const sibling = nextBlockSibling(next);
+
+    command.remove(blockList(parent), next);
+    command.insert(blockList(parent), next, first);
+
+    return Range.of(
+      Point.of(first, first.parentElement),
+      Point.of(sibling, first.parentElement),
+    );
+  }
+  return range;
 }

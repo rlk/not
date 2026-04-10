@@ -195,41 +195,45 @@ export class Controller {
     bindings.setBlock("ArrowRight", NONE, (range, _) => {
       return selection.moveRight(range);
     });
-
-    bindings.setBlock("ArrowUp", ALT, (range, _) => {
-      return selection.movePreviousSibling(range);
+    bindings.setBlock("PageUp", NONE, (range, _) => {
+      return selection.movePrevious(range);
     });
-    bindings.setBlock("ArrowDown", ALT, (range, _) => {
-      return selection.moveNextSibling(range);
+    bindings.setBlock("PageDown", NONE, (range, _) => {
+      return selection.moveNext(range);
     });
-
-    bindings.setBlock("ArrowUp", META, (range, _) => {
-      return editor.move(range, -1);
+    bindings.setBlock("Home", NONE, (range, _) => {
+      return selection.moveHome(range);
     });
-    bindings.setBlock("ArrowDown", META, (range, _) => {
-      return editor.move(range, +1);
+    bindings.setBlock("End", NONE, (range, _) => {
+      return selection.moveEnd(range);
     });
 
     bindings.setBlock("ArrowUp", SHIFT, (range, _) => {
-      return selection.selectPreviousSibling(range);
+      return selection.extendPrevious(range);
     });
     bindings.setBlock("ArrowDown", SHIFT, (range, _) => {
-      return selection.selectNextSibling(range);
+      return selection.extendNext(range);
+    });
+    bindings.setBlock("PageUp", SHIFT, (range, _) => {
+      return selection.extendFirst(range);
+    });
+    bindings.setBlock("PageDown", SHIFT, (range, _) => {
+      return selection.extendLast(range);
     });
 
-    bindings.setBlock("Home", NONE, (range, _) => {
-      return selection.moveParent(range);
+    bindings.setBlock("ArrowUp", META, (range, _) => {
+      return editor.moveUp(range);
     });
-    bindings.setBlock("End", NONE, (range, _) => {
-      return selection.moveLastChild(range);
+    bindings.setBlock("ArrowDown", META, (range, _) => {
+      return editor.moveDown(range);
+    });
+    bindings.setBlock("PageUp", META, (range, _) => {
+      return editor.movePrevious(range);
+    });
+    bindings.setBlock("PageDown", META, (range, _) => {
+      return editor.moveNext(range);
     });
 
-    bindings.setBlock("PageUp", NONE, (range, _) => {
-      return selection.movePreviousCousin(range);
-    });
-    bindings.setBlock("PageDown", NONE, (range, _) => {
-      return selection.moveNextCousin(range);
-    });
     bindings.setAll("PageDown", ALT + META, async (_) => {
       await data.exportOne().then((x) => file.write(x, File.name(new Date())));
     });
