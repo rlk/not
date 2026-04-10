@@ -234,13 +234,13 @@ export class Controller {
       return editor.moveNext(range);
     });
 
-    bindings.setAll("PageDown", ALT + META, async (_) => {
+    bindings.setAll("F10", META, async (_) => {
       await data.exportOne().then((x) => file.write(x, File.name(new Date())));
     });
-    bindings.setAll("PageDown", ALT + META + SHIFT, async (_) => {
+    bindings.setAll("F11", META, async (_) => {
       await data.exportAll().then((x) => file.write(x, File.name(new Date())));
     });
-    bindings.setAll("PageUp", ALT + META, async (_) => {
+    bindings.setAll("F12", META, async (_) => {
       await file.read().then((x) => data.importAll(x));
     });
 
