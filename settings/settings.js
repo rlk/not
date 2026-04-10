@@ -44,7 +44,6 @@ async function importExamples() {
   await importFetch("../etc/keys.html");
   await importFetch("../etc/table.html");
   await importFetch("../etc/test.html");
-  await importFetch("../etc/tree.html");
 }
 
 async function generateSmall() {
