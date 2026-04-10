@@ -22,6 +22,11 @@ export class Range {
     return new Range(this.at.copy(), this.at.copy());
   }
 
+  expand() {
+    const next = this.at.reference.nextElementSibling;
+    return this.isEmpty() ? this.withTo(this.to.withReference(next)) : this;
+  }
+
   static of(at, to) {
     if (to) {
       return new Range(at, to);

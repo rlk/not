@@ -182,6 +182,10 @@ export function moveCount(command, range, count) {
 
 // Moves a block from before the range to after it.
 export function movePrevious(command, range) {
+  if (range.isEmpty()) {
+    return movePrevious(command, range.expand()).collapse();
+  }
+
   const first = range.at.reference;
   const next = range.to.reference;
 
@@ -202,6 +206,10 @@ export function movePrevious(command, range) {
 
 // Moves a block from after the range to before it.
 export function moveNext(command, range) {
+  if (range.isEmpty()) {
+    return moveNext(command, range.expand()).collapse();
+  }
+
   const first = range.at.reference;
   const next = range.to.reference;
 
