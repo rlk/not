@@ -282,6 +282,12 @@ export class Controller {
     this.blockItems.add(
       this.addMenuItemBinding(edit, "Move Down", "↓", "ArrowDown", META),
     );
+    this.blockItems.add(
+      this.addMenuItemBinding(edit, "Move Before Sibling", "⇞", "PageUp", META),
+    );
+    this.blockItems.add(
+      this.addMenuItemBinding(edit, "Move After Sibling", "⇟", "PageDown", META),
+    );
 
     addMenuRule(edit);
 
@@ -297,32 +303,30 @@ export class Controller {
     this.blockItems.add(
       this.addMenuItemBinding(go, "Next", "↓", "ArrowDown"),
     );
-
-    addMenuRule(go);
-
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Last Sibling", "↑", "ArrowUp", ALT),
+      this.addMenuItemBinding(go, "Parent", "←", "ArrowLeft"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "First Sibling", "↓", "ArrowDown", ALT),
+      this.addMenuItemBinding(go, "Last Child", "→", "ArrowRight"),
     );
 
     addMenuRule(go);
 
+
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Parent", "↖", "Home"),
+      this.addMenuItemBinding(go, "Previous Sibling", "⇟", "PageUp"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Last Child", "↘", "End"),
+      this.addMenuItemBinding(go, "Next Sibling", "⇞", "PageDown"),
     );
 
     addMenuRule(go);
 
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Previous Cousin", "⇟", "PageDown"),
+      this.addMenuItemBinding(go, "First Ancestor", "↖", "Home"),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(go, "Next Cousin", "⇞", "PageUp"),
+      this.addMenuItemBinding(go, "Last Descendant", "↘", "End"),
     );
 
     const format = createMenu(document, "Format");
