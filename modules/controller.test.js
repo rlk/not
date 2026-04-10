@@ -1048,9 +1048,8 @@ describe("controller cursor", () => {
 
   let movePreviousSpy;
   let moveNextSpy;
-
-  let moveHomeSpy;
-  let moveEndSpy;
+  let moveFirstSpy;
+  let moveLastSpy;
 
   let extendPreviousSpy;
   let extendNextSpy;
@@ -1109,9 +1108,8 @@ describe("controller cursor", () => {
 
     movePreviousSpy = spy(selection, "movePrevious");
     moveNextSpy = spy(selection, "moveNext");
-
-    moveHomeSpy = spy(selection, "moveHome");
-    moveEndSpy = spy(selection, "moveEnd");
+    moveFirstSpy = spy(selection, "moveFirst");
+    moveLastSpy = spy(selection, "moveLast");
 
     extendPreviousSpy = spy(selection, "extendPrevious");
     extendNextSpy = spy(selection, "extendNext");
@@ -1154,33 +1152,43 @@ describe("controller cursor", () => {
     assertSpyCalls(moveNextSpy, 1);
   });
 
-  it("moves selection to home", () => {
+  it("moves selection to first", () => {
     controller.handleEvent(keydown("Home"));
-    assertSpyCalls(moveHomeSpy, 1);
+    assertSpyCalls(moveFirstSpy, 1);
   });
 
-  it("moves selection to end", () => {
+  it("moves selection to last", () => {
     controller.handleEvent(keydown("End"));
-    assertSpyCalls(moveEndSpy, 1);
+    assertSpyCalls(moveLastSpy, 1);
   });
 
-  it("extends selection previous", () => {
+  it("extends selection to previous on arrow", () => {
     controller.handleEvent(keydown("ArrowUp", { shiftKey: true }));
     assertSpyCalls(extendPreviousSpy, 1);
   });
 
-  it("extends selection next", () => {
+  it("extends selection to next on arrow", () => {
     controller.handleEvent(keydown("ArrowDown", { shiftKey: true }));
     assertSpyCalls(extendNextSpy, 1);
   });
 
-  it("extends selection to first", () => {
+  it("extends selection to previous on page", () => {
     controller.handleEvent(keydown("PageUp", { shiftKey: true }));
+    assertSpyCalls(extendPreviousSpy, 1);
+  });
+
+  it("extends selection to next on page", () => {
+    controller.handleEvent(keydown("PageDown", { shiftKey: true }));
+    assertSpyCalls(extendNextSpy, 1);
+  });
+
+  it("extends selection to first", () => {
+    controller.handleEvent(keydown("Home", { shiftKey: true }));
     assertSpyCalls(extendFirstSpy, 1);
   });
 
   it("extends selection to last", () => {
-    controller.handleEvent(keydown("PageDown", { shiftKey: true }));
+    controller.handleEvent(keydown("End", { shiftKey: true }));
     assertSpyCalls(extendLastSpy, 1);
   });
 
