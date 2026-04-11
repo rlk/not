@@ -39,6 +39,11 @@ function atLast(range) {
   return Range.at(Array.from(range.siblings()).at(-1));
 }
 
+// Returns the range at the closest selected block.
+function atClosest(range, selector) {
+  return Range.mapAt(range).reference((e) => e.closest(selector) ?? undefined);
+}
+
 // Returns the range at the closest selectable block.
 function atClosestSelectable(range) {
   return Range.mapAt(range).container((e) => e.closest(selectableSelector));
@@ -128,6 +133,19 @@ function atHome(range) {
 // Returns the range at the last child.
 function atEnd(range) {
   return atLastChild(range) ? atEnd(atLastChild(range)) : range;
+}
+
+// Returns the next selectable but is careful when crossing table boundaries.
+function atTableAwareNextSelectable(range) {
+  const after = atNextSelectable(range);
+
+  const rangeCell = atClosest(range, "ol.table > li > ol > li");
+  const afterCell = atClosest(after, "ol.table > li > ol > li");
+
+  if (rangeCell === undefined || afterCell && rangeCell.isEqualTo(afterCell)) {
+    return after;
+  }
+  return atNextCousin(rangeCell);
 }
 
 // Returns the range including the previous sibling.
@@ -411,9 +429,9 @@ export class Selection {
       }
       if (isTableHead(range)) {
         return atNextSibling(range) ??
-          atNextSibling(atClosestTable(range)) ?? range;
+          atNextSibling(atClosestTable(range)) ?? rangte;
       }
-      return atNextSelectable(range) ?? range;
+      return atTableAwareNextSelectable(range) ?? range;
     }
     return atLast(range);
   }
