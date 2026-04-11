@@ -478,10 +478,10 @@ export class Selection {
   movePrevious(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atPreviousCousin(range) ?? atClosestTable(range);
+        return atPreviousCousin(range) ?? range;
       }
       if (isTableHead(range)) {
-        return atPreviousSibling(range) ?? atClosestTable(range);
+        return atPreviousSibling(range) ?? range;
       }
       return atPreviousSibling(range) ?? range;
     }
@@ -491,12 +491,10 @@ export class Selection {
   moveNext(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atNextCousin(range) ??
-          atNextSibling(atClosestTable(range)) ?? range;
+        return atNextCousin(range) ?? range;
       }
       if (isTableHead(range)) {
-        return atNextSibling(range) ??
-          atNextSibling(atClosestTable(range)) ?? range;
+        return atNextSibling(range) ?? range;
       }
       return atNextSibling(range) ?? range;
     }
