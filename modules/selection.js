@@ -135,15 +135,28 @@ function atEnd(range) {
   return atLastChild(range) ? atEnd(atLastChild(range)) : range;
 }
 
-// Returns the next selectable but is careful when crossing table boundaries.
-function atTableAwareNextSelectable(range) {
-  const after = atNextSelectable(range);
+// Returns the previous selectable, careful when crossing table boundaries.
+function atTableAwarePreviousSelectable(range) {
+  const maybe = atPreviousSelectable(range);
 
   const rangeCell = atClosest(range, "ol.table > li > ol > li");
-  const afterCell = atClosest(after, "ol.table > li > ol > li");
+  const maybeCell = atClosest(maybe, "ol.table > li > ol > li");
 
-  if (rangeCell === undefined || afterCell && rangeCell.isEqualTo(afterCell)) {
-    return after;
+  if (rangeCell === undefined || maybeCell && rangeCell.isEqualTo(maybeCell)) {
+    return maybe;
+  }
+  return atEnd(atPreviousCousin(rangeCell));
+}
+
+// Returns the next selectable, careful when crossing table boundaries.
+function atTableAwareNextSelectable(range) {
+  const maybe = atNextSelectable(range);
+
+  const rangeCell = atClosest(range, "ol.table > li > ol > li");
+  const maybeCell = atClosest(maybe, "ol.table > li > ol > li");
+
+  if (rangeCell === undefined || maybeCell && rangeCell.isEqualTo(maybeCell)) {
+    return maybe;
   }
   return atNextCousin(rangeCell);
 }
@@ -416,7 +429,7 @@ export class Selection {
       if (isTableHead(range)) {
         return atPreviousSibling(range) ?? atClosestTable(range);
       }
-      return atPreviousSelectable(range) ?? range;
+      return atTableAwarePreviousSelectable(range) ?? range;
     }
     return atFirst(range);
   }
@@ -429,7 +442,7 @@ export class Selection {
       }
       if (isTableHead(range)) {
         return atNextSibling(range) ??
-          atNextSibling(atClosestTable(range)) ?? rangte;
+          atNextSibling(atClosestTable(range)) ?? range;
       }
       return atTableAwareNextSelectable(range) ?? range;
     }
