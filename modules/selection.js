@@ -422,7 +422,7 @@ export class Selection {
   moveLeft(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atPreviousSelectable(range);
+        return atPreviousSibling(range) ?? atClosestSelectable(range) ?? range;
       }
       if (isTableHead(range)) {
         return range;
@@ -447,6 +447,12 @@ export class Selection {
 
   movePrevious(range) {
     if (range.isEmpty()) {
+      if (isTableData(range)) {
+        return atPreviousCousin(range) ?? atClosestTable(range);
+      }
+      if (isTableHead(range)) {
+        return atPreviousSibling(range) ?? atClosestTable(range);
+      }
       return atPreviousSibling(range) ?? range;
     }
     return atFirst(range);
@@ -454,7 +460,15 @@ export class Selection {
 
   moveNext(range) {
     if (range.isEmpty()) {
-      return (atNextSibling(range) ?? range);
+      if (isTableData(range)) {
+        return atNextCousin(range) ??
+          atNextSibling(atClosestTable(range)) ?? range;
+      }
+      if (isTableHead(range)) {
+        return atNextSibling(range) ??
+          atNextSibling(atClosestTable(range)) ?? range;
+      }
+      return atNextSibling(range) ?? range;
     }
     return atLast(range);
   }
