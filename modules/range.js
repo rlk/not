@@ -42,6 +42,24 @@ export class Range {
     );
   }
 
+  static mapAt(range) {
+    return {
+      reference: (fun) =>
+        range?.at?.reference ? Range.at(fun(range.at.reference)) : undefined,
+      container: (fun) =>
+        range?.at?.container ? Range.at(fun(range.at.container)) : undefined,
+    };
+  }
+
+  static mapTo(range) {
+    return {
+      reference: (fun) =>
+        range?.to?.reference ? Range.at(fun(range.to.reference)) : undefined,
+      container: (fun) =>
+        range?.to?.container ? Range.at(fun(range.to.container)) : undefined,
+    };
+  }
+
   withAt(point) {
     return Range.of(point, this.to);
   }
@@ -232,8 +250,14 @@ export class Range {
     }
   };
 
-  static at(selector) {
-    return (new Range.Builder()).at(selector);
+  static at(where) {
+    if (where) {
+      if (typeof where === "string") {
+        return (new Range.Builder()).at(where);
+      }
+      return Range.of(Point.of(where));
+    }
+    return undefined;
   }
 }
 

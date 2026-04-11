@@ -29,107 +29,105 @@ function nearest(range, selector) {
   }
 }
 
-// Returns the non-empty range over the given empty range.
-function overBlock(range) {
-  return Range.over(range.at.reference);
-}
-
-// Returns the empty range at the beginning of the given non-empty range.
+// Returns the range at the beginning of the given non-empty range.
 function atFirst(range) {
   return Range.of(range.at);
 }
 
-// Returns the empty range at the end of the given non-empty range.
+// Returns the range at the end of the given non-empty range.
 function atLast(range) {
-  return Range.of(Point.of(Array.from(range.siblings()).at(-1)));
+  return Range.at(Array.from(range.siblings()).at(-1));
 }
 
-// Returns the empty range at the closest selectable block.
+// Returns the range at the closest selectable block.
 function atClosestSelectable(range) {
-  const target = range.at.container.closest(selectableSelector);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).container((e) => e.closest(selectableSelector));
 }
 
-// Returns the empty range at the selectable of the closest table block.
+// Returns the range at the selectable of the closest table block.
 function atClosestTable(range) {
-  const target = range.at.container.closest(tableSelector).parentElement;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).container(
+    (e) => e.closest(tableSelector).parentElement,
+  );
 }
 
-// Returns the empty range at the previous (traversal order) selectable block.
+// Returns the range at the previous (traversal order) selectable block.
 function atPreviousSelectable(range) {
-  const target = previousMatch(range.at.reference, isSelectableInMain);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) =>
+    previousMatch(e, isSelectableInMain)
+  );
 }
 
-// Returns the empty range at the next (traversal order) selectable block.
+// Returns the range at the next (traversal order) selectable block.
 function atNextSelectable(range) {
-  const target = nextMatch(range.at.reference, isSelectableInMain);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) => nextMatch(e, isSelectableInMain));
 }
 
-// Returns the empty range at the previous sibling.
+// Returns the range at the previous sibling.
 function atPreviousSibling(range) {
-  const target = range.at.reference.previousElementSibling;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) => e.previousElementSibling);
 }
 
-// Returns the empty range at the next sibling.
+// Returns the range at the next sibling.
 function atNextSibling(range) {
-  const target = range.at.reference.nextElementSibling;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) => e.nextElementSibling);
 }
 
-// Returns the empty range at the first sibling.
+// Returns the range at the first sibling.
 function atFirstSibling(range) {
-  const target = range.at.container.firstElementChild;
-  return Range.of(Point.of(target));
+  return Range.mapAt(range).container((e) => e.firstElementChild);
 }
 
-// Returns the empty range at the last sibling.
+// Returns the range at the last sibling.
 function atLastSibling(range) {
-  const target = range.at.container.lastElementChild;
-  return Range.of(Point.of(target));
+  return Range.mapAt(range).container((e) => e.lastElementChild);
 }
 
-// Returns the empty range at the first child.
+// Returns the range at the first child.
 function atFirstChild(range) {
-  const target = range.at.reference.lastElementChild?.firstElementChild;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) =>
+    e.lastElementChild?.firstElementChild
+  );
 }
 
-// Returns the empty range at the last child.
+// Returns the range at the last child.
 function atLastChild(range) {
-  const target = range.at.reference.lastElementChild?.lastElementChild;
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).reference((e) =>
+    e.lastElementChild?.lastElementChild
+  );
 }
 
-// Returns the empty range at the previous cousin.
+// Returns the range at the previous cousin.
 function atPreviousCousin(range) {
-  const target = range.at.container.parentElement?.previousElementSibling
-    ?.children?.item(1)
-    ?.children?.item(range.at.toChildrenIndex());
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).container((e) =>
+    e.parentElement?.previousElementSibling
+      ?.children?.item(1)
+      ?.children?.item(range.at.toChildrenIndex())
+  );
 }
 
-// Returns the empty range at the next cousin.
+// Returns the range at the next cousin.
 function atNextCousin(range) {
-  const target = range.at.container.parentElement?.nextElementSibling
-    ?.children?.item(1)
-    ?.children?.item(range.at.toChildrenIndex());
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).container((e) =>
+    e.parentElement?.nextElementSibling
+      ?.children?.item(1)
+      ?.children?.item(range.at.toChildrenIndex())
+  );
 }
 
-// Returns the empty range at the root.
+// Returns the range at the previous cousin maximally-removed.
+function atPreviousCousinRemoved(range) {
+  return atEnd(atPreviousCousin(range));
+}
+
+// Returns the range at the root.
 function atHome(range) {
-  const target = range.at.container.closest(rootSelector);
-  return target ? Range.of(Point.of(target)) : undefined;
+  return Range.mapAt(range).container((e) => e.closest(rootSelector));
 }
 
-// Returns the empty range at the last child.
+// Returns the range at the last child.
 function atEnd(range) {
-  const target = range.at.reference.lastElementChild;
-  return target ? atEnd(Range.over(target)) : atClosestSelectable(range);
+  return atLastChild(range) ? atEnd(atLastChild(range)) : range;
 }
 
 // Returns the range including the previous sibling.
@@ -394,7 +392,8 @@ export class Selection {
   moveUp(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atPreviousCousin(range) ?? atClosestTable(range);
+        return atPreviousCousinRemoved(range) ?? atPreviousCousin(range) ??
+          atClosestTable(range);
       }
       if (isTableHead(range)) {
         return atPreviousSibling(range) ?? atClosestTable(range);
@@ -407,7 +406,7 @@ export class Selection {
   moveDown(range) {
     if (range.isEmpty()) {
       if (isTableData(range)) {
-        return atNextCousin(range) ??
+        return atFirstChild(range) ?? atNextCousin(range) ??
           atNextSibling(atClosestTable(range)) ?? range;
       }
       if (isTableHead(range)) {
@@ -497,23 +496,23 @@ export class Selection {
 
   extendPrevious(range) {
     if (range.isEmpty()) {
-      return overBlock(range);
+      return range.expand();
     }
     return withPreviousSibling(range);
   }
 
   extendNext(range) {
     if (range.isEmpty()) {
-      return overBlock(range);
+      return range.expand();
     }
     return withNextSibling(range);
   }
 
   extendFirst(range) {
-    return withFirstSibling(overBlock(range));
+    return withFirstSibling(range.expand());
   }
 
   extendLast(range) {
-    return withLastSibling(overBlock(range));
+    return withLastSibling(range.expand());
   }
 }
