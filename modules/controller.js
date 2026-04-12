@@ -45,7 +45,7 @@ export class Controller {
         editable.focus();
       }
 
-      setTimeout(() => this.selection.scrollTo(editable, "center"));
+      this.selection.scrollTo(editable, "center");
     }
   }
 
