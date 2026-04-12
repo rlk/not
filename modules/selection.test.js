@@ -500,9 +500,14 @@ describe("Selection in table", () => {
       .toEqualRange(Range.at("#ac").in(document));
   });
 
-  it("moves previous", () => {
+  it("moves previous at head", () => {
     expect(selection.movePrevious(Range.at("#b").in(document)))
       .toEqualRange(Range.at("#a").in(document));
+  });
+
+  it("moves previous at data", () => {
+    expect(selection.movePrevious(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
   });
 
   it("deselects previous", () => {
@@ -510,14 +515,24 @@ describe("Selection in table", () => {
       .toEqualRange(Range.at("#a").in(document));
   });
 
-  it("does not move previous past first", () => {
+  it("does not move previous past first head", () => {
     expect(selection.movePrevious(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#a").in(document));
   });
 
-  it("moves next", () => {
+  it("does not move previous past first data", () => {
+    expect(selection.movePrevious(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#aa").in(document));
+  });
+
+  it("moves next at head", () => {
     expect(selection.moveNext(Range.at("#b").in(document)))
       .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("moves next at data", () => {
+    expect(selection.moveNext(Range.at("#aa").in(document)))
+      .toEqualRange(Range.at("#ba").in(document));
   });
 
   it("deselects next", () => {
@@ -525,9 +540,14 @@ describe("Selection in table", () => {
       .toEqualRange(Range.at("#c").in(document));
   });
 
-  it("does not move next past last", () => {
+  it("does not move next past last head", () => {
     expect(selection.moveNext(Range.at("#c").in(document)))
       .toEqualRange(Range.at("#c").in(document));
+  });
+
+  it("does not move next past last data", () => {
+    expect(selection.moveNext(Range.at("#cc").in(document)))
+      .toEqualRange(Range.at("#cc").in(document));
   });
 
   it("moves first", () => {
@@ -588,5 +608,82 @@ describe("Selection in table", () => {
   it("extends last", () => {
     expect(selection.extendLast(Range.at("#b").in(document)))
       .toEqualRange(Range.at("#b").toEnd().in(document));
+  });
+});
+
+describe("Selection in table of lists", () => {
+  const html = `
+    <main>
+      <article id="root">
+        <p>root</p>
+        <ol>
+          <li id="one"><p>one</p>
+            <ol class="table">
+              <li id="a"><p>a</p>
+                <ol>
+                  <li id="aa"><p>aa</p>
+                    <ol>
+                      <li id="aaa"><p>aaa</p></li>
+                      <li id="aab"><p>aab</p></li>
+                    </ol>
+                  </li>
+                  <li id="ab"><p>ab</p>
+                    <ol>
+                      <li id="aba"><p>aba</p></li>
+                      <li id="abb"><p>abb</p></li>
+                    </ol>
+                  </li>
+                </ol>
+              </li>
+              <li id="b"><p>b</p>
+                <ol>
+                  <li id="ba"><p>ba</p>
+                    <ol>
+                      <li id="baa"><p>baa</p></li>
+                      <li id="bab"><p>bab</p></li>
+                    </ol>
+                  </li>
+                  <li id="bb"><p>bb</p>
+                    <ol>
+                      <li id="bba"><p>bba</p></li>
+                      <li id="bbb"><p>bbb</p></li>
+                    </ol>
+                  </li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+          <li id="two"><p>two</p>
+          </li>
+        </ol>
+      </article>
+    </main>
+  `;
+  let document;
+  let selection;
+
+  beforeEach(() => {
+    document = parseDocument(html);
+    selection = new Selection(document);
+  });
+
+  it("moves up from list", () => {
+    expect(selection.moveUp(Range.at("#ba").in(document)))
+      .toEqualRange(Range.at("#aab").in(document));
+  });
+
+  it("moves up from list at last", () => {
+    expect(selection.moveUp(Range.at("#bb").in(document)))
+      .toEqualRange(Range.at("#abb").in(document));
+  });
+
+  it("moves down from list", () => {
+    expect(selection.moveDown(Range.at("#aab").in(document)))
+      .toEqualRange(Range.at("#ba").in(document));
+  });
+
+  it("moves down from list at last", () => {
+    expect(selection.moveDown(Range.at("#abb").in(document)))
+      .toEqualRange(Range.at("#bb").in(document));
   });
 });
