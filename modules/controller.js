@@ -664,58 +664,55 @@ export class Controller {
   }
 
   click(event) {
-    if (!this.mode) { // !!!
-      return;
-    }
-    if (isInMain(event.target)) {
-      if (event.target.tagName === "A") {
-        return;
-      } else if (event.target.classList.contains("editable")) {
-        event.preventDefault();
-        event.target.setAttribute("tabindex", "-1");
-        event.target.focus();
-      } else {
-        event.preventDefault();
-        this.selection.selectBlock(event.target, event.shiftKey);
+    if (this.mode) {
+      if (isInMain(event.target)) {
+        if (event.target.tagName === "A") {
+          return;
+        } else if (event.target.classList.contains("editable")) {
+          event.preventDefault();
+          event.target.setAttribute("tabindex", "-1");
+          event.target.focus();
+        } else {
+          event.preventDefault();
+          this.selection.selectBlock(event.target, event.shiftKey);
+        }
       }
     }
   }
 
   pointerdown(event) {
-    if (!this.mode) { // !!!
-      return;
+    if (this.mode) {
+      if (!this.pointerId) {
+        this.pointerId = event.pointerId;
+        this.clientX = event.clientX;
+        this.clientY = event.clientY;
+      }
+      event.preventDefault();
     }
-    if (!this.pointerId) {
-      this.pointerId = event.pointerId;
-      this.clientX = event.clientX;
-      this.clientY = event.clientY;
-    }
-    event.preventDefault();
   }
 
   pointermove(event) {
-    if (!this.mode) { // !!!
-      return;
-    }
-    if (event.pointerId === this.pointerId) {
-      if (this.drag) {
-        this.drag.move(event);
-      } else {
-        const target = event.target.closest(selectableSelector);
-        if (target?.tagName !== rootTag) {
-          const dX = event.clientX - this.clientX;
-          const dY = event.clientY - this.clientY;
-          const r = Math.sqrt(dX * dX + dY * dY);
+    if (this.mode) {
+      if (event.pointerId === this.pointerId) {
+        if (this.drag) {
+          this.drag.move(event);
+        } else {
+          const target = event.target.closest(selectableSelector);
+          if (target?.tagName !== rootTag) {
+            const dX = event.clientX - this.clientX;
+            const dY = event.clientY - this.clientY;
+            const r = Math.sqrt(dX * dX + dY * dY);
 
-          if (r > 5) {
-            this.drag = new Drag(
-              this.document,
-              this.editor,
-              this.clientX,
-              this.clientY,
-              target,
-            );
-            event.target.setPointerCapture(event.pointerId);
+            if (r > 5) {
+              this.drag = new Drag(
+                this.document,
+                this.editor,
+                this.clientX,
+                this.clientY,
+                target,
+              );
+              event.target.setPointerCapture(event.pointerId);
+            }
           }
         }
       }
@@ -723,37 +720,35 @@ export class Controller {
   }
 
   pointerup(event) {
-    if (!this.mode) { // !!!
-      return;
-    }
-    if (event.pointerId === this.pointerId) {
-      if (this.drag) {
-        event.preventDefault();
+    if (this.mode) {
+      if (event.pointerId === this.pointerId) {
+        if (this.drag) {
+          event.preventDefault();
 
-        this.drag.end();
-        this.drag = undefined;
+          this.drag.end();
+          this.drag = undefined;
 
-        event.target.releasePointerCapture(event.pointerId);
-        void this.data.store();
+          event.target.releasePointerCapture(event.pointerId);
+          void this.data.store();
+        }
       }
+      this.pointerId = undefined;
     }
-    this.pointerId = undefined;
   }
 
   pointercancel(event) {
-    if (!this.mode) { // !!!
-      return;
-    }
-    if (event.pointerId === this.pointerId) {
-      if (this.drag) {
-        this.drag.cancel();
-        this.drag = undefined;
+    if (this.mode) {
+      if (event.pointerId === this.pointerId) {
+        if (this.drag) {
+          this.drag.cancel();
+          this.drag = undefined;
 
-        event.target.releasePointerCapture(event.pointerId);
-        void this.data.store();
+          event.target.releasePointerCapture(event.pointerId);
+          void this.data.store();
+        }
       }
+      this.pointerId = undefined;
     }
-    this.pointerId = undefined;
   }
 
   selectionchange(_) {
