@@ -30,19 +30,27 @@ export class Editor {
   // Pushes the next command onto the undo stack and returns its result range.
   // If possible, the next command is first merged with the last.
   #push(next) {
-    if (next.operations.length > 0) {
-      if (this.undoStack.length > 0) {
-        const last = this.undoStack.pop();
-        if (last.mergesWith(next)) {
-          this.undoStack.push(last.mergedWith(next));
-        } else {
-          this.undoStack.push(last);
-          this.undoStack.push(next);
-        }
+    if (this.undoStack.length > 0) {
+      const last = this.undoStack.pop();
+      if (last.mergesWith(next)) {
+        this.undoStack.push(last.mergedWith(next));
       } else {
+        this.undoStack.push(last);
         this.undoStack.push(next);
       }
-      this.redoStack = [];
+    } else {
+      this.undoStack.push(next);
+    }
+    this.redoStack = [];
+
+    return next.getRedoRange();
+  }
+
+  // Pushes the next command onto the undo stack and returns its result range.
+  // Does not push if the command is empty.
+  #pushNonEmpty(next) {
+    if (next.operations.length > 0) {
+      return this.#push(next);
     }
     return next.getRedoRange();
   }
@@ -441,7 +449,7 @@ export class Editor {
     ));
   }
 
-  // Bindable function to move blocks through the DOM.
+  // Move blocks through the DOM (push even if empty).
   move(range, dist) {
     return this.#push(
       Command.create(range, true, (command) => moveCount(command, range, dist)),
@@ -450,28 +458,28 @@ export class Editor {
 
   // Bindable function to move blocks up through the DOM.
   moveUp(range) {
-    return this.#push(
+    return this.#pushNonEmpty(
       Command.create(range, true, (command) => moveCount(command, range, -1)),
     );
   }
 
   // Bindable function to move blocks down through the DOM.
   moveDown(range) {
-    return this.#push(
+    return this.#pushNonEmpty(
       Command.create(range, true, (command) => moveCount(command, range, +1)),
     );
   }
 
   // Bindable function to move blocks up through the DOM.
   movePrevious(range) {
-    return this.#push(
+    return this.#pushNonEmpty(
       Command.create(range, true, (command) => movePrevious(command, range)),
     );
   }
 
   // Bindable function to move blocks down through the DOM.
   moveNext(range) {
-    return this.#push(
+    return this.#pushNonEmpty(
       Command.create(range, true, (command) => moveNext(command, range)),
     );
   }
