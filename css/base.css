@@ -15,7 +15,8 @@ p:empty::before {
 }
 
 :focus {
-  outline: 2px solid var(--outline);
+  /* outline: 2px solid var(--outline); */
+  background: lightyellow;
 }
 
 body {

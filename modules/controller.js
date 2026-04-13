@@ -3,7 +3,12 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { ALT, META, NONE, SHIFT } from "./bindings.js";
-import { isInMain, rootTag, selectableSelector } from "./document.js";
+import {
+  editableSelector,
+  isInMain,
+  rootTag,
+  selectableSelector,
+} from "./document.js";
 import { Drag } from "./drag.js";
 import { File } from "./file.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
@@ -34,33 +39,37 @@ export class Controller {
     this.#disableItems();
   }
 
-  // Enter the editable at the given range. Focus it as needed.
-  toInlineMode(range, focus) {
+  // Enter the editable at the given range.
+  toInlineMode(range) {
+    console.log("To INLINE", range);
     if (range) {
-      const editable = this.selection.enterEditable(range);
-      this.mode = false;
+      this.selection.enterEditable(range);
       this.#disableItems();
-
-      if (editable && focus && editable.focus) {
-        editable.focus();
-      }
-
-      this.selection.scrollTo(editable, "center");
+      this.mode = false;
     }
   }
 
-  // Leave the editable at the given range. Blur or select it as needed.
-  toBlockMode(range, blur, select) {
+  // Leave the editable at the given range. Select if requested.
+  toBlockMode(range, select) {
+    console.log("To BLOCK", range);
     if (range) {
-      const editable = this.selection.leaveEditable(range, select);
-      this.mode = true;
+      this.selection.leaveEditable(range, select);
       this.#disableItems();
-
-      if (editable && blur && editable.blur) {
-        editable.blur();
-      }
+      this.mode = true;
 
       void this.data.store();
+    }
+  }
+
+  focusEditableWithin(range) {
+    const editable = range.at.toElement().querySelector(editableSelector);
+    editable.setAttribute("tabindex", "-1");
+    editable.focus();
+  }
+
+  blurActiveElement() {
+    if (this.document.activeElement.getAttribute("tabindex") === "-1") {
+      this.document.activeElement.blur();
     }
   }
 
@@ -85,28 +94,29 @@ export class Controller {
     document.addEventListener("selectionchange", this);
     document.addEventListener("submit", this);
 
+    bindings.setBlock("Enter", NONE, (range) => {
+      this.focusEditableWithin(range);
+    });
+    bindings.setInline("Enter", NONE, (range) => {
+      this.blurActiveElement();
+    });
     bindings.setAll("Enter", META, (range, mode) => {
-      return this.toInlineMode(editor.createSibling(range, mode));
+      this.focusEditableWithin(editor.createSibling(range, mode));
     });
     bindings.setAll("Enter", ALT, (range, mode) => {
-      return this.toInlineMode(editor.createChild(range, mode));
+      this.focusEditableWithin(editor.createChild(range, mode));
     });
-    bindings.setAll("Enter", META + SHIFT, (range, mode) => {
-      const result = editor.createSibling(range, mode);
-      return mode ? result : range;
-    });
-    bindings.setAll("Enter", ALT + SHIFT, (range, mode) => {
-      const result = editor.createChild(range, mode);
-      return mode ? result : range;
+    bindings.setInline("Escape", NONE, (range) => {
+      this.blurActiveElement();
     });
 
-    bindings.setBlock("Backspace", NONE, async (range, _) => {
-      if (range.at.reference.tagName === rootTag) {
-        await data.delete();
-        return selection.getBlockRange();
-      } else {
-        return editor.deleteBlock(range);
-      }
+    bindings.setBlock("Backspace", NONE, (range, _) => {
+      // if (range.at.reference.tagName === rootTag) {
+      //   await data.delete();
+      //   return selection.getBlockRange();
+      // } else {
+      return editor.deleteBlock(range);
+      // }
     });
 
     bindings.setAll("1", META + SHIFT, (range, mode) => {
@@ -168,23 +178,9 @@ export class Controller {
       return editor.code(range, mode);
     });
 
-    bindings.setBlock("Enter", NONE, (range) => {
-      return this.toInlineMode(range, true);
-    });
-    bindings.setInline("Enter", NONE, (range) => {
-      return this.toBlockMode(range, true, false);
-    });
-    bindings.setInline("Enter", SHIFT, (range) => {
-      return this.toBlockMode(range, true, true);
-    });
-    bindings.setInline("Escape", NONE, (range) => {
-      return this.toBlockMode(range, true, false);
-    });
-
     bindings.setBlock(" ", NONE, (range, _) => {
       return selection.center(range);
     });
-
     bindings.setBlock("ArrowUp", NONE, (range, _) => {
       return selection.moveUp(range);
     });
@@ -242,19 +238,19 @@ export class Controller {
       return editor.moveNext(range);
     });
 
-    bindings.setAll("F10", META, async (_) => {
-      await data.exportOne().then((x) => file.write(x, File.name(new Date())));
-    });
-    bindings.setAll("F11", META, async (_) => {
-      await data.exportAll().then((x) => file.write(x, File.name(new Date())));
-    });
-    bindings.setAll("F12", META, async (_) => {
-      await file.read().then((x) => data.importAll(x));
-    });
+    // bindings.setAll("F10", META, async (_) => {
+    //   await data.exportOne().then((x) => file.write(x, File.name(new Date())));
+    // });
+    // bindings.setAll("F11", META, async (_) => {
+    //   await data.exportAll().then((x) => file.write(x, File.name(new Date())));
+    // });
+    // bindings.setAll("F12", META, async (_) => {
+    //   await file.read().then((x) => data.importAll(x));
+    // });
 
     bindings.setInline("e", META, (range, _) => {
       return tools.attribute.enter(range, () => {
-        this.toInlineMode(range, true);
+        this.focusEditableWithin(range);
       });
     });
     bindings.setAll("s", META, (range, _) => {
@@ -291,10 +287,10 @@ export class Controller {
       this.addMenuItemBinding(edit, "Move Down", "↓", "ArrowDown", META),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(edit, "Move Before Sibling", "⇞", "PageUp", META),
+      this.addMenuItemBinding(edit, "Move Before", "⇞", "PageUp", META),
     );
     this.blockItems.add(
-      this.addMenuItemBinding(edit, "Move After Sibling", "⇟", "PageDown", META),
+      this.addMenuItemBinding(edit, "Move After", "⇟", "PageDown", META),
     );
 
     addMenuRule(edit);
@@ -398,6 +394,9 @@ export class Controller {
   }
 
   async handleEvent(event) {
+    if (event.type !== "pointermove") {
+      console.log("Upon", event.type, event);
+    }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
     } else if (this.tools.attribute.handlesEvent(event)) {
@@ -435,7 +434,7 @@ export class Controller {
           this.focusout(event);
           break;
         case "keydown":
-          await this.keydown(event);
+          this.keydown(event);
           break;
         case "mousedown":
           this.mousedown(event);
@@ -463,6 +462,16 @@ export class Controller {
           break;
       }
     }
+    if (event.type !== "pointermove") {
+      console.log(
+        "!",
+        event.type,
+        this.mode ? "BLOCK" : "INLINE",
+        this.document.activeElement,
+        this.selection.getInlineRange()?.at,
+        this.selection.getInlineRange()?.to,
+      );
+    }
   }
 
   // Drag-and-drop is prevented, as the position of the drop target can't be
@@ -479,11 +488,14 @@ export class Controller {
   // Focus change transitions between inline and block mode.
 
   focusin(event) {
-    this.toInlineMode(Range.over(event.target), false);
+    this.toInlineMode(Range.over(event.target));
   }
 
   focusout(event) {
-    this.toBlockMode(Range.over(event.target), false, false);
+    this.toBlockMode(Range.over(event.target), false);
+    if (event.target.getAttribute("tabindex") === "-1") {
+      event.target.removeAttribute("tabindex");
+    }
   }
 
   // Clipboard event interception in block mode.
@@ -627,14 +639,15 @@ export class Controller {
     event.preventDefault();
   }
 
-  async keydown(event) {
+  // async keydown(event) {
+  keydown(event) {
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +
       (event.shiftKey ? SHIFT : 0);
 
     if (!this.compositionSession) {
-      const handled = await this.activateBinding(event.key, this.modifiers);
+      const handled = this.activateBinding(event.key, this.modifiers);
       if (handled) {
         event.preventDefault();
       }
@@ -651,11 +664,16 @@ export class Controller {
   }
 
   click(event) {
+    if (!this.mode) { // !!!
+      return;
+    }
     if (isInMain(event.target)) {
       if (event.target.tagName === "A") {
         return;
       } else if (event.target.classList.contains("editable")) {
-        this.toInlineMode(Range.over(event.target));
+        event.preventDefault();
+        event.target.setAttribute("tabindex", "-1");
+        event.target.focus();
       } else {
         event.preventDefault();
         this.selection.selectBlock(event.target, event.shiftKey);
@@ -664,15 +682,21 @@ export class Controller {
   }
 
   pointerdown(event) {
-    event.preventDefault();
+    if (!this.mode) { // !!!
+      return;
+    }
     if (!this.pointerId) {
       this.pointerId = event.pointerId;
       this.clientX = event.clientX;
       this.clientY = event.clientY;
     }
+    event.preventDefault();
   }
 
   pointermove(event) {
+    if (!this.mode) { // !!!
+      return;
+    }
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         this.drag.move(event);
@@ -699,6 +723,9 @@ export class Controller {
   }
 
   pointerup(event) {
+    if (!this.mode) { // !!!
+      return;
+    }
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         event.preventDefault();
@@ -714,6 +741,9 @@ export class Controller {
   }
 
   pointercancel(event) {
+    if (!this.mode) { // !!!
+      return;
+    }
     if (event.pointerId === this.pointerId) {
       if (this.drag) {
         this.drag.cancel();
@@ -766,7 +796,8 @@ export class Controller {
     return () => this.activateBinding(key, modifiers);
   }
 
-  async activateBinding(key, modifiers) {
+  // async activateBinding(key, modifiers) {
+  activateBinding(key, modifiers) {
     switch (key) {
       case "z": {
         if (modifiers & META) {
@@ -778,7 +809,6 @@ export class Controller {
               this.selection.setInlineRange(command.getUndoRange());
             }
           }
-          void this.data.store();
           return true;
         }
         break;
@@ -794,7 +824,6 @@ export class Controller {
               this.selection.setInlineRange(command.getRedoRange());
             }
           }
-          void this.data.store();
           return true;
         }
         break;
@@ -806,7 +835,7 @@ export class Controller {
             const func = this.bindings.getBlock(key, modifiers);
             if (func) {
               this.selection.setBlockRange(
-                await func(this.selection.getBlockRange(), this.mode),
+                func(this.selection.getBlockRange(), this.mode),
               );
               return true;
             }
@@ -814,7 +843,7 @@ export class Controller {
             const func = this.bindings.getInline(key, modifiers);
             if (func) {
               this.selection.setInlineRange(
-                await func(this.selection.getInlineRange(), this.mode),
+                func(this.selection.getInlineRange(), this.mode),
               );
               return true;
             }

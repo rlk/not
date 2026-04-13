@@ -270,23 +270,23 @@ export class Selection {
   }
 
   // Transitions out of editing an editable.
-  leaveEditable(range, select) {
+  leaveEditable(range) {
     const editable = nearest(range, editableSelector);
 
     if (editable) {
       editable.removeAttribute("contenteditable");
-      this.selectBlock(editable, select);
+      this.selectBlock(editable);
     }
     return editable;
   }
 
-  // Move the block selection directly to `target` regardless of state.
-  selectBlock(target, select) {
+  // Move the block selection directly to `target`.
+  selectBlock(target, over = false) {
     if (isSelectableInMain(target.closest(selectableSelector))) {
       this.#setClasses();
 
       const selectable = target.closest(selectableSelector);
-      if (select) {
+      if (over) {
         this.setBlockRange(Range.over(selectable));
       } else {
         this.setBlockRange(Range.of(Point.of(selectable)));
