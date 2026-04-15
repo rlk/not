@@ -244,37 +244,25 @@ export class Selection {
   }
 
   // Transitions in to editing an editable.
-  enterEditable(range) {
-    const editable = nearest(range, editableSelector);
+  enterEditable(editable) {
+    this.#clearClasses();
 
-    if (editable && !editable.hasAttribute("contenteditable")) {
-      editable.setAttribute("contenteditable", "plaintext-only");
-      this.#clearClasses();
-
-      if (editable.childNodes?.length > 0) {
-        if (range.isInText()) {
-          this.setInlineRange(range);
-        } else {
-          this.setInlineRange(Range.of(
-            Point.atLeaf(editable.firstChild, editable),
-            Point.atLeaf(null, editable),
-          ));
-        }
-      } else {
-        const text = this.document.createTextNode("");
-        editable.appendChild(text);
-        this.setInlineRange(Range.of(Point.of(0, text)));
-      }
+    if (editable.hasChildNodes()) {
+      this.setInlineRange(Range.of(
+        Point.atLeaf(editable.firstChild, editable),
+        Point.atLeaf(null, editable),
+      ));
+    } else {
+      const text = this.document.createTextNode("");
+      editable.appendChild(text);
+      this.setInlineRange(Range.of(Point.of(0, text)));
     }
     return editable;
   }
 
   // Transitions out of editing an editable.
-  leaveEditable(range) {
-    const editable = nearest(range, editableSelector);
-
+  leaveEditable(editable) {
     if (editable) {
-      editable.removeAttribute("contenteditable");
       this.selectBlock(editable);
     }
     return editable;

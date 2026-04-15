@@ -39,21 +39,19 @@ export class Controller {
     this.#disableItems();
   }
 
-  // Enter the editable at the given range.
-  toInlineMode(range) {
-    console.log("To INLINE", range);
-    if (range) {
-      this.selection.enterEditable(range);
+  // Enter the given editable.
+  toInlineMode(editable) {
+    if (editable) {
+      this.selection.enterEditable(editable);
       this.#disableItems();
       this.mode = false;
     }
   }
 
-  // Leave the editable at the given range. Select if requested.
-  toBlockMode(range, select) {
-    console.log("To BLOCK", range);
-    if (range) {
-      this.selection.leaveEditable(range, select);
+  // Leave the given editable.
+  toBlockMode(editable, select) {
+    if (editable) {
+      this.selection.leaveEditable(editable, select);
       this.#disableItems();
       this.mode = true;
 
@@ -63,14 +61,14 @@ export class Controller {
 
   focusEditableWithin(range) {
     const editable = range.at.toElement().querySelector(editableSelector);
-    editable.setAttribute("tabindex", "-1");
+    editable.setAttribute("contentEditable", "plaintext-only");
     editable.focus();
   }
 
   blurActiveElement() {
-    if (this.document.activeElement.getAttribute("tabindex") === "-1") {
-      this.document.activeElement.blur();
-    }
+    const editable = this.document.activeElement;
+    editable.blur();
+    editable.removeAttribute("contenteditable");
   }
 
   #setup(document, bindings, selection, editor, file, data, tools) {
@@ -395,7 +393,7 @@ export class Controller {
 
   async handleEvent(event) {
     if (event.type !== "pointermove") {
-      console.log("Upon", event.type, event);
+      console.log("BEFORE", event.type, event);
     }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
@@ -464,11 +462,14 @@ export class Controller {
     }
     if (event.type !== "pointermove") {
       console.log(
-        "!",
+        "AFTER",
         event.type,
+        "ACTIVE",
+        this.document.activeElement?.tagName,
         this.mode ? "BLOCK" : "INLINE",
-        this.document.activeElement,
+        "AT",
         this.selection.getInlineRange()?.at,
+        "TO",
         this.selection.getInlineRange()?.to,
       );
     }
@@ -488,14 +489,11 @@ export class Controller {
   // Focus change transitions between inline and block mode.
 
   focusin(event) {
-    this.toInlineMode(Range.over(event.target));
+    this.toInlineMode(event.target);
   }
 
   focusout(event) {
-    this.toBlockMode(Range.over(event.target), false);
-    if (event.target.getAttribute("tabindex") === "-1") {
-      event.target.removeAttribute("tabindex");
-    }
+    this.toBlockMode(event.target, false);
   }
 
   // Clipboard event interception in block mode.
@@ -670,7 +668,7 @@ export class Controller {
           return;
         } else if (event.target.classList.contains("editable")) {
           event.preventDefault();
-          event.target.setAttribute("tabindex", "-1");
+          event.target.setAttribute("contenteditable", "plaintext-only");
           event.target.focus();
         } else {
           event.preventDefault();

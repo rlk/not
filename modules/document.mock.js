@@ -2,11 +2,19 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-import { DOMParser, DocumentFragment } from "@b-fuze/deno-dom";
+import { DocumentFragment, DOMParser } from "@b-fuze/deno-dom";
 
 // MockDOMParser is not strictly a mock as it uses a real DOMParser. However,
 // it attaches mocks to the resulting document.
 export class MockDOMParser {
+  focusElement = (_) => {};
+  blurElement = (_) => {};
+
+  constructor(focusElement = (_) => {}, blurElement = (_) => {}) {
+    this.focusElement = focusElement;
+    this.blurElement = blurElement;
+  }
+
   parseFromString(html, mimeType) {
     const document = new DOMParser().parseFromString(html, mimeType);
 
@@ -19,6 +27,24 @@ export class MockDOMParser {
     document.selection = new MockSelection();
     document.getSelection = function () {
       return document.selection;
+    };
+
+    // Add focus and blur to all editable elements.
+    const tags = ["H1", "H2", "H3", "H4", "H5", "H6", "P"];
+    for (const element of Array.from(document.querySelectorAll(tags.join(",")))) {
+      element.focus = () => this.focusElement(element);
+      element.blur = () => this.blurElement(element);
+    }
+
+    // Ensure focus and blur are added to any new Elements.
+    const createElementOrig = document.createElement;
+    document.createElement = (localName) => {
+      const element = createElementOrig(localName);
+      if (tags.includes(localName)) {
+        element.focus = () => this.focusElement(element);
+        element.blur = () => this.blurElement(element);
+      }
+      return element;
     };
 
     return document;
@@ -168,7 +194,7 @@ export class MockElement extends MockEventTarget {
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Document
 export class MockDocument extends MockEventTarget {
-  elements = []
+  elements = [];
   createElement(tagName) {
     return this.elements[this.elements.length] = new MockElement(this, tagName);
   }
