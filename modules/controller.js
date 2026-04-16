@@ -95,7 +95,7 @@ export class Controller {
     bindings.setBlock("Enter", NONE, (range) => {
       this.focusEditableWithin(range);
     });
-    bindings.setInline("Enter", NONE, (range) => {
+    bindings.setInline("Enter", NONE, (_) => {
       this.blurActiveElement();
     });
     bindings.setAll("Enter", META, (range, mode) => {
@@ -104,7 +104,7 @@ export class Controller {
     bindings.setAll("Enter", ALT, (range, mode) => {
       this.focusEditableWithin(editor.createChild(range, mode));
     });
-    bindings.setInline("Escape", NONE, (range) => {
+    bindings.setInline("Escape", NONE, (_) => {
       this.blurActiveElement();
     });
 
@@ -795,9 +795,10 @@ export class Controller {
       case "z": {
         if (modifiers & META) {
           const command = this.editor.undo();
-          if (command && command.getMode() === this.mode) {
+          if (command) {
             if (command.getMode()) {
               this.selection.setBlockRange(command.getUndoRange());
+              this.mode = true;
             } else {
               this.selection.setInlineRange(command.getUndoRange());
             }
@@ -810,7 +811,7 @@ export class Controller {
       case "y": {
         if (modifiers & META) {
           const command = this.editor.redo();
-          if (command && command.getMode() === this.mode) {
+          if (command) {
             if (command.getMode()) {
               this.selection.setBlockRange(command.getRedoRange());
             } else {
@@ -841,7 +842,7 @@ export class Controller {
               return true;
             }
           }
-        } catch (e) {
+        } catch (_) {
           // console.error(e);
         }
       }
