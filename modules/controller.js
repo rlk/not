@@ -789,64 +789,68 @@ export class Controller {
     return () => this.activateBinding(key, modifiers);
   }
 
-  // async activateBinding(key, modifiers) {
+  // Look up the binding for `key` and `modifiers` and apply it. Use the current
+  // mode to determine which of the two selections to include, and which to set
+  // upon return.
+  //
+  // Undo and Redo have special handling for selection and mode that better
+  // align with user expectations. BLOCK mode undo and redo may cause INLINE
+  // changes without leaving BLOCK mode. Specifically,
+  //
+  // - If both the command mode and current mode are INLINE, then
+  //     - set the INLINE selection and remain in INLINE mode.
+  // - If the command mode is BLOCK, then regardless of the current mode,
+  //     - set the BLOCK selection and ensure we're in BLOCK mode.
+  //
   activateBinding(key, modifiers) {
-    switch (key) {
-      case "z": {
-        if (modifiers & META) {
-          const command = this.editor.undo();
-          if (command) {
-            if (command.getMode()) {
-              this.selection.setBlockRange(command.getUndoRange());
-              this.mode = true;
-            } else {
-              this.selection.setInlineRange(command.getUndoRange());
-            }
-          }
-          return true;
-        }
-        break;
-      }
-
-      case "y": {
-        if (modifiers & META) {
-          const command = this.editor.redo();
-          if (command) {
-            if (command.getMode()) {
-              this.selection.setBlockRange(command.getRedoRange());
-            } else {
-              this.selection.setInlineRange(command.getRedoRange());
-            }
-          }
-          return true;
-        }
-        break;
-      }
-
-      default: {
-        try {
-          if (this.mode) {
-            const func = this.bindings.getBlock(key, modifiers);
-            if (func) {
-              this.selection.setBlockRange(
-                func(this.selection.getBlockRange(), this.mode),
-              );
-              return true;
-            }
-          } else {
-            const func = this.bindings.getInline(key, modifiers);
-            if (func) {
-              this.selection.setInlineRange(
-                func(this.selection.getInlineRange(), this.mode),
-              );
-              return true;
-            }
-          }
-        } catch (_) {
-          // console.error(e);
+    if (modifiers & META && key === "z") {
+      const command = this.editor.undo();
+      if (command) {
+        if (command.getMode()) {
+          this.selection.setBlockRange(command.getUndoRange());
+          this.mode = true;
+        } else if (this.mode === false) {
+          this.selection.setInlineRange(command.getUndoRange());
         }
       }
+      return true;
     }
+
+    if (modifiers & META && key === "y") {
+      const command = this.editor.redo();
+      if (command) {
+        if (command.getMode()) {
+          this.selection.setBlockRange(command.getRedoRange());
+          this.mode = true;
+        } else if (this.mode === false) {
+          this.selection.setInlineRange(command.getRedoRange());
+        }
+      }
+      return true;
+    }
+
+    try {
+      if (this.mode) {
+        const func = this.bindings.getBlock(key, modifiers);
+        if (func) {
+          this.selection.setBlockRange(
+            func(this.selection.getBlockRange(), this.mode),
+          );
+          return true;
+        }
+      } else {
+        const func = this.bindings.getInline(key, modifiers);
+        if (func) {
+          this.selection.setInlineRange(
+            func(this.selection.getInlineRange(), this.mode),
+          );
+          return true;
+        }
+      }
+    } catch (_) {
+      // console.error(e);
+    }
+
     return false;
   }
 }
