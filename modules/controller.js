@@ -60,7 +60,10 @@ export class Controller {
   }
 
   focusEditableWithin(range) {
-    const editable = range.at.toElement().querySelector(editableSelector);
+    const element = range.at.toElement();
+    const editable = //
+      element.querySelector(editableSelector) ||
+      element.closest(editableSelector);
     editable.setAttribute("contentEditable", "plaintext-only");
     editable.focus();
   }
