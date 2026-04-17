@@ -540,7 +540,15 @@ describe("controller", () => {
       );
     });
 
-    it("pastes", async () => {
+    it("pastes after", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(paste(clipboardData));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p><.p><.li><li><p>pasted<.p><.li><.ol>/,
+      );
+    });
+
+    it("pastes overtop", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("ArrowDown", { shiftKey: true }));
       await handle(paste(clipboardData));
@@ -549,7 +557,7 @@ describe("controller", () => {
       );
     });
 
-    it("pastes a sibling", async () => {
+    it("pastes multiple", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("ArrowDown", { shiftKey: true }));
       await handle(paste(clipboardData));
@@ -558,18 +566,7 @@ describe("controller", () => {
         /<ol><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ol>/,
       );
     });
-    /*
-  it("pastes a child", async () => {
-    await handle(keydown("ArrowDown"));
-    await handle(keydown("ArrowDown", { shiftKey: true }));
-    await handle(paste(clipboardData));
-    await handle(keydown("Enter", { altKey: true, shiftKey: true }));
-    await handle(paste(clipboardData));
-    expect(normalize(document.body).outerHTML).toMatch(
-      /<ol><li><p>pasted<.p><ol><li><p>pasted<.p><.li><.ol><.li><.ol>/,
-    );
-  });
-  */
+
     it("copies and pastes a block", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter"));
@@ -664,36 +661,44 @@ describe("controller", () => {
         /<h1>Renamed<.h1>/,
       );
     });
-    /*
-  it("deletes the root", async () => {
-    await handle(keydown("Enter"));
-    await handle(beforeinput("insertText", { data: "Renamed" }));
-    await handle(keydown("Enter"));
-    await handle(keydown("Backspace"));
-    expect(normalize(document.body).outerHTML).toMatch(
-      /<h1>Untitled<.h1>/,
-    );
-  });
 
-  it("deletes a sibling", async () => {
-    await handle(keydown("ArrowDown"));
-    await handle(keydown("Enter", { metaKey: true, shiftKey: true }));
-    await handle(keydown("Backspace"));
-    expect(normalize(document.body).outerHTML).toMatch(
-      /<ol><li><p><.p><.li><.ol>/,
-    );
-  });
+    it("deletes a sibling", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { metaKey: true }));
+      await handle(keydown("Enter"));
 
-  it("deletes a child", async () => {
-    await handle(keydown("ArrowDown"));
-    await handle(keydown("Enter", { altKey: true, shiftKey: true }));
-    await handle(keydown("Backspace"));
-    expect(normalize(document.body).outerHTML).toMatch(
-      /<ol><li><p><.p><.li><.ol>/,
-    );
-  });
-  */
-  });
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("ArrowDown", { shiftKey: true }));
+      await handle(keydown("Backspace"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p><.p><.li><.ol>/,
+      );
+    });
+
+    it("deletes a child", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { altKey: true }));
+      await handle(keydown("Enter"));
+
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("ArrowDown", { shiftKey: true }));
+      await handle(keydown("Backspace"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p><.p><.li><.ol>/,
+      );
+    });
+
+    it("deletes the root", async () => {
+      using deleteSpy = spy(controller.data, "delete");
+
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "Renamed" }));
+      await handle(keydown("Enter"));
+      await handle(keydown("Backspace"));
+
+      assertSpyCalls(deleteSpy, 1);
+    });
+});
 
   describe("mode", () => {
     let target;

@@ -112,12 +112,11 @@ export class Controller {
     });
 
     bindings.setBlock("Backspace", NONE, (range, _) => {
-      // if (range.at.reference.tagName === rootTag) {
-      //   await data.delete();
-      //   return selection.getBlockRange();
-      // } else {
-      return editor.deleteBlock(range);
-      // }
+      if (range.at.reference.tagName === rootTag) {
+        void data.delete();
+      } else {
+        return editor.deleteBlock(range);
+      }
     });
 
     bindings.setAll("1", META + SHIFT, (range, mode) => {
