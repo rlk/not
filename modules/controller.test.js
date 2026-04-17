@@ -48,6 +48,18 @@ function cut(clipboardData) {
   return createEvent({ type: "cut", clipboardData: clipboardData });
 }
 
+function compositionstart() {
+  return createEvent({ type: "compositionstart" });
+}
+
+function compositionupdate() {
+  return createEvent({ type: "compositionupdate" });
+}
+
+function compositionend(data) {
+  return createEvent({ type: "compositionend", data: data });
+}
+
 function keydown(key, entries) {
   return createEvent({ type: "keydown", key: key, ...entries });
 }
@@ -116,657 +128,592 @@ async function setup() {
   return controller;
 }
 
-async function modifiedDocument(events) {
-  const controller = await setup();
-
-  for (const event of events) {
-    await controller.handleEvent(event);
-  }
-
-  return normalize(controller.document.body, true).outerHTML;
-}
-
-const enterFirstItem = [
-  keydown("ArrowDown"),
-  keydown("Enter"),
-];
-
-const insertAlpha = [
-  beforeinput("insertText", { data: "alpha" }),
-];
-
-const insertAlphaBravoCharlie = [
-  beforeinput("insertText", { data: "alpha bravo charlie" }),
-];
-
-const leave = [
-  keydown("Enter"),
-];
-
 const dataTransfer = { getData: (_) => "data" };
 
 describe("controller editing", () => {
+  let document;
+  let controller;
   let clipboardData;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    const focusElement = (element) => {
+      controller.handleEvent({ type: "focusin", target: element });
+      document.activeElement = element;
+    };
+    const blurElement = (element) => {
+      controller.handleEvent({ type: "focusout", target: element });
+      document.activeElement = document.body;
+    };
+
+    setParser(new MockDOMParser(focusElement, blurElement));
+
+    document = parseDocument(indexHTML);
+
+    const bindings = new Bindings();
+    const storage = new MockStorage();
+    const selection = new Selection(document);
+    const editor = new Editor(document, { bell: () => {} });
+    const file = new File(document);
+    const data = await Data.init(document, storage, (_) => true);
+    const tools = new Tools(document, storage, selection, editor, data);
+
+    controller = new Controller(
+      document,
+      bindings,
+      selection,
+      editor,
+      file,
+      data,
+      tools,
+    );
+
+    selection.refresh();
     clipboardData = new MockDataTransfer("<li><p>pasted</p></li>");
   });
 
+  const handle = (event) => {
+    return controller.handleEvent(event);
+  };
+
+  it("initializes", () => {
+    expect(normalize(document.body).outerHTML).toMatch(
+      /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+    );
+  });
+
   it("inserts text", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-
-      beforeinput("insertText", { data: "alpha" }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
   it("inserts composition", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      createEvent({ type: "compositionstart" }),
-      createEvent({ type: "compositionupdate" }),
-
-      beforeinput("insertCompositionText", { data: "?" }),
-      keydown("?"),
-
-      createEvent({ type: "compositionend", data: "!" }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(compositionstart());
+    await handle(compositionupdate());
+    await handle(beforeinput("insertCompositionText", { data: "?" }));
+    await handle(keydown("?"));
+    await handle(compositionend("!"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha bravo charlie!<.p><.li><.ol>/,
     );
   });
 
   it("inserts replacement", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      beforeinput("insertReplacementText", { data: "data" }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(beforeinput("insertReplacementText", { data: "data" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
   it("inserts from paste data", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      beforeinput("insertFromPaste", { data: "data" }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(beforeinput("insertFromPaste", { data: "data" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
   it("inserts from paste dataTransfer", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(
       beforeinput("insertFromPaste", { dataTransfer: dataTransfer }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    );
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes by cut", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 12),
-      beforeinput("deleteByCut"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 12));
+    await handle(beforeinput("deleteByCut"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a selection", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 12),
-      beforeinput("deleteContentBackward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 12));
+    await handle(beforeinput("deleteContentBackward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a character backward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(11, 11),
-      beforeinput("deleteContentBackward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(11, 11));
+    await handle(beforeinput("deleteContentBackward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha brav charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a word backward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(11, 11),
-      beforeinput("deleteWordBackward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(11, 11));
+    await handle(beforeinput("deleteWordBackward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha\s\scharlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a line backward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(11, 11),
-      beforeinput("deleteHardLineBackward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(11, 11));
+    await handle(beforeinput("deleteHardLineBackward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p> charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a character forward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 6),
-      beforeinput("deleteContentForward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 6));
+    await handle(beforeinput("deleteContentForward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha ravo charlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a word forward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 6),
-      beforeinput("deleteWordForward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 6));
+    await handle(beforeinput("deleteWordForward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha\s\scharlie<.p><.li><.ol>/,
     );
   });
 
   it("deletes a line forward", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 6),
-      beforeinput("deleteHardLineForward"),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 6));
+    await handle(beforeinput("deleteHardLineForward"));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <.p><.li><.ol>/,
     );
   });
 
   it("styles a", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("k", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("k", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <a.*>bravo<.a> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles em", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("h", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("h", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles b", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("b", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("b", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <b>bravo<.b> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles i", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("i", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("i", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <i>bravo<.i> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles u", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("u", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("u", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <u>bravo<.u> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles s", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("-", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("-", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <s>bravo<.s> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles sub", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown(",", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown(",", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <sub>bravo<.sub> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles sup", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown("'", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown("'", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <sup>bravo<.sup> charlie<.p><.li><.ol>/,
     );
   });
 
   it("styles code", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlphaBravoCharlie,
-
-      select(6, 11),
-      keydown(".", { metaKey: true }),
-
-      ...leave,
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+    await handle(select(6, 11));
+    await handle(keydown(".", { metaKey: true }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha <code>bravo<.code> charlie<.p><.li><.ol>/,
     );
   });
 
   it("makes heading", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlpha,
-      ...leave,
-
-      keydown("1", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("1", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><h2>alpha<.h2><.li><.ol>/,
     );
   });
 
   it("makes paragraph", async () => {
-    await expect(modifiedDocument([
-      keydown("2", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("2", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<article><p>Untitled<.p>/,
     );
   });
 
   it("makes table", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("6", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("6", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="table"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes ordered list", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("7", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("7", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="ordered"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes unordered list", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("7", { metaKey: true, shiftKey: true }),
-      keydown("8", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("7", { metaKey: true, shiftKey: true }));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="unordered"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes flat list", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("0", { metaKey: true, shiftKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("0", { metaKey: true, shiftKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="flat"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes table deep", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("ﬂ", { metaKey: true, shiftKey: true, altKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("ﬂ", { metaKey: true, shiftKey: true, altKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="table"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes ordered list deep", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("‡", { metaKey: true, shiftKey: true, altKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("‡", { metaKey: true, shiftKey: true, altKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="ordered"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes unordered list deep", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("7", { metaKey: true, shiftKey: true }),
-      keydown("°", { metaKey: true, shiftKey: true, altKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("7", { metaKey: true, shiftKey: true }));
+    await handle(keydown("°", { metaKey: true, shiftKey: true, altKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="unordered"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("makes flat list deep", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("8", { metaKey: true, shiftKey: true }),
-      keydown("‚", { metaKey: true, shiftKey: true, altKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("8", { metaKey: true, shiftKey: true }));
+    await handle(keydown("‚", { metaKey: true, shiftKey: true, altKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol class="flat"><li><p><.p><.li><.ol>/,
     );
   });
 
   it("creates a sibling", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-
-      keydown("Enter"),
-      beforeinput("insertText", { data: "alpha" }),
-      keydown("Enter"),
-
-      keydown("Enter", { metaKey: true }),
-      beforeinput("insertText", { data: "bravo" }),
-      keydown("Enter"),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("Enter", { metaKey: true }));
+    await handle(beforeinput("insertText", { data: "bravo" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<li><p>alpha<.p><.li><li><p>bravo<.p><.li>/,
     );
   });
 
   it("creates a child", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-
-      keydown("Enter"),
-      beforeinput("insertText", { data: "alpha" }),
-      keydown("Enter"),
-
-      keydown("Enter", { altKey: true }),
-      beforeinput("insertText", { data: "bravo" }),
-      keydown("Enter"),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("Enter", { altKey: true }));
+    await handle(beforeinput("insertText", { data: "bravo" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<li><p>alpha<.p><ol><li><p>bravo<.p><.li><.ol><.li><.ol>/,
     );
   });
 
   it("pastes", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("ArrowDown", { shiftKey: true }),
-      paste(clipboardData),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("ArrowDown", { shiftKey: true }));
+    await handle(paste(clipboardData));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>pasted<.p><.li><.ol>/,
     );
   });
 
   it("pastes a sibling", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("ArrowDown", { shiftKey: true }),
-      paste(clipboardData),
-      paste(clipboardData),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("ArrowDown", { shiftKey: true }));
+    await handle(paste(clipboardData));
+    await handle(paste(clipboardData));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ol>/,
     );
   });
-/*
+  /*
   it("pastes a child", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("ArrowDown", { shiftKey: true }),
-      paste(clipboardData),
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("ArrowDown", { shiftKey: true }));
+      await handle(paste(clipboardData));
 
-      keydown("Enter", { altKey: true, shiftKey: true }),
-      paste(clipboardData),
-    ])).resolves.toMatch(
+      await handle(keydown("Enter", { altKey: true, shiftKey: true }));
+      await handle(paste(clipboardData));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>pasted<.p><ol><li><p>pasted<.p><.li><.ol><.li><.ol>/,
     );
   });
-*/
+  */
   it("copies and pastes a block", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-
-      keydown("Enter"),
-      beforeinput("insertText", { data: "alpha" }),
-      keydown("Enter"),
-
-      keydown("Enter", { metaKey: true }),
-      beforeinput("insertText", { data: "bravo" }),
-      keydown("Enter"),
-
-      keydown("ArrowUp"),
-      keydown("ArrowUp", { shiftKey: true }),
-      copy(clipboardData),
-
-      keydown("ArrowDown"),
-      keydown("ArrowDown"),
-      paste(clipboardData),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("Enter", { metaKey: true }));
+    await handle(beforeinput("insertText", { data: "bravo" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("ArrowUp"));
+    await handle(keydown("ArrowUp", { shiftKey: true }));
+    await handle(copy(clipboardData));
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("ArrowDown"));
+    await handle(paste(clipboardData));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha<.p><.li><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
   it("cuts and pastes a block", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-
-      keydown("Enter"),
-      beforeinput("insertText", { data: "alpha" }),
-      keydown("Enter"),
-
-      keydown("Enter", { metaKey: true }),
-      beforeinput("insertText", { data: "bravo" }),
-      keydown("Enter"),
-
-      keydown("ArrowUp"),
-      keydown("ArrowUp", { shiftKey: true }),
-      cut(clipboardData),
-
-      keydown("ArrowDown"),
-      paste(clipboardData),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("Enter", { metaKey: true }));
+    await handle(beforeinput("insertText", { data: "bravo" }));
+    await handle(keydown("Enter"));
+    await handle(keydown("ArrowUp"));
+    await handle(keydown("ArrowUp", { shiftKey: true }));
+    await handle(cut(clipboardData));
+    await handle(keydown("ArrowDown"));
+    await handle(paste(clipboardData));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
   it("undoes a block command", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("Enter", { metaKey: true }),
-      keydown("Enter"),
-      keydown("z", { metaKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter", { metaKey: true }));
+    await handle(keydown("Enter"));
+    await handle(keydown("z", { metaKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
   it("redoes a block command", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("Enter", { metaKey: true }),
-      keydown("Enter"),
-      keydown("z", { metaKey: true }),
-      keydown("y", { metaKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter", { metaKey: true }));
+    await handle(keydown("Enter"));
+    await handle(keydown("z", { metaKey: true }));
+    await handle(keydown("y", { metaKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p><.p><.li><li><p><.p><.li><.ol>/,
     );
   });
 
   it("undoes an inline command", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlpha,
-
-      keydown("z", { metaKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("z", { metaKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
   it("redoes an inline command", async () => {
-    await expect(modifiedDocument([
-      ...enterFirstItem,
-      ...insertAlpha,
-
-      keydown("z", { metaKey: true }),
-      keydown("y", { metaKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("ArrowDown"));
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "alpha" }));
+    await handle(keydown("z", { metaKey: true }));
+    await handle(keydown("y", { metaKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p>alpha<.p><.li><.ol>/,
     );
   });
 
   it("doesn't create a sibling of the root", async () => {
-    await expect(modifiedDocument([
-      keydown("Enter", { metaKey: true }),
-    ])).resolves.toMatch(
+    await handle(keydown("Enter", { metaKey: true }));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<main><article><h1>.*<.h1><ol><li><p><.p><.li><.ol><.article><.main>/,
     );
   });
 
   it("renames the root", async () => {
-    await expect(modifiedDocument([
-      keydown("Enter"),
-      beforeinput("insertText", { data: "Renamed" }),
-      keydown("Enter"),
-    ])).resolves.toMatch(
+    await handle(keydown("Enter"));
+    await handle(beforeinput("insertText", { data: "Renamed" }));
+    await handle(keydown("Enter"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<h1>Renamed<.h1>/,
     );
   });
   /*
   it("deletes the root", async () => {
-    await expect(modifiedDocument([
-      keydown("Enter"),
-      beforeinput("insertText", { data: "Renamed" }),
-      keydown("Enter"),
-      keydown("Backspace"),
-    ])).resolves.toMatch(
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "Renamed" }));
+      await handle(keydown("Enter"));
+      await handle(keydown("Backspace"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<h1>Untitled<.h1>/,
     );
   });
 
   it("deletes a sibling", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("Enter", { metaKey: true, shiftKey: true }),
-      keydown("Backspace"),
-    ])).resolves.toMatch(
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { metaKey: true, shiftKey: true }));
+      await handle(keydown("Backspace"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p><.p><.li><.ol>/,
     );
   });
 
   it("deletes a child", async () => {
-    await expect(modifiedDocument([
-      keydown("ArrowDown"),
-      keydown("Enter", { altKey: true, shiftKey: true }),
-      keydown("Backspace"),
-    ])).resolves.toMatch(
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { altKey: true, shiftKey: true }));
+      await handle(keydown("Backspace"));
+    expect(normalize(document.body).outerHTML).toMatch(
       /<ol><li><p><.p><.li><.ol>/,
     );
   });
