@@ -12,7 +12,7 @@ import { MockDataTransfer } from "./datatransfer.mock.js";
 import { normalize, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Editor } from "./editor.js";
-import { File } from "./file.js";
+import { MockFile } from "./file.mock.js";
 import { indexHTML } from "./index.html.js";
 import { Metadata } from "./metadata.js";
 import { Range, toEqualRange } from "./range.js";
@@ -119,7 +119,7 @@ describe("controller", () => {
     const storage = new MockStorage();
     const selection = new Selection(document);
     const editor = new Editor(document, { bell: () => {} });
-    const file = new File(document);
+    const file = new MockFile();
     const data = await Data.init(document, storage, (_) => true);
     const tools = new Tools(document, storage, selection, editor, data);
 
@@ -138,8 +138,8 @@ describe("controller", () => {
     clipboardData = new MockDataTransfer("<li><p>pasted</p></li>");
   });
 
-  const handle = (event) => {
-    return controller.handleEvent(event);
+  const handle = async (event) => {
+    return await controller.handleEvent(event);
   };
 
   describe("editing", () => {
@@ -698,7 +698,7 @@ describe("controller", () => {
 
       assertSpyCalls(deleteSpy, 1);
     });
-});
+  });
 
   describe("mode", () => {
     let target;
@@ -1184,7 +1184,7 @@ describe("controller", () => {
     });
   });
 
-  describe("controller drag", () => {
+  describe("drag", () => {
     let scroll;
     let target;
     let captured;
@@ -1255,6 +1255,90 @@ describe("controller", () => {
 
       assertSpyCalls(moveSpy, 1);
       assertSpyCalls(cancelSpy, 1);
+    });
+  });
+
+  describe("import / export", () => {
+    it("exports one", async () => {
+      controller.file.timePasses(1);
+      await handle(keydown("F10", { metaKey: true }));
+
+      expect(controller.file.filesystem.get("1")).toMatch(
+        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+    });
+
+    it("exports one twice", async () => {
+      controller.file.timePasses(1);
+      await handle(keydown("F10", { metaKey: true }));
+
+      controller.file.timePasses(2);
+      await handle(keydown("F10", { metaKey: true }));
+
+      expect(controller.file.filesystem.get("1")).toMatch(
+        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+      expect(controller.file.filesystem.get("2")).toMatch(
+        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+    });
+
+    it("exports all", async () => {
+      await controller.data.create("Alpha");
+      await controller.data.create("Bravo");
+
+      controller.file.timePasses(1);
+      await handle(keydown("F11", { metaKey: true }));
+
+      expect(controller.file.filesystem.get("1")).toMatch(
+        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+      expect(controller.file.filesystem.get("1")).toMatch(
+        /<article.*><h1>Alpha<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+      expect(controller.file.filesystem.get("1")).toMatch(
+        /<article.*><h1>Bravo<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+    });
+
+    it("imports", async () => {
+      controller.file.filesystem.set("exported.html", `
+        <html>
+          <body>
+            <main>
+              <article><h1>Gamma</h1></article>
+              <article><h1>Delta</h1></article>
+            </main>
+          </body>
+        </html>`);
+
+      controller.file.userSelects("exported.html");
+      await handle(keydown("F12", { metaKey: true }));
+
+      await controller.data.lucky("Gamma");
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<h1>Gamma<.h1>/,
+      );
+      await controller.data.lucky("Delta");
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<h1>Delta<.h1>/,
+      );
+    });
+
+    it("handles a bad import", async () => {
+      controller.file.filesystem.set("exported.html", `
+        <html>
+          <body>
+            <h1>Junk</h1>
+          </body>
+        </html>`);
+
+      controller.file.userSelects("exported.html");
+      await handle(keydown("F12", { metaKey: true }));
+
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
     });
   });
 });

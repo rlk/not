@@ -30,7 +30,7 @@ async function importFetch(name) {
 
 async function exportAll() {
   await data.exportAll()
-    .then((all) => file.write(all, File.name(new Date())));
+    .then((all) => file.write(all, file.name(new Date())));
 }
 
 async function importAll() {

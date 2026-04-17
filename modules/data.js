@@ -35,17 +35,7 @@ export class Data {
     return data;
   }
 
-  #startSpinner() {
-    this.document.getElementById("spinner")?.classList?.add("spinning");
-  }
-
-  #stopSpinner() {
-    this.document.getElementById("spinner")?.classList?.remove("spinning");
-  }
-
   async search(text) {
-    // this.#startSpinner();
-
     const values = await Promise.all(
       text.split(/\s+/).map((word) => this.storage.search(word.toLowerCase())),
     );
@@ -58,7 +48,6 @@ export class Data {
     });
     const ranking = [...scores].sort((x, y) => y[1] - x[1]).map((x) => x[0]);
 
-    // this.#stopSpinner();
     return ranking;
   }
 
@@ -162,7 +151,7 @@ export class Data {
   async importAll(html) {
     const document = parseDocument(html);
 
-    for (const node of Array.from(document.querySelectorAll(rootSelector))) {
+    for (const node of document.querySelectorAll(rootSelector)) {
       const date = node.dataset.date ? new Date(node.dataset.date) : new Date();
 
       delete node.dataset.date;

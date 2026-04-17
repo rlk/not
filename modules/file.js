@@ -46,7 +46,7 @@ export class File {
 
   // Returns a cross-platform valid HTML file name with date and time encoded
   // for consistency and readability. Lexicographical order is chronological.
-  static name(when) {
+  name(when) {
     const dateOpt = {
       day: "2-digit",
       year: "numeric",

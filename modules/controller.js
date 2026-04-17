@@ -238,15 +238,21 @@ export class Controller {
       return editor.moveNext(range);
     });
 
-    // bindings.setAll("F10", META, async (_) => {
-    //   await data.exportOne().then((x) => file.write(x, File.name(new Date())));
-    // });
-    // bindings.setAll("F11", META, async (_) => {
-    //   await data.exportAll().then((x) => file.write(x, File.name(new Date())));
-    // });
-    // bindings.setAll("F12", META, async (_) => {
-    //   await file.read().then((x) => data.importAll(x));
-    // });
+    bindings.setAll("F10", META, async (range) => {
+      const text = await data.exportOne();
+      file.write(text, file.name(new Date()));
+      return range;
+    });
+    bindings.setAll("F11", META, async (range) => {
+      const text = await data.exportAll();
+      file.write(text, file.name(new Date()));
+      return range;
+    });
+    bindings.setAll("F12", META, async (range) => {
+      const text = await file.read();
+      await data.importAll(text);
+      return range;
+    });
 
     bindings.setInline("e", META, (range, _) => {
       return tools.attribute.enter(range, () => {
@@ -394,9 +400,9 @@ export class Controller {
   }
 
   async handleEvent(event) {
-    if (event.type !== "pointermove") {
-      console.log("BEFORE", event.type, event);
-    }
+    // if (event.type !== "pointermove") {
+    //   console.log("BEFORE", event.type, event);
+    // }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
     } else if (this.tools.attribute.handlesEvent(event)) {
@@ -434,7 +440,7 @@ export class Controller {
           this.focusout(event);
           break;
         case "keydown":
-          this.keydown(event);
+          await this.keydown(event);
           break;
         case "mousedown":
           this.mousedown(event);
@@ -462,19 +468,19 @@ export class Controller {
           break;
       }
     }
-    if (event.type !== "pointermove") {
-      console.log(
-        "AFTER",
-        event.type,
-        "ACTIVE",
-        this.document.activeElement?.tagName,
-        this.mode ? "BLOCK" : "INLINE",
-        "AT",
-        this.selection.getInlineRange()?.at,
-        "TO",
-        this.selection.getInlineRange()?.to,
-      );
-    }
+    // if (event.type !== "pointermove") {
+    //   console.log(
+    //     "AFTER",
+    //     event.type,
+    //     "ACTIVE",
+    //     this.document.activeElement?.tagName,
+    //     this.mode ? "BLOCK" : "INLINE",
+    //     "AT",
+    //     this.selection.getInlineRange()?.at,
+    //     "TO",
+    //     this.selection.getInlineRange()?.to,
+    //   );
+    // }
   }
 
   // Drag-and-drop is prevented, as the position of the drop target can't be
@@ -639,15 +645,14 @@ export class Controller {
     event.preventDefault();
   }
 
-  // async keydown(event) {
-  keydown(event) {
+  async keydown(event) {
     this.modifiers = //
       (event.altKey ? ALT : 0) +
       (event.metaKey ? META : 0) +
       (event.shiftKey ? SHIFT : 0);
 
     if (!this.compositionSession) {
-      const handled = this.activateBinding(event.key, this.modifiers);
+      const handled = await this.activateBinding(event.key, this.modifiers);
       if (handled) {
         event.preventDefault();
       }
@@ -804,7 +809,7 @@ export class Controller {
   // - If the command mode is BLOCK, then regardless of the current mode,
   //     - set the BLOCK selection and ensure we're in BLOCK mode.
   //
-  activateBinding(key, modifiers) {
+  async activateBinding(key, modifiers) {
     if (modifiers & META && key === "z") {
       const command = this.editor.undo();
       if (command) {
@@ -835,22 +840,22 @@ export class Controller {
       if (this.mode) {
         const func = this.bindings.getBlock(key, modifiers);
         if (func) {
-          this.selection.setBlockRange(
-            func(this.selection.getBlockRange(), this.mode),
-          );
+          const before = this.selection.getBlockRange();
+          const after = await func(before, this.mode);
+          this.selection.setBlockRange(after);
           return true;
         }
       } else {
         const func = this.bindings.getInline(key, modifiers);
         if (func) {
-          this.selection.setInlineRange(
-            func(this.selection.getInlineRange(), this.mode),
-          );
+          const before = this.selection.getInlineRange();
+          const after = await func(before, this.mode);
+          this.selection.setInlineRange(after);
           return true;
         }
       }
-    } catch (_) {
-      // console.error(e);
+    } catch (e) {
+      console.error(e);
     }
 
     return false;
