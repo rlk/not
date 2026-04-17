@@ -839,14 +839,6 @@ describe("controller", () => {
       expect(controller.selection.getInlineRange()).toEqualRange(range);
     });
 
-    it("prioritizes tag click", async () => {
-      const target = document.querySelector("P > A");
-
-      await handle(click(target));
-
-      expect(controller.mode).toBe(true);
-    });
-
     it("clicks once for editable and twice for inline", async () => {
       const target = document.querySelector("P");
 
@@ -884,6 +876,15 @@ describe("controller", () => {
 
       showSpy = spy(controller.tools.attribute, "showEditor");
       hideSpy = spy(controller.tools.attribute, "hideEditor");
+    });
+
+    it("lets tag click fall to default", async () => {
+      const event = click(document.querySelector("P > A"));
+      const preventDefaultSpy = spy(event, "preventDefault");
+
+      await handle(event);
+
+      assertSpyCalls(preventDefaultSpy, 0);
     });
 
     it("hides attribute editor with no inline selection", async () => {
@@ -1251,14 +1252,4 @@ describe("controller", () => {
       assertSpyCalls(cancelSpy, 1);
     });
   });
-
-  /*
-    it("can thunk a binding", async () => {
-      using centerSpy = spy(controller.selection, "center");
-
-      controller.thunkBinding(" ", 0)();
-
-      assertSpyCalls(centerSpy, 1);
-    });
-    */
 });
