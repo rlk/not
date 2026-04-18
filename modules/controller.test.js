@@ -49,6 +49,10 @@ function cut(dataTransfer) {
   return createEvent("cut", { clipboardData: dataTransfer });
 }
 
+function compositionend(data) {
+  return createEvent("compositionend", { data });
+}
+
 function compositionstart() {
   return createEvent("compositionstart");
 }
@@ -57,12 +61,20 @@ function compositionupdate() {
   return createEvent("compositionupdate");
 }
 
-function compositionend(data) {
-  return createEvent("compositionend", { data });
+function focusin(target) {
+  return createEvent("focusin", { target });
+}
+
+function focusout(target) {
+  return createEvent("focusout", { target });
 }
 
 function keydown(key, entries) {
   return createEvent("keydown", { key, ...entries });
+}
+
+function mousedown(target) {
+  return createEvent("mousedown", { target });
 }
 
 function paste(dataTransfer) {
@@ -725,17 +737,14 @@ describe("controller", () => {
     });
 
     it("sets block mode with focus", async () => {
-      const focusin = createEvent("focusin", { target });
-      const focusout = createEvent("focusout", { target });
-
-      await handle(focusin);
+      await handle(focusin(target));
 
       expect(controller.mode).toBe(false);
 
       assertSpyCalls(enterSpy, 1);
       assertSpyCalls(focusSpy, 0);
 
-      await handle(focusout);
+      await handle(focusout(target));
 
       expect(controller.mode).toBe(true);
 
@@ -775,7 +784,7 @@ describe("controller", () => {
       assertSpyCalls(centerSpy, 1);
     });
 
-    it("stops dragover", async () => { // TODO
+    it("stops dragover", async () => {
       const event = createEvent("dragover", { dataTransfer: {} });
       const preventDefaultSpy = spy(event, "preventDefault");
 
@@ -793,8 +802,7 @@ describe("controller", () => {
     });
 
     it("preserves inline mode on menu title click", async () => {
-      const target = document.querySelector(".menu-title");
-      const event = createEvent("mousedown", { target });
+      const event = mousedown(document.querySelector(".menu-title"));
       using preventDefaultSpy = spy(event, "preventDefault");
 
       await handle(event);
@@ -803,8 +811,7 @@ describe("controller", () => {
     });
 
     it("preserves inline mode on menu item click", async () => {
-      const target = document.querySelector(".menu-item");
-      const event = createEvent("mousedown", { target });
+      const event = mousedown(document.querySelector(".menu-item"));
       using preventDefaultSpy = spy(event, "preventDefault");
 
       await handle(event);
