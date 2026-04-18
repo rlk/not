@@ -9,10 +9,16 @@ import { DocumentFragment, DOMParser } from "@b-fuze/deno-dom";
 export class MockDOMParser {
   focusElement = (_) => {};
   blurElement = (_) => {};
+  clickElement = (_) => {};
 
-  constructor(focusElement = (_) => {}, blurElement = (_) => {}) {
+  constructor(
+    focusElement = (_) => {},
+    blurElement = (_) => {},
+    clickElement = (_) => {},
+  ) {
     this.focusElement = focusElement;
     this.blurElement = blurElement;
+    this.clickElement = clickElement;
   }
 
   parseFromString(html, mimeType) {
@@ -31,12 +37,14 @@ export class MockDOMParser {
 
     // Add focus and blur to all editable elements.
     const tags = ["H1", "H2", "H3", "H4", "H5", "H6", "P"];
-    for (const element of Array.from(document.querySelectorAll(tags.join(",")))) {
+    for (
+      const element of Array.from(document.querySelectorAll(tags.join(",")))
+    ) {
       element.focus = () => this.focusElement(element);
       element.blur = () => this.blurElement(element);
     }
 
-    // Ensure focus and blur are added to any new Elements.
+    // Ensure focus, blur, and click are added to any new Elements.
     const createElementOrig = document.createElement;
     document.createElement = (localName) => {
       const element = createElementOrig(localName);
@@ -44,6 +52,7 @@ export class MockDOMParser {
         element.focus = () => this.focusElement(element);
         element.blur = () => this.blurElement(element);
       }
+      element.click = () => this.clickElement(element);
       return element;
     };
 
