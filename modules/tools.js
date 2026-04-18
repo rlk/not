@@ -28,7 +28,6 @@ class Tool {
   }
 
   leave() {
-    this.inputElement.blur();
     this.pop?.();
   }
 }

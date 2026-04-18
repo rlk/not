@@ -1,5 +1,6 @@
 [contenteditable] {
   white-space: pre-wrap;
+  border-color: transparent !important;
 }
 
 [contenteditable]:empty::before {

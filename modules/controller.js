@@ -64,7 +64,7 @@ export class Controller {
       range.at.toElement().querySelector(editableSelector) ||
       range.at.toElement().closest(editableSelector);
 
-    editable.setAttribute("contentEditable", "plaintext-only");
+    editable.setAttribute("contenteditable", "plaintext-only");
     editable.focus();
 
     if (range.at.isInText() || range.to.isInText()) {
