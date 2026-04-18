@@ -69,6 +69,10 @@ export const durableClasses = new Set([
   "unordered",
 ]);
 
+export function isRoot(element) {
+  return element.nodeName === rootTag;
+}
+
 export function isInMain(element) {
   return !!element?.closest("main");
 }

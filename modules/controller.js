@@ -75,7 +75,6 @@ export class Controller {
   blurActiveElement() {
     const editable = this.document.activeElement;
     editable.blur();
-    editable.removeAttribute("contenteditable");
   }
 
   #setup(document, bindings, selection, editor, file, data, tools) {
@@ -505,6 +504,7 @@ export class Controller {
   }
 
   focusout(event) {
+    event.target.removeAttribute("contenteditable");
     this.toBlockMode(event.target, false);
   }
 

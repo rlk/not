@@ -12,6 +12,7 @@ import {
   findNamedAncestor,
   headingSelector,
   isList,
+  isRoot,
   isSelectable,
   listSelector,
   normalizeNodes,
@@ -458,30 +459,38 @@ export class Editor {
 
   // Bindable function to move blocks up through the DOM.
   moveUp(range) {
-    return this.#pushNonEmpty(
-      Command.create(range, true, (command) => moveCount(command, range, -1)),
-    );
+    if (!isRoot(range.at.reference)) {
+      return this.#pushNonEmpty(
+        Command.create(range, true, (command) => moveCount(command, range, -1)),
+      );
+    }
   }
 
   // Bindable function to move blocks down through the DOM.
   moveDown(range) {
-    return this.#pushNonEmpty(
-      Command.create(range, true, (command) => moveCount(command, range, +1)),
-    );
+    if (!isRoot(range.at.reference)) {
+      return this.#pushNonEmpty(
+        Command.create(range, true, (command) => moveCount(command, range, +1)),
+      );
+    }
   }
 
   // Bindable function to move blocks up through the DOM.
   movePrevious(range) {
-    return this.#pushNonEmpty(
-      Command.create(range, true, (command) => movePrevious(command, range)),
-    );
+    if (!isRoot(range.at.reference)) {
+      return this.#pushNonEmpty(
+        Command.create(range, true, (command) => movePrevious(command, range)),
+      );
+    }
   }
 
   // Bindable function to move blocks down through the DOM.
   moveNext(range) {
-    return this.#pushNonEmpty(
-      Command.create(range, true, (command) => moveNext(command, range)),
-    );
+    if (!isRoot(range.at.reference)) {
+      return this.#pushNonEmpty(
+        Command.create(range, true, (command) => moveNext(command, range)),
+      );
+    }
   }
 
   // Pops an undo command, applies it, and pushes it onto the redo stack.
