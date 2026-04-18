@@ -864,19 +864,19 @@ describe("controller", () => {
 
     beforeEach(async () => {
       const data = `
-      <body>
-        <main>
-          <article>
-            <h1>Title</h1>
-            <ol>
-              <li>
-                <p>Here's a <a href="http://www.example.com">Link</a></p>
-              </li>
-            </ol>
-          </article>
-        </main>
-      </body>
-    `;
+        <body>
+          <main>
+            <article>
+              <h1>Title</h1>
+              <ol>
+                <li>
+                  <p>Here's a <a href="http://www.example.com">Link</a></p>
+                </li>
+              </ol>
+            </article>
+          </main>
+        </body>
+      `;
 
       const meta = await Metadata.of(data);
       await controller.data.storage.put(meta, data)
@@ -977,32 +977,32 @@ describe("controller", () => {
 
     beforeEach(async () => {
       const data = `
-      <body>
-        <main>
-          <article>
-            <h1>Title</h1>
-            <ol>
-              <li>
-                <p>alpha</p>
-                <ol>
-                  <li><p>alpha alpha</p></li>
-                  <li><p>alpha bravo</p></li>
-                  <li><p>alpha charlie</p></li>
-                </ol>
-              </li>
-              <li>
-                <p>bravo</p>
-                <ol>
-                  <li><p>bravo alpha</p></li>
-                  <li><p>bravo bravo</p></li>
-                  <li><p>bravo charlie</p></li>
-                </ol>
-              </li>
-            </ol>
-          </article>
-        </main>
-      </body>
-    `;
+        <body>
+          <main>
+            <article>
+              <h1>Title</h1>
+              <ol>
+                <li>
+                  <p>alpha</p>
+                  <ol>
+                    <li><p>alpha alpha</p></li>
+                    <li><p>alpha bravo</p></li>
+                    <li><p>alpha charlie</p></li>
+                  </ol>
+                </li>
+                <li>
+                  <p>bravo</p>
+                  <ol>
+                    <li><p>bravo alpha</p></li>
+                    <li><p>bravo bravo</p></li>
+                    <li><p>bravo charlie</p></li>
+                  </ol>
+                </li>
+              </ol>
+            </article>
+          </main>
+        </body>
+      `;
 
       const meta = await Metadata.of(data);
       await controller.data.storage.put(meta, data)
