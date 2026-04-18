@@ -60,12 +60,16 @@ export class Controller {
   }
 
   focusEditableWithin(range) {
-    const element = range.at.toElement();
     const editable = //
-      element.querySelector(editableSelector) ||
-      element.closest(editableSelector);
+      range.at.toElement().querySelector(editableSelector) ||
+      range.at.toElement().closest(editableSelector);
+
     editable.setAttribute("contentEditable", "plaintext-only");
     editable.focus();
+
+    if (range.at.isInText() || range.to.isInText()) {
+      this.selection.setInlineRange(range);
+    }
   }
 
   blurActiveElement() {
