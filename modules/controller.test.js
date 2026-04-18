@@ -41,12 +41,12 @@ function click(target, entries) {
   return createEvent("click", { target, ...entries });
 }
 
-function copy(clipboardData) {
-  return createEvent("copy", { clipboardData });
+function copy(dataTransfer) {
+  return createEvent("copy", { clipboardData: dataTransfer });
 }
 
-function cut(clipboardData) {
-  return createEvent("cut", { clipboardData });
+function cut(dataTransfer) {
+  return createEvent("cut", { clipboardData: dataTransfer });
 }
 
 function compositionstart() {
@@ -65,8 +65,8 @@ function keydown(key, entries) {
   return createEvent("keydown", { key, ...entries });
 }
 
-function paste(clipboardData) {
-  return createEvent("paste", { clipboardData });
+function paste(dataTransfer) {
+  return createEvent("paste", { clipboardData: dataTransfer });
 }
 
 function pointercancel(target, pointerId) {
@@ -93,13 +93,10 @@ function selectionchange() {
   return createEvent("selectionchange");
 }
 
-// TODO: unify this with clipdoardData.
-const dataTransfer = { getData: (_) => "data" };
-
 describe("controller", () => {
   let document;
   let controller;
-  let clipboardData;
+  let dataTransfer;
 
   beforeEach(async () => {
     const focusElement = (element) => {
@@ -135,7 +132,7 @@ describe("controller", () => {
 
     selection.refresh();
 
-    clipboardData = new MockDataTransfer("<li><p>pasted</p></li>");
+    dataTransfer = new MockDataTransfer("<li><p>pasted</p></li>");
   });
 
   const handle = async (event) => {
@@ -199,13 +196,12 @@ describe("controller", () => {
     });
 
     it("inserts from paste dataTransfer", async () => {
+      const dataTransfer = { getData: (_) => "data" };
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter"));
       await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
       await handle(select(6, 11));
-      await handle(
-        beforeinput("insertFromPaste", { dataTransfer }),
-      );
+      await handle(beforeinput("insertFromPaste", { dataTransfer }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>alpha data charlie<.p><.li><.ol>/,
@@ -542,7 +538,7 @@ describe("controller", () => {
 
     it("pastes after", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(paste(clipboardData));
+      await handle(paste(dataTransfer));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p><.p><.li><li><p>pasted<.p><.li><.ol>/,
       );
@@ -551,7 +547,7 @@ describe("controller", () => {
     it("pastes overtop", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("ArrowDown", { shiftKey: true }));
-      await handle(paste(clipboardData));
+      await handle(paste(dataTransfer));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>pasted<.p><.li><.ol>/,
       );
@@ -560,8 +556,8 @@ describe("controller", () => {
     it("pastes multiple", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("ArrowDown", { shiftKey: true }));
-      await handle(paste(clipboardData));
-      await handle(paste(clipboardData));
+      await handle(paste(dataTransfer));
+      await handle(paste(dataTransfer));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>pasted<.p><.li><li><p>pasted<.p><.li><.ol>/,
       );
@@ -577,10 +573,10 @@ describe("controller", () => {
       await handle(keydown("Enter"));
       await handle(keydown("ArrowUp"));
       await handle(keydown("ArrowUp", { shiftKey: true }));
-      await handle(copy(clipboardData));
+      await handle(copy(dataTransfer));
       await handle(keydown("ArrowDown"));
       await handle(keydown("ArrowDown"));
-      await handle(paste(clipboardData));
+      await handle(paste(dataTransfer));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>alpha<.p><.li><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
       );
@@ -596,9 +592,9 @@ describe("controller", () => {
       await handle(keydown("Enter"));
       await handle(keydown("ArrowUp"));
       await handle(keydown("ArrowUp", { shiftKey: true }));
-      await handle(cut(clipboardData));
+      await handle(cut(dataTransfer));
       await handle(keydown("ArrowDown"));
-      await handle(paste(clipboardData));
+      await handle(paste(dataTransfer));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>bravo<.p><.li><li><p>alpha<.p><.li><.ol>/,
       );
@@ -779,7 +775,7 @@ describe("controller", () => {
       assertSpyCalls(centerSpy, 1);
     });
 
-    it("stops dragover", async () => {
+    it("stops dragover", async () => { // TODO
       const event = createEvent("dragover", { dataTransfer: {} });
       const preventDefaultSpy = spy(event, "preventDefault");
 
@@ -1302,7 +1298,9 @@ describe("controller", () => {
     });
 
     it("imports", async () => {
-      controller.file.filesystem.set("exported.html", `
+      controller.file.filesystem.set(
+        "exported.html",
+        `
         <html>
           <body>
             <main>
@@ -1310,7 +1308,8 @@ describe("controller", () => {
               <article><h1>Delta</h1></article>
             </main>
           </body>
-        </html>`);
+        </html>`,
+      );
 
       controller.file.userSelects("exported.html");
       await handle(keydown("F12", { metaKey: true }));
@@ -1326,12 +1325,15 @@ describe("controller", () => {
     });
 
     it("handles a bad import", async () => {
-      controller.file.filesystem.set("exported.html", `
+      controller.file.filesystem.set(
+        "exported.html",
+        `
         <html>
           <body>
             <h1>Junk</h1>
           </body>
-        </html>`);
+        </html>`,
+      );
 
       controller.file.userSelects("exported.html");
       await handle(keydown("F12", { metaKey: true }));
