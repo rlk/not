@@ -6,6 +6,7 @@ import { Metadata } from "./metadata.js";
 import {
   editableSelector,
   emptyArticle,
+  normalizeHTML,
   normalizeNode,
   parseDocument,
   replaceDocument,
@@ -137,7 +138,7 @@ export class Data {
 
   async exportOne() {
     const article = await this.exportableArticle(this.key);
-    return this.exportableDocument(article).outerHTML;
+    return normalizeHTML(this.exportableDocument(article).outerHTML);
   }
 
   async exportAll() {
@@ -145,7 +146,7 @@ export class Data {
     const promises = keys.map((key) => this.exportableArticle(key));
     const articles = await Promise.all(promises);
 
-    return this.exportableDocument(...articles).outerHTML;
+    return normalizeHTML(this.exportableDocument(...articles).outerHTML);
   }
 
   async importAll(html) {
