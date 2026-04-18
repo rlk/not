@@ -6,6 +6,7 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import {
   editableSelector,
+  isSelectable,
   isSelectableInMain,
   nextMatch,
   previousMatch,
@@ -15,18 +16,9 @@ import {
   tableSelector,
 } from "./document.js";
 
-function nearest(range, selector) {
-  const element = range.at.toElement();
-
-  if (element.matches(selector)) {
-    return element;
-  }
-  if (element.querySelector(selector)) {
-    return element.querySelector(selector);
-  }
-  if (element.closest(selector)) {
-    return element.closest(selector);
-  }
+// Returns the given element only if selectable.
+function selectableOrUndefined(element) {
+  return (element && isSelectable(element)) ? element : undefined;
 }
 
 // Returns the range at the beginning of the given non-empty range.
@@ -91,14 +83,14 @@ function atLastSibling(range) {
 // Returns the range at the first child.
 function atFirstChild(range) {
   return Range.mapAt(range).reference((e) =>
-    e.lastElementChild?.firstElementChild
+    selectableOrUndefined(e.lastElementChild?.firstElementChild)
   );
 }
 
 // Returns the range at the last child.
 function atLastChild(range) {
   return Range.mapAt(range).reference((e) =>
-    e.lastElementChild?.lastElementChild
+    selectableOrUndefined(e.lastElementChild?.lastElementChild)
   );
 }
 
