@@ -111,9 +111,9 @@ export class Controller {
       this.blurActiveElement();
     });
 
-    bindings.setBlock("Backspace", NONE, (range, _) => {
+    bindings.setBlock("Backspace", NONE, async (range) => {
       if (range.at.reference.tagName === rootTag) {
-        void data.delete();
+        await data.delete();
       } else {
         return editor.deleteBlock(range);
       }

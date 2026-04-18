@@ -4,26 +4,10 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
-import { normalize, parseDocument, setParser } from "./document.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { File } from "./file.js";
 import { indexHTML } from "./index.html.js";
-
-class MockResolvingFileReader {
-  constructor() {}
-  readAsText(_) {
-    this.result = "abc";
-    this.onload();
-  }
-}
-
-class MockRejectingFileReader {
-  constructor() {}
-  readAsText(_) {
-    this.error = new Error("failure");
-    this.onerror();
-  }
-}
 
 describe("file", () => {
   let document;
@@ -43,18 +27,12 @@ describe("file", () => {
 
   it("reads success", () => {
     globalThis.FileReader = MockResolvingFileReader;
-
-    const promise = file.read();
-
-    expect(promise).resolves.toEqual("abc");
+    expect(file.read()).resolves.toEqual("success");
   });
 
   it("reads failure", () => {
     globalThis.FileReader = MockRejectingFileReader;
-
-    const promise = file.read();
-
-    expect(promise).rejects.toThrow("failure");
+    expect(file.read()).rejects.toThrow("failure");
   });
 
   it("writes", () => {
@@ -69,3 +47,19 @@ describe("file", () => {
     expect(file.name(new Date())).toMatch(/Notes.*.html/);
   });
 });
+
+class MockResolvingFileReader {
+  constructor() {}
+  readAsText(_) {
+    this.result = "success";
+    this.onload();
+  }
+}
+
+class MockRejectingFileReader {
+  constructor() {}
+  readAsText(_) {
+    this.error = new Error("failure");
+    this.onerror();
+  }
+}
