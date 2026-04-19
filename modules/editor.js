@@ -130,6 +130,21 @@ export class Editor {
     throw new Error(`Can't create a sibling at ${target.nodeName}`);
   }
 
+  #createBefore(command, range) {
+    const target = range.at.reference;
+    const parent = range.at.container;
+
+    if (target.nodeName === "LI") {
+      const element = this.#createLI(this.#createP(this.#createTextNode("")));
+
+      if (range.isEmpty()) {
+        range = Range.of(Point.of(target, parent));
+      }
+      return this.#overSelectable(this.#replace(command, range, element));
+    }
+    throw new Error(`Can't create a sibling before ${target.nodeName}`);
+  }
+
   #deleteBlock(command, range) {
     const target = range.at.reference;
     const parent = range.at.container;
@@ -330,6 +345,17 @@ export class Editor {
         range,
         mode,
         (c) => this.#createSibling(c, mode ? range : this.#atSelectable(range)),
+      ),
+    );
+  }
+
+  // Bindable function to create a sibling before.
+  createBefore(range, mode) {
+    return this.#push(
+      Command.create(
+        range,
+        mode,
+        (c) => this.#createBefore(c, mode ? range : this.#atSelectable(range)),
       ),
     );
   }

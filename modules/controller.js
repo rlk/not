@@ -109,6 +109,9 @@ export class Controller {
     bindings.setAll("Enter", ALT, (range, mode) => {
       this.focusEditableWithin(editor.createChild(range, mode));
     });
+    bindings.setAll("Enter", META + ALT, (range, mode) => {
+      this.focusEditableWithin(editor.createBefore(range, mode));
+    });
     bindings.setInline("Escape", NONE, (_) => {
       this.blurActiveElement();
     });
