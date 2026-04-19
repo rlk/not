@@ -254,6 +254,9 @@ export class Controller {
       return editor.moveNext(range);
     });
 
+    bindings.setAll("F1", META, (_) => {
+      globalThis.location.href = "settings"
+    });
     bindings.setAll("F10", META, async (range) => {
       const text = await data.exportOne();
       file.write(text, file.name(new Date()));
