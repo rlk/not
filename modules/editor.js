@@ -210,11 +210,11 @@ export class Editor {
       const command = Command.create(
         range,
         mode,
-        (command) => {
+        (c) => {
           elements.forEach((element) => {
-            rename(this.document, command, element, name);
+            rename(this.document, c, element, name);
           });
-          this.#renameAllHeadings(command);
+          this.#renameAllHeadings(c);
 
           return Range.of(
             Point.of(first, first.parentNode),
@@ -269,17 +269,19 @@ export class Editor {
   // Bindable function to insert `text` over a `range` in inline mode.
   insert(range, text) {
     const node = this.#createTextNode(text);
-    return this.#push(Command.createInline(
+    return this.#push(Command.create(
       range,
-      (command) => replace(this.document, command, range, node),
+      false,
+      (c) => replace(this.document, c, range, node),
     ));
   }
 
   // Bindable function to delete a `range` of text in inline mode.
   delete(range) {
-    return this.#push(Command.createInline(
+    return this.#push(Command.create(
       range,
-      (command) => replace(this.document, command, range),
+      false,
+      (c) => replace(this.document, c, range),
     ));
   }
 
@@ -288,7 +290,7 @@ export class Editor {
     return this.#push(Command.create(
       range,
       mode,
-      (command) => capture(this.document, command, range, name),
+      (c) => capture(this.document, c, range, name),
     ));
   }
 
@@ -297,7 +299,7 @@ export class Editor {
     return this.#push(Command.create(
       range,
       mode,
-      (command) => release(this.document, command, range, name),
+      (c) => release(this.document, c, range, name),
     ));
   }
 
@@ -316,11 +318,7 @@ export class Editor {
       Command.create(
         range,
         mode,
-        (command) =>
-          this.#createChild(
-            command,
-            mode ? range : this.#atSelectable(range),
-          ),
+        (c) => this.#createChild(c, mode ? range : this.#atSelectable(range)),
       ),
     );
   }
@@ -331,29 +329,23 @@ export class Editor {
       Command.create(
         range,
         mode,
-        (command) =>
-          this.#createSibling(
-            command,
-            mode ? range : this.#atSelectable(range),
-          ),
+        (c) => this.#createSibling(c, mode ? range : this.#atSelectable(range)),
       ),
     );
   }
 
   // Bindable function to delete selected elements.
   deleteBlock(range) {
-    return this.#push(Command.createBlock(
-      range,
-      (command) => this.#deleteBlock(command, range),
-    ));
+    return this.#push(
+      Command.create(range, false, (c) => this.#deleteBlock(c, range)),
+    );
   }
 
   // Bindable function to replace selected elements with clipboard contents.
   pasteBlock(range, data) {
-    return this.#push(Command.createBlock(
-      range,
-      (command) => this.#pasteBlock(command, range, data),
-    ));
+    return this.#push(
+      Command.create(range, false, (c) => this.#pasteBlock(c, range, data)),
+    );
   }
 
   // Bindable function to copy selected elements to the clipboard.
@@ -461,8 +453,8 @@ export class Editor {
     return this.#push(Command.create(
       range,
       false,
-      (command) => {
-        command.attribute(element, name, value);
+      (c) => {
+        c.attribute(element, name, value);
         return range;
       },
     ));
