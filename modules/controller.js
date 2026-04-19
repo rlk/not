@@ -814,7 +814,7 @@ export class Controller {
   //     - set the BLOCK selection and ensure we're in BLOCK mode.
   //
   async activateBinding(key, modifiers) {
-    if (modifiers & META && key === "z") {
+    if (modifiers === META && key === "z") {
       const command = this.editor.undo();
       if (command) {
         if (command.getMode()) {
@@ -827,7 +827,7 @@ export class Controller {
       return true;
     }
 
-    if (modifiers & META && key === "y") {
+    if (modifiers === META && key === "y") {
       const command = this.editor.redo();
       if (command) {
         if (command.getMode()) {

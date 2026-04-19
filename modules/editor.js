@@ -163,6 +163,24 @@ export class Editor {
     throw new Error(`Can't paste a block at ${target.nodeName}`);
   }
 
+  #moveCount(command, range, dist) {
+    const result = moveCount(command, range, dist);
+    this.#renameAllHeadings(command);
+    return result;
+  }
+
+  #movePrevious(command, range) {
+    const result = movePrevious(command, range);
+    this.#renameAllHeadings(command);
+    return result;
+  }
+
+  #moveNext(command, range) {
+    const result = moveNext(command, range);
+    this.#renameAllHeadings(command);
+    return result;
+  }
+
   // Renaming function for a single heading element.
   #renameHeading(command, element) {
     let depth = 1;
@@ -453,7 +471,7 @@ export class Editor {
   // Move blocks through the DOM (push even if empty).
   move(range, dist) {
     return this.#push(
-      Command.create(range, true, (command) => moveCount(command, range, dist)),
+      Command.create(range, true, (c) => this.#moveCount(c, range, dist)),
     );
   }
 
@@ -461,7 +479,7 @@ export class Editor {
   moveUp(range) {
     if (!isRoot(range.at.reference)) {
       return this.#pushNonEmpty(
-        Command.create(range, true, (command) => moveCount(command, range, -1)),
+        Command.create(range, true, (c) => this.#moveCount(c, range, -1)),
       );
     }
   }
@@ -470,7 +488,7 @@ export class Editor {
   moveDown(range) {
     if (!isRoot(range.at.reference)) {
       return this.#pushNonEmpty(
-        Command.create(range, true, (command) => moveCount(command, range, +1)),
+        Command.create(range, true, (c) => this.#moveCount(c, range, +1)),
       );
     }
   }
@@ -479,7 +497,7 @@ export class Editor {
   movePrevious(range) {
     if (!isRoot(range.at.reference)) {
       return this.#pushNonEmpty(
-        Command.create(range, true, (command) => movePrevious(command, range)),
+        Command.create(range, true, (c) => this.#movePrevious(c, range)),
       );
     }
   }
@@ -488,7 +506,7 @@ export class Editor {
   moveNext(range) {
     if (!isRoot(range.at.reference)) {
       return this.#pushNonEmpty(
-        Command.create(range, true, (command) => moveNext(command, range)),
+        Command.create(range, true, (c) => this.#moveNext(c, range)),
       );
     }
   }
