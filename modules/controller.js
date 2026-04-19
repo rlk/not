@@ -11,6 +11,7 @@ import {
 } from "./document.js";
 import { Drag } from "./drag.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
+import { Range } from "./range.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, file, data, tools) {
@@ -103,6 +104,10 @@ export class Controller {
     bindings.setInline("Enter", NONE, (_) => {
       this.blurActiveElement();
     });
+    bindings.setInline("Escape", NONE, (_) => {
+      this.blurActiveElement();
+    });
+
     bindings.setAll("Enter", META, (range, mode) => {
       this.focusEditableWithin(editor.createSibling(range, mode));
     });
@@ -112,8 +117,14 @@ export class Controller {
     bindings.setAll("Enter", META + ALT, (range, mode) => {
       this.focusEditableWithin(editor.createBefore(range, mode));
     });
-    bindings.setInline("Escape", NONE, (_) => {
-      this.blurActiveElement();
+    bindings.setAll("Enter", META + SHIFT, (range, mode) => {
+      return editor.createSibling(range, mode);
+    });
+    bindings.setAll("Enter", ALT + SHIFT, (range, mode) => {
+      return editor.createChild(range, mode);
+    });
+    bindings.setAll("Enter", META + ALT + SHIFT, (range, mode) => {
+      return editor.createBefore(range, mode);
     });
 
     bindings.setBlock("Backspace", NONE, async (range) => {
