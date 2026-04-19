@@ -23,9 +23,10 @@ export class Point {
       if (container.nodeType === 3 && typeof reference !== "number") {
         throw new TypeError("Text container must have number reference");
       }
-    }
-    if (typeof reference !== "object" && typeof reference !== "number") {
-      throw new TypeError("Point reference must be Element or number");
+    } else {
+      if (typeof reference !== "object") {
+        throw new TypeError("Containerless Point reference must be Element");
+      }
     }
 
     this.reference = reference;

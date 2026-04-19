@@ -43,9 +43,10 @@ describe("Point", () => {
   });
 
   it("of throws", () => {
-    expect(() => Point.of(0, 0)).toThrow(/must be Element or Text node/);
-    expect(() => Point.of(1, b)).toThrow(/must have Element reference/);
-    expect(() => Point.of(i, jan)).toThrow(/must have number reference/);
+    expect(() => Point.of(0, 1)).toThrow(/container must be Element or Text/);
+    expect(() => Point.of(1, b)).toThrow(/Element.*must have Element/);
+    expect(() => Point.of(i, jan)).toThrow(/Text.*must have number/);
+    expect(() => Point.of(1, 0)).toThrow(/Containerless.*must be Element/);
   });
 
   it("copies", () => {

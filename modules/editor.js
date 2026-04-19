@@ -337,14 +337,14 @@ export class Editor {
   // Bindable function to delete selected elements.
   deleteBlock(range) {
     return this.#push(
-      Command.create(range, false, (c) => this.#deleteBlock(c, range)),
+      Command.create(range, true, (c) => this.#deleteBlock(c, range)),
     );
   }
 
   // Bindable function to replace selected elements with clipboard contents.
   pasteBlock(range, data) {
     return this.#push(
-      Command.create(range, false, (c) => this.#pasteBlock(c, range, data)),
+      Command.create(range, true, (c) => this.#pasteBlock(c, range, data)),
     );
   }
 
