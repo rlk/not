@@ -107,6 +107,7 @@ function selectionchange() {
 
 describe("controller", () => {
   let document;
+  let selection;
   let controller;
   let dataTransfer;
 
@@ -123,10 +124,10 @@ describe("controller", () => {
     setParser(new MockDOMParser(focusElement, blurElement));
 
     document = parseDocument(indexHTML);
+    selection = new Selection(document);
 
     const bindings = new Bindings();
     const storage = new MockStorage();
-    const selection = new Selection(document);
     const editor = new Editor(document, { bell: () => {} });
     const file = new MockFile();
     const data = await Data.init(document, storage, (_) => true);
@@ -522,29 +523,66 @@ describe("controller", () => {
       );
     });
 
-    it("creates a sibling", async () => {
+    it("creates a sibling in block mode", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("Enter"));
-      await handle(beforeinput("insertText", { data: "alpha" }));
-      await handle(keydown("Enter"));
       await handle(keydown("Enter", { metaKey: true }));
-      await handle(beforeinput("insertText", { data: "bravo" }));
+      await handle(beforeinput("insertText", { data: "created" }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<li><p>alpha<.p><.li><li><p>bravo<.p><.li>/,
+        /<li><p><.p><.li><li><p>created<.p><.li>/,
+      );
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li + li").in(document)
       );
     });
 
     it("creates a child", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("Enter"));
-      await handle(beforeinput("insertText", { data: "alpha" }));
-      await handle(keydown("Enter"));
       await handle(keydown("Enter", { altKey: true }));
-      await handle(beforeinput("insertText", { data: "bravo" }));
+      await handle(beforeinput("insertText", { data: "created" }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<li><p>alpha<.p><ol><li><p>bravo<.p><.li><.ol><.li><.ol>/,
+        /<li><p><.p><ol><li><p>created<.p><.li><.ol><.li><.ol>/,
+      );
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li > ol > li").in(document)
+      );
+    });
+
+    it("creates a sibling before", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { metaKey: true, altKey: true }));
+      await handle(beforeinput("insertText", { data: "created" }));
+      await handle(keydown("Enter"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<li><p>created<.p><.li><li><p><.p><.li>/,
+      );
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li").in(document)
+      );
+    });
+
+    it("creates a selected sibling", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { metaKey: true, shiftKey: true }));
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li + li").toNext().in(document)
+      );
+    });
+
+    it("creates a selected child", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { altKey: true, shiftKey: true }));
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li > ol > li").toNext().in(document)
+      );
+    });
+
+    it("creates a selected sibling before", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter", { metaKey: true, altKey: true, shiftKey: true }));
+      expect(selection.getBlockRange()).toEqualRange(
+        Range.at("main li").toNext().in(document)
       );
     });
 
@@ -817,34 +855,6 @@ describe("controller", () => {
       await handle(event);
 
       assertSpyCalls(preventDefaultSpy, 1);
-    });
-
-    it("preserves selection on inline create child", async () => {
-      await handle(keydown("ArrowDown"));
-      await handle(keydown("Enter"));
-
-      const range = Range.at("[contenteditable]")
-        .atText(0).toText(1).in(document);
-
-      controller.selection.setInlineRange(range);
-      await handle(keydown("Enter", { altKey: true, shiftKey: true }));
-
-      expect(controller.mode).toBe(false);
-      expect(controller.selection.getInlineRange()).toEqualRange(range);
-    });
-
-    it("preserves selection on inline create sibling", async () => {
-      await handle(keydown("ArrowDown"));
-      await handle(keydown("Enter"));
-
-      const range = Range.at("[contenteditable]")
-        .atText(0).toText(1).in(document);
-
-      controller.selection.setInlineRange(range);
-      await handle(keydown("Enter", { metaKey: true, shiftKey: true }));
-
-      expect(controller.mode).toBe(false);
-      expect(controller.selection.getInlineRange()).toEqualRange(range);
     });
 
     it("clicks once for editable and twice for inline", async () => {
@@ -1261,7 +1271,15 @@ describe("controller", () => {
     });
   });
 
-  describe("import / export", () => {
+  describe("fkeys", () => {
+    it("activates settings", async () => {
+      globalThis.location = { href: "href" };
+
+      await handle(keydown("F1", { metaKey: true }));
+
+      expect(globalThis.location.href).toMatch(/settings/);
+    });
+
     it("exports one", async () => {
       controller.file.timePasses(1);
       await handle(keydown("F10", { metaKey: true }));

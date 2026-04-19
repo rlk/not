@@ -108,23 +108,23 @@ export class Controller {
       this.blurActiveElement();
     });
 
-    bindings.setAll("Enter", META, (range, mode) => {
-      this.focusEditableWithin(editor.createSibling(range, mode));
+    bindings.setBlock("Enter", META, (range, _) => {
+      this.focusEditableWithin(editor.createSibling(range, true));
     });
-    bindings.setAll("Enter", ALT, (range, mode) => {
-      this.focusEditableWithin(editor.createChild(range, mode));
+    bindings.setBlock("Enter", ALT, (range, _) => {
+      this.focusEditableWithin(editor.createChild(range, true));
     });
-    bindings.setAll("Enter", META + ALT, (range, mode) => {
-      this.focusEditableWithin(editor.createBefore(range, mode));
+    bindings.setBlock("Enter", META + ALT, (range, _) => {
+      this.focusEditableWithin(editor.createBefore(range, true));
     });
-    bindings.setAll("Enter", META + SHIFT, (range, mode) => {
-      return editor.createSibling(range, mode);
+    bindings.setBlock("Enter", META + SHIFT, (range, _) => {
+      return editor.createSibling(range, true);
     });
-    bindings.setAll("Enter", ALT + SHIFT, (range, mode) => {
-      return editor.createChild(range, mode);
+    bindings.setBlock("Enter", ALT + SHIFT, (range, _) => {
+      return editor.createChild(range, true);
     });
-    bindings.setAll("Enter", META + ALT + SHIFT, (range, mode) => {
-      return editor.createBefore(range, mode);
+    bindings.setBlock("Enter", META + ALT + SHIFT, (range, _) => {
+      return editor.createBefore(range, true);
     });
 
     bindings.setBlock("Backspace", NONE, async (range) => {
@@ -255,7 +255,7 @@ export class Controller {
     });
 
     bindings.setAll("F1", META, (_) => {
-      globalThis.location.href = "settings"
+      globalThis.location.href = "settings";
     });
     bindings.setAll("F10", META, async (range) => {
       const text = await data.exportOne();
@@ -848,10 +848,11 @@ export class Controller {
     if (modifiers === META && key === "z") {
       const command = this.editor.undo();
       if (command) {
+        console.log("UNDO", command.getMode(), this.mode);
         if (command.getMode()) {
           this.selection.setBlockRange(command.getUndoRange());
           this.mode = true;
-        } else if (this.mode === false) {
+        } else {
           this.selection.setInlineRange(command.getUndoRange());
         }
       }
@@ -864,7 +865,7 @@ export class Controller {
         if (command.getMode()) {
           this.selection.setBlockRange(command.getRedoRange());
           this.mode = true;
-        } else if (this.mode === false) {
+        } else {
           this.selection.setInlineRange(command.getRedoRange());
         }
       }
