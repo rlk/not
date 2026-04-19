@@ -10,9 +10,7 @@ import {
   selectableSelector,
 } from "./document.js";
 import { Drag } from "./drag.js";
-import { File } from "./file.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
-import { Range } from "./range.js";
 
 export class Controller {
   constructor(document, bindings, selection, editor, file, data, tools) {
@@ -29,6 +27,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -403,9 +402,9 @@ export class Controller {
   }
 
   async handleEvent(event) {
-    // if (event.type !== "pointermove") {
-    //   console.log("BEFORE", event.type, event);
-    // }
+    if (this.verbose && event.type !== "pointermove") {
+      console.log("EVENT", event.type, event);
+    }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
     } else if (this.tools.attribute.handlesEvent(event)) {
@@ -471,19 +470,34 @@ export class Controller {
           break;
       }
     }
-    // if (event.type !== "pointermove") {
-    //   console.log(
-    //     "AFTER",
-    //     event.type,
-    //     "ACTIVE",
-    //     this.document.activeElement?.tagName,
-    //     this.mode ? "BLOCK" : "INLINE",
-    //     "AT",
-    //     this.selection.getInlineRange()?.at,
-    //     "TO",
-    //     this.selection.getInlineRange()?.to,
-    //   );
-    // }
+    if (this.verbose && event.type !== "pointermove") {
+      const iat = this.selection.getInlineRange()?.at.reference;
+      const bat = this.selection.getBlockRange()?.at.reference;
+      const ito = this.selection.getInlineRange()?.to.reference;
+      const bto = this.selection.getBlockRange()?.to.reference;
+
+      const iok = iat?.isConnected;
+      const bok = bat?.isConnected;
+
+      const err = "margin-left: 1em; color: red";
+      const aok = "margin-left: 1em;";
+
+      console.group(
+        "AFTER",
+        event.type,
+        "mode:",
+        this.mode ? "BLOCK" : "INLINE",
+        "activeElement:",
+        this.document.activeElement,
+      );
+
+      console.log("%cINLINE at:", iok ? aok : err, iat);
+      console.log("%cINLINE to:", iok ? aok : err, ito);
+      console.log("%cBLOCK at:", bok ? aok : err, bat);
+      console.log("%cBLOCK to:", bok ? aok : err, bto);
+
+      console.groupEnd();
+    }
   }
 
   // Drag-and-drop is prevented, as the position of the drop target can't be

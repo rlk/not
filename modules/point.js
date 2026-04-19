@@ -9,17 +9,23 @@
 //
 // If the Point falls at the end of the child list, then `reference` is `null`.
 // If `container` is a Text Node, then `reference` is an offset in its string.
+// If the reference has no parent then `container` is `null`.
 //
 export class Point {
   constructor(reference, container) {
-    if (container.nodeType !== 1 && container.nodeType !== 3) {
-      throw new TypeError("Point container must be Element or Text node");
+    if (container) {
+      if (container.nodeType !== 1 && container.nodeType !== 3) {
+        throw new TypeError("Point container must be Element or Text node");
+      }
+      if (container.nodeType === 1 && typeof reference !== "object") {
+        throw new TypeError("Element container must have Element reference");
+      }
+      if (container.nodeType === 3 && typeof reference !== "number") {
+        throw new TypeError("Text container must have number reference");
+      }
     }
-    if (container.nodeType === 1 && typeof reference !== "object") {
-      throw new TypeError("Element container must have Element reference");
-    }
-    if (container.nodeType === 3 && typeof reference !== "number") {
-      throw new TypeError("Text container must have number reference");
+    if (typeof reference !== "object" && typeof reference !== "number") {
+      throw new TypeError("Point reference must be Element or number");
     }
 
     this.reference = reference;
