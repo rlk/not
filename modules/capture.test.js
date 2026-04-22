@@ -83,10 +83,49 @@ const captureTestCases = [
     name: "B",
     selection: Range.at("b").atText(2).to("p").toText(4, 2),
   },
+  {
+    desc: "base common",
+    html: "<p><b><i>JAN</i></b></p>",
+    want: "<p><b><i>J<u>A</u>N</i></b></p>",
+    name: "U",
+    selection: Range.at("i").atText(1).toText(2),
+  },
+  {
+    desc: "base 1",
+    html: "<p><b><i>JAN</i></b></p>",
+    want: "<p><b><i>J<u>A</u>N</i></b></p>",
+    base: "I",
+    name: "U",
+    selection: Range.at("i").atText(1).toText(2),
+  },
+  {
+    desc: "base 2",
+    html: "<p><b><i>JAN</i></b></p>",
+    want: "<p><b><i>J</i><u><i>A</i></u><i>N</i></b></p>",
+    base: "B",
+    name: "U",
+    selection: Range.at("i").atText(1).toText(2),
+  },
+  {
+    desc: "base 3",
+    html: "<p><b><i>JAN</i></b></p>",
+    want: "<p><b><i>J</i></b><u><b><i>A</i></b></u><b><i>N</i></b></p>",
+    base: "P",
+    name: "U",
+    selection: Range.at("i").atText(1).toText(2),
+  },
+  {
+    desc: "with attribute",
+    html: `<a href="url">JAN</a>`,
+    want: `<a href="url">J</a><i><a href="url">A</a></i><a href="url">N</a>`,
+    base: "BODY",
+    name: "I",
+    selection: Range.at("a").atText(1).toText(2),
+  },
 ];
 
 describe("capture", () => {
-  captureTestCases.forEach(({ desc, html, want, selection, name }) => {
+  captureTestCases.forEach(({ desc, html, want, base, name, selection }) => {
     describe(desc, () => {
       let document;
       let range;
@@ -97,7 +136,7 @@ describe("capture", () => {
         range = selection.in(document);
         command = Command.createInline(
           range,
-          (command) => capture(document, command, range, name),
+          (command) => capture(document, command, range, name, base),
         );
       });
 
