@@ -13,8 +13,8 @@ import {
 export const exportForTesting = { coalesce, separate };
 
 // Clones `node` and moves some of the children of `node` into the new instance.
-function divideElement(command, document, node, childNodes) {
-  const next = document.createElement(node.nodeName);
+function divideElement(command, node, childNodes) {
+  const next = node.cloneNode();
   command.insert(node.parentNode, next, node);
   childNodes.map((child) => {
     command.remove(node, child);
@@ -25,9 +25,9 @@ function divideElement(command, document, node, childNodes) {
 
 // Eliminates all `name` nodes in the tree rooted at `node` by replacing
 // each node with its children. `name` is a nodeName like 'B' or '#text'.
-function purge(document, command, node, name) {
+function purge(command, node, name) {
   Array.from(node.childNodes).map((child) => {
-    purge(document, command, child, name);
+    purge(command, child, name);
   });
   if (node.nodeName === name) {
     const parent = node.parentNode;
@@ -98,7 +98,7 @@ function coalesce(command, node, range) {
 // replacing it with as many as three new element nodes.
 //
 // Returns the range containing the resulting nodes relative their parent.
-function trisectElementNode(document, command, { at, to }) {
+function trisectElementNode(command, { at, to }) {
   const container = at.container;
   const parent = container.parentNode;
   const sibling = container.nextSibling;
@@ -112,13 +112,13 @@ function trisectElementNode(document, command, { at, to }) {
   let cNode = null;
 
   if (a.length > 0) {
-    _Node = divideElement(command, document, container, a);
+    _Node = divideElement(command, container, a);
   }
   if (b.length > 0) {
-    bNode = divideElement(command, document, container, b);
+    bNode = divideElement(command, container, b);
   }
   if (c.length > 0) {
-    cNode = divideElement(command, document, container, c);
+    cNode = divideElement(command, container, c);
   }
   command.remove(parent, container);
 
@@ -171,7 +171,7 @@ function trisectTextNode(document, command, { at, to }) {
 // Returns the range containing the resulting nodes relative their parent.
 function trisect(document, command, range) {
   if (range.at.container.nodeType === 1) {
-    return trisectElementNode(document, command, range);
+    return trisectElementNode(command, range);
   } else {
     return trisectTextNode(document, command, range);
   }
@@ -320,7 +320,7 @@ export function capture(document, command, range, name, selector) {
           command.append(target, child);
         });
         children.forEach((child) => {
-          purge(document, command, child, name);
+          purge(command, child, name);
         });
       }
     },
@@ -348,7 +348,7 @@ export function release(document, command, range, name) {
       const children = Array.from(range.siblingNodes());
 
       children.forEach((child) => {
-        purge(document, command, child, name);
+        purge(command, child, name);
       });
     },
   );
