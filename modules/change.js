@@ -293,16 +293,21 @@ export function replace(document, command, range, ...nodes) {
 // Separates the given range and wraps it in a `name` element.
 // Removes any redundant `name` elements from within the range.
 //
+// If `selector` is defined, separate to the first selected ancestor.
+// Else, separate to the common ancestor.
+//
 // Returns the range covering the new element.
-export function capture(document, command, range, name) {
+export function capture(document, command, range, name, selector) {
   return modify(
     document,
     command,
     range,
-    findCommonAncestorElement(
-      range.at.container,
-      range.to.container,
-    ),
+    selector
+      ? findNamedAncestor(range.at.container, selector)
+      : findCommonAncestorElement(
+        range.at.container,
+        range.to.container,
+      ),
     (range) => {
       if (!range.isEmpty()) {
         const children = Array.from(range.siblingNodes());
