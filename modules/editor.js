@@ -9,6 +9,7 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 import { moveCount, moveNext, movePrevious } from "./block.js";
 import {
+  editableSelector,
   findNamedAncestor,
   headingSelector,
   isList,
@@ -64,12 +65,26 @@ export class Editor {
     return Range.of(Point.of(range.at.toElement().closest(selectableSelector)));
   }
 
-  #createElementsFromData(parent, data) {
+  #createNodesFromData(parent, data) {
     const range = this.document.createRange();
     range.selectNode(parent);
 
     const fragment = range.createContextualFragment(data.getData("text/html"));
-    return normalizeNodes(fragment.children);
+    return normalizeNodes(fragment.childNodes);
+  }
+
+  #setDataFromRange(range, data) {
+    const command = Command.create(range, false, (c) => {
+      return capture(this.document, c, range, "span", editableSelector);
+    });
+
+    const span = command.getRedoRange().at.toElement().closest("span");
+    if (span) {
+      data.clearData();
+      data.setData("text/html", span.innerHTML);
+      data.setData("text/plain", span.textContent);
+    }
+    command.undo();
   }
 
   #createTextNode(text = "") {
@@ -168,7 +183,7 @@ export class Editor {
     const parent = range.at.container;
 
     if (target.nodeName === "LI") {
-      const elements = this.#createElementsFromData(parent, data);
+      const elements = this.#createNodesFromData(parent, data);
 
       if (range.isEmpty()) {
         range = Range.of(Point.of(target.nextElementSibling, parent));
@@ -300,31 +315,36 @@ export class Editor {
     ));
   }
 
-  // Bindable function to capture a `range` of text with a new `name` element.
-  #capture(range, mode, name) {
+  // Bindable function to paste into a `range` of text in inline mode.
+  paste(range, data) {
+    const parent = range.at.container;
+    const nodes = this.#createNodesFromData(parent, data);
     return this.#push(Command.create(
       range,
-      mode,
-      (c) => capture(this.document, c, range, name),
+      false,
+      (c) => replace(this.document, c, range, ...nodes),
     ));
   }
 
-  // Bindable function to releases a `range` of text from any `name` element.
-  #release(range, mode, name) {
-    return this.#push(Command.create(
-      range,
-      mode,
-      (c) => release(this.document, c, range, name),
-    ));
+  // Bindable function to copy a `range` of text in inline mode.
+  copy(range, data) {
+    this.#setDataFromRange(range, data);
+    return range;
+  }
+
+  // Bindable function to cut a `range` of text in inline mode.
+  cut(range, data) {
+    this.#setDataFromRange(range, data);
+    return this.delete(range);
   }
 
   // Bindable function to either capture or release a `range` of text.
   #style(range, mode, name) {
-    if (findNamedAncestor(range.at.container, name)) {
-      return this.#release(range, mode, name);
-    } else {
-      return this.#capture(range, mode, name);
-    }
+    return this.#push(Command.create(range, mode, (c) => {
+      return findNamedAncestor(range.at.container, name)
+        ? release(this.document, c, range, name)
+        : capture(this.document, c, range, name);
+    }));
   }
 
   // Bindable function to create a child block.

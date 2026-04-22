@@ -44,6 +44,10 @@ main {
   overflow-y: scroll;
 }
 
+span {
+  outline: 1px solid red;
+}
+
 em {
   background: yellow;
   font-style: normal;

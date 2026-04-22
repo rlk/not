@@ -13,6 +13,8 @@ import { Drag } from "./drag.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
 import { Range } from "./range.js";
 
+const contenteditable = "plaintext-only";
+
 export class Controller {
   constructor(document, bindings, selection, editor, file, data, tools) {
     this.document = document;
@@ -64,7 +66,7 @@ export class Controller {
       range.at.toElement().querySelector(editableSelector) ||
       range.at.toElement().closest(editableSelector);
 
-    editable.setAttribute("contenteditable", "plaintext-only");
+    editable.setAttribute("contenteditable", contenteditable);
     editable.focus();
 
     if (range.at.isInText() || range.to.isInText()) {
@@ -488,13 +490,20 @@ export class Controller {
       }
     }
     if (this.verbose && event.type !== "pointermove") {
-      const iat = this.selection.getInlineRange()?.at.reference;
-      const bat = this.selection.getBlockRange()?.at.reference;
-      const ito = this.selection.getInlineRange()?.to.reference;
-      const bto = this.selection.getBlockRange()?.to.reference;
+      const iatr = this.selection.getInlineRange()?.at.reference;
+      const iatc = this.selection.getInlineRange()?.at.container;
 
-      const iok = iat?.isConnected;
-      const bok = bat?.isConnected;
+      const batc = this.selection.getBlockRange()?.at.container;
+      const batr = this.selection.getBlockRange()?.at.reference;
+
+      const itor = this.selection.getInlineRange()?.to.reference;
+      const itoc = this.selection.getInlineRange()?.to.container;
+
+      const btor = this.selection.getBlockRange()?.to.reference;
+      const btoc = this.selection.getBlockRange()?.to.container;
+
+      const iok = typeof iatr === "number" || iatr?.isConnected;
+      const bok = typeof batr === "number" || batr?.isConnected;
 
       const err = "margin-left: 1em; color: red";
       const aok = "margin-left: 1em;";
@@ -508,10 +517,10 @@ export class Controller {
         this.document.activeElement,
       );
 
-      console.log("%cINLINE at:", iok ? aok : err, iat);
-      console.log("%cINLINE to:", iok ? aok : err, ito);
-      console.log("%cBLOCK at:", bok ? aok : err, bat);
-      console.log("%cBLOCK to:", bok ? aok : err, bto);
+      console.log("%cINLINE at:", iok ? aok : err, iatr, iatc);
+      console.log("%cINLINE to:", iok ? aok : err, itor, itoc);
+      console.log("%cBLOCK at:", bok ? aok : err, batr, batc);
+      console.log("%cBLOCK to:", bok ? aok : err, btor, btoc);
 
       console.groupEnd();
     }
@@ -539,38 +548,53 @@ export class Controller {
     this.toBlockMode(event.target, false);
   }
 
-  // Clipboard event interception in block mode.
-
-  cut(event) {
-    if (this.mode) {
-      event.preventDefault();
-      this.selection.setBlockRange(
-        this.editor
-          .cutBlock(this.selection.getBlockRange(), event.clipboardData),
-      );
-      void this.data.store();
-    }
-  }
-
-  copy(event) {
-    if (this.mode) {
-      event.preventDefault();
-      this.selection.setBlockRange(
-        this.editor
-          .copyBlock(this.selection.getBlockRange(), event.clipboardData),
-      );
-    }
-  }
+  // Clipboard events.
 
   paste(event) {
+    event.preventDefault();
     if (this.mode) {
-      event.preventDefault();
       this.selection.setBlockRange(
         this.editor
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
       void this.data.store();
+    } else {
+      this.selection.setInlineRange(
+        this.editor
+          .paste(this.selection.getInlineRange(), event.clipboardData),
+      );
+    }
+  }
+
+  copy(event) {
+    event.preventDefault();
+    if (this.mode) {
+      this.selection.setBlockRange(
+        this.editor
+          .copyBlock(this.selection.getBlockRange(), event.clipboardData),
+      );
+    } else {
+      this.selection.setInlineRange(
+        this.editor
+          .copy(this.selection.getInlineRange(), event.clipboardData),
+      );
+    }
+  }
+
+  cut(event) {
+    event.preventDefault();
+    if (this.mode) {
+      this.selection.setBlockRange(
+        this.editor
+          .cutBlock(this.selection.getBlockRange(), event.clipboardData),
+      );
+      void this.data.store();
+    } else {
+      this.selection.setInlineRange(
+        this.editor
+          .cut(this.selection.getInlineRange(), event.clipboardData),
+      );
     }
   }
 
@@ -710,7 +734,7 @@ export class Controller {
           return;
         } else if (event.target.classList.contains("editable")) {
           event.preventDefault();
-          event.target.setAttribute("contenteditable", "plaintext-only");
+          event.target.setAttribute("contenteditable", contenteditable);
           event.target.focus();
         } else {
           event.preventDefault();
@@ -836,7 +860,7 @@ export class Controller {
   // upon return.
   //
   // Undo and Redo have special handling for selection and mode that better
-  // align with user expectations. BLOCK mode undo and redo may cause INLINE
+  // align with user expectations. BLOCK mode undo and redo perform INLINE
   // changes without leaving BLOCK mode. Specifically,
   //
   // - If both the command mode and current mode are INLINE, then
