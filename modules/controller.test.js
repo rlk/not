@@ -198,7 +198,31 @@ describe("controller", () => {
       await handle(keydown("Enter"));
       await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
       await handle(select(6, 12));
+      await handle(beforeinput("deleteContent"));
+      await handle(keydown("Enter"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha charlie<.p><.li><.ol>/,
+      );
+    });
+
+    it("deletes a selection backward", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 12));
       await handle(beforeinput("deleteContentBackward"));
+      await handle(keydown("Enter"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha charlie<.p><.li><.ol>/,
+      );
+    });
+
+    it("deletes a selection forward", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 12));
+      await handle(beforeinput("deleteContentForward"));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>alpha charlie<.p><.li><.ol>/,
@@ -628,6 +652,50 @@ describe("controller", () => {
       );
     });
 
+    it("pastes html", async () => {
+      const dataTransfer = MockDataTransfer.withHTML("<i>text</i>");
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 11));
+      await handle(paste(dataTransfer));
+      await handle(keydown("Enter"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha <i>text<.i> charlie<.p><.li><.ol>/,
+      );
+    });
+
+    it("copies text", async () => {
+      const dataTransfer = new MockDataTransfer();
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 11));
+      await handle(copy(dataTransfer));
+      await handle(keydown("Enter"));
+      expect(dataTransfer.getData("text/html")).toBe("bravo");
+      expect(dataTransfer.getData("text/plain")).toBe("bravo");
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha bravo charlie<.p><.li><.ol>/,
+      );
+    });
+
+    it("copies html", async () => {
+      const dataTransfer = new MockDataTransfer();
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 11));
+      await handle(keydown("b", { metaKey: true }));
+      await handle(copy(dataTransfer));
+      await handle(keydown("Enter"));
+      expect(dataTransfer.getData("text/html")).toBe("<b>bravo</b>");
+      expect(dataTransfer.getData("text/plain")).toBe("bravo");
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha <b>bravo<.b> charlie<.p><.li><.ol>/,
+      );
+    });
+
     it("cuts text", async () => {
       const dataTransfer = new MockDataTransfer();
       await handle(keydown("ArrowDown"));
@@ -637,8 +705,25 @@ describe("controller", () => {
       await handle(cut(dataTransfer));
       await handle(keydown("Enter"));
       expect(dataTransfer.getData("text/html")).toBe("bravo ");
+      expect(dataTransfer.getData("text/plain")).toBe("bravo ");
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><p>alpha charlie<.p><.li><.ol>/,
+      );
+    });
+
+    it("cuts html", async () => {
+      const dataTransfer = new MockDataTransfer();
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 11));
+      await handle(keydown("b", { metaKey: true }));
+      await handle(cut(dataTransfer));
+      await handle(keydown("Enter"));
+      expect(dataTransfer.getData("text/html")).toBe("<b>bravo</b>");
+      expect(dataTransfer.getData("text/plain")).toBe("bravo");
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha..charlie<.p><.li><.ol>/,
       );
     });
 

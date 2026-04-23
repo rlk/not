@@ -489,7 +489,7 @@ export class Controller {
           break;
       }
     }
-    if (false && this.verbose && event.type !== "pointermove") {
+    if (this.verbose && event.type !== "pointermove") {
       const iatr = this.selection.getInlineRange()?.at.reference;
       const iatc = this.selection.getInlineRange()?.at.container;
 
