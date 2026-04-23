@@ -69,7 +69,8 @@ export class Editor {
     const range = this.document.createRange();
     range.selectNode(parent);
 
-    const fragment = range.createContextualFragment(data.getData("text/html"));
+    const input = data.getData("text/html") || data.getData("text/plain");
+    const fragment = range.createContextualFragment(input);
     return normalizeNodes(fragment.childNodes);
   }
 

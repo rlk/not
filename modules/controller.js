@@ -489,7 +489,7 @@ export class Controller {
           break;
       }
     }
-    if (this.verbose && event.type !== "pointermove") {
+    if (false && this.verbose && event.type !== "pointermove") {
       const iatr = this.selection.getInlineRange()?.at.reference;
       const iatc = this.selection.getInlineRange()?.at.container;
 
@@ -630,13 +630,6 @@ export class Controller {
       case "insertCompositionText": {
         return;
       }
-      case "insertFromPaste": {
-        const data = event.dataTransfer?.getData("text") || event.data;
-        this.selection.setInlinePoint(
-          this.editor.insert(this.selection.getInlineRange(), data).to,
-        );
-        break;
-      }
       case "insertReplacementText":
       case "insertText": {
         const data = event.data;
@@ -645,7 +638,6 @@ export class Controller {
         );
         break;
       }
-      case "deleteByCut":
       case "deleteContent": {
         this.selection.setInlineRange(
           this.editor.delete(this.selection.getInlineRange()),

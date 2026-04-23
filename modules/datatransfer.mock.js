@@ -4,9 +4,18 @@
 
 // https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
 export class MockDataTransfer {
-  constructor(html) {
+  constructor() {
     this.data = new Map();
-    this.data.set("text/html", html);
+  }
+  static withPlain(plain) {
+    const dataTransfer = new MockDataTransfer();
+    dataTransfer.setData("text/plain", plain);
+    return dataTransfer;
+  }
+  static withHTML(html) {
+    const dataTransfer = new MockDataTransfer();
+    dataTransfer.setData("text/html", html);
+    return dataTransfer;
   }
   getData(type) {
     return this.data.get(type);
