@@ -334,8 +334,7 @@ export class Editor {
 
   // Bindable function to cut a `range` of text in inline mode.
   cut(range, data) {
-    this.#setDataFromRange(range, data);
-    return this.delete(range);
+    return this.delete(this.copy(range, data));
   }
 
   // Bindable function to either capture or release a `range` of text.

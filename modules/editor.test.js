@@ -45,6 +45,33 @@ const editorTestCases = [
     expectRange: Range.at("p").atText(4).toText(4),
   },
   {
+    desc: "paste at point",
+    assumeHTML: "<p>JAN MAR</p>",
+    expectHTML: "<p>JAN FEB MAR</p>",
+    edit: (editor, range, data) => editor.paste(range, data),
+    assumeRange: Range.at("p").atText(4).toText(4),
+    expectRange: Range.at("p").atText(4).toText(8),
+    clipboard: `FEB `,
+  },
+  {
+    desc: "paste at selection",
+    assumeHTML: "<p>JAN FEB</p>",
+    expectHTML: "<p>!!! FEB</p>",
+    edit: (editor, range, data) => editor.paste(range, data),
+    assumeRange: Range.at("p").atText(0).toText(3),
+    expectRange: Range.at("p").atText(0).toText(3),
+    clipboard: `!!!`,
+  },
+  {
+    desc: "cut",
+    assumeHTML: "<p>JAN FEB</p>",
+    expectHTML: "<p>FEB</p>",
+    edit: (editor, range, data) => editor.cut(range, data),
+    assumeRange: Range.at("p").atText(0).toText(4),
+    expectRange: Range.at("p").atText(0),
+    test: (data) => data.getData("text/html") === "JAN ",
+  },
+  {
     desc: "create child with no children",
     assumeHTML: `
       <ol>
@@ -162,6 +189,40 @@ const editorTestCases = [
     expectRange: Range.at("ol > li").toNext(),
   },
   {
+    desc: "create before",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p></p></li>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createBefore(range, true),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li").toNext(),
+  },
+  {
+    desc: "create before inline",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p></p></li>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.createBefore(range, false),
+    assumeRange: Range.at("ol > li > p").atText(0).toText(3),
+    expectRange: Range.at("ol > li").toNext(),
+  },
+  {
     desc: "deleteBlock at point",
     assumeHTML: `
       <article>
@@ -275,9 +336,7 @@ const editorTestCases = [
     edit: (editor, range, data) => editor.cutBlock(range, data),
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("article"),
-    test: (data) =>
-      data.getData("text/html") ===
-        "<li><p>JAN</p></li>",
+    test: (data) => data.getData("text/html") === "<li><p>JAN</p></li>",
   },
   {
     desc: "make heading at point",
