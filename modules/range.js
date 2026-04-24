@@ -45,18 +45,18 @@ export class Range {
   static mapAt(range) {
     return {
       reference: (fun) =>
-        range?.at?.reference ? Range.at(fun(range.at.reference)) : undefined,
+        range ? Range.at(fun(range.at.reference)) : undefined,
       container: (fun) =>
-        range?.at?.container ? Range.at(fun(range.at.container)) : undefined,
+        range ? Range.at(fun(range.at.container)) : undefined,
     };
   }
 
   static mapTo(range) {
     return {
       reference: (fun) =>
-        range?.to?.reference ? Range.at(fun(range.to.reference)) : undefined,
+        range ? Range.at(fun(range.to.reference)) : undefined,
       container: (fun) =>
-        range?.to?.container ? Range.at(fun(range.to.container)) : undefined,
+        range ? Range.at(fun(range.to.container)) : undefined,
     };
   }
 

@@ -52,6 +52,13 @@ describe("Range", () => {
     expect(Range.of(x, y).collapse().to).toEqual(x);
   });
 
+  it("expands", () => {
+    expect(Range.of(x, x).expand().at).toEqual(x);
+    expect(Range.of(x, x).expand().to).toEqual(y);
+    expect(Range.of(x, y).expand().at).toEqual(x);
+    expect(Range.of(x, y).expand().to).toEqual(y);
+  });
+
   it("of creates a Range of one Point", () => {
     expect(Range.of(x).at).toBe(x);
     expect(Range.of(x).to).toBe(x);
@@ -60,6 +67,26 @@ describe("Range", () => {
   it("over creates a Range over an Element", () => {
     expect(Range.over(i).at).toEqual(x);
     expect(Range.over(i).to).toEqual(y);
+  });
+
+  it("at creates a Range at an Element", () => {
+    expect(Range.at(i).at).toEqual(x);
+    expect(Range.at(i).to).toEqual(x);
+    expect(Range.at()).toBeUndefined();
+  });
+
+  it("maps the start", () => {
+    expect(Range.mapAt(Range.at(i)).reference(e => e).at.reference).toBe(i);
+    expect(Range.mapAt(Range.at(i)).container(e => e).at.reference).toBe(b);
+    expect(Range.mapAt().reference(e => e)).toBeUndefined();
+    expect(Range.mapAt().container(e => e)).toBeUndefined();
+  });
+
+  it("maps the end", () => {
+    expect(Range.mapTo(Range.at(i)).reference(e => e).at.reference).toBe(i);
+    expect(Range.mapTo(Range.at(i)).container(e => e).at.reference).toBe(b);
+    expect(Range.mapTo().reference(e => e)).toBeUndefined();
+    expect(Range.mapTo().container(e => e)).toBeUndefined();
   });
 
   it("creates with start point", () => {
@@ -73,6 +100,13 @@ describe("Range", () => {
   it("tests empty", () => {
     expect(Range.of(x, x).isEmpty()).toBe(true);
     expect(Range.of(x, y).isEmpty()).toBe(false);
+    expect(Range.of(x, z).isEmpty()).toBe(false);
+  });
+
+  it("tests single", () => {
+    expect(Range.of(x, x).isSingle()).toBe(false);
+    expect(Range.of(x, y).isSingle()).toBe(true);
+    expect(Range.of(x, z).isSingle()).toBe(false);
   });
 
   it("tests for coverage of all siblings", () => {
@@ -91,6 +125,12 @@ describe("Range", () => {
 
   it("tests not in text", () => {
     expect(Range.of(x, y).isInText()).toBe(false);
+  });
+
+  it("tests equal", () => {
+    expect(Range.of(x, y).isEqualTo(Range.of(x, y))).toBe(true);
+    expect(Range.of(x, y).isEqualTo(Range.of(y, y))).toBe(false);
+    expect(Range.of(x, y).isEqualTo(Range.of(x, x))).toBe(false);
   });
 
   it("toString", () => {
