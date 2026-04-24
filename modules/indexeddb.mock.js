@@ -78,7 +78,9 @@ export class MockIDBFactory {
   static open() {
     return MockIDBFactory.newTarget({ result: new MockIDBDatabase() });
   }
-  static deleteDatabase() {}
+  static deleteDatabase() {
+    return MockIDBFactory.newTarget({ });
+  }
 }
 
 export function targetEvent(target) {

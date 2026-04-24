@@ -316,4 +316,17 @@ describe("Storage", () => {
 
     await expect(result).rejects.toThrow(/abort/);
   });
+
+  it("purges", async () => {
+    expect(storage.db).toBeTruthy();
+    const result = storage.purge();
+
+    next(() => {
+      indexedDB.targets[1].onsuccess();
+    });
+
+    const got = await result;
+    expect(got).toBeUndefined();
+    expect(storage.db).toBeFalsy();
+  });
 });
