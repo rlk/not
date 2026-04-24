@@ -490,39 +490,7 @@ export class Controller {
       }
     }
     if (this.verbose && event.type !== "pointermove") {
-      const iatr = this.selection.getInlineRange()?.at.reference;
-      const iatc = this.selection.getInlineRange()?.at.container;
-
-      const batc = this.selection.getBlockRange()?.at.container;
-      const batr = this.selection.getBlockRange()?.at.reference;
-
-      const itor = this.selection.getInlineRange()?.to.reference;
-      const itoc = this.selection.getInlineRange()?.to.container;
-
-      const btor = this.selection.getBlockRange()?.to.reference;
-      const btoc = this.selection.getBlockRange()?.to.container;
-
-      const iok = typeof iatr === "number" || iatr?.isConnected;
-      const bok = typeof batr === "number" || batr?.isConnected;
-
-      const err = "margin-left: 1em; color: red";
-      const aok = "margin-left: 1em;";
-
-      console.group(
-        "AFTER",
-        event.type,
-        "mode:",
-        this.mode ? "BLOCK" : "INLINE",
-        "activeElement:",
-        this.document.activeElement,
-      );
-
-      console.log("%cINLINE at:", iok ? aok : err, iatr, iatc);
-      console.log("%cINLINE to:", iok ? aok : err, itor, itoc);
-      console.log("%cBLOCK at:", bok ? aok : err, batr, batc);
-      console.log("%cBLOCK to:", bok ? aok : err, btor, btoc);
-
-      console.groupEnd();
+      this.logState(event);
     }
   }
 
@@ -911,5 +879,41 @@ export class Controller {
     }
 
     return false;
+  }
+
+  logState(event) {
+    const iatr = this.selection.getInlineRange()?.at.reference;
+    const iatc = this.selection.getInlineRange()?.at.container;
+
+    const batc = this.selection.getBlockRange()?.at.container;
+    const batr = this.selection.getBlockRange()?.at.reference;
+
+    const itor = this.selection.getInlineRange()?.to.reference;
+    const itoc = this.selection.getInlineRange()?.to.container;
+
+    const btor = this.selection.getBlockRange()?.to.reference;
+    const btoc = this.selection.getBlockRange()?.to.container;
+
+    const iok = typeof iatr === "number" || iatr?.isConnected;
+    const bok = typeof batr === "number" || batr?.isConnected;
+
+    const err = "margin-left: 1em; color: red";
+    const aok = "margin-left: 1em; color: green";
+
+    console.group(
+      "STATE",
+      event.type,
+      "mode:",
+      this.mode ? "BLOCK" : "INLINE",
+      "activeElement:",
+      this.document.activeElement,
+    );
+
+    console.log("%cINLINE at:", iok ? aok : err, iatr, iatc);
+    console.log("%cINLINE to:", iok ? aok : err, itor, itoc);
+    console.log("%cBLOCK at:", bok ? aok : err, batr, batc);
+    console.log("%cBLOCK to:", bok ? aok : err, btor, btoc);
+
+    console.groupEnd();
   }
 }

@@ -516,7 +516,7 @@ describe("controller", () => {
         /<li><p><.p><.li><li><p>created<.p><.li>/,
       );
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li + li").in(document)
+        Range.at("main li + li").in(document),
       );
     });
 
@@ -529,7 +529,7 @@ describe("controller", () => {
         /<li><p><.p><ol><li><p>created<.p><.li><.ol><.li><.ol>/,
       );
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li > ol > li").in(document)
+        Range.at("main li > ol > li").in(document),
       );
     });
 
@@ -542,7 +542,7 @@ describe("controller", () => {
         /<li><p>created<.p><.li><li><p><.p><.li>/,
       );
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li").in(document)
+        Range.at("main li").in(document),
       );
     });
 
@@ -550,7 +550,7 @@ describe("controller", () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter", { metaKey: true, shiftKey: true }));
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li + li").toNext().in(document)
+        Range.at("main li + li").toNext().in(document),
       );
     });
 
@@ -558,15 +558,17 @@ describe("controller", () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter", { altKey: true, shiftKey: true }));
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li > ol > li").toNext().in(document)
+        Range.at("main li > ol > li").toNext().in(document),
       );
     });
 
     it("creates a selected sibling before", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("Enter", { metaKey: true, altKey: true, shiftKey: true }));
+      await handle(
+        keydown("Enter", { metaKey: true, altKey: true, shiftKey: true }),
+      );
       expect(selection.getBlockRange()).toEqualRange(
-        Range.at("main li").toNext().in(document)
+        Range.at("main li").toNext().in(document),
       );
     });
 
@@ -1443,6 +1445,90 @@ describe("controller", () => {
       expect(normalize(document.body).outerHTML).toMatch(
         /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
       );
+    });
+  });
+
+  describe("logging", () => {
+    const good = { isConnected: true };
+    const bad = { isConnected: false };
+
+    it("logs block state", () => {
+      using logger = spy(console, "group");
+
+      controller.mode = true;
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/STATE test/))).toBe(true);
+      expect(logs.some((l) => l.match(/mode: BLOCK/))).toBe(true);
+    });
+
+    it("logs inline state", () => {
+      using logger = spy(console, "group");
+
+      controller.mode = false;
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      console.log(logs);
+      expect(logs.some((l) => l.match(/STATE test/))).toBe(true);
+      expect(logs.some((l) => l.match(/mode: INLINE/))).toBe(true);
+    });
+
+    it("logs block ok", () => {
+      using logger = spy(console, "log");
+
+      selection.getBlockRange = () => ({
+        at: { reference: good, container: good },
+        to: { reference: good, container: good },
+      });
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/BLOCK at.*green/))).toBe(true);
+      expect(logs.some((l) => l.match(/BLOCK to.*green/))).toBe(true);
+    });
+
+    it("logs inline ok", () => {
+      using logger = spy(console, "log");
+
+      selection.getInlineRange = () => ({
+        at: { reference: 0, container: good },
+        to: { reference: 0, container: good },
+      });
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/INLINE at.*green/))).toBe(true);
+      expect(logs.some((l) => l.match(/INLINE to.*green/))).toBe(true);
+    });
+
+    it("logs block error", () => {
+      using logger = spy(console, "log");
+
+      selection.getBlockRange = () => ({
+        at: { reference: bad, container: bad },
+        to: { reference: bad, container: bad },
+      });
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/BLOCK at.*red/))).toBe(true);
+      expect(logs.some((l) => l.match(/BLOCK to.*red/))).toBe(true);
+    });
+
+    it("logs inline error", () => {
+      using logger = spy(console, "log");
+
+      selection.getInlineRange = () => ({
+        at: { reference: "x", container: bad },
+        to: { reference: "x", container: bad },
+      });
+      controller.logState({ type: "test" });
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/INLINE at.*red/))).toBe(true);
+      expect(logs.some((l) => l.match(/INLINE to.*red/))).toBe(true);
     });
   });
 });
