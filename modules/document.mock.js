@@ -7,14 +7,10 @@ import { DocumentFragment, DOMParser } from "@b-fuze/deno-dom";
 // MockDOMParser is not strictly a mock as it uses a real DOMParser. However,
 // it attaches mocks to the resulting document.
 export class MockDOMParser {
-  focusElement = (_) => {};
-  blurElement = (_) => {};
-  clickElement = (_) => {};
-
   constructor(
-    focusElement = (_) => {},
-    blurElement = (_) => {},
-    clickElement = (_) => {},
+    focusElement = undefined,
+    blurElement = undefined,
+    clickElement = undefined,
   ) {
     this.focusElement = focusElement;
     this.blurElement = blurElement;
