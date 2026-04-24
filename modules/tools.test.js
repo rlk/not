@@ -145,6 +145,13 @@ describe("tools.search", () => {
     expect(r1.firstElementChild.textContent).toBe("bravo");
   });
 
+  it("searches and finds nothing", async () => {
+    tools.search.inputElement.value = "romeo";
+    await tools.search.handleEvent(makeEvent("submit"));
+
+    expect(tools.search.resultsElement.children.length).toBe(0);
+  });
+
   it("clears results", async () => {
     await put("alpha");
     await put("alpha alpha");
