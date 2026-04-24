@@ -93,12 +93,22 @@ describe("data with stored notes", () => {
     key2 = await storage.put(meta2, html2);
 
     data = await Data.init(document, storage, (_) => true);
-});
+  });
 
   it("gets lucky", async () => {
     await data.lucky("alpha");
 
     expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
+  });
+
+  it("invokes refresh callback", async () => {
+    data.refresh = () => {};
+
+    using refreshSpy = spy(data, "refresh");
+
+    assertSpyCalls(refreshSpy, 0);
+    await data.lucky("alpha");
+    assertSpyCalls(refreshSpy, 1);
   });
 
   it("searches and ranks results", async () => {
@@ -134,5 +144,109 @@ describe("data with stored notes", () => {
 
     await data.load(key2);
     assertSpyCalls(getSpy, 1);
+  });
+});
+
+describe("data import / export", () => {
+  let document;
+  let storage;
+  let data;
+
+  beforeEach(async () => {
+    document = parseDocument(indexHTML);
+    storage = new MockStorage();
+    data = await Data.init(document, storage, (_) => true);
+  });
+
+  it("imports", async () => {
+    await data.importAll(`
+        <html>
+          <body>
+            <main>
+              <article data-date="1970-06"><h1>Alpha</h1></article>
+              <article data-date="1971-06"><h1>Bravo</h1></article>
+            </main>
+          </body>
+        </html>`);
+
+    const meta2 = await storage.getMeta(2);
+    const meta3 = await storage.getMeta(3);
+
+    expect(meta2.blurb).toEqual("Alpha");
+    expect(meta3.blurb).toEqual("Bravo");
+
+    expect(meta2.date.getFullYear()).toEqual(1970);
+    expect(meta3.date.getFullYear()).toEqual(1971);
+  });
+
+  it("imports with default date", async () => {
+    await data.importAll(`
+        <html>
+          <body>
+            <main>
+              <article><h1>Alpha</h1></article>
+              <article><h1>Bravo</h1></article>
+            </main>
+          </body>
+        </html>`);
+
+    const meta2 = await storage.getMeta(2);
+    const meta3 = await storage.getMeta(3);
+
+    expect(meta2.blurb).toEqual("Alpha");
+    expect(meta3.blurb).toEqual("Bravo");
+
+    expect(isNaN(meta2.date)).toBe(false);
+    expect(isNaN(meta3.date)).toBe(false);
+  });
+
+  it("exports all", async () => {
+    await data.importAll(`
+        <html>
+          <body>
+            <main>
+              <article><h1>Alpha</h1></article>
+              <article><h1>Bravo</h1></article>
+            </main>
+          </body>
+        </html>`);
+    const text = await data.exportAll();
+
+    expect(text).toMatch(
+      /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+    );
+    expect(text).toMatch(
+      /<article.*><h1>Alpha<.h1><.article>/,
+    );
+    expect(text).toMatch(
+      /<article.*><h1>Bravo<.h1><.article>/,
+    );
+  });
+
+  it("exports one", async () => {
+    await data.importAll(`
+        <html>
+          <body>
+            <main>
+              <article><h1>Alpha</h1></article>
+              <article><h1>Bravo</h1></article>
+            </main>
+          </body>
+        </html>`);
+
+    await data.load(1).then();
+    expect(data.exportOne()).resolves.toMatch(
+      /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+    );
+
+    await data.load(2).then();
+    expect(data.exportOne()).resolves.toMatch(
+      /<article.*><h1>Alpha<.h1><.article>/,
+    );
+
+    await data.load(3).then();
+    expect(data.exportOne()).resolves.toMatch(
+      /<article.*><h1>Bravo<.h1><.article>/,
+    );
   });
 });
