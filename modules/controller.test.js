@@ -1428,7 +1428,16 @@ describe("controller", () => {
       );
     });
 
-    it("handles a bad import", async () => {
+    it("handles bad import name", async () => {
+      controller.file.userSelects("mynovel.docx");
+      await handle(keydown("F12", { metaKey: true }));
+
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      );
+    });
+
+    it("handles bad import file", async () => {
       controller.file.filesystem.set(
         "exported.html",
         `
