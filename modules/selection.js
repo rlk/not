@@ -269,7 +269,7 @@ export class Selection {
       if (over) {
         this.setBlockRange(Range.over(selectable));
       } else {
-        this.setBlockRange(Range.of(Point.of(selectable)));
+        this.setBlockRange(Range.at(selectable));
       }
 
       this.document.getSelection().removeAllRanges();

@@ -33,7 +33,7 @@ describe("Selection in list", () => {
             <ol>
               <li id="ba"><p>ba</p></li>
               <li id="bb"><p>bb</p></li>
-              <li id="bc"><p>bc</p></li>
+              <li id="bc"><p></p></li>
             </ol>
           </li>
           <li id="c"><p>c</p>
@@ -96,13 +96,44 @@ describe("Selection in list", () => {
       .toBe(false);
   });
 
+  it("selects an editable", () => {
+    const editable = document.querySelector("#aa > p");
+
+    selection.selectBlock(editable);
+
+    expect(selection.getBlockRange()).toEqualRange(
+      Range.at("#aa").in(document)
+    );
+  });
+
+  it("selects over an editable", () => {
+    const editable = document.querySelector("#aa > p");
+
+    selection.selectBlock(editable, true);
+
+    expect(selection.getBlockRange()).toEqualRange(
+      Range.at("#aa").toNext().in(document)
+    );
+  });
+
   it("enters an editable", () => {
     const editable = document.querySelector("#aa > p");
 
     selection.enterEditable(editable);
 
-    expect(selection.getInlineRange()).toEqual(
+    expect(selection.getInlineRange()).toEqualRange(
       Range.at("#aa > p").atText(0).toText(2).in(document),
+    );
+  });
+
+
+  it("enters an empty editable", () => {
+    const editable = document.querySelector("#bc > p");
+
+    selection.enterEditable(editable);
+
+    expect(selection.getInlineRange()).toEqualRange(
+      Range.at("#bc > p").atText(0).in(document),
     );
   });
 
@@ -111,7 +142,7 @@ describe("Selection in list", () => {
 
     selection.leaveEditable(editable);
 
-    expect(selection.getBlockRange()).toEqual(
+    expect(selection.getBlockRange()).toEqualRange(
       Range.at("#aa").in(document),
     );
   });
@@ -305,13 +336,13 @@ describe("Selection in list", () => {
   });
 
   it("moves home", () => {
-    expect(selection.moveHome(Range.at("#b").in(document)))
+    expect(selection.moveHome(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
   it("moves end", () => {
-    expect(selection.moveEnd(Range.at("#b").in(document)))
-      .toEqualRange(Range.at("#bc").in(document));
+    expect(selection.moveEnd(Range.at("#a").in(document)))
+      .toEqualRange(Range.at("#ac").in(document));
   });
 
   it("extends previous", () => {
