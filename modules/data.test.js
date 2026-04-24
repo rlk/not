@@ -86,8 +86,8 @@ describe("data with stored notes", () => {
     const html1 = emptyArticle("alpha");
     const html2 = emptyArticle("alpha alpha");
 
-    const meta1 = await Metadata.of(html1, new Data(2000));
-    const meta2 = await Metadata.of(html2, new Data(1000));
+    const meta1 = await Metadata.of(html1, new Date(2000));
+    const meta2 = await Metadata.of(html2, new Date(1000));
 
     key1 = await storage.put(meta1, html1);
     key2 = await storage.put(meta2, html2);
@@ -248,5 +248,43 @@ describe("data import / export", () => {
     expect(data.exportOne()).resolves.toMatch(
       /<article.*><h1>Bravo<.h1><.article>/,
     );
+  });
+});
+
+describe("mock storage edge cases", () => {
+  let storage;
+
+  beforeEach(() => {
+    storage = new MockStorage();
+  });
+
+  it("throws on empty", () => {
+    expect(storage.findLast()).rejects.toThrow(/empty/);
+  });
+
+  it("finds one", async () => {
+    const html1 = emptyArticle("alpha");
+    const html2 = emptyArticle("alpha alpha");
+
+    const meta1 = await Metadata.of(html1, new Date(2000));
+    const meta2 = await Metadata.of(html2, new Date(1000));
+
+    const key1 = await storage.put(meta1, html1);
+    const _ey2 = await storage.put(meta2, html2);
+
+    expect(storage.findLast()).resolves.toBe(key1);
+  });
+
+  it("finds two", async () => {
+    const html1 = emptyArticle("alpha");
+    const html2 = emptyArticle("alpha alpha");
+
+    const meta1 = await Metadata.of(html1, new Date(1000));
+    const meta2 = await Metadata.of(html2, new Date(2000));
+
+    const _ey1 = await storage.put(meta1, html1);
+    const key2 = await storage.put(meta2, html2);
+
+    expect(storage.findLast()).resolves.toBe(key2);
   });
 });

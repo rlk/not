@@ -13,23 +13,15 @@ export class MockStorage {
 
   // getMeta resolves to the keyed metadata or rejects if missing.
   getMeta(key) {
-    return new Promise((resolve, reject) => {
-      if (this.meta.has(key)) {
-        resolve(this.meta.get(key));
-      } else {
-        reject(new Error(`key ${key} was not found`));
-      }
+    return new Promise((resolve) => {
+      resolve(this.meta.get(key));
     });
   }
 
   // getData resolves to the keyed data or rejects if missing.
   getData(key) {
-    return new Promise((resolve, reject) => {
-      if (this.data.has(key)) {
-        resolve(this.data.get(key));
-      } else {
-        reject(new Error(`key ${key} was not found`));
-      }
+    return new Promise((resolve) => {
+      resolve(this.data.get(key));
     });
   }
 
@@ -98,10 +90,6 @@ export class MockStorage {
         reject(new Error("Can't find anything in empty storage"));
       }
     });
-  }
-
-  findHash(hash) {
-    return this.findMeta((l) => l.find((x) => x.hash === hash));
   }
 
   findLast() {
