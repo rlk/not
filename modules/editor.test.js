@@ -595,7 +595,7 @@ describe("editor", () => {
           expectDocument = parseDocument(expectHTML);
           document = parseDocument(assumeHTML);
           editor = new Editor(document);
-          data = new MockDataTransfer(clipboard);
+          data = MockDataTransfer.withHTML(clipboard);
         });
 
         it(`performs ${desc}`, () => {
@@ -651,6 +651,16 @@ const editorTestThrowingCases = [
       </ol>`,
     edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li > p"),
+    expectMatch: /Can't/,
+  },
+  {
+    desc: "create before",
+    assumeHTML: `
+      <article>
+        <h1>JAN</h1>
+      </article>`,
+    edit: (editor, range) => editor.createBefore(range, true),
+    assumeRange: Range.at("article > h1"),
     expectMatch: /Can't/,
   },
   {
@@ -848,9 +858,57 @@ describe("editor moves", () => {
     editor = new Editor(document);
   });
 
+  it("moves zero", () => {
+    expect(htmlAfter((editor) => {
+      return editor.move(Range.at("#H").in(document), 0);
+    })).toMatch(/A.*B.*C.*D.*E.*F.*G.*H.*I.*J/);
+  });
+
+  it("moves negative", () => {
+    expect(htmlAfter((editor) => {
+      return editor.move(Range.at("#H").in(document), -1);
+    })).toMatch(/A.*B.*C.*D.*E.*F.*H.*G.*I.*J/);
+  });
+
+  it("moves positive", () => {
+    expect(htmlAfter((editor) => {
+      return editor.move(Range.at("#H").in(document), +1);
+    })).toMatch(/A.*B.*C.*D.*E.*F.*G.*I.*H.*J/);
+  });
+
+  it("moves up", () => {
+    expect(htmlAfter((editor) => {
+      return editor.moveUp(Range.at("#H").in(document));
+    })).toMatch(/A.*B.*C.*D.*E.*F.*H.*G.*I.*J/);
+  });
+
   it("moves down", () => {
     expect(htmlAfter((editor) => {
-      return editor.move(Range.at("#H").in(document), 1);
-    })).toMatch(/F.*G.*I.*H.*J/);
+      return editor.moveDown(Range.at("#H").in(document));
+    })).toMatch(/A.*B.*C.*D.*E.*F.*G.*I.*H.*J/);
+  });
+
+  it("moves previous", () => {
+    expect(htmlAfter((editor) => {
+      return editor.movePrevious(Range.at("#G").in(document));
+    })).toMatch(/A.*B.*G.*H.*I.*J.*C.*D.*E.*F/);
+  });
+
+  it("moves next", () => {
+    expect(htmlAfter((editor) => {
+      return editor.moveNext(Range.at("#C").in(document));
+    })).toMatch(/A.*B.*G.*H.*I.*J.*C.*D.*E.*F/);
+  });
+
+  it("doesn't move first child previous", () => {
+    expect(htmlAfter((editor) => {
+      return editor.movePrevious(Range.at("#D").in(document));
+    })).toMatch(/A.*B.*C.*D.*E.*F.*G.*H.*I.*J/);
+  });
+
+  it("doesn't move last child next", () => {
+    expect(htmlAfter((editor) => {
+      return editor.moveNext(Range.at("#F").in(document));
+    })).toMatch(/A.*B.*C.*D.*E.*F.*G.*H.*I.*J/);
   });
 });
