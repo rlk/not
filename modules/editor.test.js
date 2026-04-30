@@ -487,12 +487,12 @@ const editorTestCases = [
     expectRange: Range.at("a").atText(0).to("p").toText(0, 2),
   },
   {
-    desc: "make em",
+    desc: "make mark",
     assumeHTML: `<p>JAN FEB MAR</p>`,
-    expectHTML: `<p>JAN <em>FEB</em> MAR</p>`,
-    edit: (editor, range) => editor.em(range),
+    expectHTML: `<p>JAN <mark>FEB</mark> MAR</p>`,
+    edit: (editor, range) => editor.mark(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("em").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("mark").atText(0).to("p").toText(0, 2),
   },
   {
     desc: "make b",

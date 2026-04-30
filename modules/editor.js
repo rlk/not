@@ -454,9 +454,9 @@ export class Editor {
     return range;
   }
 
-  // Bindable function to style inline text EM.
-  em(range, mode) {
-    return this.#style(range, mode, "EM");
+  // Bindable function to style inline text MARK.
+  mark(range, mode) {
+    return this.#style(range, mode, "MARK");
   }
 
   // Bindable function to style inline text B.

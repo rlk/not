@@ -45,8 +45,8 @@ export class Controller {
   toInlineMode(editable) {
     if (editable) {
       this.selection.enterEditable(editable);
-      this.#disableItems();
       this.mode = false;
+      this.#disableItems();
     }
   }
 
@@ -54,8 +54,8 @@ export class Controller {
   toBlockMode(editable, select) {
     if (editable) {
       this.selection.leaveEditable(editable, select);
-      this.#disableItems();
       this.mode = true;
+      this.#disableItems();
 
       void this.data.store();
     }
@@ -172,7 +172,7 @@ export class Controller {
       return editor.a(range, mode);
     });
     bindings.setInline("h", META, (range, mode) => {
-      return editor.em(range, mode);
+      return editor.mark(range, mode);
     });
     bindings.setInline("b", META, (range, mode) => {
       return editor.b(range, mode);

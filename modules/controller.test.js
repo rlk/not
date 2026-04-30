@@ -313,7 +313,7 @@ describe("controller", () => {
       );
     });
 
-    it("styles em", async () => {
+    it("styles mark", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter"));
       await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
@@ -321,7 +321,7 @@ describe("controller", () => {
       await handle(keydown("h", { metaKey: true }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<ol><li><p>alpha <em>bravo<.em> charlie<.p><.li><.ol>/,
+        /<ol><li><p>alpha <mark>bravo<.mark> charlie<.p><.li><.ol>/,
       );
     });
 
@@ -1026,7 +1026,6 @@ describe("controller", () => {
       assertSpyCalls(hideSpy, 1);
     });
 
-    // TODO: Ensure the selection is restored upon return.
     it("focuses the attribute editor in inline mode", async () => {
       const target = controller.tools.attribute.inputElement;
 

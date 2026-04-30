@@ -44,11 +44,7 @@ main {
   overflow-y: scroll;
 }
 
-span {
-  outline: 1px solid red;
-}
-
-em {
+mark {
   background: yellow;
   font-style: normal;
 }
