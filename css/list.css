@@ -3,15 +3,27 @@ ol {
   margin-block-end: 0;
 }
 
-/* Flat list style. */
+/* Table-formatted list style. */
 
-ol.flat {
-  display: block;
+ol.table {
+  display: table;
   padding-left: 0;
-  list-style: none;
 }
-ol.flat > li {
-  display: block;
+
+ol.table > li {
+  display: table-row;
+}
+
+ol.table > li > p {
+  display: table-cell;
+}
+
+ol.table > li > ol {
+  display: contents;
+}
+
+ol.table > li > ol > li {
+  display: table-cell;
 }
 
 /* Unordered list style. */
@@ -47,21 +59,20 @@ ol.ordered > li {
   display: list-item;
 }
 
-/* Table-formatted list style. */
+/* Collapsed-formatted list style. */
 
-ol.table {
-  display: table;
+ol.collapsed {
+  opacity: 0.50;
+}
+
+/* Flat list style. */
+
+ol.flat {
+  display: block;
   padding-left: 0;
+  list-style: none;
 }
-ol.table > li {
-  display: table-row;
-}
-ol.table > li > p {
-  display: table-cell;
-}
-ol.table > li > ol {
-  display: contents;
-}
-ol.table > li > ol > li {
-  display: table-cell;
+
+ol.flat > li {
+  display: block;
 }

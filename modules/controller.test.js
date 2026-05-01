@@ -454,6 +454,15 @@ describe("controller", () => {
       );
     });
 
+    it("makes collapsed", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("8", { metaKey: true, shiftKey: true }));
+      await handle(keydown("9", { metaKey: true, shiftKey: true }));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol class="collapsed"><li><p><.p><.li><.ol>/,
+      );
+    });
+
     it("makes flat list", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("8", { metaKey: true, shiftKey: true }));

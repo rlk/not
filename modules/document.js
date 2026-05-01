@@ -64,6 +64,7 @@ export const durableAttribs = new Set([
 
 export const durableClasses = new Set([
   "flat",
+  "collapsed",
   "ordered",
   "table",
   "unordered",

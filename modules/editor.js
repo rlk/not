@@ -421,6 +421,11 @@ export class Editor {
     return this.#renameContained(range, mode, "P");
   }
 
+  // Bindable function to set the container class to table.
+  table(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "table");
+  }
+
   // Bindable function to set the container class to ordered.
   ordered(range, mode, deep) {
     return this.#restyleContainer(range, mode, deep, "ordered");
@@ -431,9 +436,9 @@ export class Editor {
     return this.#restyleContainer(range, mode, deep, "unordered");
   }
 
-  // Bindable function to set the container class to table.
-  table(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "table");
+  // Bindable function to set the container class to collapsed.
+  collapsed(range, mode, deep) {
+    return this.#restyleContainer(range, mode, deep, "collapsed");
   }
 
   // Bindable function to set the container class to flat.

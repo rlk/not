@@ -152,6 +152,9 @@ export class Controller {
     bindings.setAll("8", META + SHIFT, (range, mode) => {
       return editor.unordered(range, mode, false);
     });
+    bindings.setAll("9", META + SHIFT, (range, mode) => {
+      return editor.collapsed(range, mode, false);
+    });
     bindings.setAll("0", META + SHIFT, (range, mode) => {
       return editor.flat(range, mode, false);
     });
@@ -366,6 +369,7 @@ export class Controller {
     this.addMenuItemBinding(format, "Table", "6", "6", META + SHIFT);
     this.addMenuItemBinding(format, "Numbered List", "7", "7", META + SHIFT);
     this.addMenuItemBinding(format, "Bulleted List", "8", "8", META + SHIFT);
+    this.addMenuItemBinding(format, "Collapsed", "9", "9", META + SHIFT);
     this.addMenuItemBinding(format, "Flat", "0", "0", META + SHIFT);
 
     const text = createMenu(document, "Text");
