@@ -271,8 +271,6 @@ export class Editor {
   // Toggle the collapsed / expanded state of elements in a range.
   #toggleList(range, mode) {
     const elements = this.#elements(range);
-    console.log("TOGGLE", elements);
-
     if (elements.length > 0) {
       const command = Command.create(range, mode, (command) => {
         elements.forEach((element) => {
@@ -291,10 +289,7 @@ export class Editor {
 
   // Renaming function for content elements.
   #renameItem(range, mode, name) {
-    // TODO: use #elements.
-    const elements = range.isEmpty()
-      ? Array.of(range.at.reference)
-      : Array.from(range.siblings());
+    const elements = this.#elements(range);
     return this.#renameElements(
       range,
       mode,
@@ -310,7 +305,6 @@ export class Editor {
   }
 
   #restyleList(range, mode, deep, style) {
-    // TODO: use #elements.
     const container = range.isInText()
       ? range.at.container.parentElement.closest(listSelector)
       : range.at.reference.closest(listSelector);
@@ -473,11 +467,6 @@ export class Editor {
   // Bindable function to set the list class to unordered.
   unordered(range, mode, deep) {
     return this.#restyleList(range, mode, deep, "unordered");
-  }
-
-  // Bindable function to set the list class to collapsed.
-  collapsed(range, mode, deep) {
-    return this.#restyleList(range, mode, deep, "collapsed");
   }
 
   // Bindable function to set the list class to flat.

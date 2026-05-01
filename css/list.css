@@ -74,7 +74,7 @@ ol.flat > li {
 /* Collapsed list style. */
 
 [data-collapsed]::marker {
-  content: "→ ";
+  content: "▷ ";
   font-size: 125%;
   color: var(--muted-text);
 }

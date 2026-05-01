@@ -30,7 +30,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    // this.verbose = true;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -137,33 +137,26 @@ export class Controller {
       }
     });
 
-    bindings.setAll("–", META + ALT, (range, mode) => {
-      return editor.toggle(range, mode);
-    });
-
-    bindings.setAll("1", META + SHIFT, (range, mode) => {
+    bindings.setAll("¡", META + ALT, (range, mode) => {
       return editor.heading(range, mode);
     });
-    bindings.setAll("2", META + SHIFT, (range, mode) => {
+    bindings.setAll("™", META + ALT, (range, mode) => {
       return editor.paragraph(range, mode);
     });
-    bindings.setAll("6", META + SHIFT, (range, mode) => {
+    bindings.setAll("∞", META + ALT, (range, mode) => {
+      return editor.toggle(range, mode);
+    });
+    bindings.setAll("§", META + ALT, (range, mode) => {
       return editor.table(range, mode, false);
     });
-    bindings.setAll("7", META + SHIFT, (range, mode) => {
+    bindings.setAll("¶", META + ALT, (range, mode) => {
       return editor.ordered(range, mode, false);
     });
-    bindings.setAll("8", META + SHIFT, (range, mode) => {
+    bindings.setAll("•", META + ALT, (range, mode) => {
       return editor.unordered(range, mode, false);
     });
-    bindings.setAll("9", META + SHIFT, (range, mode) => {
-      return editor.collapsed(range, mode, false);
-    });
-    bindings.setAll("0", META + SHIFT, (range, mode) => {
+    bindings.setAll("º", META + ALT, (range, mode) => {
       return editor.flat(range, mode, false);
-    });
-    bindings.setAll("ﬂ", META + ALT + SHIFT, (range, mode) => {
-      return editor.table(range, mode, true);
     });
     bindings.setAll("‡", META + ALT + SHIFT, (range, mode) => {
       return editor.ordered(range, mode, true);
@@ -172,7 +165,7 @@ export class Controller {
       return editor.unordered(range, mode, true);
     });
     bindings.setAll("‚", META + ALT + SHIFT, (range, mode) => {
-      return editor.flat(range, true, mode);
+      return editor.flat(range, mode, true);
     });
 
     bindings.setInline("k", META, (range, mode) => {
@@ -365,16 +358,19 @@ export class Controller {
 
     const format = createMenu(document, "Format");
 
-    this.addMenuItemBinding(format, "Heading", "1", "1", META + SHIFT);
-    this.addMenuItemBinding(format, "Paragraph", "2", "2", META + SHIFT);
+    this.addMenuItemBinding(format, "Heading", "1", "¡", META + ALT);
+    this.addMenuItemBinding(format, "Paragraph", "2", "™", META + ALT);
 
     addMenuRule(format);
 
-    this.addMenuItemBinding(format, "Table", "6", "6", META + SHIFT);
-    this.addMenuItemBinding(format, "Numbered List", "7", "7", META + SHIFT);
-    this.addMenuItemBinding(format, "Bulleted List", "8", "8", META + SHIFT);
-    this.addMenuItemBinding(format, "Collapsed", "9", "9", META + SHIFT);
-    this.addMenuItemBinding(format, "Flat", "0", "0", META + SHIFT);
+    this.addMenuItemBinding(format, "Collapse", "5", "∞", META + ALT);
+
+    addMenuRule(format);
+
+    this.addMenuItemBinding(format, "Table", "6", "§", META + ALT);
+    this.addMenuItemBinding(format, "Numbered List", "7", "¶", META + ALT);
+    this.addMenuItemBinding(format, "Bulleted List", "8", "•", META + ALT);
+    this.addMenuItemBinding(format, "Flat", "0", "º", META + ALT);
 
     const text = createMenu(document, "Text");
 
@@ -840,7 +836,6 @@ export class Controller {
     if (modifiers === META && key === "z") {
       const command = this.editor.undo();
       if (command) {
-        console.log("UNDO", command.getMode(), this.mode);
         if (command.getMode()) {
           this.selection.setBlockRange(command.getUndoRange());
           this.mode = true;
