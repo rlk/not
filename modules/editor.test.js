@@ -387,6 +387,48 @@ const editorTestCases = [
     expectRange: Range.at("ol > li").toEnd(),
   },
   {
+    desc: "make collapsed",
+    assumeHTML: `
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol><li data-collapsed="true"><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.toggle(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make expanded",
+    assumeHTML: `
+      <ol><li data-collapsed="true"><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.toggle(range),
+    assumeRange: Range.at("ol > li"),
+    expectRange: Range.at("ol > li"),
+  },
+  {
+    desc: "make collapsed in text",
+    assumeHTML: `
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    expectHTML: `
+      <ol><li data-collapsed="true"><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
+      </li></ol>`,
+    edit: (editor, range) => editor.toggle(range),
+    assumeRange: Range.at("p").atText(1).toText(2),
+    expectRange: Range.at("p").atText(1).toText(2),
+  },
+  {
     desc: "make table",
     assumeHTML: `
       <ol class="ordered"><li><p>JAN</p>
@@ -447,20 +489,6 @@ const editorTestCases = [
         <ol class="unordered"><li><p>FEB</p></li></ol>
       </li></ol>`,
     edit: (editor, range) => editor.unordered(range, true, true),
-    assumeRange: Range.at("ol > li"),
-    expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make collapsed",
-    assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
-      </li></ol>`,
-    expectHTML: `
-      <ol class="collapsed"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
-      </li></ol>`,
-    edit: (editor, range) => editor.collapsed(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
   },

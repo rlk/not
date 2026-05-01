@@ -414,23 +414,31 @@ describe("controller", () => {
       await handle(keydown("Enter"));
       await handle(beforeinput("insertText", { data: "alpha" }));
       await handle(keydown("Enter"));
-      await handle(keydown("1", { metaKey: true, shiftKey: true }));
+      await handle(keydown("¡", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol><li><h2>alpha<.h2><.li><.ol>/,
       );
     });
 
     it("makes paragraph", async () => {
-      await handle(keydown("2", { metaKey: true, shiftKey: true }));
+      await handle(keydown("™", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<article><p>Untitled<.p>/,
       );
     });
 
+    it("makes collapsed", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("∞", { metaKey: true, altKey: true }));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li data-collapsed="true"><p><.p><.li><.ol>/,
+      );
+    });
+
     it("makes table", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
-      await handle(keydown("6", { metaKey: true, shiftKey: true }));
+      await handle(keydown("•", { metaKey: true, altKey: true }));
+      await handle(keydown("§", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol class="table"><li><p><.p><.li><.ol>/,
       );
@@ -438,8 +446,8 @@ describe("controller", () => {
 
     it("makes ordered list", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
-      await handle(keydown("7", { metaKey: true, shiftKey: true }));
+      await handle(keydown("•", { metaKey: true, altKey: true }));
+      await handle(keydown("¶", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol class="ordered"><li><p><.p><.li><.ol>/,
       );
@@ -447,39 +455,19 @@ describe("controller", () => {
 
     it("makes unordered list", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("7", { metaKey: true, shiftKey: true }));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
+      await handle(keydown("¶", { metaKey: true, altKey: true }));
+      await handle(keydown("•", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol class="unordered"><li><p><.p><.li><.ol>/,
       );
     });
 
-    it("makes collapsed", async () => {
-      await handle(keydown("ArrowDown"));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
-      await handle(keydown("9", { metaKey: true, shiftKey: true }));
-      expect(normalize(document.body).outerHTML).toMatch(
-        /<ol class="collapsed"><li><p><.p><.li><.ol>/,
-      );
-    });
-
     it("makes flat list", async () => {
       await handle(keydown("ArrowDown"));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
-      await handle(keydown("0", { metaKey: true, shiftKey: true }));
+      await handle(keydown("•", { metaKey: true, altKey: true }));
+      await handle(keydown("º", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
         /<ol class="flat"><li><p><.p><.li><.ol>/,
-      );
-    });
-
-    it("makes table deep", async () => {
-      await handle(keydown("ArrowDown"));
-      await handle(keydown("8", { metaKey: true, shiftKey: true }));
-      await handle(
-        keydown("ﬂ", { metaKey: true, shiftKey: true, altKey: true }),
-      );
-      expect(normalize(document.body).outerHTML).toMatch(
-        /<ol class="table"><li><p><.p><.li><.ol>/,
       );
     });
 

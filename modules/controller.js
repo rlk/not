@@ -137,10 +137,10 @@ export class Controller {
       }
     });
 
-    bindings.setAll("¡", META + ALT, (range, mode) => {
+    bindings.setBlock("¡", META + ALT, (range, mode) => {
       return editor.heading(range, mode);
     });
-    bindings.setAll("™", META + ALT, (range, mode) => {
+    bindings.setBlock("™", META + ALT, (range, mode) => {
       return editor.paragraph(range, mode);
     });
     bindings.setAll("∞", META + ALT, (range, mode) => {
@@ -358,8 +358,12 @@ export class Controller {
 
     const format = createMenu(document, "Format");
 
-    this.addMenuItemBinding(format, "Heading", "1", "¡", META + ALT);
-    this.addMenuItemBinding(format, "Paragraph", "2", "™", META + ALT);
+    this.blockItems.add(
+      this.addMenuItemBinding(format, "Heading", "1", "¡", META + ALT),
+    );
+    this.blockItems.add(
+      this.addMenuItemBinding(format, "Paragraph", "2", "™", META + ALT),
+    );
 
     addMenuRule(format);
 
