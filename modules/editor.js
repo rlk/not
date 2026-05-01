@@ -12,6 +12,7 @@ import {
   editableSelector,
   findNamedAncestor,
   headingSelector,
+  isCollapsed,
   isList,
   isRoot,
   isSelectable,
@@ -257,10 +258,42 @@ export class Editor {
     }
   }
 
+  #elements(range) {
+    if (range.isInText()) {
+      return Array.of(range.at.toElement().closest(selectableSelector));
+    }
+    if (range.isEmpty()) {
+      return Array.of(range.at.reference);
+    }
+    return Array.from(range.siblings());
+  }
+
+  // Toggle the collapsed / expanded state of elements in a range.
+  #toggleList(range, mode) {
+    const elements = this.#elements(range);
+    console.log("TOGGLE", elements);
+
+    if (elements.length > 0) {
+      const command = Command.create(range, mode, (command) => {
+        elements.forEach((element) => {
+          if (isCollapsed(element)) {
+            command.attribute(element, "data-collapsed", undefined);
+          } else {
+            command.attribute(element, "data-collapsed", "true");
+          }
+        });
+        return range;
+      });
+
+      return this.#push(command);
+    }
+  }
+
   // Renaming function for content elements.
-  #renameContained(range, mode, name) {
+  #renameItem(range, mode, name) {
+    // TODO: use #elements.
     const elements = range.isEmpty()
-      ? [range.at.reference]
+      ? Array.of(range.at.reference)
       : Array.from(range.siblings());
     return this.#renameElements(
       range,
@@ -276,7 +309,8 @@ export class Editor {
     );
   }
 
-  #restyleContainer(range, mode, deep, style) {
+  #restyleList(range, mode, deep, style) {
+    // TODO: use #elements.
     const container = range.isInText()
       ? range.at.container.parentElement.closest(listSelector)
       : range.at.reference.closest(listSelector);
@@ -413,37 +447,42 @@ export class Editor {
 
   // Bindable function to set selected elements to headings.
   heading(range, mode) {
-    return this.#renameContained(range, mode, "H1");
+    return this.#renameItem(range, mode, "H1");
   }
 
   // Bindable function to set selected elements to body text.
   paragraph(range, mode) {
-    return this.#renameContained(range, mode, "P");
+    return this.#renameItem(range, mode, "P");
   }
 
-  // Bindable function to set the container class to table.
+  // Bindable function to toggle selected elements collapsed class.
+  toggle(range, mode) {
+    return this.#toggleList(range, mode);
+  }
+
+  // Bindable function to set the list class to table.
   table(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "table");
+    return this.#restyleList(range, mode, deep, "table");
   }
 
-  // Bindable function to set the container class to ordered.
+  // Bindable function to set the list class to ordered.
   ordered(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "ordered");
+    return this.#restyleList(range, mode, deep, "ordered");
   }
 
-  // Bindable function to set the container class to unordered.
+  // Bindable function to set the list class to unordered.
   unordered(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "unordered");
+    return this.#restyleList(range, mode, deep, "unordered");
   }
 
-  // Bindable function to set the container class to collapsed.
+  // Bindable function to set the list class to collapsed.
   collapsed(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "collapsed");
+    return this.#restyleList(range, mode, deep, "collapsed");
   }
 
-  // Bindable function to set the container class to flat.
+  // Bindable function to set the list class to flat.
   flat(range, mode, deep) {
-    return this.#restyleContainer(range, mode, deep, "flat");
+    return this.#restyleList(range, mode, deep, "flat");
   }
 
   // Bindable function to style inline text A.

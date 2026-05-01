@@ -59,12 +59,6 @@ ol.ordered > li {
   display: list-item;
 }
 
-/* Collapsed-formatted list style. */
-
-ol.collapsed {
-  opacity: 0.50;
-}
-
 /* Flat list style. */
 
 ol.flat {
@@ -75,4 +69,16 @@ ol.flat {
 
 ol.flat > li {
   display: block;
+}
+
+/* Collapsed list style. */
+
+[data-collapsed]::marker {
+  content: "→ ";
+  font-size: 125%;
+  color: var(--muted-text);
+}
+
+[data-collapsed] > ol {
+  display: none;
 }

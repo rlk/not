@@ -60,6 +60,7 @@ export const selectableTags = new Set([
 export const durableAttribs = new Set([
   "href",
   "target",
+  "data-collapsed",
 ]);
 
 export const durableClasses = new Set([
@@ -92,6 +93,10 @@ export function isSelectable(element) {
 
 export function isSelectableInMain(element) {
   return isSelectable(element) && isInMain(element);
+}
+
+export function isCollapsed(element) {
+  return element.dataset.collapsed;
 }
 
 export function setParser(newParser) {
@@ -167,7 +172,7 @@ function nextElement(element) {
   if (!element) {
     return null;
   }
-  if (element.firstElementChild) {
+  if (element.firstElementChild && !isCollapsed(element)) {
     return element.firstElementChild;
   }
   for (
@@ -189,7 +194,7 @@ function previousElement(element) {
   }
   if (element.previousElementSibling) {
     let last = element.previousElementSibling;
-    while (last.lastElementChild) {
+    while (last.lastElementChild && !isCollapsed(last)) {
       last = last.lastElementChild;
     }
     return last;

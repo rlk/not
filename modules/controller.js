@@ -30,7 +30,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    // this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -135,6 +135,10 @@ export class Controller {
       } else {
         return editor.deleteBlock(range);
       }
+    });
+
+    bindings.setAll("–", META + ALT, (range, mode) => {
+      return editor.toggle(range, mode);
     });
 
     bindings.setAll("1", META + SHIFT, (range, mode) => {
