@@ -187,13 +187,21 @@ export class Attribute extends Operation {
 
   do() {
     super.do("Attribute", () => {
-      this.node.setAttribute(this.name, this.newValue);
+      if (this.newValue) {
+        this.node.setAttribute(this.name, this.newValue);
+      } else {
+        this.node.removeAttribute(this.name);
+      }
     });
   }
 
   undo() {
     super.undo("Attribute", () => {
-      this.node.setAttribute(this.name, this.oldValue);
+      if (this.oldValue) {
+        this.node.setAttribute(this.name, this.oldValue);
+      } else {
+        this.node.removeAttribute(this.name);
+      }
     });
   }
 }

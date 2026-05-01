@@ -112,6 +112,29 @@ const operationTestCases = [
       ),
     match: /node.*I.*newValue.*b.*oldValue.*a/s,
   },
+  {
+    desc: "Attribute with no new value",
+    html: `<p><b>JAN</b><i class="a">FEB</i></p>`,
+    want: `<p><b>JAN</b><i>FEB</i></p>`,
+    make: (document) =>
+      new Attribute(
+        document.querySelector("i"),
+        "class",
+      ),
+    match: /node.*I.*newValue.*undefined.*oldValue.*a/s,
+  },
+  {
+    desc: "Attribute with no old value",
+    html: `<p><b>JAN</b><i>FEB</i></p>`,
+    want: `<p><b>JAN</b><i class="b">FEB</i></p>`,
+    make: (document) =>
+      new Attribute(
+        document.querySelector("i"),
+        "class",
+        "b",
+      ),
+    match: /node.*I.*newValue.*b.*oldValue.*null/s,
+  },
 ];
 
 describe("operation", () => {
