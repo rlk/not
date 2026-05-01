@@ -430,7 +430,12 @@ export class Controller {
 
   async handleEvent(event) {
     if (this.verbose && event.type !== "pointermove") {
-      console.log("EVENT", event.type, event);
+      if (event.key === "Escape") {
+        console.clear();
+        return;
+      } else {
+        console.log("EVENT", event.type, event);
+      }
     }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
@@ -689,6 +694,7 @@ export class Controller {
   mousedown(event) {
     if (
       event.target.classList.contains("menu-title") ||
+      event.target.classList.contains("menu-items") ||
       event.target.classList.contains("menu-item")
     ) {
       event.preventDefault();
