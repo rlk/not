@@ -459,9 +459,9 @@ export class Editor {
     return this.#restyleList(range, mode, deep, "table");
   }
 
-  // Bindable function to set the list class to ordered.
+  // Bindable function to set the list class to ordered (the default).
   ordered(range, mode, deep) {
-    return this.#restyleList(range, mode, deep, "ordered");
+    return this.#restyleList(range, mode, deep, undefined);
   }
 
   // Bindable function to set the list class to unordered.

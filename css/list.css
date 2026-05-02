@@ -1,6 +1,12 @@
 ol {
   margin-block-start: 0;
   margin-block-end: 0;
+  display: block;
+  list-style: decimal;
+}
+
+ol > li {
+  display: list-item;
 }
 
 /* Table-formatted list style. */
@@ -45,17 +51,6 @@ ol.unordered ol.unordered ol.unordered {
 }
 
 ol.unordered > li {
-  display: list-item;
-}
-
-/* Ordered list style. */
-
-ol.ordered {
-  display: block;
-  list-style: decimal;
-}
-
-ol.ordered > li {
   display: list-item;
 }
 
