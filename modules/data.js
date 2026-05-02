@@ -113,16 +113,26 @@ export class Data {
     }
   }
 
-  exportableDocument(...articles) {
+  exportableText(...articles) {
     const html = this.document.createElement("html");
+    const head = this.document.createElement("head");
     const body = this.document.createElement("body");
     const main = this.document.createElement("main");
+    const meta = this.document.createElement("meta");
+    const title = this.document.createElement("title");
 
+    meta.setAttribute("charset", "UTF-8");
+
+    title.textContent = `${articles.length} article${articles[1] ? "s" : ""}`;
+
+    html.append(head);
     html.append(body);
+    head.append(meta);
+    head.append(title);
     body.append(main);
     main.append(...articles);
 
-    return html;
+    return "<!DOCTYPE html>" + html.outerHTML;
   }
 
   async exportableArticle(key) {
@@ -138,7 +148,7 @@ export class Data {
 
   async exportOne() {
     const article = await this.exportableArticle(this.key);
-    return normalizeHTML(this.exportableDocument(article).outerHTML);
+    return normalizeHTML(this.exportableText(article));
   }
 
   async exportAll() {
@@ -146,7 +156,7 @@ export class Data {
     const promises = keys.map((key) => this.exportableArticle(key));
     const articles = await Promise.all(promises);
 
-    return normalizeHTML(this.exportableDocument(...articles).outerHTML);
+    return normalizeHTML(this.exportableText(...articles));
   }
 
   async importAll(html) {

@@ -3,6 +3,10 @@
   border-color: transparent !important;
 }
 
+[contenteditable]::selection {
+  background-color: var(--hard-background);
+}
+
 [contenteditable]:empty::before {
   content: "⋯";
   cursor: text;
