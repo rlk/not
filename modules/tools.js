@@ -244,8 +244,13 @@ class Attribute extends Tool {
 
     const value = this.inputElement.value;
 
-    if (this.element && this.element.tagName === "A") {
-      this.editor.attribute(this.range, this.element, "href", value);
+    if (this.element) {
+      if (this.element.tagName === "A") {
+        this.editor.attribute(this.range, this.element, "href", value);
+      }
+      if (this.element.tagName === "OUTPUT") {
+        this.editor.attribute(this.range, this.element, "data-expr", value);
+      }
     }
     this.inputElement.classList.remove("dirty");
     this.leave();
@@ -256,8 +261,11 @@ class Attribute extends Tool {
   }
 
   showEditor(range) {
-    this.inputElement.value = range.at.toElement().getAttribute("href");
+    const element = range.at.toElement();
+
     this.footerElement.hidden = false;
+    this.inputElement.value = //
+      element.getAttribute("href") ?? element.getAttribute("data-expr");
   }
 
   hideEditor() {
@@ -267,7 +275,9 @@ class Attribute extends Tool {
   enter(range, pop) {
     const element = range.at.toElement();
 
-    this.inputElement.value = element.getAttribute("href");
+    this.inputElement.value = //
+      element.getAttribute("href") ?? element.getAttribute("data-expr");
+
     this.element = element;
     super.enter(range, pop);
   }

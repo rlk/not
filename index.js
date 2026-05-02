@@ -3,6 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Bindings } from "./modules/bindings.js";
+import { Calculator } from "./modules/calculator.js";
 import { Controller } from "./modules/controller.js";
 import { Data } from "./modules/data.js";
 import { setParser } from "./modules/document.js";
@@ -25,6 +26,7 @@ const selection = new Selection(document);
 const editor = new Editor(document);
 const file = new File(document);
 const tools = new Tools(document, storage, selection, editor, data);
+const calculator = new Calculator(document);
 
 globalThis.NOT = new Controller(
   document,
@@ -34,4 +36,5 @@ globalThis.NOT = new Controller(
   file,
   data,
   tools,
+  calculator,
 );

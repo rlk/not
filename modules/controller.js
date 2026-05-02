@@ -11,12 +11,20 @@ import {
 } from "./document.js";
 import { Drag } from "./drag.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
-import { Range } from "./range.js";
 
 const contenteditable = "plaintext-only";
 
 export class Controller {
-  constructor(document, bindings, selection, editor, file, data, tools) {
+  constructor(
+    document,
+    bindings,
+    selection,
+    editor,
+    file,
+    data,
+    tools,
+    calculator,
+  ) {
     this.document = document;
     this.bindings = bindings;
     this.selection = selection;
@@ -24,13 +32,14 @@ export class Controller {
     this.file = file;
     this.data = data;
     this.tools = tools;
+    this.calculator = calculator;
 
     this.blockItems = new Set();
     this.inlineItems = new Set();
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    this.verbose = false;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -258,6 +267,9 @@ export class Controller {
 
     bindings.setAll("F1", META, (_) => {
       globalThis.location.href = "settings";
+    });
+    bindings.setAll("F2", META, (_) => {
+      this.calculator.refresh();
     });
     bindings.setAll("F10", META, async (range) => {
       const text = await data.exportOne();
@@ -799,7 +811,7 @@ export class Controller {
           this.tools.attribute.hideEditor();
         }
       } else {
-        if (element.tagName === "A") {
+        if (element.tagName === "A" || element.tagName === "OUTPUT") {
           this.tools.attribute.showEditor(range);
         } else {
           this.tools.attribute.hideEditor();

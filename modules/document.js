@@ -31,6 +31,7 @@ export const allowedTags = new Set([
   "MAIN",
   "MARK",
   "OL",
+  "OUTPUT",
   "P",
   "S",
   "SUB",
@@ -61,6 +62,7 @@ export const durableAttribs = new Set([
   "href",
   "target",
   "data-collapsed",
+  "data-expr",
 ]);
 
 export const durableClasses = new Set([
