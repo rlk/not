@@ -58,7 +58,7 @@ output {
   text-decoration: underline dotted currentColor 2px;
   text-decoration-skip-ink: auto;
   text-decoration-thickness: 2px;
-  text-underline-offset: 1px;
+  text-underline-offset: 0.1em;
 }
 
 h1, h2, h3, h4, h5, h6, p {

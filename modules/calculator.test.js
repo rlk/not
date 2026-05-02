@@ -28,4 +28,44 @@ describe("calculator", () => {
     expect(document).toBeDefined();
     expect(calculator).toBeDefined();
   });
+
+  it("adds", () => {
+    expect(calculator.eval("3 + 2")).toEqual("5");
+  });
+
+  it("subtracts", () => {
+    expect(calculator.eval("3 - 2")).toEqual("1");
+  });
+
+  it("multiplies", () => {
+    expect(calculator.eval("3 * 2")).toEqual("6");
+  });
+
+  it("divides", () => {
+    expect(calculator.eval("8 / 2")).toEqual("4");
+  });
+
+  it("negates", () => {
+    expect(calculator.eval("- 2")).toEqual("-2");
+  });
+
+  it("associates", () => {
+    expect(calculator.eval("(2 + 2) * 2")).toEqual("8");
+  });
+
+  it("calls sqrt", () => {
+    expect(calculator.eval("sqrt(4)")).toEqual("2");
+  });
+
+  it("calls sin", () => {
+    expect(calculator.eval("sin(0)")).toEqual("0");
+  });
+
+  it("calls cos", () => {
+    expect(calculator.eval("cos(0)")).toEqual("1");
+  });
+
+  it("calls hypot", () => {
+    expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421.*/);
+  });
 });
