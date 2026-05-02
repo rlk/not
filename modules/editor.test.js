@@ -431,12 +431,12 @@ const editorTestCases = [
   {
     desc: "make table",
     assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     expectHTML: `
       <ol class="table"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     edit: (editor, range) => editor.table(range),
     assumeRange: Range.at("ol > li"),
@@ -453,7 +453,7 @@ const editorTestCases = [
         </li>
       </ol>`,
     expectHTML: `
-      <ol class="ordered">
+      <ol>
         <li><p>JAN</p>
           <ol class="unordered">
             <li><p>FEB</p></li>
@@ -467,12 +467,12 @@ const editorTestCases = [
   {
     desc: "make unordered",
     assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     expectHTML: `
       <ol class="unordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     edit: (editor, range) => editor.unordered(range),
     assumeRange: Range.at("ol > li"),
@@ -481,8 +481,8 @@ const editorTestCases = [
   {
     desc: "make unordered deep",
     assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     expectHTML: `
       <ol class="unordered"><li><p>JAN</p>
@@ -495,12 +495,12 @@ const editorTestCases = [
   {
     desc: "make flat",
     assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     expectHTML: `
       <ol class="flat"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     edit: (editor, range) => editor.flat(range),
     assumeRange: Range.at("ol > li"),
@@ -509,12 +509,12 @@ const editorTestCases = [
   {
     desc: "make flat in text",
     assumeHTML: `
-      <ol class="ordered"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+      <ol><li><p>JAN</p>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     expectHTML: `
       <ol class="flat"><li><p>JAN</p>
-        <ol class="ordered"><li><p>FEB</p></li></ol>
+        <ol><li><p>FEB</p></li></ol>
       </li></ol>`,
     edit: (editor, range) => editor.flat(range),
     assumeRange: Range.at("ol > li > p").atText(0).toText(3),

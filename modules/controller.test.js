@@ -449,7 +449,7 @@ describe("controller", () => {
       await handle(keydown("•", { metaKey: true, altKey: true }));
       await handle(keydown("¶", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<ol class="ordered"><li><p><.p><.li><.ol>/,
+        /<ol><li><p><.p><.li><.ol>/,
       );
     });
 
@@ -478,7 +478,7 @@ describe("controller", () => {
         keydown("‡", { metaKey: true, shiftKey: true, altKey: true }),
       );
       expect(normalize(document.body).outerHTML).toMatch(
-        /<ol class="ordered"><li><p><.p><.li><.ol>/,
+        /<ol><li><p><.p><.li><.ol>/,
       );
     });
 
