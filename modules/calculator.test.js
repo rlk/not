@@ -225,4 +225,50 @@ describe("interocitor", () => {
     expect(calculator.eval("2 ** 3")).toEqual("8");
     expect(calculator.eval("4 ** 0.5")).toEqual("2");
   });
+
+  it("handles inversion", () => {
+    expect(calculator.eval("- 2")).toEqual("-2");
+    expect(calculator.eval("- -2")).toEqual("2");
+
+    expect(calculator.eval("!0")).toEqual("1");
+    expect(calculator.eval("!1")).toEqual("0");
+    expect(calculator.eval("!!2")).toEqual("1");
+  });
+
+  it("handles variables", () => {
+    calculator.variables.set("x", 8);
+    expect(calculator.eval("x")).toEqual("8");
+  });
+
+  it("handles grouping", () => {
+    expect(calculator.eval("(2 + 2) * 2")).toEqual("8");
+  });
+
+  it("handles sqrt", () => {
+    expect(calculator.eval("sqrt(2)")).toMatch(/1.41421.*/);
+  });
+
+  it("handles hypot", () => {
+    expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421.*/);
+  });
+
+  it("handles sin", () => {
+    expect(calculator.eval("sin(0)")).toEqual("0");
+  });
+
+  it("handles cos", () => {
+    expect(calculator.eval("cos(0)")).toEqual("1");
+  });
+
+  it("handles clamp", () => {
+    expect(calculator.eval("clamp(0, 1, 5)")).toEqual("1");
+  });
+
+  it("defines pi", () => {
+    expect(calculator.eval("pi")).toMatch(/3.14159.*/);
+  });
+
+  it("defines e", () => {
+    expect(calculator.eval("e")).toMatch(/2.71828.*/);
+  });
 });

@@ -167,10 +167,14 @@ export class Calculator {
   }
 }
 
-const symbolRex = /[A-Za-z]\w+/;
+const symbolRex = /[A-Za-z]\w*/;
 const numberRex = /\d+\.\d+|\d+/;
 
 export class Interocitor {
+  constructor() {
+    this.variables = new Map();
+  }
+
   expression(tokens) {
     return this.ternary(tokens);
   }
@@ -189,35 +193,44 @@ export class Interocitor {
   }
 
   disjunction(tokens) {
-    return this.bitail(tokens, /\|/, this.exclusion.bind(this));
+    return this.tail(tokens, /\|/, this.exclusion.bind(this));
   }
 
   exclusion(tokens) {
-    return this.bitail(tokens, /\^/, this.conjunction.bind(this));
+    return this.tail(tokens, /\^/, this.conjunction.bind(this));
   }
 
   conjunction(tokens) {
-    return this.bitail(tokens, /&/, this.equality.bind(this));
+    return this.tail(tokens, /&/, this.equality.bind(this));
   }
 
   equality(tokens) {
-    return this.bitail(tokens, /==|!=/, this.relation.bind(this));
+    return this.tail(tokens, /==|!=/, this.relation.bind(this));
   }
 
   relation(tokens) {
-    return this.bitail(tokens, /<=|>=|<|>/, this.addition.bind(this));
+    return this.tail(tokens, /<=|>=|<|>/, this.addition.bind(this));
   }
 
   addition(tokens) {
-    return this.bitail(tokens, /\+|-/, this.multiplication.bind(this));
+    return this.tail(tokens, /\+|-/, this.multiplication.bind(this));
   }
 
   multiplication(tokens) {
-    return this.bitail(tokens, /\*|\//, this.exponential.bind(this));
+    return this.tail(tokens, /\*|\//, this.exponential.bind(this));
   }
 
   exponential(tokens) {
-    return this.bitail(tokens, /\*\*/, this.primary.bind(this));
+    return this.tail(tokens, /\*\*/, this.inversion.bind(this));
+  }
+
+  arguments(tokens) {
+    return this.tail(tokens, /,/, this.expression.bind(this));
+  }
+
+  inversion(tokens) {
+    const o = this.next(tokens, /!|-/);
+    return o ? this.unop(o, this.inversion(tokens)) : this.primary(tokens);
   }
 
   primary(tokens) {
@@ -228,10 +241,10 @@ export class Interocitor {
         throw new Error("Unexpected end of expression");
 
       case next === "(":
-        return this.grouping(tokens);
+        return this.parentheses(tokens, this.expression.bind(this));
 
       case symbolRex.test(next):
-        return this.variable(tokens.shift());
+        return this.symbol(tokens, tokens.shift());
 
       case numberRex.test(next):
         return parseFloat(tokens.shift());
@@ -241,21 +254,35 @@ export class Interocitor {
     }
   }
 
-  grouping(tokens) {
+  parentheses(tokens, enclosed) {
     if (this.next(tokens, /\(/)) {
-      const x = this.expression(tokens);
+      const x = enclosed(tokens);
       if (this.next(tokens, /\)/)) {
         return x;
       }
       throw new Error(`Unbalanced parentheses`);
     }
+    return undefined;
   }
 
-  variable(token) {
-    return 99;
+  symbol(tokens, name) {
+    const a = this.parentheses(tokens, this.arguments.bind(this));
+    if (a !== undefined) {
+      return this.func(name, a);
+    }
+    if (name === "pi") {
+      return Math.PI;
+    }
+    if (name === "e") {
+      return Math.E;
+    }
+    if (this.variables.has(name)) {
+      return this.variables.get(name);
+    }
+    throw new Error(`Unknown symbol ${name}`);
   }
 
-  bitail(tokens, regex, map) {
+  tail(tokens, regex, map) {
     let x = map(tokens);
     let o = this.next(tokens, regex);
     while (o) {
@@ -295,6 +322,8 @@ export class Interocitor {
         return x / y;
       case "**":
         return x ** y;
+      case ",":
+        return [].concat(x, y);
     }
   }
 
@@ -303,8 +332,25 @@ export class Interocitor {
       case "-":
         return -x;
       case "!":
-        return !x;
+        return x ? 0 : 1;
     }
+  }
+
+  func(n, a) {
+    switch (n) {
+      case "clamp":
+        return Math.min(Math.max(a[0], a[1]), a[2]);
+      case "cos":
+        return Math.cos(a);
+      case "hypot":
+        return Math.hypot(a[0], a[1]);
+      case "sin":
+        return Math.sin(a);
+      case "sqrt":
+        return Math.sqrt(a);
+    }
+    // TODO: throw on incorrect argument count.
+    // TODO: throw on unknown function.
   }
 
   next(tokens, regex) {
@@ -315,7 +361,7 @@ export class Interocitor {
   }
 
   eval(expression) {
-    const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/(),]/g;
+    const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
     console.log(tokens);
