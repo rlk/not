@@ -175,6 +175,22 @@ export class Interocitor {
     this.variables = new Map();
   }
 
+  assignment(tokens) {
+    if (tokens[1] === "=") {
+      const k = this.identifier(tokens);
+      const _ = this.next(tokens, /=/);
+      const v = this.expression(tokens);
+
+      if (k && v) {
+        this.variables.set(k, v);
+      } else {
+        throw new Error("Invalid assignment");
+      }
+      return v;
+    }
+    return this.expression(tokens);
+  }
+
   expression(tokens) {
     return this.ternary(tokens);
   }
@@ -265,6 +281,10 @@ export class Interocitor {
     return undefined;
   }
 
+  identifier(tokens) {
+    return this.next(tokens, symbolRex);
+  }
+
   symbol(tokens, name) {
     const a = this.parentheses(tokens, this.arguments.bind(this));
     if (a !== undefined) {
@@ -337,20 +357,27 @@ export class Interocitor {
   }
 
   func(n, a) {
+    const want = (w) => {
+      const g = a.length ?? 1;
+      if (w !== g) {
+        throw new Error(`Function ${n} wants ${w} arguments but got ${g}`);
+      }
+    };
+
     switch (n) {
       case "clamp":
-        return Math.min(Math.max(a[0], a[1]), a[2]);
+        return want(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
       case "cos":
-        return Math.cos(a);
+        return want(1) ?? Math.cos(a);
       case "hypot":
-        return Math.hypot(a[0], a[1]);
+        return want(2) ?? Math.hypot(a[0], a[1]);
       case "sin":
-        return Math.sin(a);
+        return want(1) ?? Math.sin(a);
       case "sqrt":
-        return Math.sqrt(a);
+        return want(1) ?? Math.sqrt(a);
+      default:
+        throw new Error(`Unknown function ${n}`);
     }
-    // TODO: throw on incorrect argument count.
-    // TODO: throw on unknown function.
   }
 
   next(tokens, regex) {
@@ -364,7 +391,6 @@ export class Interocitor {
     const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
-    console.log(tokens);
-    return this.expression(tokens).toString();
+    return this.assignment(tokens).toString();
   }
 }

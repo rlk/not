@@ -235,13 +235,20 @@ describe("interocitor", () => {
     expect(calculator.eval("!!2")).toEqual("1");
   });
 
+  it("handles grouping", () => {
+    expect(calculator.eval("(2 + 2) * 2")).toEqual("8");
+  });
+
   it("handles variables", () => {
     calculator.variables.set("x", 8);
     expect(calculator.eval("x")).toEqual("8");
   });
 
-  it("handles grouping", () => {
-    expect(calculator.eval("(2 + 2) * 2")).toEqual("8");
+  it("handles assignment", () => {
+    expect(calculator.eval("x = 6")).toEqual("6");
+    expect(calculator.eval("2 * x")).toEqual("12");
+    expect(calculator.eval("x = 7")).toEqual("7");
+    expect(calculator.eval("2 * x")).toEqual("14");
   });
 
   it("handles sqrt", () => {
@@ -270,5 +277,41 @@ describe("interocitor", () => {
 
   it("defines e", () => {
     expect(calculator.eval("e")).toMatch(/2.71828.*/);
+  });
+
+  it("throws invalid assignment", () => {
+    expect(() => calculator.eval("1 = 2")).toThrow(/Invalid assignment/);
+  });
+
+  it("throws invalid ternary", () => {
+    expect(() => calculator.eval("1 ? 2")).toThrow(/Ternary has/);
+  });
+
+  it("throws unexpected end", () => {
+    expect(() => calculator.eval("1+")).toThrow(/Unexpected end/);
+  });
+
+  it("throws unbalanced expression perenthesis", () => {
+    expect(() => calculator.eval("(1")).toThrow(/Unbalanced parentheses/);
+  });
+
+  it("throws unbalanced function perenthesis", () => {
+    expect(() => calculator.eval("f(1")).toThrow(/Unbalanced parentheses/);
+  });
+
+  it("throws undefined function error", () => {
+    expect(() => calculator.eval("xxx(0)")).toThrow(/Unknown function xxx/);
+  });
+
+  it("throws undefined symbol error", () => {
+    expect(() => calculator.eval("xxx")).toThrow(/Unknown symbol xxx/);
+  });
+
+  it("throws unexpected token", () => {
+    expect(() => calculator.eval("*")).toThrow(/Unexpected token \*/);
+  });
+
+  it("throws argument length mismatch", () => {
+    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin wants 1.*got 2/);
   });
 });
