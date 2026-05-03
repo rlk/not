@@ -2,176 +2,73 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+// The LL(1) grammar for the Calculator expression language:
+//
+//    assignment          = identifier "=" expression
+//                        | expression
+//
+//    expression          = ternary
+//
+//    ternary             = conjunction ternaryTail
+//    ternaryTail         = "?" expression ":" expression
+//                        | ε
+//
+//    conjunction         = intersection conjunctionTail
+//    conjunctionTail     = "|" intersection conjunctionTail
+//                        | ε
+//
+//    intersection        = equality intersectionTail
+//    intersectionTail    = "&" equality intersectionTail
+//                        | ε
+//
+//    equality            = relation equalityTail
+//    equalityTail        = equalityOp relation equalityTail
+//                        | ε
+//
+//    relation            = addition relationTail
+//    relationTail        = relationOp addition relationTail
+//                        | ε
+//
+//    addition            = multiplication additionTail
+//    additionTail        = additionOp multiplication additionTail
+//                        | ε
+//
+//    multiplication      = exponential multiplicationTail
+//    multiplicationTail  = multiplicationOp exponential multiplicationTail
+//                        | ε
+//
+//    exponential         = inversion exponentialTail
+//    exponentialTail     = "**" exponential
+//                        | ε
+//
+//    inversion           = inversionOp inversion
+//                        | primary
+//
+//    primary             = identifier primaryTail
+//                        | grouping
+//                        | literal
+//    primaryTail         = "(" argument_list ")"
+//                        | "(" ")"
+//                        | ε
+//
+//    grouping            = "(" expression ")"
+//
+//    argument_list       = expression argumentTail
+//    argumentTail        = "," expression argumentTail
+//                        | ε
+//
+//    equalityOp          = "==" | "!="
+//    relationOp          = "<" | ">" | "<=" | ">="
+//    additionOp          = "+" | "-"
+//    multiplicationOp    = "*" | "/"
+//    inversionOp         = "!" | "-"
+
+const symbolRegex = /[A-Za-z]\w*/;
+const numberRegex = /\d+\.\d+|\d+/;
+
 export class Calculator {
   constructor(document) {
     this.document = document;
-    this.symbols = new Map();
-  }
-
-  nextMatch(tokens, regex) {
-    if (tokens[0] && tokens[0].match(regex)) {
-      return tokens.shift();
-    }
-    return undefined;
-  }
-
-  callFunction(name, args) {
-    const defs = {
-      "sqrt": { len: 1, fun: (a) => Math.sqrt(a) },
-      "cos": { len: 1, fun: (a) => Math.cos(a) },
-      "sin": { len: 1, fun: (a) => Math.sin(a) },
-      "hypot": { len: 2, fun: (a, b) => Math.hypot(a, b) },
-    };
-    const def = defs[name];
-
-    if (def === undefined) {
-      throw new Error(`Unknown function ${name}`);
-    }
-    if (def.len !== args.length) {
-      throw new Error(`Function ${name} expects ${def.len} got ${args.length}`);
-    }
-    return def.fun(...args);
-  }
-
-  findSymbol(name) {
-    const defs = {
-      "pi": Math.PI,
-      "e": Math.E,
-    };
-
-    const def = defs[name];
-    if (def) {
-      return def;
-    }
-
-    const val = this.symbols.get(name);
-    if (val) {
-      return val;
-    }
-
-    throw new Error(`Unknown identifier ${name}`);
-  }
-
-  evalNumber(tokens) {
-    const x = parseFloat(tokens[0]);
-
-    if (Number.isNaN(x)) {
-      throw new Error(`Expected a number got ${tokens[0]}`);
-    }
-    tokens.shift();
-    return x;
-  }
-
-  evalIdentifier(tokens) {
-    return this.nextMatch(tokens, /[A-Za-z][A-Za-z0-9]*/);
-  }
-
-  evalValue(tokens) {
-    if (this.nextMatch(tokens, /\(/)) {
-      const x = this.evalExpression(tokens);
-
-      if (this.nextMatch(tokens, /\)/)) {
-        return x;
-      }
-      throw new Error(`Expected a ')' to close an expression`);
-    }
-    return this.evalNumber(tokens);
-  }
-
-  evalFunction(tokens) {
-    const k = this.evalIdentifier(tokens);
-    const a = [];
-    if (k) {
-      if (this.nextMatch(tokens, /\(/)) {
-        while (tokens[0]) {
-          if (this.nextMatch(tokens, /\)/)) {
-            return this.callFunction(k, a);
-          } else if (this.nextMatch(tokens, /,/)) {
-            a.push(this.evalExpression(tokens));
-          } else {
-            a.push(this.evalExpression(tokens));
-          }
-        }
-        throw new Error(`Expected a ')' to close a function call`);
-      }
-      return this.findSymbol(k);
-    }
-    return this.evalValue(tokens);
-  }
-
-  evalFactor(tokens) {
-    if (this.nextMatch(tokens, /-/)) {
-      return -this.evalFactor(tokens);
-    }
-    return this.evalFunction(tokens);
-  }
-
-  evalTerm(tokens) {
-    const x = this.evalFactor(tokens);
-
-    if (this.nextMatch(tokens, /\*/)) {
-      return x * this.evalTerm(tokens);
-    }
-    if (this.nextMatch(tokens, /\//)) {
-      return x / this.evalTerm(tokens);
-    }
-    return x;
-  }
-
-  evalExpression(tokens) {
-    const x = this.evalTerm(tokens);
-
-    if (this.nextMatch(tokens, /\+/)) {
-      return x + this.evalExpression(tokens);
-    }
-    if (this.nextMatch(tokens, /\-/)) {
-      return x - this.evalExpression(tokens);
-    }
-    return x;
-  }
-
-  evalAssignment(tokens) {
-    if (tokens[1] === "=") {
-      const k = this.evalIdentifier(tokens);
-
-      if (this.nextMatch(tokens, /=/)) {
-        const v = this.evalExpression(tokens);
-
-        this.symbols.set(k, v);
-        return v;
-      }
-    }
-    return this.evalExpression(tokens);
-  }
-
-  eval(expression) {
-    const regex = /\d+|[a-zA-Z]+|[()+\-*/=,]/g;
-    const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
-    const value = this.evalAssignment(tokens);
-    return value.toString();
-  }
-
-  refresh() {
-    this.symbols.clear();
-    this.document.querySelectorAll("output").forEach((output) => {
-      if (output.dataset.expr) {
-        try {
-          output.textContent = this.eval(output.dataset.expr);
-          output.title = "";
-        } catch (e) {
-          output.textContent = "?.?";
-          output.title = e.toString();
-        }
-      }
-    });
-  }
-}
-
-const symbolRex = /[A-Za-z]\w*/;
-const numberRex = /\d+\.\d+|\d+/;
-
-export class Interocitor {
-  constructor() {
     this.variables = new Map();
   }
 
@@ -189,6 +86,10 @@ export class Interocitor {
       return v;
     }
     return this.expression(tokens);
+  }
+
+  identifier(tokens) {
+    return this.next(tokens, symbolRegex);
   }
 
   expression(tokens) {
@@ -259,14 +160,35 @@ export class Interocitor {
       case next === "(":
         return this.parentheses(tokens, this.expression.bind(this));
 
-      case symbolRex.test(next):
+      case symbolRegex.test(next):
         return this.symbol(tokens, tokens.shift());
 
-      case numberRex.test(next):
+      case numberRegex.test(next):
         return parseFloat(tokens.shift());
 
       default:
         throw new Error(`Unexpected token ${next}`);
+    }
+  }
+
+  symbol(tokens, name) {
+    const a = this.parentheses(tokens, this.arguments.bind(this));
+
+    switch (true) {
+      case a !== undefined:
+        return this.func(name, a);
+
+      case name === "pi":
+        return Math.PI;
+
+      case name === "e":
+        return Math.E;
+
+      case this.variables.has(name):
+        return this.variables.get(name);
+
+      default:
+        throw new Error(`Unknown symbol ${name}`);
     }
   }
 
@@ -279,27 +201,6 @@ export class Interocitor {
       throw new Error(`Unbalanced parentheses`);
     }
     return undefined;
-  }
-
-  identifier(tokens) {
-    return this.next(tokens, symbolRex);
-  }
-
-  symbol(tokens, name) {
-    const a = this.parentheses(tokens, this.arguments.bind(this));
-    if (a !== undefined) {
-      return this.func(name, a);
-    }
-    if (name === "pi") {
-      return Math.PI;
-    }
-    if (name === "e") {
-      return Math.E;
-    }
-    if (this.variables.has(name)) {
-      return this.variables.get(name);
-    }
-    throw new Error(`Unknown symbol ${name}`);
   }
 
   tail(tokens, regex, map) {
@@ -392,5 +293,20 @@ export class Interocitor {
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
     return this.assignment(tokens).toString();
+  }
+
+  refresh() {
+    this.variables.clear();
+    this.document.querySelectorAll("output").forEach((output) => {
+      if (output.dataset.expr) {
+        try {
+          output.textContent = this.eval(output.dataset.expr);
+          output.title = "";
+        } catch (e) {
+          output.textContent = "?.?";
+          output.title = e.toString();
+        }
+      }
+    });
   }
 }

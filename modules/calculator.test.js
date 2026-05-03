@@ -4,131 +4,17 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
-import { Calculator, Interocitor } from "./calculator.js";
+import { Calculator } from "./calculator.js";
 import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 
 setParser(new MockDOMParser());
 
-describe("calculator", () => {
-  let document;
-  let calculator;
-
-  const HTML = `
-    <output id="a" data-expr="1+1">!</output>
-    <output id="b" data-expr="2+2">!</output>
-    <output id="c" data-expr="f(1">!</output>
-  `;
-
-  beforeEach(() => {
-    document = parseDocument(HTML);
-    calculator = new Calculator(document);
-  });
-
-  it("is testable", () => {
-    expect(document).toBeDefined();
-    expect(calculator).toBeDefined();
-  });
-
-  it("refreshes", () => {
-    calculator.refresh();
-    expect(document.getElementById("a").textContent).toEqual("2");
-    expect(document.getElementById("b").textContent).toEqual("4");
-    expect(document.getElementById("c").textContent).toEqual("?.?");
-  });
-
-  it("adds", () => {
-    expect(calculator.eval("3 + 2")).toEqual("5");
-  });
-
-  it("subtracts", () => {
-    expect(calculator.eval("3 - 2")).toEqual("1");
-  });
-
-  it("multiplies", () => {
-    expect(calculator.eval("3 * 2")).toEqual("6");
-  });
-
-  it("divides", () => {
-    expect(calculator.eval("8 / 2")).toEqual("4");
-  });
-
-  it("negates", () => {
-    expect(calculator.eval("- 2")).toEqual("-2");
-  });
-
-  it("associates", () => {
-    expect(calculator.eval("(2 + 2) * 2")).toEqual("8");
-  });
-
-  it("calls sqrt", () => {
-    expect(calculator.eval("sqrt(4)")).toEqual("2");
-  });
-
-  it("calls sin", () => {
-    expect(calculator.eval("sin(0)")).toEqual("0");
-  });
-
-  it("calls cos", () => {
-    expect(calculator.eval("cos(0)")).toEqual("1");
-  });
-
-  it("calls hypot", () => {
-    expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421.*/);
-  });
-
-  it("defines pi", () => {
-    expect(calculator.eval("pi")).toMatch(/3.14159.*/);
-  });
-
-  it("defines e", () => {
-    expect(calculator.eval("e")).toMatch(/2.71828.*/);
-  });
-
-  it("assigns", () => {
-    expect(calculator.eval("x = 1")).toEqual("1");
-    expect(calculator.symbols.get("x")).toEqual(1);
-  });
-
-  it("remembers", () => {
-    calculator.symbols.set("x", 7);
-    expect(calculator.eval("x")).toEqual("7");
-  });
-
-  it("throws expression dangling perenthesis", () => {
-    expect(() => calculator.eval("(1")).toThrow(/close an expression/);
-  });
-
-  it("throws function dangling perenthesis", () => {
-    expect(() => calculator.eval("f(1")).toThrow(/close a function call/);
-  });
-
-  it("throws undefined function error", () => {
-    expect(() => calculator.eval("xxx(0)")).toThrow(/Unknown function xxx/);
-  });
-
-  it("throws undefined identifier error", () => {
-    expect(() => calculator.eval("xxx")).toThrow(/Unknown identifier xxx/);
-  });
-
-  it("throws number", () => {
-    expect(() => calculator.eval("*")).toThrow(/Expected a number got/);
-  });
-
-  it("throws argument length error", () => {
-    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin expects 1 got 2/);
-  });
-});
-
-describe("interocitor", () => {
+describe("calculator eval", () => {
   let calculator;
 
   beforeEach(() => {
-    calculator = new Interocitor();
-  });
-
-  it("is testable", () => {
-    expect(calculator).toBeDefined();
+    calculator = new Calculator();
   });
 
   it("handles literal", () => {
@@ -313,5 +199,28 @@ describe("interocitor", () => {
 
   it("throws argument length mismatch", () => {
     expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin wants 1.*got 2/);
+  });
+});
+
+describe("calculator refresh", () => {
+  let document;
+  let calculator;
+
+  const HTML = `
+    <output id="a" data-expr="1+1">!</output>
+    <output id="b" data-expr="2+2">!</output>
+    <output id="c" data-expr="f(1">!</output>
+  `;
+
+  beforeEach(() => {
+    document = parseDocument(HTML);
+    calculator = new Calculator(document);
+  });
+
+  it("works", () => {
+    calculator.refresh();
+    expect(document.getElementById("a").textContent).toEqual("2");
+    expect(document.getElementById("b").textContent).toEqual("4");
+    expect(document.getElementById("c").textContent).toEqual("?.?");
   });
 });
