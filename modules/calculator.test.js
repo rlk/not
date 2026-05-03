@@ -15,18 +15,26 @@ describe("calculator", () => {
   let calculator;
 
   const HTML = `
-    <output data-expr="1+1">!</output>
-    <output data-expr="2+2">!</output>
+    <output id="a" data-expr="1+1">!</output>
+    <output id="b" data-expr="2+2">!</output>
+    <output id="c" data-expr="f(1">!</output>
   `;
 
   beforeEach(() => {
     document = parseDocument(HTML);
-    calculator = new Calculator();
+    calculator = new Calculator(document);
   });
 
   it("is testable", () => {
     expect(document).toBeDefined();
     expect(calculator).toBeDefined();
+  });
+
+  it("refreshes", () => {
+    calculator.refresh();
+    expect(document.getElementById("a").textContent).toEqual("2");
+    expect(document.getElementById("b").textContent).toEqual("4");
+    expect(document.getElementById("c").textContent).toEqual("?.?");
   });
 
   it("adds", () => {
@@ -67,5 +75,37 @@ describe("calculator", () => {
 
   it("calls hypot", () => {
     expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421.*/);
+  });
+
+  it("defines pi", () => {
+    expect(calculator.eval("pi")).toMatch(/3.14159.*/);
+  });
+
+  it("defines e", () => {
+    expect(calculator.eval("e")).toMatch(/2.71828.*/);
+  });
+
+  it("throws expression dangling perenthesis", () => {
+    expect(() => calculator.eval("(1")).toThrow(/close an expression/);
+  });
+
+  it("throws function dangling perenthesis", () => {
+    expect(() => calculator.eval("f(1")).toThrow(/close a function call/);
+  });
+
+  it("throws undefined function error", () => {
+    expect(() => calculator.eval("xxx(0)")).toThrow(/Unknown function xxx/);
+  });
+
+  it("throws undefined identifier error", () => {
+    expect(() => calculator.eval("xxx")).toThrow(/Unknown identifier xxx/);
+  });
+
+  it("throws number", () => {
+    expect(() => calculator.eval("*")).toThrow(/Expected number got/);
+  });
+
+  it("throws argument length error", () => {
+    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin expected 1 got 2/);
   });
 });

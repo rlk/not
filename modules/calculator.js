@@ -29,19 +29,34 @@ export class Calculator {
     };
     const def = defs[name];
 
+    if (def === undefined) {
+      throw new Error(`Unknown function ${name}`);
+    }
     if (args.length !== def.len) {
-      throw new Error(
-        `Function ${name} expected ${def.argsc} arguments but got ${args.length}`,
+      throw new Error(`Function ${name} expected ${def.len} got ${args.length}`,
       );
     }
     return def.fun(...args);
   }
 
+  getValue(name) {
+    const defs = {
+      "pi": Math.PI,
+      "e": Math.E,
+    };
+    const def = defs[name];
+
+    if (def === undefined) {
+      throw new Error(`Unknown identifier ${name}`);
+    }
+    return def;
+  }
+
   evalNumber(tokens) {
     const x = parseFloat(tokens[0]);
 
-    if (Number.isNaN()) {
-      throw new Error("Expected number");
+    if (Number.isNaN(x)) {
+      throw new Error(`Expected number got ${tokens[0]}`);
     }
     tokens.shift();
     return x;
@@ -58,7 +73,7 @@ export class Calculator {
       if (this.nextMatch(tokens, /\)/)) {
         return x;
       }
-      throw newError("Expected a ')' to close an expression");
+      throw new Error(`Expected a ')' to close an expression`);
     }
     return this.evalNumber(tokens);
   }
@@ -68,7 +83,7 @@ export class Calculator {
     const a = [];
     if (s) {
       if (this.nextMatch(tokens, /\(/)) {
-        while (true) {
+        while (tokens[0]) {
           if (this.nextMatch(tokens, /\)/)) {
             return this.callFunction(s, a);
           } else if (this.nextMatch(tokens, /,/)) {
@@ -77,7 +92,9 @@ export class Calculator {
             a.push(this.evalExpression(tokens));
           }
         }
+        throw new Error(`Expected a ')' to close a function call`);
       }
+      return this.getValue(s);
     }
     return this.evalPrimary(tokens);
   }
@@ -127,7 +144,7 @@ export class Calculator {
           output.textContent = this.eval(output.dataset.expr);
           output.title = "";
         } catch (e) {
-          output.textContent = "??.??";
+          output.textContent = "?.?";
           output.title = e.toString();
         }
       }
