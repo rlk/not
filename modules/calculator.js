@@ -5,13 +5,8 @@
 export class Calculator {
   constructor(document) {
     this.document = document;
+    this.symbols = new Map();
   }
-
-  // expression = term | term + expression | term - expression
-  // term       = factor | factor * term | factor / term
-  // factor     = - factor | function
-  // function   = identifier ( expression ) | primary
-  // primary    = ( expression ) | number
 
   nextMatch(tokens, regex) {
     if (tokens[0] && tokens[0].match(regex)) {
@@ -32,31 +27,36 @@ export class Calculator {
     if (def === undefined) {
       throw new Error(`Unknown function ${name}`);
     }
-    if (args.length !== def.len) {
-      throw new Error(`Function ${name} expected ${def.len} got ${args.length}`,
-      );
+    if (def.len !== args.length) {
+      throw new Error(`Function ${name} expects ${def.len} got ${args.length}`);
     }
     return def.fun(...args);
   }
 
-  getValue(name) {
+  findSymbol(name) {
     const defs = {
       "pi": Math.PI,
       "e": Math.E,
     };
-    const def = defs[name];
 
-    if (def === undefined) {
-      throw new Error(`Unknown identifier ${name}`);
+    const def = defs[name];
+    if (def) {
+      return def;
     }
-    return def;
+
+    const val = this.symbols.get(name);
+    if (val) {
+      return val;
+    }
+
+    throw new Error(`Unknown identifier ${name}`);
   }
 
   evalNumber(tokens) {
     const x = parseFloat(tokens[0]);
 
     if (Number.isNaN(x)) {
-      throw new Error(`Expected number got ${tokens[0]}`);
+      throw new Error(`Expected a number got ${tokens[0]}`);
     }
     tokens.shift();
     return x;
@@ -66,7 +66,7 @@ export class Calculator {
     return this.nextMatch(tokens, /[A-Za-z][A-Za-z0-9]*/);
   }
 
-  evalPrimary(tokens) {
+  evalValue(tokens) {
     if (this.nextMatch(tokens, /\(/)) {
       const x = this.evalExpression(tokens);
 
@@ -79,13 +79,13 @@ export class Calculator {
   }
 
   evalFunction(tokens) {
-    const s = this.evalIdentifier(tokens);
+    const k = this.evalIdentifier(tokens);
     const a = [];
-    if (s) {
+    if (k) {
       if (this.nextMatch(tokens, /\(/)) {
         while (tokens[0]) {
           if (this.nextMatch(tokens, /\)/)) {
-            return this.callFunction(s, a);
+            return this.callFunction(k, a);
           } else if (this.nextMatch(tokens, /,/)) {
             a.push(this.evalExpression(tokens));
           } else {
@@ -94,9 +94,9 @@ export class Calculator {
         }
         throw new Error(`Expected a ')' to close a function call`);
       }
-      return this.getValue(s);
+      return this.findSymbol(k);
     }
-    return this.evalPrimary(tokens);
+    return this.evalValue(tokens);
   }
 
   evalFactor(tokens) {
@@ -124,20 +124,35 @@ export class Calculator {
     if (this.nextMatch(tokens, /\+/)) {
       return x + this.evalExpression(tokens);
     }
-    if (this.nextMatch(tokens, /-/)) {
+    if (this.nextMatch(tokens, /\-/)) {
       return x - this.evalExpression(tokens);
     }
     return x;
   }
 
+  evalAssignment(tokens) {
+    if (tokens[1] === "=") {
+      const k = this.evalIdentifier(tokens);
+
+      if (this.nextMatch(tokens, /=/)) {
+        const v = this.evalExpression(tokens);
+
+        this.symbols.set(k, v);
+        return v;
+      }
+    }
+    return this.evalExpression(tokens);
+  }
+
   eval(expression) {
     const regex = /\d+|[a-zA-Z]+|[()+\-*/=,]/g;
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
-    const value = this.evalExpression(tokens);
+    const value = this.evalAssignment(tokens);
     return value.toString();
   }
 
   refresh() {
+    this.symbols.clear();
     this.document.querySelectorAll("output").forEach((output) => {
       if (output.dataset.expr) {
         try {

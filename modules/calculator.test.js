@@ -85,6 +85,16 @@ describe("calculator", () => {
     expect(calculator.eval("e")).toMatch(/2.71828.*/);
   });
 
+  it("assigns", () => {
+    expect(calculator.eval("x = 1")).toEqual("1");
+    expect(calculator.symbols.get("x")).toEqual(1);
+  });
+
+  it("remembers", () => {
+    calculator.symbols.set("x", 7);
+    expect(calculator.eval("x")).toEqual("7");
+  });
+
   it("throws expression dangling perenthesis", () => {
     expect(() => calculator.eval("(1")).toThrow(/close an expression/);
   });
@@ -102,10 +112,10 @@ describe("calculator", () => {
   });
 
   it("throws number", () => {
-    expect(() => calculator.eval("*")).toThrow(/Expected number got/);
+    expect(() => calculator.eval("*")).toThrow(/Expected a number got/);
   });
 
   it("throws argument length error", () => {
-    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin expected 1 got 2/);
+    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin expects 1 got 2/);
   });
 });
