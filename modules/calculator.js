@@ -166,3 +166,159 @@ export class Calculator {
     });
   }
 }
+
+const symbolRex = /[A-Za-z]\w+/;
+const numberRex = /\d+\.\d+|\d+/;
+
+export class Interocitor {
+  expression(tokens) {
+    return this.ternary(tokens);
+  }
+
+  ternary(tokens) {
+    const x = this.disjunction(tokens);
+    if (this.next(tokens, /\?/)) {
+      const y = this.expression(tokens);
+      if (this.next(tokens, /:/)) {
+        const z = this.expression(tokens);
+        return x ? y : z;
+      }
+      throw new Error("Ternary has '?' but no ':'");
+    }
+    return x;
+  }
+
+  disjunction(tokens) {
+    return this.bitail(tokens, /\|/, this.exclusion.bind(this));
+  }
+
+  exclusion(tokens) {
+    return this.bitail(tokens, /\^/, this.conjunction.bind(this));
+  }
+
+  conjunction(tokens) {
+    return this.bitail(tokens, /&/, this.equality.bind(this));
+  }
+
+  equality(tokens) {
+    return this.bitail(tokens, /==|!=/, this.relation.bind(this));
+  }
+
+  relation(tokens) {
+    return this.bitail(tokens, /<=|>=|<|>/, this.addition.bind(this));
+  }
+
+  addition(tokens) {
+    return this.bitail(tokens, /\+|-/, this.multiplication.bind(this));
+  }
+
+  multiplication(tokens) {
+    return this.bitail(tokens, /\*|\//, this.exponential.bind(this));
+  }
+
+  exponential(tokens) {
+    return this.bitail(tokens, /\*\*/, this.primary.bind(this));
+  }
+
+  primary(tokens) {
+    const next = tokens[0];
+
+    switch (true) {
+      case next === undefined:
+        throw new Error("Unexpected end of expression");
+
+      case next === "(":
+        return this.grouping(tokens);
+
+      case symbolRex.test(next):
+        return this.variable(tokens.shift());
+
+      case numberRex.test(next):
+        return parseFloat(tokens.shift());
+
+      default:
+        throw new Error(`Unexpected token ${next}`);
+    }
+  }
+
+  grouping(tokens) {
+    if (this.next(tokens, /\(/)) {
+      const x = this.expression(tokens);
+      if (this.next(tokens, /\)/)) {
+        return x;
+      }
+      throw new Error(`Unbalanced parentheses`);
+    }
+  }
+
+  variable(token) {
+    return 99;
+  }
+
+  bitail(tokens, regex, map) {
+    let x = map(tokens);
+    let o = this.next(tokens, regex);
+    while (o) {
+      x = this.biop(o, x, map(tokens));
+      o = this.next(tokens, regex);
+    }
+    return x;
+  }
+
+  biop(o, x, y) {
+    switch (o) {
+      case "|":
+        return x | y;
+      case "^":
+        return x ^ y;
+      case "&":
+        return x & y;
+      case "==":
+        return x == y ? 1 : 0;
+      case "!=":
+        return x != y ? 1 : 0;
+      case "<=":
+        return x <= y ? 1 : 0;
+      case ">=":
+        return x >= y ? 1 : 0;
+      case "<":
+        return x < y ? 1 : 0;
+      case ">":
+        return x > y ? 1 : 0;
+      case "+":
+        return x + y;
+      case "-":
+        return x - y;
+      case "*":
+        return x * y;
+      case "/":
+        return x / y;
+      case "**":
+        return x ** y;
+    }
+  }
+
+  unop(o, x) {
+    switch (o) {
+      case "-":
+        return -x;
+      case "!":
+        return !x;
+    }
+  }
+
+  next(tokens, regex) {
+    if (tokens[0] && regex.test(tokens[0])) {
+      return tokens.shift();
+    }
+    return undefined;
+  }
+
+  eval(expression) {
+    const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/(),]/g;
+    const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
+
+    console.log(tokens);
+    return this.expression(tokens).toString();
+  }
+}

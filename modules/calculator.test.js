@@ -4,7 +4,7 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
-import { Calculator } from "./calculator.js";
+import { Calculator, Interocitor } from "./calculator.js";
 import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 
@@ -117,5 +117,112 @@ describe("calculator", () => {
 
   it("throws argument length error", () => {
     expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin expects 1 got 2/);
+  });
+});
+
+describe("interocitor", () => {
+  let calculator;
+
+  beforeEach(() => {
+    calculator = new Interocitor();
+  });
+
+  it("is testable", () => {
+    expect(calculator).toBeDefined();
+  });
+
+  it("handles literal", () => {
+    expect(calculator.eval("1")).toEqual("1");
+    expect(calculator.eval("2")).toEqual("2");
+  });
+
+  it("handles ternary", () => {
+    expect(calculator.eval("1 ? 2 : 3")).toEqual("2");
+    expect(calculator.eval("0 ? 2 : 3")).toEqual("3");
+  });
+
+  it("handles disjunction", () => {
+    expect(calculator.eval("0 | 0")).toEqual("0");
+    expect(calculator.eval("1 | 0")).toEqual("1");
+    expect(calculator.eval("0 | 1")).toEqual("1");
+    expect(calculator.eval("1 | 1")).toEqual("1");
+
+    expect(calculator.eval("2 | 2")).toEqual("2");
+    expect(calculator.eval("3 | 2")).toEqual("3");
+    expect(calculator.eval("2 | 3")).toEqual("3");
+    expect(calculator.eval("3 | 3")).toEqual("3");
+  });
+
+  it("handles exclusion", () => {
+    expect(calculator.eval("0 ^ 0")).toEqual("0");
+    expect(calculator.eval("1 ^ 0")).toEqual("1");
+    expect(calculator.eval("0 ^ 1")).toEqual("1");
+    expect(calculator.eval("1 ^ 1")).toEqual("0");
+
+    expect(calculator.eval("2 ^ 2")).toEqual("0");
+    expect(calculator.eval("3 ^ 2")).toEqual("1");
+    expect(calculator.eval("2 ^ 3")).toEqual("1");
+    expect(calculator.eval("3 ^ 3")).toEqual("0");
+  });
+
+  it("handles conjunction", () => {
+    expect(calculator.eval("0 & 0")).toEqual("0");
+    expect(calculator.eval("1 & 0")).toEqual("0");
+    expect(calculator.eval("0 & 1")).toEqual("0");
+    expect(calculator.eval("1 & 1")).toEqual("1");
+
+    expect(calculator.eval("2 & 2")).toEqual("2");
+    expect(calculator.eval("3 & 2")).toEqual("2");
+    expect(calculator.eval("2 & 3")).toEqual("2");
+    expect(calculator.eval("3 & 3")).toEqual("3");
+  });
+
+  it("handles equality", () => {
+    expect(calculator.eval("1 == 2")).toEqual("0");
+    expect(calculator.eval("2 == 2")).toEqual("1");
+
+    expect(calculator.eval("1 != 2")).toEqual("1");
+    expect(calculator.eval("2 != 2")).toEqual("0");
+  });
+
+  it("handles relation", () => {
+    expect(calculator.eval("1 >= 1")).toEqual("1");
+    expect(calculator.eval("1 >= 2")).toEqual("0");
+    expect(calculator.eval("2 >= 1")).toEqual("1");
+
+    expect(calculator.eval("1 <= 1")).toEqual("1");
+    expect(calculator.eval("1 <= 2")).toEqual("1");
+    expect(calculator.eval("2 <= 1")).toEqual("0");
+
+    expect(calculator.eval("1 > 1")).toEqual("0");
+    expect(calculator.eval("1 > 2")).toEqual("0");
+    expect(calculator.eval("2 > 1")).toEqual("1");
+
+    expect(calculator.eval("1 < 1")).toEqual("0");
+    expect(calculator.eval("1 < 2")).toEqual("1");
+    expect(calculator.eval("2 < 1")).toEqual("0");
+  });
+
+  it("handles addition", () => {
+    expect(calculator.eval("1 + 2")).toEqual("3");
+    expect(calculator.eval("2 - 1")).toEqual("1");
+    expect(calculator.eval("1 - 2")).toEqual("-1");
+
+    expect(calculator.eval("1 + 2 + 3")).toEqual("6");
+    expect(calculator.eval("3 - 2 - 1")).toEqual("0");
+  });
+
+  it("handles multiplication", () => {
+    expect(calculator.eval("2 * 3")).toEqual("6");
+    expect(calculator.eval("4 / 2")).toEqual("2");
+    expect(calculator.eval("1 / 2")).toEqual("0.5");
+
+    expect(calculator.eval("2 * 3 * 4")).toEqual("24");
+    expect(calculator.eval("8 / 2 / 2")).toEqual("2");
+  });
+
+  it("handles exponential", () => {
+    expect(calculator.eval("2 ** 3")).toEqual("8");
+    expect(calculator.eval("4 ** 0.5")).toEqual("2");
   });
 });
