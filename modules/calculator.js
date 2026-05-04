@@ -258,24 +258,79 @@ export class Calculator {
   }
 
   func(n, a) {
-    const want = (w) => {
-      const g = a.length ?? 1;
-      if (w !== g) {
-        throw new Error(`Function ${n} wants ${w} arguments but got ${g}`);
+    const g = a.length ?? 1;
+    const eq = (w) => {
+      if (!(g == w)) {
+        throw new Error(`Function ${n} wants =${w} arguments but got ${g}`);
+      }
+    };
+    const gt = (w) => {
+      if (!(g > w)) {
+        throw new Error(`Function ${n} wants >${w} arguments but got ${g}`);
       }
     };
 
     switch (n) {
+      case "abs":
+        return eq(1) ?? Math.abs(a);
+      case "acos":
+        return eq(1) ?? Math.acos(a);
+      case "acosh":
+        return eq(1) ?? Math.acosh(a);
+      case "asin":
+        return eq(1) ?? Math.asin(a);
+      case "asinh":
+        return eq(1) ?? Math.asinh(a);
+      case "atan":
+        return eq(1) ?? Math.atan(a);
+      case "atan2":
+        return eq(2) ?? Math.atan2(a[0], a[1]);
+      case "atanh":
+        return eq(1) ?? Math.atanh(a);
+      case "cbrt":
+        return eq(1) ?? Math.cbrt(a);
+      case "ceil":
+        return eq(1) ?? Math.ceil(a);
       case "clamp":
-        return want(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
+        return eq(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
       case "cos":
-        return want(1) ?? Math.cos(a);
+        return eq(1) ?? Math.cos(a);
+      case "cosh":
+        return eq(1) ?? Math.cosh(a);
+      case "exp":
+        return eq(1) ?? Math.exp(a);
+      case "floor":
+        return eq(1) ?? Math.floor(a);
       case "hypot":
-        return want(2) ?? Math.hypot(a[0], a[1]);
+        return eq(2) ?? Math.hypot(a[0], a[1]);
+      case "log":
+        return eq(1) ?? Math.log(a);
+      case "log2":
+        return eq(1) ?? Math.log2(a);
+      case "log10":
+        return eq(1) ?? Math.log10(a);
+      case "max":
+        return gt(1) ?? Math.max(...a);
+      case "min":
+        return gt(1) ?? Math.min(...a);
+      case "pow":
+        return eq(2) ?? Math.pow(a[0], a[1]);
+      case "round":
+        return eq(1) ?? Math.round(a);
+      case "sign":
+        return eq(1) ?? Math.sign(a);
       case "sin":
-        return want(1) ?? Math.sin(a);
+        return eq(1) ?? Math.sin(a);
+      case "sinh":
+        return eq(1) ?? Math.sinh(a);
       case "sqrt":
-        return want(1) ?? Math.sqrt(a);
+        return eq(1) ?? Math.sqrt(a);
+      case "tan":
+        return eq(1) ?? Math.tan(a);
+      case "tanh":
+        return eq(1) ?? Math.tanh(a);
+      case "trunc":
+        return eq(1) ?? Math.trunc(a);
       default:
         throw new Error(`Unknown function ${n}`);
     }

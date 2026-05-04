@@ -137,32 +137,140 @@ describe("calculator eval", () => {
     expect(calculator.eval("2 * x")).toEqual("14");
   });
 
-  it("handles sqrt", () => {
-    expect(calculator.eval("sqrt(2)")).toMatch(/1.41421.*/);
+  it("handles abs", () => {
+    expect(calculator.eval("abs(-2)")).toEqual("2");
   });
 
-  it("handles hypot", () => {
-    expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421.*/);
+  it("handles acos", () => {
+    expect(calculator.eval("acos(0)")).toMatch(/1.57079/);
   });
 
-  it("handles sin", () => {
-    expect(calculator.eval("sin(0)")).toEqual("0");
+  it("handles acosh", () => {
+    expect(calculator.eval("acosh(2)")).toMatch(/1.31695/);
   });
 
-  it("handles cos", () => {
-    expect(calculator.eval("cos(0)")).toEqual("1");
+  it("handles asin", () => {
+    expect(calculator.eval("asin(1)")).toMatch(/1.57079/);
+  });
+
+  it("handles asinh", () => {
+    expect(calculator.eval("asinh(2)")).toMatch(/1.44363/);
+  });
+
+  it("handles atan", () => {
+    expect(calculator.eval("atan(1)")).toMatch(/0.78539/);
+  });
+
+  it("handles atan2", () => {
+    expect(calculator.eval("atan2(1, 1)")).toMatch(/0.78539/);
+  });
+
+  it("handles atanh", () => {
+    expect(calculator.eval("atanh(0.5)")).toMatch(/0.54930/);
+  });
+
+  it("handles cbrt", () => {
+    expect(calculator.eval("cbrt(8)")).toEqual("2");
+  });
+
+  it("handles ceil", () => {
+    expect(calculator.eval("ceil(2.9)")).toEqual("3");
+    expect(calculator.eval("ceil(2.1)")).toEqual("3");
   });
 
   it("handles clamp", () => {
     expect(calculator.eval("clamp(0, 1, 5)")).toEqual("1");
   });
 
+  it("handles cos", () => {
+    expect(calculator.eval("cos(0.5)")).toMatch(/0.87758/);
+  });
+
+  it("handles cosh", () => {
+    expect(calculator.eval("cosh(1)")).toMatch(/1.54308/);
+  });
+
+  it("handles exp", () => {
+    expect(calculator.eval("exp(2)")).toMatch(/7.38905/);
+  });
+
+  it("handles floor", () => {
+    expect(calculator.eval("floor(2.9)")).toEqual("2");
+    expect(calculator.eval("floor(2.1)")).toEqual("2");
+  });
+
+  it("handles hypot", () => {
+    expect(calculator.eval("hypot(1, 1)")).toMatch(/1.41421/);
+  });
+
+  it("handles log", () => {
+    expect(calculator.eval("log(e)")).toEqual("1");
+  });
+
+  it("handles log2", () => {
+    expect(calculator.eval("log2(2)")).toEqual("1");
+  });
+
+  it("handles log10", () => {
+    expect(calculator.eval("log10(10)")).toEqual("1");
+  });
+
+  it("handles max", () => {
+    expect(calculator.eval("max(1, 2)")).toEqual("2");
+    expect(calculator.eval("max(1, 2, 3)")).toEqual("3");
+  });
+
+  it("handles min", () => {
+    expect(calculator.eval("min(1, 2)")).toEqual("1");
+    expect(calculator.eval("min(1, 2, 3)")).toEqual("1");
+  });
+
+  it("handles pow", () => {
+    expect(calculator.eval("pow(2, 3)")).toEqual("8");
+  });
+
+  it("handles round", () => {
+    expect(calculator.eval("round(1.9)")).toEqual("2");
+    expect(calculator.eval("round(1.1)")).toEqual("1");
+  });
+
+  it("handles sign", () => {
+    expect(calculator.eval("sign(2)")).toEqual("1");
+    expect(calculator.eval("sign(0)")).toEqual("0");
+    expect(calculator.eval("sign(-2)")).toEqual("-1");
+  });
+
+  it("handles sin", () => {
+    expect(calculator.eval("sin(0.5)")).toMatch(/0.47942/);
+  });
+
+  it("handles sinh", () => {
+    expect(calculator.eval("sinh(1)")).toMatch(/1.17520/);
+  });
+
+  it("handles sqrt", () => {
+    expect(calculator.eval("sqrt(2)")).toMatch(/1.41421/);
+  });
+
+  it("handles tan", () => {
+    expect(calculator.eval("tan(1)")).toMatch(/1.55740/);
+  });
+
+  it("handles tanh", () => {
+    expect(calculator.eval("tanh(1)")).toMatch(/0.76159/);
+  });
+
+  it("handles trunc", () => {
+    expect(calculator.eval("trunc(2.9)")).toEqual("2");
+    expect(calculator.eval("trunc(2.1)")).toEqual("2");
+  });
+
   it("defines pi", () => {
-    expect(calculator.eval("pi")).toMatch(/3.14159.*/);
+    expect(calculator.eval("pi")).toMatch(/3.14159/);
   });
 
   it("defines e", () => {
-    expect(calculator.eval("e")).toMatch(/2.71828.*/);
+    expect(calculator.eval("e")).toMatch(/2.71828/);
   });
 
   it("throws invalid assignment", () => {
@@ -198,7 +306,8 @@ describe("calculator eval", () => {
   });
 
   it("throws argument length mismatch", () => {
-    expect(() => calculator.eval("sin(0, 0)")).toThrow(/sin wants 1.*got 2/);
+    expect(() => calculator.eval("pow(0)")).toThrow(/pow wants =2.*got 1/);
+    expect(() => calculator.eval("max(0)")).toThrow(/max wants >1.*got 1/);
   });
 });
 
