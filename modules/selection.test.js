@@ -38,9 +38,9 @@ describe("Selection in list", () => {
           </li>
           <li id="c"><p>c</p>
             <ol>
-              <li id="ca"><p>ca</p></li>
-              <li id="cb"><p>cb</p></li>
-              <li id="cc"><p>cc</p></li>
+              <li id="ca"><p><b>ca</b></p></li>
+              <li id="cb"><p><b>cb</b></p></li>
+              <li id="cc"><p><b>cc</b></p></li>
             </ol>
           </li>
         </ol>
@@ -335,14 +335,24 @@ describe("Selection in list", () => {
       .toEqualRange(Range.at("#c").in(document));
   });
 
-  it("moves home", () => {
-    expect(selection.moveHome(Range.at("#a").in(document)))
+  it("moves to top", () => {
+    expect(selection.moveTop(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
-  it("moves end", () => {
-    expect(selection.moveEnd(Range.at("#a").in(document)))
+  it("moves to bottom", () => {
+    expect(selection.moveBottom(Range.at("#a").in(document)))
       .toEqualRange(Range.at("#ac").in(document));
+  });
+
+  it("moves to beginning", () => {
+    expect(selection.moveBeginning(Range.at("#cb b").atText(1).in(document)))
+      .toEqualRange(Range.at("#cb b").in(document));
+  });
+
+  it("moves to end", () => {
+    expect(selection.moveEnd(Range.at("#cb b").atText(1).in(document)))
+      .toEqualRange(Range.at("#cb b").atEnd().in(document));
   });
 
   it("extends previous", () => {
@@ -603,12 +613,12 @@ describe("Selection in table", () => {
   });
 
   it("moves home", () => {
-    expect(selection.moveHome(Range.at("#b").in(document)))
+    expect(selection.moveTop(Range.at("#b").in(document)))
       .toEqualRange(Range.at("#root").in(document));
   });
 
   it("moves end", () => {
-    expect(selection.moveEnd(Range.at("#b").in(document)))
+    expect(selection.moveBottom(Range.at("#b").in(document)))
       .toEqualRange(Range.at("#bc").in(document));
   });
 

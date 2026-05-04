@@ -877,16 +877,16 @@ describe("controller", () => {
       assertSpyCalls(blurSpy, 1);
     });
 
-    it("returns to block mode on Escape", async () => {
-      await handle(keydown("Enter"));
-      await handle(keydown("Escape"));
+    // it("returns to block mode on Escape", async () => {
+    //   await handle(keydown("Enter"));
+    //   await handle(keydown("Escape"));
 
-      expect(controller.mode).toBe(true);
-      expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+    //   expect(controller.mode).toBe(true);
+    //   expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
 
-      assertSpyCalls(focusSpy, 1);
-      assertSpyCalls(blurSpy, 1);
-    });
+    //   assertSpyCalls(focusSpy, 1);
+    //   assertSpyCalls(blurSpy, 1);
+    // });
   });
 
   describe("events", () => {

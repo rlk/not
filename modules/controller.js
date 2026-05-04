@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = false;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -231,6 +231,12 @@ export class Controller {
     });
     bindings.setBlock("End", NONE, (range, _) => {
       return selection.moveLast(range);
+    });
+    bindings.setInline("Home", NONE, (range, _) => {
+      return selection.moveBeginning(range);
+    });
+    bindings.setInline("End", NONE, (range, _) => {
+      return selection.moveEnd(range);
     });
 
     bindings.setBlock("ArrowUp", SHIFT, (range, _) => {

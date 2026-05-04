@@ -114,17 +114,29 @@ function atNextCousin(range) {
 
 // Returns the range at the previous cousin maximally-removed.
 function atPreviousCousinRemoved(range) {
-  return atEnd(atPreviousCousin(range));
+  return atBottom(atPreviousCousin(range));
 }
 
 // Returns the range at the root.
-function atHome(range) {
+function atTop(range) {
   return Range.mapAt(range).container((e) => e.closest(rootSelector));
 }
 
 // Returns the range at the last child.
+function atBottom(range) {
+  return atLastChild(range) ? atBottom(atLastChild(range)) : range;
+}
+
+// Returns the range at the very beginning of the editable (outside any style).
+function atBeginning(range) {
+  const editable = range.at.toElement().closest(editableSelector);
+  return Range.of(Point.of(editable.firstChild, editable));
+}
+
+// Returns the range at the very end of the editable (outside any style).
 function atEnd(range) {
-  return atLastChild(range) ? atEnd(atLastChild(range)) : range;
+  const editable = range.at.toElement().closest(editableSelector);
+  return Range.of(Point.of(null, editable));
 }
 
 // Returns the next selectable, careful when crossing table boundaries.
@@ -482,8 +494,16 @@ export class Selection {
     return atLast(range);
   }
 
-  moveHome(range) {
-    return atHome(range);
+  moveTop(range) {
+    return atTop(range);
+  }
+
+  moveBottom(range) {
+    return atBottom(range);
+  }
+
+  moveBeginning(range) {
+    return atBeginning(range);
   }
 
   moveEnd(range) {
