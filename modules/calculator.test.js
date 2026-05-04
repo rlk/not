@@ -273,6 +273,23 @@ describe("calculator eval", () => {
     expect(calculator.eval("e")).toMatch(/2.71828/);
   });
 
+  it("formats fixed", () => {
+    expect(calculator.eval("10 / 3 #f3")).toEqual("3.333");
+    expect(calculator.eval("10 / 3 #f4")).toEqual("3.3333");
+  });
+
+  it("formats precision", () => {
+    expect(calculator.eval("10 / 3 #p3")).toEqual("3.33");
+    expect(calculator.eval("10 / 3 #p4")).toEqual("3.333");
+  });
+
+  it("formats exponential", () => {
+    expect(calculator.eval("100 / 3 #e2")).toEqual("3.33e+1");
+    expect(calculator.eval("1 / 300 #e2")).toEqual("3.33e-3");
+    expect(calculator.eval("100 / 3 #e3")).toEqual("3.333e+1");
+    expect(calculator.eval("1 / 300 #e3")).toEqual("3.333e-3");
+  });
+
   it("throws invalid assignment", () => {
     expect(() => calculator.eval("1 = 2")).toThrow(/Invalid assignment/);
   });

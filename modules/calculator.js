@@ -72,6 +72,25 @@ export class Calculator {
     this.variables = new Map();
   }
 
+  format(tokens) {
+    const x = this.assignment(tokens);
+    const f = this.next(tokens, /#.*/);
+
+    if (f) {
+      let m;
+      if ((m = f.match(/#f(\d+)/))) {
+        return x.toFixed(m[1]);
+      }
+      if ((m = f.match(/#p(\d+)/))) {
+        return x.toPrecision(m[1]);
+      }
+      if ((m = f.match(/#e(\d+)/))) {
+        return x.toExponential(m[1]);
+      }
+    }
+    return x.toString();
+  }
+
   assignment(tokens) {
     if (tokens[1] === "=") {
       const k = this.identifier(tokens);
@@ -344,10 +363,11 @@ export class Calculator {
   }
 
   eval(expression) {
-    const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
+    const regex =
+      /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]|#.\d+/g;
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
-    return this.assignment(tokens).toString();
+    return this.format(tokens);
   }
 
   refresh() {
