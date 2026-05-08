@@ -40,6 +40,10 @@ export class MockDOMParser {
       element.blur = () => this.blurElement(element);
     }
 
+    for (const element of Array.from(document.querySelectorAll("OUTPUT"))) {
+      element.htmlFor = new MockDOMTokenList();
+    }
+
     // Ensure focus, blur, and click are added to any new Elements.
     const createElementOrig = document.createElement;
     document.createElement = (localName) => {
@@ -47,6 +51,9 @@ export class MockDOMParser {
       if (tags.includes(localName)) {
         element.focus = () => this.focusElement(element);
         element.blur = () => this.blurElement(element);
+      }
+      if (localName === "OUTPUT") {
+        element.htmlFor = new MockDOMTokenList();
       }
       element.click = () => this.clickElement(element);
       return element;
@@ -162,11 +169,19 @@ export class MockEventTarget {
 // https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList
 export class MockDOMTokenList {
   tokens = new Set();
+  length = 0
+  values() {
+    return this.tokens.values();
+  }
   add(token) {
     this.tokens.add(token);
+    this.length = this.tokens.size;
+    this.value = Array.from(this.tokens.values()).join(" ");
   }
   remove(token) {
     this.tokens.delete(token);
+    this.length = this.tokens.size;
+    this.value = Array.from(this.tokens.values()).join(" ");
   }
   contains(token) {
     return this.tokens.has(token);

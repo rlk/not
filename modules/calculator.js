@@ -69,7 +69,28 @@ const numberRegex = /\d+\.\d+|\d+/;
 export class Calculator {
   constructor(document) {
     this.document = document;
-    this.variables = new Map();
+    this.id = 0;
+
+    this.outputs = new Map(); // Persistent symbol to output element id map
+    this.results = new Map(); // Persistent symbol to number result map
+  }
+
+  has(name) {
+    return this.outputs.has(name) && this.results.has(name);
+  }
+
+  get(name) {
+    const output = this.outputs.get(name);
+    const result = this.results.get(name);
+
+    this.inputs?.add(output);
+
+    return result;
+  }
+
+  set(label, result, output) {
+    this.outputs.set(label, output);
+    this.results.set(label, result);
   }
 
   format(tokens) {
@@ -93,12 +114,13 @@ export class Calculator {
 
   assignment(tokens) {
     if (tokens[1] === "=") {
-      const k = this.identifier(tokens);
+      const l = this.identifier(tokens);
       const _ = this.next(tokens, /=/);
       const v = this.expression(tokens);
 
-      if (k && v) {
-        this.variables.set(k, v);
+      if (l && v) {
+        this.label = l;
+        this.value = v;
       } else {
         throw new Error("Invalid assignment");
       }
@@ -203,8 +225,8 @@ export class Calculator {
       case name === "e":
         return Math.E;
 
-      case this.variables.has(name):
-        return this.variables.get(name);
+      case this.has(name):
+        return this.get(name);
 
       default:
         throw new Error(`Unknown symbol ${name}`);
@@ -363,24 +385,52 @@ export class Calculator {
   }
 
   eval(expression) {
-    const regex =
-      /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
+    const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
     const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
     return this.format(tokens);
   }
 
-  refresh() {
-    this.variables.clear();
+  newId() {
+    return "_" + (this.id++).toString(36).toUpperCase();
+  }
+
+  anyIdIsIn(ids, set) {
+    return ids.values().some((id) => set.has(this.document.getElementById(id)));
+  }
+
+  updateOutput(output) {
+    this.inputs = output.htmlFor;
+    this.inputs.value = "";
+
+    this.label = undefined;
+    this.value = undefined;
+
+    try {
+      output.textContent = this.eval(output.dataset.expr);
+      output.title = "";
+    } catch (e) {
+      output.textContent = "?.?";
+      output.title = e.toString();
+    }
+
+    if (this.label && this.value) {
+      this.set(this.label, this.value, output.id);
+    }
+  }
+
+  update(stale = new Set(), fresh = new Set()) {
     this.document.querySelectorAll("output").forEach((output) => {
-      if (output.dataset.expr) {
-        try {
-          output.textContent = this.eval(output.dataset.expr);
-          output.title = "";
-        } catch (e) {
-          output.textContent = "?.?";
-          output.title = e.toString();
-        }
+      if (!output.id) {
+        output.id = this.newId();
+        stale.add(output);
+      }
+      if (stale.has(output)) {
+        this.updateOutput(output);
+        fresh.add(output);
+      } else if (output.htmlFor && this.anyIdIsIn(output.htmlFor, fresh)) {
+        this.updateOutput(output);
+        fresh.add(output);
       }
     });
   }
