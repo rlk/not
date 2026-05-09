@@ -269,6 +269,23 @@ describe("calculator eval", () => {
     expect(calculator.eval("e")).toMatch(/2.71828/);
   });
 
+  it("formats based", () => {
+    expect(calculator.eval("100 / 3 B10")).toEqual("33");
+    expect(calculator.eval("100 / 3 B16")).toEqual("21");
+    expect(calculator.eval("100 / 3 B2")).toEqual("100001");
+
+    expect(calculator.eval("-100 / 3 B10")).toEqual("-33");
+    expect(calculator.eval("-100 / 3 B16")).toEqual("-21");
+    expect(calculator.eval("-100 / 3 B2")).toEqual("-100001");
+  });
+
+  it("formats exponential", () => {
+    expect(calculator.eval("100 / 3 E2")).toEqual("3.33e+1");
+    expect(calculator.eval("1 / 300 E2")).toEqual("3.33e-3");
+    expect(calculator.eval("100 / 3 E3")).toEqual("3.333e+1");
+    expect(calculator.eval("1 / 300 E3")).toEqual("3.333e-3");
+  });
+
   it("formats fixed", () => {
     expect(calculator.eval("10 / 3 F3")).toEqual("3.333");
     expect(calculator.eval("10 / 3 F4")).toEqual("3.3333");
@@ -279,11 +296,17 @@ describe("calculator eval", () => {
     expect(calculator.eval("10 / 3 P4")).toEqual("3.333");
   });
 
-  it("formats exponential", () => {
-    expect(calculator.eval("100 / 3 E2")).toEqual("3.33e+1");
-    expect(calculator.eval("1 / 300 E2")).toEqual("3.33e-3");
-    expect(calculator.eval("100 / 3 E3")).toEqual("3.333e+1");
-    expect(calculator.eval("1 / 300 E3")).toEqual("3.333e-3");
+  it("formats unsigned", () => {
+    expect(calculator.eval("100 / 3 U16")).toEqual("21");
+    expect(calculator.eval("100 / 3 U2")).toEqual("100001");
+
+    expect(calculator.eval("-100 / 3 U16")).toEqual("FFFFFFDF");
+    expect(calculator.eval("-100 / 3 U2"))
+      .toEqual("11111111111111111111111111011111");
+
+    expect(calculator.eval("-1 U16")).toEqual("FFFFFFFF");
+    expect(calculator.eval("-1 U2"))
+      .toEqual("11111111111111111111111111111111");
   });
 
   it("throws invalid assignment", () => {

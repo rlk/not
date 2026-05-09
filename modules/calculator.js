@@ -98,18 +98,24 @@ export class Calculator {
 
   format() {
     const x = this.assignment();
-    const f = this.consume(/[FPE]\d+/);
+    const f = this.consume(/[BEFPU]\d+/);
 
     if (f) {
       let m;
+      if ((m = f.match(/B(\d+)/))) {
+        return Math.trunc(x).toString(m[1]);
+      }
+      if ((m = f.match(/E(\d+)/))) {
+        return x.toExponential(m[1]);
+      }
       if ((m = f.match(/F(\d+)/))) {
         return x.toFixed(m[1]);
       }
       if ((m = f.match(/P(\d+)/))) {
         return x.toPrecision(m[1]);
       }
-      if ((m = f.match(/E(\d+)/))) {
-        return x.toExponential(m[1]);
+      if ((m = f.match(/U(\d+)/))) {
+        return (x >>> 0).toString(m[1]).toUpperCase();
       }
     }
     return x.toString();
