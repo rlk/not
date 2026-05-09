@@ -114,8 +114,11 @@ export class Calculator {
       if ((m = f.match(/P(\d+)/))) {
         return x.toPrecision(m[1]);
       }
-      if ((m = f.match(/U(\d+)/))) {
-        return (x >>> 0).toString(m[1]).toUpperCase();
+      if (f.match(/U2/)) {
+        return (x >>> 0).toString(2).padStart(32, "0");
+      }
+      if (f.match(/U16/)) {
+        return (x >>> 0).toString(16).padStart(8, "0").toUpperCase();
       }
     }
     return x.toString();

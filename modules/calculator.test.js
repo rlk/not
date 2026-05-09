@@ -297,14 +297,18 @@ describe("calculator eval", () => {
   });
 
   it("formats unsigned", () => {
-    expect(calculator.eval("100 / 3 U16")).toEqual("21");
-    expect(calculator.eval("100 / 3 U2")).toEqual("100001");
+    expect(calculator.eval("100 / 3 U16"))
+      .toEqual("00000021");
+    expect(calculator.eval("100 / 3 U2"))
+      .toEqual("00000000000000000000000000100001");
 
-    expect(calculator.eval("-100 / 3 U16")).toEqual("FFFFFFDF");
+    expect(calculator.eval("-100 / 3 U16"))
+      .toEqual("FFFFFFDF");
     expect(calculator.eval("-100 / 3 U2"))
       .toEqual("11111111111111111111111111011111");
 
-    expect(calculator.eval("-1 U16")).toEqual("FFFFFFFF");
+    expect(calculator.eval("-1 U16"))
+      .toEqual("FFFFFFFF");
     expect(calculator.eval("-1 U2"))
       .toEqual("11111111111111111111111111111111");
   });
