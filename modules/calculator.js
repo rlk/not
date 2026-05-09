@@ -2,7 +2,7 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
-// The LL(1) grammar for the Calculator expression language:
+// The grammar for the Calculator expression language:
 //
 //    assignment          = identifier "=" expression
 //                        | expression
@@ -69,6 +69,7 @@ const numberRegex = /\d+\.\d+|\d+/;
 export class Calculator {
   constructor(document) {
     this.document = document;
+    this.tokens = [];
     this.id = 0;
 
     this.outputs = new Map(); // Persistent symbol to output element id map
@@ -93,9 +94,9 @@ export class Calculator {
     this.results.set(label, result);
   }
 
-  format(tokens) {
-    const x = this.assignment(tokens);
-    const f = this.next(tokens, /[FPE]\d+/);
+  format() {
+    const x = this.assignment();
+    const f = this.consume(/[FPE]\d+/);
 
     if (f) {
       let m;
@@ -112,11 +113,11 @@ export class Calculator {
     return x.toString();
   }
 
-  assignment(tokens) {
-    if (tokens[1] === "=") {
-      const l = this.identifier(tokens);
-      const _ = this.next(tokens, /=/);
-      const v = this.expression(tokens);
+  assignment() {
+    if (this.tokens[1] === "=") {
+      const l = this.identifier();
+      const _ = this.consume(/=/);
+      const v = this.expression();
 
       if (l && v) {
         this.label = l;
@@ -126,23 +127,23 @@ export class Calculator {
       }
       return v;
     }
-    return this.expression(tokens);
+    return this.expression();
   }
 
-  identifier(tokens) {
-    return this.next(tokens, symbolRegex);
+  identifier() {
+    return this.consume(symbolRegex);
   }
 
-  expression(tokens) {
-    return this.ternary(tokens);
+  expression() {
+    return this.ternary();
   }
 
-  ternary(tokens) {
-    const x = this.disjunction(tokens);
-    if (this.next(tokens, /\?/)) {
-      const y = this.expression(tokens);
-      if (this.next(tokens, /:/)) {
-        const z = this.expression(tokens);
+  ternary() {
+    const x = this.disjunction();
+    if (this.consume(/\?/)) {
+      const y = this.expression();
+      if (this.consume(/:/)) {
+        const z = this.expression();
         return x ? y : z;
       }
       throw new Error("Ternary has '?' but no ':'");
@@ -150,70 +151,70 @@ export class Calculator {
     return x;
   }
 
-  disjunction(tokens) {
-    return this.tail(tokens, /\|/, this.exclusion.bind(this));
+  disjunction() {
+    return this.tail(/\|/, this.exclusion.bind(this));
   }
 
-  exclusion(tokens) {
-    return this.tail(tokens, /\^/, this.conjunction.bind(this));
+  exclusion() {
+    return this.tail(/\^/, this.conjunction.bind(this));
   }
 
-  conjunction(tokens) {
-    return this.tail(tokens, /&/, this.equality.bind(this));
+  conjunction() {
+    return this.tail(/&/, this.equality.bind(this));
   }
 
-  equality(tokens) {
-    return this.tail(tokens, /==|!=/, this.relation.bind(this));
+  equality() {
+    return this.tail(/==|!=/, this.relation.bind(this));
   }
 
-  relation(tokens) {
-    return this.tail(tokens, /<=|>=|<|>/, this.addition.bind(this));
+  relation() {
+    return this.tail(/<=|>=|<|>/, this.addition.bind(this));
   }
 
-  addition(tokens) {
-    return this.tail(tokens, /\+|-/, this.multiplication.bind(this));
+  addition() {
+    return this.tail(/\+|-/, this.multiplication.bind(this));
   }
 
-  multiplication(tokens) {
-    return this.tail(tokens, /\*|\//, this.exponential.bind(this));
+  multiplication() {
+    return this.tail(/\*|\//, this.exponential.bind(this));
   }
 
-  exponential(tokens) {
-    return this.tail(tokens, /\*\*/, this.inversion.bind(this));
+  exponential() {
+    return this.tail(/\*\*/, this.inversion.bind(this));
   }
 
-  arguments(tokens) {
-    return this.tail(tokens, /,/, this.expression.bind(this));
+  arguments() {
+    return this.tail(/,/, this.expression.bind(this));
   }
 
-  inversion(tokens) {
-    const o = this.next(tokens, /!|-/);
-    return o ? this.unop(o, this.inversion(tokens)) : this.primary(tokens);
+  inversion() {
+    const o = this.consume(/!|-/);
+    return o ? this.unop(o, this.inversion()) : this.primary();
   }
 
-  primary(tokens) {
-    const next = tokens[0];
+  primary() {
+    const next = this.tokens[0];
 
     switch (true) {
       case next === undefined:
         throw new Error("Unexpected end of expression");
 
       case next === "(":
-        return this.parentheses(tokens, this.expression.bind(this));
+        return this.parentheses(this.expression.bind(this));
 
       case symbolRegex.test(next):
-        return this.symbol(tokens, tokens.shift());
+        return this.symbol(this.consume(/^/));
 
       case numberRegex.test(next):
-        return parseFloat(tokens.shift());
+        return parseFloat(this.consume(/^/));
 
       default:
         throw new Error(`Unexpected token ${next}`);
     }
   }
 
-  symbol(tokens, name) {
-    const a = this.parentheses(tokens, this.arguments.bind(this));
+  symbol(name) {
+    const a = this.parentheses(this.arguments.bind(this));
 
     switch (true) {
       case a !== undefined:
@@ -233,25 +234,15 @@ export class Calculator {
     }
   }
 
-  parentheses(tokens, enclosed) {
-    if (this.next(tokens, /\(/)) {
-      const x = enclosed(tokens);
-      if (this.next(tokens, /\)/)) {
+  parentheses(enclosed) {
+    if (this.consume(/\(/)) {
+      const x = enclosed();
+      if (this.consume(/\)/)) {
         return x;
       }
       throw new Error(`Unbalanced parentheses`);
     }
     return undefined;
-  }
-
-  tail(tokens, regex, map) {
-    let x = map(tokens);
-    let o = this.next(tokens, regex);
-    while (o) {
-      x = this.biop(o, x, map(tokens));
-      o = this.next(tokens, regex);
-    }
-    return x;
   }
 
   biop(o, x, y) {
@@ -377,18 +368,29 @@ export class Calculator {
     }
   }
 
-  next(tokens, regex) {
-    if (tokens[0] && regex.test(tokens[0])) {
-      return tokens.shift();
+  tail(regex, map) {
+    let x = map();
+    let o = this.consume(regex);
+    while (o) {
+      x = this.biop(o, x, map());
+      o = this.consume(regex);
+    }
+    return x;
+  }
+
+  consume(regex) {
+    if (this.tokens[0] && regex.test(this.tokens[0])) {
+      return this.tokens.shift();
     }
     return undefined;
   }
 
   eval(expression) {
     const regex = /\d+\.\d+|\d+|\w+|==|!=|<=|>=|\*\*|[=?:|^&<>+\-*/!(),]/g;
-    const tokens = [...expression.matchAll(regex)].map((m) => m[0]);
 
-    return this.format(tokens);
+    this.tokens = [...expression.matchAll(regex)].map((m) => m[0]);
+
+    return this.format();
   }
 
   newId() {
