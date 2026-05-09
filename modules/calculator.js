@@ -41,7 +41,10 @@
 //    exponentialTail     = "**" exponential
 //                        | ε
 //
-//    inversion           = inversionOp inversion
+//    inversion           = "!" inversion
+//                        | negation
+//
+//    negation            = "-" negation
 //                        | primary
 //
 //    primary             = identifier primaryTail
@@ -61,7 +64,6 @@
 //    relationOp          = "<" | ">" | "<=" | ">="
 //    additionOp          = "+" | "-"
 //    multiplicationOp    = "*" | "/"
-//    inversionOp         = "!" | "-"
 
 const symbolRegex = /[A-Za-z]\w*/;
 const numberRegex = /\d+\.\d+|\d+/;
