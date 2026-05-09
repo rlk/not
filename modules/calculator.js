@@ -248,7 +248,7 @@ export class Calculator {
     return undefined;
   }
 
-  biop(o, x, y) {
+  op(o, x, y) {
     switch (o) {
       case "|":
         return x | y;
@@ -280,15 +280,6 @@ export class Calculator {
         return x ** y;
       case ",":
         return [].concat(x, y);
-    }
-  }
-
-  unop(o, x) {
-    switch (o) {
-      case "-":
-        return -x;
-      case "!":
-        return x ? 0 : 1;
     }
   }
 
@@ -375,7 +366,7 @@ export class Calculator {
     let x = map();
     let o = this.consume(regex);
     while (o) {
-      x = this.biop(o, x, map());
+      x = this.op(o, x, map());
       o = this.consume(regex);
     }
     return x;
