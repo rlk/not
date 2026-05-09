@@ -321,7 +321,7 @@ describe("calculator eval", () => {
   });
 });
 
-describe("calculator refresh", () => {
+describe("calculator update", () => {
   let document;
   let calculator;
   let stale;
@@ -342,7 +342,7 @@ describe("calculator refresh", () => {
     expect(calculator.newId()).toBe("_RLL");
   });
 
-  it("updates", () => {
+  it("works", () => {
     setup(`
       <output data-expr="1+1"></output>
       <output data-expr="2+2"></output>
@@ -367,7 +367,7 @@ describe("calculator refresh", () => {
     expect(fresh.has(output2)).toBe(true);
   });
 
-  it("updates with reference", () => {
+  it("works with reference", () => {
     setup(`
       <output data-expr="x = 6"></output>
       <output data-expr="2 * x"></output>
@@ -384,108 +384,77 @@ describe("calculator refresh", () => {
     expect(output1.htmlFor.value).toEqual("_0");
   });
 
-  it("updates with deep reference", () => {
-    setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="y = 2 * x"></output>
-      <output data-expr="x * y"></output>
-    `);
-    calculator.update(stale, fresh);
+  describe("with deep reference", () => {
+    let output0;
+    let output1;
+    let output2;
 
-    const output0 = document.getElementById("_0");
-    const output1 = document.getElementById("_1");
-    const output2 = document.getElementById("_2");
+    beforeEach(() => {
+      setup(`
+        <output data-expr="x = 6"></output>
+        <output data-expr="y = 2 * x"></output>
+        <output data-expr="x * y"></output>
+      `);
+      calculator.update(new Set(), new Set());
 
-    expect(output0.textContent).toEqual("6");
-    expect(output1.textContent).toEqual("12");
-    expect(output2.textContent).toEqual("72");
+      output0 = document.getElementById("_0");
+      output1 = document.getElementById("_1");
+      output2 = document.getElementById("_2");
+    });
 
-    expect(output0.htmlFor.value).toEqual("");
-    expect(output1.htmlFor.value).toEqual("_0");
-    expect(output2.htmlFor.value).toEqual("_0 _1");
-  });
+    it("initializes", () => {
+      expect(output0.textContent).toEqual("6");
+      expect(output1.textContent).toEqual("12");
+      expect(output2.textContent).toEqual("72");
 
-  it("updates nothing with no change", () => {
-    setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="y = 2 * x"></output>
-      <output data-expr="x * y"></output>
-    `);
-    calculator.update(stale, fresh);
+      expect(output0.htmlFor.value).toEqual("");
+      expect(output1.htmlFor.value).toEqual("_0");
+      expect(output2.htmlFor.value).toEqual("_0 _1");
+    });
 
-    stale.clear();
-    fresh.clear();
-    calculator.update(stale, fresh);
+    it("updates nothing", () => {
+      calculator.update(stale, fresh);
 
-    expect(stale.size).toEqual(0);
-    expect(fresh.size).toEqual(0);
-  });
+      expect(stale.size).toEqual(0);
+      expect(fresh.size).toEqual(0);
+    });
 
-  it("updates one", () => {
-    setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="y = 2 * x"></output>
-      <output data-expr="x * y"></output>
-    `);
-    calculator.update();
+    it("updates one", () => {
+      output2.dataset.expr = "2 * x * y";
 
-    const output0 = document.getElementById("_0");
-    const output1 = document.getElementById("_1");
-    const output2 = document.getElementById("_2");
+      calculator.update(new Set([output2]), fresh);
 
-    output2.dataset.expr = "2 * x * y";
-    calculator.update(new Set([output2]), fresh);
+      expect(output2.textContent).toEqual("144");
 
-    expect(output2.textContent).toEqual("144");
+      expect(fresh.has(output0)).toBe(false);
+      expect(fresh.has(output1)).toBe(false);
+      expect(fresh.has(output2)).toBe(true);
+    });
 
-    expect(fresh.has(output0)).toBe(false);
-    expect(fresh.has(output1)).toBe(false);
-    expect(fresh.has(output2)).toBe(true);
-  });
+    it("updates two", () => {
+      output1.dataset.expr = "y = 3 * x";
 
-  it("updates two", () => {
-    setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="y = 2 * x"></output>
-      <output data-expr="x * y"></output>
-    `);
-    calculator.update();
+      calculator.update(new Set([output1]), fresh);
 
-    const output0 = document.getElementById("_0");
-    const output1 = document.getElementById("_1");
-    const output2 = document.getElementById("_2");
+      expect(output1.textContent).toEqual("18");
+      expect(output2.textContent).toEqual("108");
 
-    output1.dataset.expr = "y = 3 * x";
-    calculator.update(new Set([output1]), fresh);
+      expect(fresh.has(output0)).toBe(false);
+      expect(fresh.has(output1)).toBe(true);
+      expect(fresh.has(output2)).toBe(true);
+    });
 
-    expect(output1.textContent).toEqual("18");
-    expect(output2.textContent).toEqual("108");
+    it("updates three", () => {
+      output0.dataset.expr = "x = 7";
 
-    expect(fresh.has(output0)).toBe(false);
-    expect(fresh.has(output1)).toBe(true);
-    expect(fresh.has(output2)).toBe(true);
-  });
+      calculator.update(new Set([output0]), fresh);
 
-  it("updates three", () => {
-    setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="y = 2 * x"></output>
-      <output data-expr="x * y"></output>
-    `);
-    calculator.update();
+      expect(output1.textContent).toEqual("14");
+      expect(output2.textContent).toEqual("98");
 
-    const output0 = document.getElementById("_0");
-    const output1 = document.getElementById("_1");
-    const output2 = document.getElementById("_2");
-
-    output0.dataset.expr = "x = 7";
-    calculator.update(new Set([output0]), fresh);
-
-    expect(output1.textContent).toEqual("14");
-    expect(output2.textContent).toEqual("98");
-
-    expect(fresh.has(output0)).toBe(true);
-    expect(fresh.has(output1)).toBe(true);
-    expect(fresh.has(output2)).toBe(true);
+      expect(fresh.has(output0)).toBe(true);
+      expect(fresh.has(output1)).toBe(true);
+      expect(fresh.has(output2)).toBe(true);
+    });
   });
 });
