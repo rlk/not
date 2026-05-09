@@ -113,12 +113,15 @@ describe("calculator eval", () => {
   });
 
   it("handles inversion", () => {
-    expect(calculator.eval("- 2")).toEqual("-2");
-    expect(calculator.eval("- -2")).toEqual("2");
-
     expect(calculator.eval("!0")).toEqual("1");
     expect(calculator.eval("!1")).toEqual("0");
     expect(calculator.eval("!!2")).toEqual("1");
+  });
+
+  it("handles negation", () => {
+    expect(calculator.eval("-2")).toEqual("-2");
+    expect(calculator.eval("- 2")).toEqual("-2");
+    expect(calculator.eval("- -2")).toEqual("2");
   });
 
   it("handles grouping", () => {

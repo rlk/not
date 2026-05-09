@@ -183,13 +183,16 @@ export class Calculator {
     return this.tail(/\*\*/, this.inversion.bind(this));
   }
 
-  arguments() {
-    return this.tail(/,/, this.expression.bind(this));
+  inversion() {
+    return this.consume(/!/) ? (this.inversion() ? 0 : 1) : this.negation();
   }
 
-  inversion() {
-    const o = this.consume(/!|-/);
-    return o ? this.unop(o, this.inversion()) : this.primary();
+  negation() {
+    return this.consume(/-/) ? (-this.negation()) : this.primary();
+  }
+
+  arguments() {
+    return this.tail(/,/, this.expression.bind(this));
   }
 
   primary() {
