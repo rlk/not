@@ -294,8 +294,8 @@ export class Controller {
     });
 
     bindings.setInline("e", META, (range, _) => {
-      return tools.attribute.enter(range, () => {
-        this.focusEditableWithin(range);
+      return tools.attribute.enter(range, (after) => {
+        this.focusEditableWithin(after);
       });
     });
     bindings.setAll("s", META, (range, _) => {

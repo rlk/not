@@ -22,6 +22,10 @@ export class Range {
     return new Range(this.at.copy(), this.at.copy());
   }
 
+  transpose(target) {
+    return new Range(this.at.transpose(target), this.to.transpose(target));
+  }
+
   expand() {
     const next = this.at.reference.nextElementSibling;
     return this.isEmpty() ? this.withTo(this.to.withReference(next)) : this;

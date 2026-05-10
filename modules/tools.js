@@ -27,9 +27,9 @@ class Tool {
     this.inputElement.focus();
   }
 
-  leave() {
+  leave(range) {
     this.inputElement.blur();
-    this.pop?.();
+    this.pop?.(range);
   }
 }
 
@@ -199,7 +199,9 @@ class Attribute extends Tool {
 
     this.formElement = document.getElementById("attribute-form");
     this.footerElement = document.querySelector("footer");
+
     this.element = undefined;
+    this.range = undefined;
   }
 
   handlesEvent(event) {
@@ -235,7 +237,7 @@ class Attribute extends Tool {
 
     if (event.metaKey && event.key === "e") {
       event.preventDefault();
-      this.leave();
+      this.leave(this.range);
       this.selection.activate();
     }
   }
@@ -251,11 +253,13 @@ class Attribute extends Tool {
       }
       if (this.element.tagName === "OUTPUT") {
         this.editor.attribute(this.range, this.element, "data-expr", value);
+
         this.calculator.update(new Set([this.element]));
+        this.range = this.range.transpose(this.element.firstChild);
       }
     }
     this.inputElement.classList.remove("dirty");
-    this.leave();
+    this.leave(this.range);
   }
 
   focusout() {
@@ -281,6 +285,8 @@ class Attribute extends Tool {
       element.getAttribute("href") ?? element.getAttribute("data-expr");
 
     this.element = element;
+    this.range = range;
+
     super.enter(range, pop);
   }
 }
