@@ -26,7 +26,7 @@ const selection = new Selection(document);
 const editor = new Editor(document);
 const file = new File(document);
 const calculator = new Calculator(document);
-const tools = new Tools(document, storage, data, selection, editor);
+const tools = new Tools(document, storage, data, selection, editor, calculator);
 
 globalThis.NOT = new Controller(
   document,

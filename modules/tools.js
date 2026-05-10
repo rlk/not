@@ -190,11 +190,12 @@ class Search extends Tool {
 }
 
 class Attribute extends Tool {
-  constructor(document, storage, data, selection, editor) {
+  constructor(document, storage, data, selection, editor, calculator) {
     super(document, storage, data, selection, "attribute");
 
     this.selection = selection;
     this.editor = editor;
+    this.calculator = calculator;
 
     this.formElement = document.getElementById("attribute-form");
     this.footerElement = document.querySelector("footer");
@@ -250,6 +251,7 @@ class Attribute extends Tool {
       }
       if (this.element.tagName === "OUTPUT") {
         this.editor.attribute(this.range, this.element, "data-expr", value);
+        this.calculator.update(new Set([this.element]));
       }
     }
     this.inputElement.classList.remove("dirty");
@@ -284,15 +286,23 @@ class Attribute extends Tool {
 }
 
 export class Tools {
-  constructor(document, storage, data, selection, editor) {
+  constructor(document, storage, data, selection, editor, calculator) {
     this.document = document;
     this.storage = storage;
     this.data = data;
     this.selection = selection;
     this.editor = editor;
+    this.calculator = calculator;
 
     this.search = new Search(document, storage, data, selection);
-    this.attribute = new Attribute(document, storage, data, selection, editor);
+    this.attribute = new Attribute(
+      document,
+      storage,
+      data,
+      selection,
+      editor,
+      calculator,
+    );
 
     this.data.refresh = () => {
       this.search.submit();
