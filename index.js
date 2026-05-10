@@ -35,6 +35,6 @@ globalThis.NOT = new Controller(
   editor,
   file,
   data,
-  tools,
   calculator,
+  tools,
 );

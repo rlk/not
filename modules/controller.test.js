@@ -6,6 +6,7 @@ import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { Bindings } from "./bindings.js";
+import { Calculator } from "./calculator.js";
 import { Controller } from "./controller.js";
 import { Data } from "./data.js";
 import { MockDataTransfer } from "./datatransfer.mock.js";
@@ -130,6 +131,7 @@ describe("controller", () => {
     const editor = new Editor(document, { bell: () => {} });
     const file = new MockFile();
     const data = await Data.init(document, storage, (_) => true);
+    const calculator = new Calculator(document);
     const tools = new Tools(document, storage, data, selection, editor);
 
     controller = new Controller(
@@ -139,6 +141,7 @@ describe("controller", () => {
       editor,
       file,
       data,
+      calculator,
       tools,
     );
 

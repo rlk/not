@@ -22,8 +22,8 @@ export class Controller {
     editor,
     file,
     data,
-    tools,
     calculator,
+    tools,
   ) {
     this.document = document;
     this.bindings = bindings;
@@ -31,8 +31,8 @@ export class Controller {
     this.editor = editor;
     this.file = file;
     this.data = data;
-    this.tools = tools;
     this.calculator = calculator;
+    this.tools = tools;
 
     this.blockItems = new Set();
     this.inlineItems = new Set();
