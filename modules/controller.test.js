@@ -130,7 +130,7 @@ describe("controller", () => {
     const editor = new Editor(document, { bell: () => {} });
     const file = new MockFile();
     const data = await Data.init(document, storage, (_) => true);
-    const tools = new Tools(document, storage, selection, editor, data);
+    const tools = new Tools(document, storage, data, selection, editor);
 
     controller = new Controller(
       document,

@@ -25,8 +25,8 @@ const data = await Data.init(document, storage, confirm);
 const selection = new Selection(document);
 const editor = new Editor(document);
 const file = new File(document);
-const tools = new Tools(document, storage, selection, editor, data);
 const calculator = new Calculator(document);
+const tools = new Tools(document, storage, data, selection, editor);
 
 globalThis.NOT = new Controller(
   document,

@@ -7,11 +7,11 @@ function isFunctionKeyDown(event) {
 }
 
 class Tool {
-  constructor(document, storage, selection, data, id) {
+  constructor(document, storage, data, selection, id) {
     this.document = document;
     this.storage = storage;
-    this.selection = selection;
     this.data = data;
+    this.selection = selection;
     this.range = undefined;
     this.pop = undefined;
 
@@ -34,8 +34,8 @@ class Tool {
 }
 
 class Search extends Tool {
-  constructor(document, storage, selection, data) {
-    super(document, storage, selection, data, "search");
+  constructor(document, storage, data, selection) {
+    super(document, storage, data, selection, "search");
 
     this.formElement = document.getElementById("search-form");
     this.createElement = document.getElementById("create");
@@ -190,8 +190,8 @@ class Search extends Tool {
 }
 
 class Attribute extends Tool {
-  constructor(document, storage, selection, editor, data) {
-    super(document, storage, selection, data, "attribute");
+  constructor(document, storage, data, selection, editor) {
+    super(document, storage, data, selection, "attribute");
 
     this.selection = selection;
     this.editor = editor;
@@ -284,15 +284,15 @@ class Attribute extends Tool {
 }
 
 export class Tools {
-  constructor(document, storage, selection, editor, data) {
+  constructor(document, storage, data, selection, editor) {
     this.document = document;
     this.storage = storage;
+    this.data = data;
     this.selection = selection;
     this.editor = editor;
-    this.data = data;
 
-    this.search = new Search(document, storage, selection, data);
-    this.attribute = new Attribute(document, storage, selection, editor, data);
+    this.search = new Search(document, storage, data, selection);
+    this.attribute = new Attribute(document, storage, data, selection, editor);
 
     this.data.refresh = () => {
       this.search.submit();

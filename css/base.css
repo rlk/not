@@ -61,6 +61,10 @@ output {
   text-underline-offset: 0.1em;
 }
 
+output.ref {
+  background: var(--soft-background);
+}
+
 h1, h2, h3, h4, h5, h6, p {
   user-select: none;
   touch-action: none;

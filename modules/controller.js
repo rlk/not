@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    this.verbose = false;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -275,7 +275,7 @@ export class Controller {
       globalThis.location.href = "settings";
     });
     bindings.setAll("F2", META, (_) => {
-      this.calculator.refresh();
+      this.calculator.update();
     });
     bindings.setAll("F10", META, async (range) => {
       const text = await data.exportOne();

@@ -19,9 +19,9 @@ setParser(new MockDOMParser());
 describe("tools.search", () => {
   let document;
   let storage;
+  let data;
   let selection;
   let editor;
-  let data;
   let tools;
 
   const put = async (title) => {
@@ -36,7 +36,7 @@ describe("tools.search", () => {
     data = new Data(document, storage, (_) => true);
     selection = new MockSelection();
     editor = new MockEditor();
-    tools = new Tools(document, storage, selection, editor, data);
+    tools = new Tools(document, storage, data, selection, editor);
   });
 
   it("initializes", () => {
@@ -225,9 +225,9 @@ describe("tools.search", () => {
 describe("tools.attribute", () => {
   let document;
   let storage;
+  let data;
   let selection;
   let editor;
-  let data;
   let tools;
   let anchor;
   let footer;
@@ -235,10 +235,10 @@ describe("tools.attribute", () => {
   beforeEach(() => {
     document = parseDocument(indexHTML);
     storage = new MockStorage();
+    data = new Data(document, storage, (_) => true);
     selection = new MockSelection();
     editor = new MockEditor();
-    data = new Data(document, storage, (_) => true);
-    tools = new Tools(document, storage, selection, editor, data);
+    tools = new Tools(document, storage, data, selection, editor);
     anchor = document.querySelector("P > A");
     footer = document.querySelector("FOOTER");
   });
