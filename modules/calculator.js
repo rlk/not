@@ -427,7 +427,7 @@ export class Calculator {
   }
 
   update(stale = new Set(), fresh = new Set()) {
-    this.document.querySelectorAll("output").forEach((output) => {
+    this.document.querySelectorAll("main output").forEach((output) => {
       if (!output.id) {
         output.id = this.newId();
         stale.add(output);

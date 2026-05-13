@@ -54,14 +54,14 @@ mark {
   font-style: normal;
 }
 
-output {
+main output {
   text-decoration: underline dotted currentColor 2px;
   text-decoration-skip-ink: auto;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.1em;
 }
 
-output.referenced {
+main output.referenced {
   background: var(--soft-background);
 }
 

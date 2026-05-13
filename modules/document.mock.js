@@ -52,7 +52,7 @@ export class MockDOMParser {
         element.focus = () => this.focusElement(element);
         element.blur = () => this.blurElement(element);
       }
-      if (localName === "OUTPUT") {
+      if (localName === "output") {
         element.htmlFor = new MockDOMTokenList();
       }
       element.click = () => this.clickElement(element);
