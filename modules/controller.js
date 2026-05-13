@@ -722,12 +722,14 @@ export class Controller {
   click(event) {
     if (this.mode) {
       if (isInMain(event.target)) {
+        const editable = event.target.closest(".editable");
+
         if (event.target.tagName === "A") {
           return;
-        } else if (event.target.classList.contains("editable")) {
+        } else if (editable) {
           event.preventDefault();
-          event.target.setAttribute("contenteditable", contenteditable);
-          event.target.focus();
+          editable.setAttribute("contenteditable", contenteditable);
+          editable.focus();
         } else {
           event.preventDefault();
           this.selection.selectBlock(event.target, event.shiftKey);
