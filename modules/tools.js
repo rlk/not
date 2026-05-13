@@ -272,10 +272,20 @@ class Attribute extends Tool {
     this.footerElement.hidden = false;
     this.inputElement.value = //
       element.getAttribute("href") ?? element.getAttribute("data-expr");
+
+    if (element.htmlFor) {
+      element.htmlFor.values().forEach((id) => {
+        this.document.getElementById(id).classList.add("referenced");
+      })
+    }
   }
 
   hideEditor() {
     this.footerElement.hidden = true;
+
+    this.document.querySelectorAll(".referenced").forEach((element) => {
+      element.classList.remove("referenced");
+    })
   }
 
   enter(range, pop) {

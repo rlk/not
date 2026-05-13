@@ -61,7 +61,7 @@ output {
   text-underline-offset: 0.1em;
 }
 
-output.ref {
+output.referenced {
   background: var(--soft-background);
 }
 
