@@ -74,26 +74,32 @@ export class Calculator {
     this.tokens = [];
     this.id = 0;
 
-    this.outputs = new Map(); // Persistent symbol to output element id map
-    this.results = new Map(); // Persistent symbol to number result map
+    // Persistent map from label string to output element ID.
+    this.ids = new Map();
+
+    // Persistent map from output element ID to calculated value.
+    this.values = new Map();
   }
 
-  has(name) {
-    return this.outputs.has(name) && this.results.has(name);
+  has(label) {
+    return this.ids.has(label);
   }
 
-  get(name) {
-    const output = this.outputs.get(name);
-    const result = this.results.get(name);
+  get(label) {
+    const id = this.ids.get(label);
 
-    this.inputs?.add(output);
+    this.inputs?.add(id);
 
-    return result;
+    return this.values.get(id);
   }
 
-  set(label, result, output) {
-    this.outputs.set(label, output);
-    this.results.set(label, result);
+  set(label, value, id) {
+    if (label) {
+      this.ids.set(label, id);
+    }
+    if (value) {
+      this.values.set(id, value);
+    }
   }
 
   format() {
@@ -138,7 +144,7 @@ export class Calculator {
       }
       return v;
     }
-    return this.expression();
+    return (this.value = this.expression());
   }
 
   identifier() {
@@ -328,6 +334,8 @@ export class Calculator {
         return eq(1) ?? Math.cbrt(a);
       case "ceil":
         return eq(1) ?? Math.ceil(a);
+      case "cell":
+        return eq(2) ?? this.cell(a[0], a[1]);
       case "clamp":
         return eq(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
       case "cos":
@@ -373,6 +381,38 @@ export class Calculator {
     }
   }
 
+  cell(dc, dr) {
+    let e = this.output.closest("LI");
+    let p = e.parentElement.parentElement;
+
+    for (; p && dr > 0; dr--, p = p.nextElementSibling);
+    for (; p && dr < 0; dr++, p = p.previousElementSibling);
+
+    if (p === null) {
+      throw new Error(`Cell offset out of bounds`);
+    }
+
+    let c = p.firstElementChild.nextElementSibling.firstElementChild;
+    while (e.previousElementSibling) {
+      e = e.previousElementSibling;
+      c = c.nextElementSibling;
+    }
+
+    for (; c && dc > 0; dc--, c = c.nextElementSibling);
+    for (; c && dc < 0; dc++, c = c.previousElementSibling);
+
+    if (c === null) {
+      throw new Error(`Cell offset out of bounds`);
+    }
+
+    let o = c.querySelector("OUTPUT");
+    if (o === null) {
+      throw new Error(`Cell has no output`);
+    }
+    this.inputs.add(o.id);
+    return this.values.get(o.id);
+  }
+
   tail(regex, map) {
     let x = map();
     let o = this.consume(regex);
@@ -407,6 +447,7 @@ export class Calculator {
   }
 
   updateOutput(output) {
+    this.output = output;
     this.inputs = output.htmlFor;
     this.inputs.value = "";
 
@@ -421,9 +462,7 @@ export class Calculator {
       output.title = e.toString();
     }
 
-    if (this.label && this.value) {
-      this.set(this.label, this.value, output.id);
-    }
+    this.set(this.label, this.value, output.id);
   }
 
   update(stale = new Set(), fresh = new Set()) {

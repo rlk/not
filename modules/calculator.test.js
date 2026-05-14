@@ -374,9 +374,11 @@ describe("calculator update", () => {
 
   it("works", () => {
     setup(`
-      <output data-expr="1+1"></output>
-      <output data-expr="2+2"></output>
-      <output data-expr="f(1"></output>
+      <main>
+        <output data-expr="1+1"></output>
+        <output data-expr="2+2"></output>
+        <output data-expr="f(1"></output>
+      </main>
     `);
     calculator.update(stale, fresh);
 
@@ -399,8 +401,10 @@ describe("calculator update", () => {
 
   it("works with reference", () => {
     setup(`
-      <output data-expr="x = 6"></output>
-      <output data-expr="2 * x"></output>
+      <main>
+        <output data-expr="x = 6"></output>
+        <output data-expr="2 * x"></output>
+      </main>
     `);
     calculator.update(stale, fresh);
 
@@ -421,9 +425,11 @@ describe("calculator update", () => {
 
     beforeEach(() => {
       setup(`
-        <output data-expr="x = 6"></output>
-        <output data-expr="y = 2 * x"></output>
-        <output data-expr="x * y"></output>
+        <main>
+          <output data-expr="x = 6"></output>
+          <output data-expr="y = 2 * x"></output>
+          <output data-expr="x * y"></output>
+        </main>
       `);
       calculator.update(new Set(), new Set());
 
