@@ -2,6 +2,13 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import {
+  firstBlockChild,
+  nextBlockSibling,
+  parentBlock,
+  previousBlockSibling,
+} from "./block.js";
+
 // The grammar for the Calculator expression language:
 //
 //    assignment          = identifier "=" expression
@@ -94,10 +101,10 @@ export class Calculator {
   }
 
   set(label, value, id) {
-    if (label) {
+    if (label != undefined) {
       this.ids.set(label, id);
     }
-    if (value) {
+    if (value != undefined) {
       this.values.set(id, value);
     }
   }
@@ -136,7 +143,7 @@ export class Calculator {
       const _ = this.consume(/=/);
       const v = this.expression();
 
-      if (l && v) {
+      if (l != undefined && v != undefined) {
         this.label = l;
         this.value = v;
       } else {
@@ -335,7 +342,7 @@ export class Calculator {
       case "ceil":
         return eq(1) ?? Math.ceil(a);
       case "cell":
-        return eq(2) ?? this.cell(a[0], a[1]);
+        return gt(0) ?? this.cell(a);
       case "clamp":
         return eq(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
       case "cos":
@@ -381,25 +388,27 @@ export class Calculator {
     }
   }
 
-  cell(dc, dr) {
-    let e = this.output.closest("LI");
-    let p = e.parentElement.parentElement;
+  cell(a) {
+    let dc = a.length ? a[0] : a;
+    let dr = a.length ? a[1] : 0;
 
-    for (; p && dr > 0; dr--, p = p.nextElementSibling);
-    for (; p && dr < 0; dr++, p = p.previousElementSibling);
+    let e = this.output.closest("LI");
+    let p = parentBlock(e);
+
+    for (; p && dr > 0; dr--, p = nextBlockSibling(p));
+    for (; p && dr < 0; dr++, p = previousBlockSibling(p));
 
     if (p === null) {
       throw new Error(`Cell offset out of bounds`);
     }
 
-    let c = p.firstElementChild.nextElementSibling.firstElementChild;
-    while (e.previousElementSibling) {
-      e = e.previousElementSibling;
-      c = c.nextElementSibling;
+    let c = firstBlockChild(p);
+    while ((e = previousBlockSibling(e))) {
+      c = nextBlockSibling(c);
     }
 
-    for (; c && dc > 0; dc--, c = c.nextElementSibling);
-    for (; c && dc < 0; dc++, c = c.previousElementSibling);
+    for (; c && dc > 0; dc--, c = nextBlockSibling(c));
+    for (; c && dc < 0; dc++, c = previousBlockSibling(c));
 
     if (c === null) {
       throw new Error(`Cell offset out of bounds`);
@@ -408,6 +417,9 @@ export class Calculator {
     let o = c.querySelector("OUTPUT");
     if (o === null) {
       throw new Error(`Cell has no output`);
+    }
+    if (o === this.output) {
+      throw new Error(`Cell self-reference`);
     }
     this.inputs.add(o.id);
     return this.values.get(o.id);

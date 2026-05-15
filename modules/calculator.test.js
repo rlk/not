@@ -493,4 +493,183 @@ describe("calculator update", () => {
       expect(fresh.has(output2)).toBe(true);
     });
   });
+
+  describe("with cell reference", () => {
+    let output0;
+    let output1;
+    let output2;
+    let output3;
+    let output4;
+    let output5;
+    let output6;
+    let output7;
+    let output8;
+
+    beforeEach(() => {
+      setup(`
+        <main>
+          <h2>Test</h2>
+          <ol>
+            <li>
+              <p>A</p>
+              <ol>
+                <li><p><output data-expr="0">!</output></p></li>
+                <li><p><output data-expr="1">!</output></p></li>
+                <li><p><output data-expr="2">!</output></p></li>
+              </ol>
+            </li>
+            <li>
+              <p>B</p>
+              <ol>
+                <li><p><output data-expr="3">!</output></p></li>
+                <li><p><output data-expr="4">!</output></p></li>
+                <li><p><output data-expr="5">!</output></p></li>
+              </ol>
+            </li>
+            <li>
+              <p>C</p>
+              <ol>
+                <li><p><output data-expr="6">!</output></p></li>
+                <li><p><output data-expr="7">!</output></p></li>
+                <li><p><output data-expr="8">!</output></p></li>
+              </ol>
+            </li>
+          </ol>
+        </main>
+      `);
+      calculator.update(new Set(), new Set());
+
+      output0 = document.getElementById("_0");
+      output1 = document.getElementById("_1");
+      output2 = document.getElementById("_2");
+      output3 = document.getElementById("_3");
+      output4 = document.getElementById("_4");
+      output5 = document.getElementById("_5");
+      output6 = document.getElementById("_6");
+      output7 = document.getElementById("_7");
+      output8 = document.getElementById("_8");
+    });
+
+    it("initializes", () => {
+      expect(output0.textContent).toEqual("0");
+      expect(output1.textContent).toEqual("1");
+      expect(output2.textContent).toEqual("2");
+      expect(output3.textContent).toEqual("3");
+      expect(output4.textContent).toEqual("4");
+      expect(output5.textContent).toEqual("5");
+      expect(output6.textContent).toEqual("6");
+      expect(output7.textContent).toEqual("7");
+      expect(output8.textContent).toEqual("8");
+    });
+
+    it("looks NW", () => {
+      output4.dataset.expr = "cell(-1, -1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("0");
+      expect(output4.htmlFor.contains("_0")).toBe(true);
+    });
+
+    it("looks N", () => {
+      output4.dataset.expr = "cell(0, -1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("1");
+      expect(output4.htmlFor.contains("_1")).toBe(true);
+    });
+
+    it("looks NE", () => {
+      output4.dataset.expr = "cell(1, -1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("2");
+      expect(output4.htmlFor.contains("_2")).toBe(true);
+    });
+
+    it("looks W", () => {
+      output4.dataset.expr = "cell(-1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("3");
+      expect(output4.htmlFor.contains("_3")).toBe(true);
+    });
+
+    it("looks E", () => {
+      output4.dataset.expr = "cell(1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("5");
+      expect(output4.htmlFor.contains("_5")).toBe(true);
+    });
+
+    it("looks SW", () => {
+      output4.dataset.expr = "cell(-1, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("6");
+      expect(output4.htmlFor.contains("_6")).toBe(true);
+    });
+
+    it("looks S", () => {
+      output4.dataset.expr = "cell(0, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("7");
+      expect(output4.htmlFor.contains("_7")).toBe(true);
+    });
+
+    it("looks SE", () => {
+      output4.dataset.expr = "cell(1, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.textContent).toEqual("8");
+      expect(output4.htmlFor.contains("_8")).toBe(true);
+    });
+
+    it("doesn't allow self-reference", () => {
+      output4.dataset.expr = "cell(0, 0)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/self-reference/);
+    });
+
+    it("doesn't look out of bounds NW", () => {
+      output4.dataset.expr = "cell(-2, -2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds N", () => {
+      output4.dataset.expr = "cell(0, -2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds NE", () => {
+      output4.dataset.expr = "cell(2, -2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds W", () => {
+      output4.dataset.expr = "cell(-2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds E", () => {
+      output4.dataset.expr = "cell(2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds SW", () => {
+      output4.dataset.expr = "cell(-2, 2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds S", () => {
+      output4.dataset.expr = "cell(0, 2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+
+    it("doesn't look out of bounds SE", () => {
+      output4.dataset.expr = "cell(2, 2)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/out of bounds/);
+    });
+  });
 });
