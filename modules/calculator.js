@@ -216,7 +216,13 @@ export class Calculator {
   }
 
   arguments() {
-    return this.tail(/,/, this.expression.bind(this));
+    const next = this.tokens[0];
+
+    if (next === ")") {
+      return [];
+    } else {
+      return this.tail(/,/, this.expression.bind(this));
+    }
   }
 
   primary() {
@@ -337,6 +343,8 @@ export class Calculator {
         return eq(2) ?? Math.atan2(a[0], a[1]);
       case "atanh":
         return eq(1) ?? Math.atanh(a);
+      case "avg":
+        return gt(0) ?? Math.sumPrecise(a) / a.length;
       case "cbrt":
         return eq(1) ?? Math.cbrt(a);
       case "ceil":
@@ -345,6 +353,8 @@ export class Calculator {
         return gt(0) ?? this.cell(a);
       case "clamp":
         return eq(3) ?? Math.min(Math.max(a[0], a[1]), a[2]);
+      case "col":
+        return eq(0) ?? this.col();
       case "cos":
         return eq(1) ?? Math.cos(a);
       case "cosh":
@@ -369,6 +379,8 @@ export class Calculator {
         return eq(2) ?? Math.pow(a[0], a[1]);
       case "round":
         return eq(1) ?? Math.round(a);
+      case "row":
+        return eq(0) ?? this.row();
       case "sign":
         return eq(1) ?? Math.sign(a);
       case "sin":
@@ -377,6 +389,8 @@ export class Calculator {
         return eq(1) ?? Math.sinh(a);
       case "sqrt":
         return eq(1) ?? Math.sqrt(a);
+      case "sum":
+        return gt(0) ?? Math.sumPrecise(a);
       case "tan":
         return eq(1) ?? Math.tan(a);
       case "tanh":
@@ -392,6 +406,10 @@ export class Calculator {
     let dc = a.length ? a[0] : a;
     let dr = a.length ? a[1] : 0;
 
+    if (dr > 0 || dr == 0 && dc >= 0) {
+      throw new Error(`Cell reference forward`);
+    }
+
     let e = this.output.closest("LI");
     let p = parentBlock(e);
 
@@ -399,7 +417,7 @@ export class Calculator {
     for (; p && dr < 0; dr++, p = previousBlockSibling(p));
 
     if (p === null) {
-      throw new Error(`Cell offset out of bounds`);
+      throw new Error(`Cell reference out of bounds`);
     }
 
     let c = firstBlockChild(p);
@@ -411,18 +429,33 @@ export class Calculator {
     for (; c && dc < 0; dc++, c = previousBlockSibling(c));
 
     if (c === null) {
-      throw new Error(`Cell offset out of bounds`);
+      throw new Error(`Cell reference out of bounds`);
     }
 
     let o = c.querySelector("OUTPUT");
     if (o === null) {
-      throw new Error(`Cell has no output`);
-    }
-    if (o === this.output) {
-      throw new Error(`Cell self-reference`);
+      throw new Error(`Cell reference has no output`);
     }
     this.inputs.add(o.id);
     return this.values.get(o.id);
+  }
+
+  row() {
+    let e = this.output.closest("LI");
+    const a = [];
+
+    while ((e = previousBlockSibling(e))) {
+      const o = e.querySelector("OUTPUT");
+      if (o) {
+        this.inputs.add(o.id);
+        a.push(this.values.get(o.id));
+      }
+    }
+    return a;
+  }
+
+  col() {
+    return 0;
   }
 
   tail(regex, map) {

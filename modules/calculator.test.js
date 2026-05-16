@@ -165,6 +165,10 @@ describe("calculator eval", () => {
     expect(calculator.eval("atanh(0.5)")).toMatch(/0.54930/);
   });
 
+  it("handles avg", () => {
+    expect(calculator.eval("avg(1, 2, 3)")).toEqual("2");
+  });
+
   it("handles cbrt", () => {
     expect(calculator.eval("cbrt(8)")).toEqual("2");
   });
@@ -246,6 +250,10 @@ describe("calculator eval", () => {
 
   it("handles sqrt", () => {
     expect(calculator.eval("sqrt(2)")).toMatch(/1.41421/);
+  });
+
+  it("handles sum", () => {
+    expect(calculator.eval("sum(1, 2, 3)")).toEqual("6");
   });
 
   it("handles tan", () => {
@@ -560,12 +568,14 @@ describe("calculator update", () => {
       expect(output6.textContent).toEqual("6");
       expect(output7.textContent).toEqual("7");
       expect(output8.textContent).toEqual("8");
+      expect(output4.htmlFor.length).toBe(0);
     });
 
     it("looks NW", () => {
       output4.dataset.expr = "cell(-1, -1)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.textContent).toEqual("0");
+      expect(output4.htmlFor.length).toBe(1);
       expect(output4.htmlFor.contains("_0")).toBe(true);
     });
 
@@ -573,6 +583,7 @@ describe("calculator update", () => {
       output4.dataset.expr = "cell(0, -1)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.textContent).toEqual("1");
+      expect(output4.htmlFor.length).toBe(1);
       expect(output4.htmlFor.contains("_1")).toBe(true);
     });
 
@@ -580,6 +591,7 @@ describe("calculator update", () => {
       output4.dataset.expr = "cell(1, -1)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.textContent).toEqual("2");
+      expect(output4.htmlFor.length).toBe(1);
       expect(output4.htmlFor.contains("_2")).toBe(true);
     });
 
@@ -587,89 +599,98 @@ describe("calculator update", () => {
       output4.dataset.expr = "cell(-1)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.textContent).toEqual("3");
+      expect(output4.htmlFor.length).toBe(1);
       expect(output4.htmlFor.contains("_3")).toBe(true);
     });
 
-    it("looks E", () => {
-      output4.dataset.expr = "cell(1)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.textContent).toEqual("5");
-      expect(output4.htmlFor.contains("_5")).toBe(true);
-    });
-
-    it("looks SW", () => {
-      output4.dataset.expr = "cell(-1, 1)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.textContent).toEqual("6");
-      expect(output4.htmlFor.contains("_6")).toBe(true);
-    });
-
-    it("looks S", () => {
-      output4.dataset.expr = "cell(0, 1)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.textContent).toEqual("7");
-      expect(output4.htmlFor.contains("_7")).toBe(true);
-    });
-
-    it("looks SE", () => {
-      output4.dataset.expr = "cell(1, 1)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.textContent).toEqual("8");
-      expect(output4.htmlFor.contains("_8")).toBe(true);
-    });
-
-    it("doesn't allow self-reference", () => {
+    it("doesn't look at self", () => {
       output4.dataset.expr = "cell(0, 0)";
       calculator.update(new Set([output4]), fresh);
-      expect(output4.title).toMatch(/self-reference/);
+      expect(output4.title).toMatch(/reference forward/);
+      expect(output4.htmlFor.length).toBe(0);
+    });
+
+    it("doesn't look E", () => {
+      output4.dataset.expr = "cell(1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/reference forward/);
+      expect(output4.htmlFor.length).toBe(0);
+    });
+
+    it("doesn't look SW", () => {
+      output4.dataset.expr = "cell(-1, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/reference forward/);
+      expect(output4.htmlFor.length).toBe(0);
+    });
+
+    it("doesn't look S", () => {
+      output4.dataset.expr = "cell(0, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/reference forward/);
+      expect(output4.htmlFor.length).toBe(0);
+    });
+
+    it("doesn't look SE", () => {
+      output4.dataset.expr = "cell(1, 1)";
+      calculator.update(new Set([output4]), fresh);
+      expect(output4.title).toMatch(/reference forward/);
+      expect(output4.htmlFor.length).toBe(0);
     });
 
     it("doesn't look out of bounds NW", () => {
       output4.dataset.expr = "cell(-2, -2)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.title).toMatch(/out of bounds/);
+      expect(output4.htmlFor.length).toBe(0);
     });
 
     it("doesn't look out of bounds N", () => {
       output4.dataset.expr = "cell(0, -2)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.title).toMatch(/out of bounds/);
+      expect(output4.htmlFor.length).toBe(0);
     });
 
     it("doesn't look out of bounds NE", () => {
       output4.dataset.expr = "cell(2, -2)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.title).toMatch(/out of bounds/);
+      expect(output4.htmlFor.length).toBe(0);
     });
 
     it("doesn't look out of bounds W", () => {
       output4.dataset.expr = "cell(-2)";
       calculator.update(new Set([output4]), fresh);
       expect(output4.title).toMatch(/out of bounds/);
+      expect(output4.htmlFor.length).toBe(0);
     });
 
-    it("doesn't look out of bounds E", () => {
-      output4.dataset.expr = "cell(2)";
+    it("combines references", () => {
+      output4.dataset.expr = "cell(0, -1) + cell(-1, 0)";
       calculator.update(new Set([output4]), fresh);
-      expect(output4.title).toMatch(/out of bounds/);
+      expect(output4.textContent).toEqual("4");
+      expect(output4.htmlFor.length).toBe(2);
+      expect(output4.htmlFor.contains("_1")).toBe(true);
+      expect(output4.htmlFor.contains("_3")).toBe(true);
     });
 
-    it("doesn't look out of bounds SW", () => {
-      output4.dataset.expr = "cell(-2, 2)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.title).toMatch(/out of bounds/);
+    it("aggregates a row", () => {
+      output5.dataset.expr = "sum(row())";
+      calculator.update(new Set([output5]), fresh);
+      expect(output5.textContent).toEqual("7");
+      expect(output5.htmlFor.length).toBe(2);
+      expect(output5.htmlFor.contains("_3")).toBe(true);
+      expect(output5.htmlFor.contains("_4")).toBe(true);
     });
 
-    it("doesn't look out of bounds S", () => {
-      output4.dataset.expr = "cell(0, 2)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.title).toMatch(/out of bounds/);
-    });
-
-    it("doesn't look out of bounds SE", () => {
-      output4.dataset.expr = "cell(2, 2)";
-      calculator.update(new Set([output4]), fresh);
-      expect(output4.title).toMatch(/out of bounds/);
+    it("aggregates a column", () => {
+      output7.dataset.expr = "sum(col())";
+      calculator.update(new Set([output7]), fresh);
+      expect(output7.textContent).toEqual("5");
+      expect(output7.htmlFor.length).toBe(2);
+      expect(output7.htmlFor.contains("_1")).toBe(true);
+      expect(output7.htmlFor.contains("_4")).toBe(true);
     });
   });
 });
