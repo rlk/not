@@ -487,6 +487,18 @@ export class Editor {
     return range;
   }
 
+  // Bindable function to style inline text OUTPUT.
+  output(range, mode) {
+    range = this.#style(range, mode, "OUTPUT");
+
+    const output = range.at.container.parentElement;
+    if (output.tagName === "OUTPUT") {
+      output.setAttribute("data-expr", output.textContent);
+    }
+
+    return range;
+  }
+
   // Bindable function to style inline text MARK.
   mark(range, mode) {
     return this.#style(range, mode, "MARK");

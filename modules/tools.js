@@ -275,7 +275,7 @@ class Attribute extends Tool {
 
     if (element.htmlFor) {
       element.htmlFor.values().forEach((id) => {
-        this.document.getElementById(id).classList.add("referenced");
+        this.document.getElementById(id)?.classList.add("referenced");
       })
     }
   }

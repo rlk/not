@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = false;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -179,6 +179,12 @@ export class Controller {
 
     bindings.setInline("k", META, (range, mode) => {
       return editor.a(range, mode);
+    });
+    bindings.setInline("m", META, (range, mode) => {
+      return editor.output(range, mode);
+    });
+    bindings.setInline("k", META, (range, mode) => {
+      return editor.output(range, mode);
     });
     bindings.setInline("h", META, (range, mode) => {
       return editor.mark(range, mode);
@@ -398,6 +404,9 @@ export class Controller {
 
     this.inlineItems.add(
       this.addMenuItemBinding(text, "Link", "K", "k", META),
+    );
+    this.inlineItems.add(
+      this.addMenuItemBinding(text, "Math", "M", "m", META),
     );
 
     addMenuRule(text);
