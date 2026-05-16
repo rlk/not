@@ -38,6 +38,28 @@ export function lastBlockChild(block) {
   return blockList(block)?.lastElementChild || null;
 }
 
+export function blockChildAt(block, index) {
+  return block?.children?.[1]?.children?.[index] || null;
+}
+
+export function blockChildIndex(block) {
+  return Array.from(block.parentElement.children).indexOf(block);
+}
+
+export function previousBlockCousin(block) {
+  return blockChildAt(
+    previousBlockSibling(parentBlock(block)),
+    blockChildIndex(block),
+  );
+}
+
+export function nextBlockCousin(block) {
+  return blockChildAt(
+    nextBlockSibling(parentBlock(block)),
+    blockChildIndex(block),
+  );
+}
+
 // Appends a block to a parent, adding the child block list if needed.
 export function appendBlock(command, parent, block) {
   if (!blockList(parent)) {

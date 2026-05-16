@@ -3,9 +3,8 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import {
-  firstBlockChild,
   nextBlockSibling,
-  parentBlock,
+  previousBlockCousin,
   previousBlockSibling,
 } from "./block.js";
 
@@ -411,31 +410,21 @@ export class Calculator {
     }
 
     let e = this.output.closest("LI");
-    let p = parentBlock(e);
 
-    for (; p && dr > 0; dr--, p = nextBlockSibling(p));
-    for (; p && dr < 0; dr++, p = previousBlockSibling(p));
+    for (; e && dc < 0; dc++, e = previousBlockSibling(e));
+    for (; e && dr < 0; dr++, e = previousBlockCousin(e));
+    for (; e && dc > 0; dc--, e = nextBlockSibling(e));
 
-    if (p === null) {
+    if (e === null) {
       throw new Error(`Cell reference out of bounds`);
     }
 
-    let c = firstBlockChild(p);
-    while ((e = previousBlockSibling(e))) {
-      c = nextBlockSibling(c);
-    }
+    const o = e.querySelector("OUTPUT");
 
-    for (; c && dc > 0; dc--, c = nextBlockSibling(c));
-    for (; c && dc < 0; dc++, c = previousBlockSibling(c));
-
-    if (c === null) {
-      throw new Error(`Cell reference out of bounds`);
-    }
-
-    let o = c.querySelector("OUTPUT");
     if (o === null) {
       throw new Error(`Cell reference has no output`);
     }
+
     this.inputs.add(o.id);
     return this.values.get(o.id);
   }
@@ -455,7 +444,18 @@ export class Calculator {
   }
 
   col() {
-    return 0;
+    let e = this.output.closest("LI");
+    const a = [];
+
+    while ((e = previousBlockCousin(e))) {
+      const o = e.querySelector("OUTPUT");
+      if (o) {
+        this.inputs.add(o.id);
+        a.push(this.values.get(o.id));
+      }
+    }
+
+    return a;
   }
 
   tail(regex, map) {

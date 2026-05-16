@@ -5,14 +5,16 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { Command } from "./command.js";
-import { toEqualHTML, parseDocument, setParser } from "./document.js";
+import { parseDocument, setParser, toEqualHTML } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range } from "./range.js";
 import {
   blockHead,
   firstBlockChild,
   lastBlockChild,
-  moveCount
+  moveCount,
+  nextBlockCousin,
+  previousBlockCousin,
 } from "./block.js";
 
 setParser(new MockDOMParser());
@@ -90,6 +92,63 @@ describe("block", () => {
     const block = document.querySelector("article");
 
     expect(firstBlockChild(block)).toBe(null);
+  });
+
+  describe("returns the", () => {
+    const html = `
+      <article><h1>Title</h1>
+        <ol>
+          <li id="A"><p>A</p>
+            <ol>
+              <li id="B"><p>B</p></li>
+              <li id="C"><p>C</p></li>
+            </ol>
+          </li>
+          <li id="D"><p>D</p>
+            <ol>
+              <li id="E"><p>E</p></li>
+              <li id="F"><p>F</p></li>
+            </ol>
+          </li>
+        </ol>
+      </article>
+    `;
+
+    const document = parseDocument(html);
+
+    it("previous cousin when first", () => {
+      const block = document.querySelector("#E");
+      const want = document.querySelector("#B");
+      expect(previousBlockCousin(block)).toBe(want);
+    });
+
+    it("next cousin when first", () => {
+      const block = document.querySelector("#B");
+      const want = document.querySelector("#E");
+      expect(nextBlockCousin(block)).toBe(want);
+    });
+
+    it("previous cousin when last", () => {
+      const block = document.querySelector("#F");
+      const want = document.querySelector("#C");
+      expect(previousBlockCousin(block)).toBe(want);
+    });
+
+    it("next cousin when last", () => {
+      const block = document.querySelector("#C");
+      const want = document.querySelector("#F");
+      expect(nextBlockCousin(block)).toBe(want);
+    });
+
+    it("previous cousin or null if none", () => {
+      const block = document.querySelector("#B");
+      expect(previousBlockCousin(block)).toBe(null);
+    });
+
+    it("next cousin or null if none", () => {
+      const block = document.querySelector("#F");
+      expect(nextBlockCousin(block)).toBe(null);
+    });
   });
 
   it("moves a sibling (at point) down to a child", () => {

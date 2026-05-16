@@ -693,4 +693,49 @@ describe("calculator update", () => {
       expect(output7.htmlFor.contains("_4")).toBe(true);
     });
   });
+
+  describe("with bad cell references", () => {
+    let output;
+
+    beforeEach(() => {
+      setup(`
+        <main>
+          <h2>Test</h2>
+          <ol>
+            <li>
+              <p>A</p>
+              <ol>
+                <li><p>!</p></li>
+                <li><p>!</p></li>
+              </ol>
+            </li>
+            <li>
+              <p>B</p>
+              <ol>
+                <li><p>!</p></li>
+                <li><p><output data-expr="4">!</output></p></li>
+              </ol>
+            </li>
+          </ol>
+        </main>
+      `);
+      calculator.update(new Set(), new Set());
+
+      output = document.getElementById("_0");
+    });
+
+    it("doesn't look out no-output sibling", () => {
+      output.dataset.expr = "cell(-1)";
+      calculator.update(new Set([output]), fresh);
+      expect(output.title).toMatch(/no output/);
+      expect(output.htmlFor.length).toBe(0);
+    });
+
+    it("doesn't look out no-output cousin", () => {
+      output.dataset.expr = "cell(0, -1)";
+      calculator.update(new Set([output]), fresh);
+      expect(output.title).toMatch(/no output/);
+      expect(output.htmlFor.length).toBe(0);
+    });
+  });
 });
