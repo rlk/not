@@ -675,6 +675,15 @@ describe("calculator update", () => {
       expect(output4.htmlFor.contains("_3")).toBe(true);
     });
 
+    it("handles a deleted reference", () => {
+      output4.dataset.expr = "cell(-1, -1)";
+      calculator.update(new Set([output4]), fresh);
+      output0.remove();
+      calculator.update();
+      expect(output4.textContent).toEqual("?.?");
+      expect(output4.htmlFor.length).toBe(0);
+    });
+
     it("aggregates a row", () => {
       output5.dataset.expr = "sum(row())";
       calculator.update(new Set([output5]), fresh);
@@ -692,7 +701,7 @@ describe("calculator update", () => {
       expect(output7.htmlFor.contains("_1")).toBe(true);
       expect(output7.htmlFor.contains("_4")).toBe(true);
     });
-  });
+});
 
   describe("with bad cell references", () => {
     let output;
@@ -724,14 +733,14 @@ describe("calculator update", () => {
       output = document.getElementById("_0");
     });
 
-    it("doesn't look out no-output sibling", () => {
+    it("doesn't use no-output sibling", () => {
       output.dataset.expr = "cell(-1)";
       calculator.update(new Set([output]), fresh);
       expect(output.title).toMatch(/no output/);
       expect(output.htmlFor.length).toBe(0);
     });
 
-    it("doesn't look out no-output cousin", () => {
+    it("doesn't use no-output cousin", () => {
       output.dataset.expr = "cell(0, -1)";
       calculator.update(new Set([output]), fresh);
       expect(output.title).toMatch(/no output/);

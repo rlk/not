@@ -169,19 +169,27 @@ export class MockEventTarget {
 // https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList
 export class MockDOMTokenList {
   tokens = new Set();
-  length = 0
+  set value(string) {
+    if (string.trim() === "") {
+      this.tokens.clear();
+    } else {
+      this.tokens = new Set(string.trim().split(" "));
+    }
+  }
+  get value() {
+    return [...this.tokens].join(" ");
+  }
+  get length() {
+    return this.tokens.size;
+  }
   values() {
     return this.tokens.values();
   }
   add(token) {
     this.tokens.add(token);
-    this.length = this.tokens.size;
-    this.value = Array.from(this.tokens.values()).join(" ");
   }
   remove(token) {
     this.tokens.delete(token);
-    this.length = this.tokens.size;
-    this.value = Array.from(this.tokens.values()).join(" ");
   }
   contains(token) {
     return this.tokens.has(token);
