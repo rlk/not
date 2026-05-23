@@ -487,8 +487,12 @@ export class Calculator {
     return "_" + (this.id++).toString(36).toUpperCase();
   }
 
-  anyIdIsIn(ids, set) {
-    return ids.values().some((id) => set.has(this.document.getElementById(id)));
+  // Returns true if any ID is present in the given set (or dead).
+  hasId(set, ids) {
+    return ids.values().some((id) => {
+      const element = this.document.getElementById(id);
+      return element === null || set.has(element);
+    });
   }
 
   updateOutput(output) {
@@ -516,10 +520,7 @@ export class Calculator {
         output.id = this.newId();
         stale.add(output);
       }
-      if (stale.has(output)) {
-        this.updateOutput(output);
-        fresh.add(output);
-      } else if (output.htmlFor && this.anyIdIsIn(output.htmlFor, fresh)) {
+      if (stale.has(output) || this.hasId(fresh, output.htmlFor)) {
         this.updateOutput(output);
         fresh.add(output);
       }

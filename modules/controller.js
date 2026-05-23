@@ -183,9 +183,6 @@ export class Controller {
     bindings.setInline("m", META, (range, mode) => {
       return editor.output(range, mode);
     });
-    bindings.setInline("k", META, (range, mode) => {
-      return editor.output(range, mode);
-    });
     bindings.setInline("h", META, (range, mode) => {
       return editor.mark(range, mode);
     });
