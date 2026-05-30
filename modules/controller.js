@@ -48,6 +48,8 @@ export class Controller {
 
     this.#setup(document, bindings, selection, editor, file, data, tools);
     this.#disableItems();
+
+    this.checkPointPromise = Promise.resolve();
   }
 
   // Enter the given editable.
@@ -65,8 +67,7 @@ export class Controller {
       this.selection.leaveEditable(editable, select);
       this.mode = true;
       this.#disableItems();
-
-      void this.data.store();
+      this.checkPoint();
     }
   }
 
@@ -278,7 +279,7 @@ export class Controller {
       globalThis.location.href = "settings";
     });
     bindings.setAll("F2", META, (_) => {
-      this.calculator.update();
+      console.clear();
     });
     bindings.setAll("F10", META, async (range) => {
       const text = await data.exportOne();
@@ -454,12 +455,7 @@ export class Controller {
 
   async handleEvent(event) {
     if (this.verbose && event.type !== "pointermove") {
-      if (event.key === "Escape") {
-        console.clear();
-        return;
-      } else {
-        console.log("EVENT", event.type, event);
-      }
+      console.log("EVENT", event.type, event);
     }
     if (this.tools.search.handlesEvent(event)) {
       await this.tools.search.handleEvent(event);
@@ -563,7 +559,7 @@ export class Controller {
           .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
           ?.collapse(),
       );
-      void this.data.store();
+      this.checkPoint();
     } else {
       this.selection.setInlineRange(
         this.editor
@@ -594,7 +590,7 @@ export class Controller {
         this.editor
           .cutBlock(this.selection.getBlockRange(), event.clipboardData),
       );
-      void this.data.store();
+      this.checkPoint();
     } else {
       this.selection.setInlineRange(
         this.editor
@@ -793,7 +789,7 @@ export class Controller {
           this.drag = undefined;
 
           event.target.releasePointerCapture(event.pointerId);
-          void this.data.store();
+          this.checkPoint();
         }
       }
       this.pointerId = undefined;
@@ -808,7 +804,7 @@ export class Controller {
           this.drag = undefined;
 
           event.target.releasePointerCapture(event.pointerId);
-          void this.data.store();
+          this.checkPoint();
         }
       }
       this.pointerId = undefined;
@@ -918,6 +914,17 @@ export class Controller {
     }
 
     return false;
+  }
+
+  checkPoint() {
+    this.checkPointPromise = this.checkPointPromise
+      .then(async () => {
+        this.calculator.update();
+        await this.data.store();
+      })
+      .catch((e) => {
+        console.error(e);
+      });
   }
 
   logState(event) {

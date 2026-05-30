@@ -880,16 +880,29 @@ describe("controller", () => {
       assertSpyCalls(blurSpy, 1);
     });
 
-    // it("returns to block mode on Escape", async () => {
-    //   await handle(keydown("Enter"));
-    //   await handle(keydown("Escape"));
+    it("returns to block mode on Escape", async () => {
+      await handle(keydown("Enter"));
+      await handle(keydown("Escape"));
 
-    //   expect(controller.mode).toBe(true);
-    //   expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
+      expect(controller.mode).toBe(true);
+      expect(controller.selection.getBlockRange().isEmpty()).toBe(true);
 
-    //   assertSpyCalls(focusSpy, 1);
-    //   assertSpyCalls(blurSpy, 1);
-    // });
+      assertSpyCalls(focusSpy, 1);
+      assertSpyCalls(blurSpy, 1);
+    });
+
+    it("logs a checkPoint error", async () => {
+      using logger = spy(console, "error");
+
+      controller.data.store = () => {
+        throw new Error("failure");
+      };
+      controller.checkPoint();
+
+      await controller.checkPointPromise;
+
+      expect(logger.calls[0].args[0].message).toMatch(/failure/);
+    });
   });
 
   describe("events", () => {
@@ -1356,6 +1369,14 @@ describe("controller", () => {
       await handle(keydown("F1", { metaKey: true }));
 
       expect(globalThis.location.href).toMatch(/settings/);
+    });
+
+    it("clears the log", async () => {
+      using logger = spy(console, "clear");
+
+      await handle(keydown("F2", { metaKey: true }));
+
+      assertSpyCalls(logger, 1);
     });
 
     it("exports one", async () => {
