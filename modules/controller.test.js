@@ -316,6 +316,18 @@ describe("controller", () => {
       );
     });
 
+    it("styles output", async () => {
+      await handle(keydown("ArrowDown"));
+      await handle(keydown("Enter"));
+      await handle(beforeinput("insertText", { data: "alpha bravo charlie" }));
+      await handle(select(6, 11));
+      await handle(keydown("m", { metaKey: true }));
+      await handle(keydown("Enter"));
+      expect(normalize(document.body).outerHTML).toMatch(
+        /<ol><li><p>alpha <output.*>bravo<.output> charlie<.p><.li><.ol>/,
+      );
+    });
+
     it("styles mark", async () => {
       await handle(keydown("ArrowDown"));
       await handle(keydown("Enter"));
@@ -1065,6 +1077,8 @@ describe("controller", () => {
     let moveNextSpy;
     let moveFirstSpy;
     let moveLastSpy;
+    let moveBeginningSpy;
+    let moveEndSpy;
 
     let extendPreviousSpy;
     let extendNextSpy;
@@ -1124,6 +1138,8 @@ describe("controller", () => {
       moveNextSpy = spy(selection, "moveNext");
       moveFirstSpy = spy(selection, "moveFirst");
       moveLastSpy = spy(selection, "moveLast");
+      moveBeginningSpy = spy(selection, "moveBeginning");
+      moveEndSpy = spy(selection, "moveEnd");
 
       extendPreviousSpy = spy(selection, "extendPrevious");
       extendNextSpy = spy(selection, "extendNext");
@@ -1174,6 +1190,18 @@ describe("controller", () => {
     it("moves selection to last", async () => {
       await handle(keydown("End"));
       assertSpyCalls(moveLastSpy, 1);
+    });
+
+    it("moves selection to beginning", async () => {
+      await handle(keydown("Enter"));
+      await handle(keydown("Home"));
+      assertSpyCalls(moveBeginningSpy, 1);
+    });
+
+    it("moves selection to end", async () => {
+      await handle(keydown("Enter"));
+      await handle(keydown("End"));
+      assertSpyCalls(moveEndSpy, 1);
     });
 
     it("extends selection to previous on arrow", async () => {
