@@ -342,6 +342,7 @@ const editorTestCases = [
     desc: "make heading at point",
     assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
     expectHTML: "<ol><li><h2>JAN</h2></li><li><p>FEB</p></li></ol>",
+    // expectHTML: "<ol><li><p class=\"heading\">JAN</p></li><li><p>FEB</p></li></ol>",
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
@@ -427,6 +428,24 @@ const editorTestCases = [
     edit: (editor, range) => editor.toggle(range),
     assumeRange: Range.at("p").atText(1).toText(2),
     expectRange: Range.at("p").atText(1).toText(2),
+  },
+  {
+    desc: "make collapsed range",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+        <li><p>MAR</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li data-collapsed="true"><p>JAN</p></li>
+        <li data-collapsed="true"><p>FEB</p></li>
+        <li><p>MAR</p></li>
+      </ol>`,
+    edit: (editor, range) => editor.toggle(range),
+    assumeRange: Range.at("ol > li").toNext().toNext(),
+    expectRange: Range.at("ol > li").toNext().toNext(),
   },
   {
     desc: "make table",

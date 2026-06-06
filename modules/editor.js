@@ -20,6 +20,7 @@ import {
   normalizeNodes,
   previousMatch,
   selectableSelector,
+  siblings,
 } from "./document.js";
 
 export class Editor {
@@ -268,9 +269,18 @@ export class Editor {
     return Array.from(range.siblings());
   }
 
-  // Toggle the collapsed / expanded state of elements in a range.
+  #selectables(range) {
+    return (range.isEmpty() || range.isInText())
+      ? Array.of(range.at.toElement().closest(selectableSelector))
+      : Array.from(siblings(
+        range.at.toElement().closest(selectableSelector),
+        range.to.toElement().closest(selectableSelector),
+      ));
+  }
+
+  // Toggle the collapsed / expanded state of selectable elements in a range.
   #toggleList(range, mode) {
-    const elements = this.#elements(range);
+    const elements = this.#selectables(range);
     if (elements.length > 0) {
       const command = Command.create(range, mode, (command) => {
         elements.forEach((element) => {
@@ -302,6 +312,16 @@ export class Editor {
         )
         .map((element) => element.firstChild),
     );
+  }
+
+  #restyleHead(range, mode, style) {
+    const elements = this.#elements(range);
+    const command = Command.create(range, mode, (command) => {
+      Array.from(elements).forEach((element) => {
+        command.attribute(element, "class", style);
+      });
+    });
+    return this.#push(command);
   }
 
   #restyleList(range, mode, deep, style) {
@@ -442,11 +462,13 @@ export class Editor {
   // Bindable function to set selected elements to headings.
   heading(range, mode) {
     return this.#renameItem(range, mode, "H1");
+    // return this.#restyleHead(range, mode, "heading");
   }
 
   // Bindable function to set selected elements to body text.
   paragraph(range, mode) {
     return this.#renameItem(range, mode, "P");
+    // return this.#restyleHead(range, mode, undefined);
   }
 
   // Bindable function to toggle selected elements collapsed class.
