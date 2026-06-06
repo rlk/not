@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    this.verbose = false;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -147,10 +147,10 @@ export class Controller {
       }
     });
 
-    bindings.setBlock("¡", META + ALT, (range, mode) => {
+    bindings.setAll("¡", META + ALT, (range, mode) => {
       return editor.heading(range, mode);
     });
-    bindings.setBlock("™", META + ALT, (range, mode) => {
+    bindings.setAll("™", META + ALT, (range, mode) => {
       return editor.paragraph(range, mode);
     });
     bindings.setAll("∞", META + ALT, (range, mode) => {

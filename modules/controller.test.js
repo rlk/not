@@ -155,7 +155,7 @@ describe("controller", () => {
   describe("editing", () => {
     it("initializes", () => {
       expect(normalize(document.body).outerHTML).toMatch(
-        /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
 
@@ -431,7 +431,7 @@ describe("controller", () => {
       await handle(keydown("Enter"));
       await handle(keydown("¡", { metaKey: true, altKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<ol><li><h2>alpha<.h2><.li><.ol>/,
+        /<ol><li><p.*heading.*>alpha<.p><.li><.ol>/,
       );
     });
 
@@ -786,7 +786,7 @@ describe("controller", () => {
     it("doesn't create a sibling of the root", async () => {
       await handle(keydown("Enter", { metaKey: true }));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<main><article><h1>.*<.h1><ol><li><p><.p><.li><.ol><.article><.main>/,
+        /<main><article><p.*>.*<.p><ol><li><p><.p><.li><.ol><.article><.main>/,
       );
     });
 
@@ -795,7 +795,7 @@ describe("controller", () => {
       await handle(beforeinput("insertText", { data: "Renamed" }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<h1>Renamed<.h1>/,
+        /<p.*>Renamed<.p>/,
       );
     });
 
@@ -848,7 +848,7 @@ describe("controller", () => {
       enterSpy = spy(controller.selection, "enterEditable");
       leaveSpy = spy(controller.selection, "leaveEditable");
 
-      target = document.querySelector("h1");
+      target = document.querySelector(".heading");
       focusSpy = spy(target, "focus");
       blurSpy = spy(target, "blur");
     });
@@ -962,7 +962,7 @@ describe("controller", () => {
     });
 
     it("clicks once for editable and twice for inline", async () => {
-      const target = document.querySelector("P");
+      const target = document.querySelector("LI P");
 
       await handle(click(target));
       expect(target.classList.contains("editable")).toBe(true);
@@ -981,7 +981,7 @@ describe("controller", () => {
         <body>
           <main>
             <article>
-              <h1>Title</h1>
+              <p class="heading">Title</p>
               <ol>
                 <li>
                   <p>Here's a <a href="http://www.example.com">Link</a></p>
@@ -1095,7 +1095,7 @@ describe("controller", () => {
         <body>
           <main>
             <article>
-              <h1>Title</h1>
+              <p>Title</p>
               <ol>
                 <li>
                   <p>alpha</p>
@@ -1412,7 +1412,7 @@ describe("controller", () => {
       await handle(keydown("F10", { metaKey: true }));
 
       expect(controller.file.filesystem.get("1")).toMatch(
-        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
 
@@ -1424,10 +1424,10 @@ describe("controller", () => {
       await handle(keydown("F10", { metaKey: true }));
 
       expect(controller.file.filesystem.get("1")).toMatch(
-        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
       expect(controller.file.filesystem.get("2")).toMatch(
-        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
 
@@ -1439,13 +1439,13 @@ describe("controller", () => {
       await handle(keydown("F11", { metaKey: true }));
 
       expect(controller.file.filesystem.get("1")).toMatch(
-        /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
       expect(controller.file.filesystem.get("1")).toMatch(
-        /<article.*><h1>Alpha<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Alpha<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
       expect(controller.file.filesystem.get("1")).toMatch(
-        /<article.*><h1>Bravo<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article.*><p.*>Bravo<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
 
@@ -1456,8 +1456,8 @@ describe("controller", () => {
         <html>
           <body>
             <main>
-              <article><h1>Gamma</h1></article>
-              <article><h1>Delta</h1></article>
+              <article><p>Gamma</p></article>
+              <article><p>Delta</p></article>
             </main>
           </body>
         </html>`,
@@ -1468,11 +1468,11 @@ describe("controller", () => {
 
       await controller.data.lucky("Gamma");
       expect(normalize(document.body).outerHTML).toMatch(
-        /<h1>Gamma<.h1>/,
+        /<p>Gamma<.p>/,
       );
       await controller.data.lucky("Delta");
       expect(normalize(document.body).outerHTML).toMatch(
-        /<h1>Delta<.h1>/,
+        /<p>Delta<.p>/,
       );
     });
 
@@ -1481,7 +1481,7 @@ describe("controller", () => {
       await handle(keydown("F12", { metaKey: true }));
 
       expect(normalize(document.body).outerHTML).toMatch(
-        /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
 
@@ -1491,7 +1491,7 @@ describe("controller", () => {
         `
         <html>
           <body>
-            <h1>Junk</h1>
+            <p>Junk</p>
           </body>
         </html>`,
       );
@@ -1500,7 +1500,7 @@ describe("controller", () => {
       await handle(keydown("F12", { metaKey: true }));
 
       expect(normalize(document.body).outerHTML).toMatch(
-        /<article><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+        /<article><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
       );
     });
   });

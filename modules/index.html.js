@@ -24,7 +24,7 @@ export const indexHTML = `
   </header>
   <main>
     <article>
-      <h1>Title</h1>
+      <p>Title</p>
       <ol>
         <li>
           <p>Here's a <a href="http://www.example.com">Link</a></p>

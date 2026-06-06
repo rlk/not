@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { expect } from "@std/expect";
-import { describe, it } from "@std/testing/bdd";
+import { beforeEach, describe, it } from "@std/testing/bdd";
 import { setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Metadata } from "./metadata.js";
@@ -12,16 +12,16 @@ setParser(new MockDOMParser());
 
 describe("Metadata constructor", () => {
   it("sets hash and date", async () => {
-    const md = await Metadata.of("<article><h1>H1</h1><p>P</p></article>");
-    expect(md.hash).toEqual(expect.stringMatching(/^c382.*4bfd$/));
+    const md = await Metadata.of("<article><p>Title</p><p>Text</p></article>");
+    expect(md.hash).toEqual(expect.stringMatching(/^9521.*dc09$/));
     expect(md.date).not.toBeUndefined();
   });
 });
 
 describe("Metadata blurb extractor", () => {
   it("chooses the root text", async () => {
-    const md = await Metadata.of("<article><h1>H1</h1><p>P</p></article>");
-    expect(md.blurb).toEqual("H1");
+    const md = await Metadata.of("<article><p>Title</p><p>Text</p></article>");
+    expect(md.blurb).toEqual("Title");
   });
 
   it("falls back to empty", async () => {
@@ -78,18 +78,39 @@ describe("Metadata score extractor", () => {
     expect(md.score.get("alpha")).toBeGreaterThan(md.score.get("bravo"));
   });
 
-  it("scores H1 over H2", async () => {
-    const md = await Metadata.of("<h1>alpha</h1><h2>bravo</h2>");
-    expect(md.score.get("alpha")).toBeGreaterThan(md.score.get("bravo"));
-  });
+  describe("scores higher near the root", () => {
+    let md;
 
-  it("scores H2 over H3", async () => {
-    const md = await Metadata.of("<h2>alpha</h2><h3>bravo</h3>");
-    expect(md.score.get("alpha")).toBeGreaterThan(md.score.get("bravo"));
-  });
+    beforeEach(async () => {
+      md = await Metadata.of(`
+        <article>
+          <p class="heading">alpha</p>
+          <ol>
+            <li>
+              <p class="heading">bravo</p>
+              <ol>
+                <li>
+                  <p class="heading">charlie</p>
+                </li>
+              </ol>
+            </li>
+            <li>
+              <p>zulu</p>
+            </li>
+          </ol>
+        </article>`);
+    });
 
-  it("scores H3 over text", async () => {
-    const md = await Metadata.of("<h3>alpha</h3><p>bravo</p>");
-    expect(md.score.get("alpha")).toBeGreaterThan(md.score.get("bravo"));
+    it("scores heading 1 higher than heading 2", () => {
+      expect(md.score.get("alpha")).toBeGreaterThan(md.score.get("bravo"));
+    });
+
+    it("scores heading 2 higher than heading 3", () => {
+      expect(md.score.get("bravo")).toBeGreaterThan(md.score.get("charlie"));
+    });
+
+    it("scores heading 3 higher than text", () => {
+      expect(md.score.get("charlie")).toBeGreaterThan(md.score.get("zulu"));
+    });
   });
 });

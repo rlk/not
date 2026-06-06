@@ -516,7 +516,7 @@ describe("calculator update", () => {
     beforeEach(() => {
       setup(`
         <main>
-          <h2>Test</h2>
+          <p>Test</p>
           <ol>
             <li>
               <p>A</p>
@@ -709,7 +709,7 @@ describe("calculator update", () => {
     beforeEach(() => {
       setup(`
         <main>
-          <h2>Test</h2>
+          <p>Test</p>
           <ol>
             <li>
               <p>A</p>

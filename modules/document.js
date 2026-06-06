@@ -5,11 +5,10 @@
 let parser;
 
 export const rootSelector = "article";
-export const headingSelector = "h1, h2, h3, h4, h5, h6";
 export const listSelector = "ol";
 export const tableSelector = ".table";
 export const selectableSelector = "article, li";
-export const editableSelector = "h1, h2, h3, h4, h5, h6, p";
+export const editableSelector = "p";
 
 export const rootTag = "ARTICLE";
 
@@ -19,12 +18,6 @@ export const allowedTags = new Set([
   "B",
   "BODY",
   "CODE",
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
   "HTML",
   "I",
   "LI",
@@ -40,12 +33,6 @@ export const allowedTags = new Set([
 ]);
 
 export const editableTags = new Set([
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
   "P",
 ]);
 
@@ -68,6 +55,7 @@ export const durableAttribs = new Set([
 export const durableClasses = new Set([
   "flat",
   "collapsed",
+  "heading",
   "ordered",
   "table",
   "unordered",
@@ -339,5 +327,5 @@ export function nodeToString(n, i = "") {
 }
 
 export function emptyArticle(title) {
-  return `<article><h1>${title}</h1><ol><li><p></p></li></ol></article>`;
+  return `<article><p class="heading">${title}</p><ol><li><p></p></li></ol></article>`;
 }

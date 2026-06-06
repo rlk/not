@@ -63,7 +63,7 @@ export function nextBlockCousin(block) {
 // Appends a block to a parent, adding the child block list if needed.
 export function appendBlock(command, parent, block) {
   if (!blockList(parent)) {
-    command.append(parent, parent.ownerDocument.createElement("OL"));
+    command.append(parent, parent.ownerDocument.createElement("ol"));
   }
 
   command.append(blockList(parent), block);
@@ -72,7 +72,7 @@ export function appendBlock(command, parent, block) {
 // Inserts a block in a parent, adding the child block list if needed.
 export function insertBlock(command, parent, block, sibling) {
   if (!blockList(parent)) {
-    command.append(parent, parent.ownerDocument.createElement("OL"));
+    command.append(parent, parent.ownerDocument.createElement("ol"));
   }
 
   command.insert(blockList(parent), block, sibling);

@@ -65,7 +65,7 @@ main output.referenced {
   background: var(--soft-background);
 }
 
-h1, h2, h3, h4, h5, h6, p {
+p {
   user-select: none;
   touch-action: none;
   border-color: transparent;
@@ -81,37 +81,31 @@ article, li {
   border-width: 2px 2px;
 }
 
-h1 {
+article .heading {
   font-size: 2em;
   font-weight: bold;
   font-style: normal;
 }
 
-h2 {
+article ol .heading {
   font-size: 1.5em;
   font-weight: bold;
   font-style: normal;
 }
 
-h3 {
+article ol ol .heading {
   font-size: 1.17em;
   font-weight: bold;
   font-style: normal;
 }
 
-h4 {
+article ol ol ol .heading {
   font-size: 1em;
   font-weight: bold;
   font-style: normal;
 }
 
-h5 {
-  font-size: 1em;
-  font-weight: normal;
-  font-style: italic;
-}
-
-h6 {
+article ol ol ol ol .heading {
   font-size: 1em;
   font-weight: normal;
   font-style: italic;

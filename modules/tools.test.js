@@ -82,7 +82,7 @@ describe("tools.search", () => {
     expect(storage.data.size).toBe(1);
 
     expect(storage.meta.get(1).blurb).toEqual("Created");
-    expect(document.querySelector("h1").textContent).toEqual("Created");
+    expect(document.querySelector(".heading").textContent).toEqual("Created");
   });
 
   it("creates new on click", async () => {
@@ -97,7 +97,7 @@ describe("tools.search", () => {
     expect(storage.data.size).toBe(1);
 
     expect(storage.meta.get(1).blurb).toEqual("Created");
-    expect(document.querySelector("h1").textContent).toEqual("Created");
+    expect(document.querySelector(".heading").textContent).toEqual("Created");
   });
 
   it("updates the new title", () => {
@@ -176,7 +176,7 @@ describe("tools.search", () => {
       makeEvent("click", { target: tools.search.resultsElement.children[1] }),
     );
 
-    expect(document.querySelector("h1").textContent).toEqual("alpha");
+    expect(document.querySelector(".heading").textContent).toEqual("alpha");
   });
 
   it("selects result", async () => {
@@ -188,7 +188,7 @@ describe("tools.search", () => {
 
     await tools.search.select(1);
 
-    expect(document.querySelector("h1").textContent).toEqual("alpha");
+    expect(document.querySelector(".heading").textContent).toEqual("alpha");
   });
 
   it("leaves on ⌘S", async () => {

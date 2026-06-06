@@ -34,7 +34,7 @@ describe("data", () => {
     await data.store();
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Untitled");
 
-    document.querySelector("h1").textContent = "Changed";
+    document.querySelector(".heading").textContent = "Changed";
 
     await data.store();
     expect(Array.from(storage.meta.values()).at(0).blurb).toEqual("Changed");
@@ -45,9 +45,9 @@ describe("data", () => {
 
     const keys0 = Array.from(storage.meta.keys());
 
-    expect(document.querySelector("h1").textContent).toEqual("Untitled");
+    expect(document.querySelector(".heading").textContent).toEqual("Untitled");
     await data.delete();
-    expect(document.querySelector("h1").textContent).toEqual("Untitled");
+    expect(document.querySelector(".heading").textContent).toEqual("Untitled");
 
     const keys1 = Array.from(storage.meta.keys());
 
@@ -59,9 +59,9 @@ describe("data", () => {
 
     const keys0 = Array.from(storage.meta.keys());
 
-    expect(document.querySelector("h1").textContent).toEqual("Untitled");
+    expect(document.querySelector(".heading").textContent).toEqual("Untitled");
     await data.delete();
-    expect(document.querySelector("h1").textContent).toEqual("Untitled");
+    expect(document.querySelector(".heading").textContent).toEqual("Untitled");
 
     const keys1 = Array.from(storage.meta.keys());
 
@@ -98,7 +98,9 @@ describe("data with stored notes", () => {
   it("gets lucky", async () => {
     await data.lucky("alpha");
 
-    expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
+    expect(document.querySelector(".heading").textContent).toEqual(
+      "alpha alpha",
+    );
   });
 
   it("invokes refresh callback", async () => {
@@ -126,11 +128,13 @@ describe("data with stored notes", () => {
   it("deletes and goes to last modified", async () => {
     data.confirm = (_) => true;
 
-    expect(document.querySelector("h1").textContent).toEqual("alpha");
+    expect(document.querySelector(".heading").textContent).toEqual("alpha");
     await data.delete();
     expect(storage.meta.get(key1)).toBeUndefined();
 
-    expect(document.querySelector("h1").textContent).toEqual("alpha alpha");
+    expect(document.querySelector(".heading").textContent).toEqual(
+      "alpha alpha",
+    );
     await data.delete();
     expect(storage.meta.get(key2)).toBeUndefined();
   });
@@ -163,8 +167,8 @@ describe("data import / export", () => {
         <html>
           <body>
             <main>
-              <article data-date="1970-06"><h1>Alpha</h1></article>
-              <article data-date="1971-06"><h1>Bravo</h1></article>
+              <article data-date="1970-06"><p>Alpha</p></article>
+              <article data-date="1971-06"><p>Bravo</p></article>
             </main>
           </body>
         </html>`);
@@ -184,8 +188,8 @@ describe("data import / export", () => {
         <html>
           <body>
             <main>
-              <article><h1>Alpha</h1></article>
-              <article><h1>Bravo</h1></article>
+              <article><p>Alpha</p></article>
+              <article><p>Bravo</p></article>
             </main>
           </body>
         </html>`);
@@ -202,51 +206,51 @@ describe("data import / export", () => {
 
   it("exports all", async () => {
     await data.importAll(`
-        <html>
-          <body>
-            <main>
-              <article><h1>Alpha</h1></article>
-              <article><h1>Bravo</h1></article>
-            </main>
-          </body>
-        </html>`);
+      <html>
+        <body>
+          <main>
+            <article><p>Alpha</p></article>
+            <article><p>Bravo</p></article>
+          </main>
+        </body>
+      </html>`);
     const text = await data.exportAll();
 
     expect(text).toMatch(
-      /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
     );
     expect(text).toMatch(
-      /<article.*><h1>Alpha<.h1><.article>/,
+      /<article.*><p.*>Alpha<.p><.article>/,
     );
     expect(text).toMatch(
-      /<article.*><h1>Bravo<.h1><.article>/,
+      /<article.*><p.*>Bravo<.p><.article>/,
     );
   });
 
   it("exports one", async () => {
     await data.importAll(`
-        <html>
-          <body>
-            <main>
-              <article><h1>Alpha</h1></article>
-              <article><h1>Bravo</h1></article>
-            </main>
-          </body>
-        </html>`);
+      <html>
+        <body>
+          <main>
+            <article><p>Alpha</p></article>
+            <article><p>Bravo</p></article>
+          </main>
+        </body>
+      </html>`);
 
     await data.load(1).then();
     expect(data.exportOne()).resolves.toMatch(
-      /<article.*><h1>Untitled<.h1><ol><li><p><.p><.li><.ol><.article>/,
+      /<article.*><p.*>Untitled<.p><ol><li><p><.p><.li><.ol><.article>/,
     );
 
     await data.load(2).then();
     expect(data.exportOne()).resolves.toMatch(
-      /<article.*><h1>Alpha<.h1><.article>/,
+      /<article.*><p.*>Alpha<.p><.article>/,
     );
 
     await data.load(3).then();
     expect(data.exportOne()).resolves.toMatch(
-      /<article.*><h1>Bravo<.h1><.article>/,
+      /<article.*><p.*>Bravo<.p><.article>/,
     );
   });
 });

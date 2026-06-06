@@ -340,17 +340,32 @@ const editorTestCases = [
   },
   {
     desc: "make heading at point",
-    assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
-    expectHTML: "<ol><li><h2>JAN</h2></li><li><p>FEB</p></li></ol>",
-    // expectHTML: "<ol><li><p class=\"heading\">JAN</p></li><li><p>FEB</p></li></ol>",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p class=\"heading\">JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
   },
   {
     desc: "make heading of selection",
-    assumeHTML: "<ol><li><p>JAN</p></li><li><p>FEB</p></li></ol>",
-    expectHTML: "<ol><li><h2>JAN</h2></li><li><h2>FEB</h2></li></ol>",
+    assumeHTML: `
+      <ol>
+        <li><p>JAN</p></li>
+        <li><p>FEB</p></li>
+      </ol>`,
+    expectHTML: `
+      <ol>
+        <li><p class=\"heading\">JAN</p></li>
+        <li><p class=\"heading\">FEB</p></li>
+      </ol>`,
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ol > li").toEnd(),
     expectRange: Range.at("ol > li").toEnd(),
@@ -359,13 +374,13 @@ const editorTestCases = [
     desc: "make paragraph at point",
     assumeHTML: `
       <ol>
-        <li><h2>JAN</h2></li>
-        <li><h2>FEB</h2></li>
+        <li><p class=\"heading\">JAN</p></li>
+        <li><p class=\"heading\">FEB</p></li>
       </ol>`,
     expectHTML: `
       <ol>
         <li><p>JAN</p></li>
-        <li><h2>FEB</h2></li>
+        <li><p class=\"heading\">FEB</p></li>
       </ol>`,
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ol > li"),
@@ -375,8 +390,8 @@ const editorTestCases = [
     desc: "make paragraph of selection",
     assumeHTML: `
       <ol>
-        <li><h2>JAN</h2></li>
-        <li><h2>FEB</h2></li>
+        <li><p class=\"heading\">JAN</p></li>
+        <li><p class=\"heading\">FEB</p></li>
       </ol>`,
     expectHTML: `
       <ol>
@@ -718,10 +733,10 @@ const editorTestThrowingCases = [
     desc: "create before",
     assumeHTML: `
       <article>
-        <h1>JAN</h1>
+        <p>JAN</p>
       </article>`,
     edit: (editor, range) => editor.createBefore(range, true),
-    assumeRange: Range.at("article > h1"),
+    assumeRange: Range.at("article > p"),
     expectMatch: /Can't/,
   },
   {

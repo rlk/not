@@ -32,10 +32,7 @@ export class MockDOMParser {
     };
 
     // Add focus and blur to all editable elements.
-    const tags = ["H1", "H2", "H3", "H4", "H5", "H6", "P"];
-    for (
-      const element of Array.from(document.querySelectorAll(tags.join(",")))
-    ) {
+    for (const element of Array.from(document.querySelectorAll("P"))) {
       element.focus = () => this.focusElement(element);
       element.blur = () => this.blurElement(element);
     }
@@ -48,7 +45,7 @@ export class MockDOMParser {
     const createElementOrig = document.createElement;
     document.createElement = (localName) => {
       const element = createElementOrig(localName);
-      if (tags.includes(localName)) {
+      if (localName === "p") {
         element.focus = () => this.focusElement(element);
         element.blur = () => this.blurElement(element);
       }

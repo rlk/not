@@ -39,7 +39,7 @@ export class Alert {
 
     const wrap = this.document.getElementById("spinwrap");
     if (wrap) {
-      const img = this.document.createElement("IMG");
+      const img = this.document.createElement("img");
       img.classList.add("pulse");
       img.setAttribute("src", "favicon.svg");
 

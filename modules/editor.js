@@ -3,7 +3,7 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { Alert } from "./alert.js";
-import { capture, release, rename, replace } from "./change.js";
+import { capture, release, replace } from "./change.js";
 import { Command } from "./command.js";
 import { Point } from "./point.js";
 import { Range } from "./range.js";
@@ -11,9 +11,7 @@ import { moveCount, moveNext, movePrevious } from "./block.js";
 import {
   editableSelector,
   findNamedAncestor,
-  headingSelector,
   isCollapsed,
-  isList,
   isRoot,
   isSelectable,
   listSelector,
@@ -101,15 +99,15 @@ export class Editor {
   }
 
   #createP(...children) {
-    return this.#createElement("P", ...children);
+    return this.#createElement("p", ...children);
   }
 
   #createLI(...children) {
-    return this.#createElement("LI", ...children);
+    return this.#createElement("li", ...children);
   }
 
   #createOL(...children) {
-    return this.#createElement("OL", ...children);
+    return this.#createElement("ol", ...children);
   }
 
   #replace(command, range, ...nodes) {
@@ -197,84 +195,34 @@ export class Editor {
   }
 
   #moveCount(command, range, dist) {
-    const result = moveCount(command, range, dist);
-    this.#renameAllHeadings(command);
-    return result;
+    return moveCount(command, range, dist);
   }
 
   #movePrevious(command, range) {
-    const result = movePrevious(command, range);
-    this.#renameAllHeadings(command);
-    return result;
+    return movePrevious(command, range);
   }
 
   #moveNext(command, range) {
-    const result = moveNext(command, range);
-    this.#renameAllHeadings(command);
-    return result;
+    return moveNext(command, range);
   }
 
-  // Renaming function for a single heading element.
-  #renameHeading(command, element) {
-    let depth = 1;
-    for (let parent = element; parent; parent = parent.parentNode) {
-      if (isList(parent)) {
-        depth = depth + 1;
-      }
-    }
-    const name = `H${Math.min(depth, 6)}`;
-    if (element.nodeName !== name) {
-      rename(this.document, command, element, name);
-    }
-  }
-
-  // Renaming function for all heading elements.
-  #renameAllHeadings(command) {
-    this.document.querySelectorAll(headingSelector).forEach((element) =>
-      this.#renameHeading(command, element)
-    );
-  }
-
-  // Renaming function for a list of elements.
-  #renameElements(range, mode, name, elements) {
-    if (elements.length > 0) {
-      const first = range.at.reference;
-      const next = range.to.reference;
-      const command = Command.create(
-        range,
-        mode,
-        (c) => {
-          elements.forEach((element) => {
-            rename(this.document, c, element, name);
-          });
-          this.#renameAllHeadings(c);
-
-          return Range.of(
-            Point.of(first, first.parentNode),
-            Point.of(next, first.parentNode),
-          );
-        },
-      );
-      return this.#push(command);
-    }
-  }
-
-  #elements(range) {
-    if (range.isInText()) {
-      return Array.of(range.at.toElement().closest(selectableSelector));
-    }
-    if (range.isEmpty()) {
-      return Array.of(range.at.reference);
-    }
-    return Array.from(range.siblings());
-  }
-
+  // Return an array of selectable Elements indicated by the given range.
   #selectables(range) {
     return (range.isEmpty() || range.isInText())
       ? Array.of(range.at.toElement().closest(selectableSelector))
       : Array.from(siblings(
         range.at.toElement().closest(selectableSelector),
         range.to.toElement().closest(selectableSelector),
+      ));
+  }
+
+  // Return an array of editable Elements indicated by the given range.
+  #editables(range) {
+    return (range.isEmpty() || range.isInText())
+      ? Array.of(range.at.toElement().closest(editableSelector))
+      : Array.from(siblings(
+        range.at.toElement().closest(editableSelector),
+        range.to.toElement().closest(editableSelector),
       ));
   }
 
@@ -297,33 +245,18 @@ export class Editor {
     }
   }
 
-  // Renaming function for content elements.
-  #renameItem(range, mode, name) {
-    const elements = this.#elements(range);
-    return this.#renameElements(
-      range,
-      mode,
-      name,
-      elements
-        .filter((element) => isSelectable(element))
-        .filter((element) =>
-          element.childElementCount > 0 &&
-          element.firstChild.nodeName !== name
-        )
-        .map((element) => element.firstChild),
-    );
-  }
-
   #restyleHead(range, mode, style) {
-    const elements = this.#elements(range);
+    const elements = this.#selectables(range);
     const command = Command.create(range, mode, (command) => {
       Array.from(elements).forEach((element) => {
-        command.attribute(element, "class", style);
+        command.attribute(element.firstElementChild, "class", style);
       });
+      return range;
     });
     return this.#push(command);
   }
 
+  // TODO: can this use #selectables?
   #restyleList(range, mode, deep, style) {
     const container = range.isInText()
       ? range.at.container.parentElement.closest(listSelector)
@@ -461,14 +394,12 @@ export class Editor {
 
   // Bindable function to set selected elements to headings.
   heading(range, mode) {
-    return this.#renameItem(range, mode, "H1");
-    // return this.#restyleHead(range, mode, "heading");
+    return this.#restyleHead(range, mode, "heading");
   }
 
   // Bindable function to set selected elements to body text.
   paragraph(range, mode) {
-    return this.#renameItem(range, mode, "P");
-    // return this.#restyleHead(range, mode, undefined);
+    return this.#restyleHead(range, mode, undefined);
   }
 
   // Bindable function to toggle selected elements collapsed class.

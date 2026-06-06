@@ -37,7 +37,7 @@ describe("Storage", () => {
 
   beforeEach(async () => {
     storage = new Storage();
-    data = "<body><h1>Title</h1><p>Text</p></body>";
+    data = "<body><p>Title</p><p>Text</p></body>";
     meta = await Metadata.of(data);
     key = 9;
 
@@ -203,8 +203,8 @@ describe("Storage", () => {
   it("search", async () => {
     const key1 = 1;
     const key2 = 2;
-    const meta1 = await Metadata.of("<h1>1</h1><p>alpha</p>");
-    const meta2 = await Metadata.of("<h1>2</h1><p>alpha alpha</p>");
+    const meta1 = await Metadata.of("<p>1</p><p>alpha</p>");
+    const meta2 = await Metadata.of("<p>2</p><p>alpha alpha</p>");
 
     db.objectStores.get("meta").objects.set(key1, meta1);
     db.objectStores.get("meta").objects.set(key2, meta2);

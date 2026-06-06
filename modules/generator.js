@@ -49,7 +49,7 @@ function shuffle(a) {
 // Generates a random HTML article element.
 function generateArticle(document, itemCount, wordCounts) {
   const article = document.createElement("article");
-  const h1 = document.createElement("h1");
+  const heading = document.createElement("p");
   const ol = document.createElement("ol");
 
   const title = wordCounts
@@ -57,9 +57,11 @@ function generateArticle(document, itemCount, wordCounts) {
     .filter((s) => s.length > 0)
     .join(" ");
 
-  article.append(h1);
+  article.append(heading);
   article.append(ol);
-  h1.append(title);
+
+  heading.append(title);
+  heading.classList.add("heading");
 
   for (let i = 0; i < itemCount; i++) {
     const li = document.createElement("li");

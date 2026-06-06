@@ -34,17 +34,17 @@ function getHTML(html, rangeBuilder, func) {
 
 describe("block", () => {
   it("returns the head", () => {
-    const html = `<article><h1>Title</h1></article>`;
+    const html = `<article><p>Title</p></article>`;
 
     const document = parseDocument(html);
     const block = document.querySelector("article");
 
-    expect(blockHead(block).tagName).toBe("H1");
+    expect(blockHead(block).tagName).toBe("P");
   });
 
   it("returns the last child", () => {
     const html = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -60,7 +60,7 @@ describe("block", () => {
   });
 
   it("returns no last child", () => {
-    const html = `<article><h1>Title</h1></article>`;
+    const html = `<article><p>Title</p></article>`;
 
     const document = parseDocument(html);
     const block = document.querySelector("article");
@@ -70,7 +70,7 @@ describe("block", () => {
 
   it("returns the first child", () => {
     const html = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -86,7 +86,7 @@ describe("block", () => {
   });
 
   it("returns no first child", () => {
-    const html = `<article><h1>Title</h1></article>`;
+    const html = `<article><p>Title</p></article>`;
 
     const document = parseDocument(html);
     const block = document.querySelector("article");
@@ -96,7 +96,7 @@ describe("block", () => {
 
   describe("returns the", () => {
     const html = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -153,7 +153,7 @@ describe("block", () => {
 
   it("moves a sibling (at point) down to a child", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -161,7 +161,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="B"><p>B</p>
             <ol>
@@ -179,7 +179,7 @@ describe("block", () => {
 
   it("moves a sibling (at range) down to a child", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -187,7 +187,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="B"><p>B</p>
             <ol>
@@ -205,7 +205,7 @@ describe("block", () => {
 
   it("moves the last child down to a sibling", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -217,7 +217,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -236,7 +236,7 @@ describe("block", () => {
 
   it("moves the only child down to a sibling", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -247,7 +247,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -262,14 +262,14 @@ describe("block", () => {
 
   it("doesn't move down out of the root", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
         </ol>
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
         </ol>
@@ -283,7 +283,7 @@ describe("block", () => {
 
   it("moves a child up to a sibling", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="B"><p>B</p>
             <ol>
@@ -294,7 +294,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -309,7 +309,7 @@ describe("block", () => {
 
   it("moves a sibling up to the only child", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -317,7 +317,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -335,7 +335,7 @@ describe("block", () => {
 
   it("moves a sibling up to the last child", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -347,7 +347,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -366,14 +366,14 @@ describe("block", () => {
 
   it("doesn't move down up of the root", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
         </ol>
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
         </ol>
@@ -387,7 +387,7 @@ describe("block", () => {
 
   it("moves to count -2", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -396,7 +396,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="C"><p>C</p></li>
@@ -412,7 +412,7 @@ describe("block", () => {
 
   it("moves to count -1", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -421,7 +421,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p>
@@ -440,7 +440,7 @@ describe("block", () => {
 
   it("moves to count +1", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -449,7 +449,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="B"><p>B</p>
             <ol>
@@ -468,7 +468,7 @@ describe("block", () => {
 
   it("moves to count +2", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -477,7 +477,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="B"><p>B</p></li>
           <li id="A"><p>A</p></li>
@@ -493,7 +493,7 @@ describe("block", () => {
 
   it("moves two siblings up to children", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -502,7 +502,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -521,7 +521,7 @@ describe("block", () => {
 
   it("moves the two last children down to siblings", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -534,7 +534,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -554,7 +554,7 @@ describe("block", () => {
 
   it("moves the all children down to siblings", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p>
             <ol>
@@ -566,7 +566,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -582,7 +582,7 @@ describe("block", () => {
 
   it("doesn't move two down out of the root", () => {
     const assumeHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
@@ -590,7 +590,7 @@ describe("block", () => {
       </article>
     `;
     const expectHTML = `
-      <article><h1>Title</h1>
+      <article><p>Title</p>
         <ol>
           <li id="A"><p>A</p></li>
           <li id="B"><p>B</p></li>
