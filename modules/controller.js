@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = false;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -282,19 +282,13 @@ export class Controller {
       console.clear();
     });
     bindings.setAll("F10", META, async (range) => {
-      const text = await data.exportOne();
-      file.write(text, file.name(new Date()));
-      return range;
+      return file.write(await data.exportOne(), file.name(new Date())), range;
     });
     bindings.setAll("F11", META, async (range) => {
-      const text = await data.exportAll();
-      file.write(text, file.name(new Date()));
-      return range;
+      return file.write(await data.exportAll(), file.name(new Date())), range;
     });
     bindings.setAll("F12", META, async (range) => {
-      const text = await file.read();
-      await data.importAll(text);
-      return range;
+      return await data.importAll(await file.read()), range;
     });
 
     bindings.setInline("e", META, (range, _) => {
@@ -380,12 +374,8 @@ export class Controller {
 
     const format = createMenu(document, "Format");
 
-    this.blockItems.add(
-      this.addMenuItemBinding(format, "Heading", "1", "¡", META + ALT),
-    );
-    this.blockItems.add(
-      this.addMenuItemBinding(format, "Paragraph", "2", "™", META + ALT),
-    );
+    this.addMenuItemBinding(format, "Heading", "1", "¡", META + ALT);
+    this.addMenuItemBinding(format, "Paragraph", "2", "™", META + ALT);
 
     addMenuRule(format);
 
