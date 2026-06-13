@@ -43,20 +43,10 @@ function purge(command, node, name) {
 
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
-  return a?.nodeName === b?.nodeName && !(a?.nodeName in {
-    // "LI": true,
-    // "P": true,
-    "BR": true,
-    "HR": true,
-    "IMG": true,
-    "LI": true,
-    "P": true,
-    "TABLE": true,
-    "TBODY": true,
-    "TD": true,
-    "TR": true,
-  });
+  return a && b && a.nodeName === b.nodeName &&
+    !["BR", "HR", "IMG", "LI", "P"].includes(a.nodeName);
 }
+
 /*
 // Return true if `a` is an empty or empty-looking Element.
 function empty(a) {
