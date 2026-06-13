@@ -293,6 +293,13 @@ const replaceWithNothingTestCases = [
     want: "JAN <b>F</b><i>R</i> APR",
     selection: Range.at("b").atText(1).to("i").toText(2),
   },
+  // {
+  //   desc: "a range equalling an element with nothing",
+  //   html: "JAN <b>FEB</b><i>MAR</i> APR",
+  //   want: "JAN <i>MAR</i> APR",
+  //   selection: Range.at("b").atText(0).to("b").toText(3),
+  //   // expectRange: Range.at("i").atText(0).to("i").toText(3)
+  // },
 ];
 
 describe("replace with null", () => {

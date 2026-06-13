@@ -39,7 +39,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    this.verbose = false;
 
     this.drag = undefined;
     this.clientX = undefined;

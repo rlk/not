@@ -6,7 +6,7 @@ import { expect } from "@std/expect";
 import { beforeAll, describe, it } from "@std/testing/bdd";
 import { exportForTesting } from "./change.js";
 import { Command } from "./command.js";
-import { setParser, parseDocument } from "./document.js";
+import { nodeToString, setParser, parseDocument } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Point, toEqualPoint } from "./point.js";
 import { Range, toEqualRange } from "./range.js";
@@ -26,42 +26,70 @@ const coalesceTestCases = [
     html: "<b>JAN </b><b>FEB</b> MAR",
     want: "<b>JAN FEB</b> MAR",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
   },
   {
     desc: "with redundancy in middle",
     html: "JAN <b>FEB</b><b> MAR</b> APR",
     want: "JAN <b>FEB MAR</b> APR",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
   },
   {
     desc: "with redundancy at end",
     html: "JAN <b>FEB</b><b> MAR</b>",
     want: "JAN <b>FEB MAR</b>",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
   },
   {
     desc: "with 2 redundancies",
     html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
     want: "JAN <b>FEB MAR APR</b> MAY",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
+  },
+  {
+    desc: "empty",
+    html: "<b></b>",
+    want: "",
+    node: (document) => document.body,
+    test: (document) => document.body.childNodes.length === 0,
+  },
+  {
+    desc: "empty at start",
+    html: "<b></b> FEB MAR",
+    want: " FEB MAR",
+    node: (document) => document.body,
+    test: (document) => document.body.childNodes.length === 1,
+  },
+  {
+    desc: "empty in middle",
+    html: "JAN <b></b> MAR",
+    want: "JAN  MAR",
+    node: (document) => document.body,
+    test: (document) => document.body.childNodes.length === 1,
+  },
+  {
+    desc: "empty at end",
+    html: "JAN FEB <b></b>",
+    want: "JAN FEB ",
+    node: (document) => document.body,
+    test: (document) => document.body.childNodes.length === 1,
   },
   {
     desc: "with empty before",
     html: "JAN <b></b><b>FEB</b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
   },
   {
     desc: "with empty after",
     html: "JAN <b>FEB</b><b></b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: (document) => document.body,
-    test: (document) => document.querySelector("b").childNodes.length == 1,
+    test: (document) => document.querySelector("b").childNodes.length === 1,
   },
 ];
 
@@ -96,6 +124,7 @@ describe("document.coalesce", () => {
       });
 
       it(`passes ${desc}`, () => {
+        console.log(nodeToString(document.body));
         expect(test(document)).toBeTruthy();
       });
     });

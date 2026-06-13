@@ -7,6 +7,7 @@ import { Point } from "./point.js";
 import {
   findCommonAncestorElement,
   findNamedAncestor,
+  nodeToString,
   siblingNodes,
 } from "./document.js";
 
@@ -43,54 +44,101 @@ function purge(command, node, name) {
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
   return a?.nodeName === b?.nodeName && !(a?.nodeName in {
-    "BR": true,
-    "HR": true,
-    "IMG": true,
     "LI": true,
     "P": true,
-    "TABLE": true,
-    "TBODY": true,
-    "TD": true,
-    "TR": true,
   });
 }
 
+// Return true if `a` is an empty or empty-looking Element.
+function empty(a) {
+  if (a?.nodeType === 1) {
+    if (a.hasChildNodes() === false) {
+      return true;
+    }
+    if (a.textContent.trim() === "") {
+      return true;
+    }
+  }
+  return false;
+}
+
+function coalesceNext(command, node, range) {
+  const next = node.nextSibling;
+
+  if (node.nodeType === 1) {
+    if (range.at.container === next) {
+      range = range.withAt(range.at.withContainer(node));
+    }
+    if (range.to.container === next) {
+      range = range.withTo(range.to.withContainer(node));
+    }
+    Array.from(next.childNodes).map((child) => {
+      command.remove(next, child);
+      command.append(node, child);
+    });
+  }
+
+  if (node.nodeType === 3) {
+    if (range.at.container === next) {
+      range = range.withAt(
+        Point.of(range.at.reference + node.nodeValue.length, node),
+      );
+    }
+    if (range.to.container === next) {
+      range = range.withTo(
+        Point.of(range.to.reference + node.nodeValue.length, node),
+      );
+    }
+    command.assign(node, node.nodeValue + next.nodeValue);
+  }
+
+  command.remove(next.parentNode, next);
+
+  return range;
+}
+
+function coalesceEmpty(command, node, range) {
+  console.log("EMPTY", nodeToString(node));
+  if (range.at.container === node) {
+    range = range.withAt(Point.of(node.nextElementSibling));
+  }
+  if (range.to.container === node) {
+    range = range.withTo(Point.of(node.nextElementSibling));
+  }
+
+  command.remove(node.parentNode, node);
+
+  return range;
+}
+
 // Coalesces any similar nodes, among `node`, its next siblings, and children.
+//
+// Coalesce siblings before children because joining child lists might reveal
+// more opportunities to coalesce.
 function coalesce(command, node, range) {
+  let curr = node.firstChild;
+  while (curr) {
+    const next = curr.nextSibling;
+    if (empty(curr)) {
+      range = coalesceEmpty(command, curr, range);
+    }
+    curr = next;
+  }
+
+  // Merge the current node with its sibling.
   while (similar(node, node.nextSibling)) {
-    const next = node.nextSibling;
-    if (node.nodeType === 1) {
-      if (range.at.container === next) {
-        range = range.withAt(range.at.withContainer(node));
-      }
-      if (range.to.container === next) {
-        range = range.withTo(range.to.withContainer(node));
-      }
-      Array.from(next.childNodes).map((child) => {
-        command.remove(next, child);
-        command.append(node, child);
-      });
-    }
-    if (node.nodeType === 3) {
-      if (range.at.container === next) {
-        range = range.withAt(
-          Point.of(range.at.reference + node.nodeValue.length, node),
-        );
-      }
-      if (range.to.container === next) {
-        range = range.withTo(
-          Point.of(range.to.reference + node.nodeValue.length, node),
-        );
-      }
-      command.assign(node, node.nodeValue + next.nodeValue);
-    }
-    command.remove(next.parentNode, next);
+    range = coalesceNext(command, node, range);
   }
 
   // Loop instead of map to allow sibling list changes during recursion.
   for (let child = node.firstChild; child; child = child.nextSibling) {
     range = coalesce(command, child, range);
   }
+
+  // if (empty(node)) {
+  //   range = coalesceEmpty(command, node, range);
+  // }
+
   return range;
 }
 
@@ -245,10 +293,12 @@ function replaceTextNode(command, range, ...nodes) {
   const c = text.substring(range.to.reference);
 
   command.assign(range.at.container, a + b + c, text);
-  return Range.of(
+
+  const result = Range.of(
     range.at,
     range.to.withReference(range.to.reference - cut + b.length),
   );
+  return coalesce(command, range.at.toElement().parentElement, result);
 }
 
 // Replaces the contents of `range` with `nodes`.
