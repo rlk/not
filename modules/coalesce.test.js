@@ -20,7 +20,7 @@ expect.extend({
   toEqualPoint,
 });
 
-function coalesceTestFn({ html, want, node, test }) {
+function testCoalesce({ html, want, node, test }) {
   const document = parseDocument(html);
   const range = Range.at("body").in(document);
   const command = Command.createInline(
@@ -48,85 +48,87 @@ function coalesceTestFn({ html, want, node, test }) {
   });
 }
 
-describe("with redundancy at start", () =>
-  coalesceTestFn({
+describe("coalesce with redundancy at start", () =>
+  testCoalesce({
     html: "<b>JAN </b><b>FEB</b> MAR",
     want: "<b>JAN FEB</b> MAR",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
 
-describe("with redundancy in middle", () =>
-  coalesceTestFn({
+describe("coalesce with redundancy in middle", () =>
+  testCoalesce({
     html: "JAN <b>FEB</b><b> MAR</b> APR",
     want: "JAN <b>FEB MAR</b> APR",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
 
-describe("with redundancy at end", () =>
-  coalesceTestFn({
+describe("coalesce with redundancy at end", () =>
+  testCoalesce({
     html: "JAN <b>FEB</b><b> MAR</b>",
     want: "JAN <b>FEB MAR</b>",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
 
-describe("with 2 redundancies", () =>
-  coalesceTestFn({
+describe("coalesce with 2 redundancies", () =>
+  testCoalesce({
     html: "JAN <b>FEB</b><b> MAR</b><b> APR</b> MAY",
     want: "JAN <b>FEB MAR APR</b> MAY",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
-/*
 
-describe("empty", () => coalesceTestFn({
-    html: "<b></b>",
-    want: "",
-    node: (document) => document.body,
-    test: (document) => document.body.childNodes.length === 0,
-  }));
+// describe("empty", () =>
+//   testCoalesce({
+//     html: "<b></b>",
+//     want: "",
+//     node: (document) => document.body,
+//     test: (document) => document.body.childNodes.length === 0,
+//   }));
 
-describe("empty at start", () => coalesceTestFn({
-    html: "<b></b> FEB MAR",
-    want: " FEB MAR",
-    node: (document) => document.body,
-    test: (document) => document.body.childNodes.length === 1,
-  }));
+// describe("empty at start", () =>
+//   testCoalesce({
+//     html: "<b></b> FEB MAR",
+//     want: " FEB MAR",
+//     node: (document) => document.body,
+//     test: (document) => document.body.childNodes.length === 1,
+//   }));
 
-describe("empty in middle", () => coalesceTestFn({
-    html: "JAN <b></b> MAR",
-    want: "JAN  MAR",
-    node: (document) => document.body,
-    test: (document) => document.body.childNodes.length === 1,
-  }));
+// describe("empty in middle", () =>
+//   testCoalesce({
+//     html: "JAN <b></b> MAR",
+//     want: "JAN  MAR",
+//     node: (document) => document.body,
+//     test: (document) => document.body.childNodes.length === 1,
+//   }));
 
-describe("empty at end", () => coalesceTestFn({
-    html: "JAN FEB <b></b>",
-    want: "JAN FEB ",
-    node: (document) => document.body,
-    test: (document) => document.body.childNodes.length === 1,
-  }));
-  */
+// describe("empty at end", () =>
+//   testCoalesce({
+//     html: "JAN FEB <b></b>",
+//     want: "JAN FEB ",
+//     node: (document) => document.body,
+//     test: (document) => document.body.childNodes.length === 1,
+//   }));
 
-describe("with empty before", () =>
-  coalesceTestFn({
+describe("coalesce with empty before", () =>
+  testCoalesce({
     html: "JAN <b></b><b>FEB</b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
 
-describe("with empty after", () =>
-  coalesceTestFn({
+describe("coalesce with empty after", () =>
+  testCoalesce({
     html: "JAN <b>FEB</b><b></b> MAR",
     want: "JAN <b>FEB</b> MAR",
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   }));
 
-function selectionTestFn({ html, want, node, assumeRange, expectRange }) {
+function testSelection({ html, want, node, assumeRange, expectRange }) {
   const document = parseDocument(html);
   const range = assumeRange.in(document);
   const command = Command.createInline(
@@ -150,8 +152,8 @@ function selectionTestFn({ html, want, node, assumeRange, expectRange }) {
   });
 }
 
-describe("with selection start in a removed text node", () =>
-  selectionTestFn({
+describe("coalesce with selection start in a removed text node", () =>
+  testSelection({
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
@@ -159,8 +161,8 @@ describe("with selection start in a removed text node", () =>
     expectRange: Range.at("b").atText(5).to("body").toEnd(),
   }));
 
-describe("with selection end in a removed text node", () =>
-  selectionTestFn({
+describe("coalesce with selection end in a removed text node", () =>
+  testSelection({
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
@@ -168,8 +170,8 @@ describe("with selection end in a removed text node", () =>
     expectRange: Range.at("body").to("b").toText(5),
   }));
 
-describe("with selection fully within a removed text node", () =>
-  selectionTestFn({
+describe("coalesce with selection fully within a removed text node", () =>
+  testSelection({
     html: "JAN <b>FEB </b><b>MAR </b>APR",
     want: "JAN <b>FEB MAR </b>APR",
     node: (document) => document.body,
@@ -177,8 +179,8 @@ describe("with selection fully within a removed text node", () =>
     expectRange: Range.at("b").atText(5).to("b").toText(6),
   }));
 
-describe("with selection start in a removed element node", () =>
-  selectionTestFn({
+describe("coalesce with selection start in a removed element node", () =>
+  testSelection({
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
@@ -186,8 +188,8 @@ describe("with selection start in a removed element node", () =>
     expectRange: Range.at("u + i + u + i").to("body").toEnd(),
   }));
 
-describe("with selection end in a removed element node", () =>
-  selectionTestFn({
+describe("coalesce with selection end in a removed element node", () =>
+  testSelection({
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
@@ -195,8 +197,8 @@ describe("with selection end in a removed element node", () =>
     expectRange: Range.at("b").to("u + i + u + i"),
   }));
 
-describe("with selection fully within in a removed element node", () =>
-  selectionTestFn({
+describe("coalesce with selection fully within in a removed element node", () =>
+  testSelection({
     html: "<b><u>JAN</u><i>FEB</i></b><b><u>MAR</u><i>APR</i></b>",
     want: "<b><u>JAN</u><i>FEB</i><u>MAR</u><i>APR</i></b>",
     node: (document) => document.body,
