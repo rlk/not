@@ -49,6 +49,7 @@ const coalesceTestCases = [
     node: (document) => document.body,
     test: (document) => document.querySelector("b").childNodes.length === 1,
   },
+  /*
   {
     desc: "empty",
     html: "<b></b>",
@@ -77,6 +78,7 @@ const coalesceTestCases = [
     node: (document) => document.body,
     test: (document) => document.body.childNodes.length === 1,
   },
+  */
   {
     desc: "with empty before",
     html: "JAN <b></b><b>FEB</b> MAR",

@@ -44,11 +44,20 @@ function purge(command, node, name) {
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
   return a?.nodeName === b?.nodeName && !(a?.nodeName in {
+    // "LI": true,
+    // "P": true,
+    "BR": true,
+    "HR": true,
+    "IMG": true,
     "LI": true,
     "P": true,
+    "TABLE": true,
+    "TBODY": true,
+    "TD": true,
+    "TR": true,
   });
 }
-
+/*
 // Return true if `a` is an empty or empty-looking Element.
 function empty(a) {
   if (a?.nodeType === 1) {
@@ -139,6 +148,46 @@ function coalesce(command, node, range) {
   //   range = coalesceEmpty(command, node, range);
   // }
 
+  return range;
+}
+*/
+
+// Coalesces any similar nodes, among `node`, its next siblings, and children.
+function coalesce(command, node, range) {
+  while (similar(node, node.nextSibling)) {
+    const next = node.nextSibling;
+    if (node.nodeType === 1) {
+      if (range.at.container === next) {
+        range = range.withAt(range.at.withContainer(node));
+      }
+      if (range.to.container === next) {
+        range = range.withTo(range.to.withContainer(node));
+      }
+      Array.from(next.childNodes).map((child) => {
+        command.remove(next, child);
+        command.append(node, child);
+      });
+    }
+    if (node.nodeType === 3) {
+      if (range.at.container === next) {
+        range = range.withAt(
+          Point.of(range.at.reference + node.nodeValue.length, node),
+        );
+      }
+      if (range.to.container === next) {
+        range = range.withTo(
+          Point.of(range.to.reference + node.nodeValue.length, node),
+        );
+      }
+      command.assign(node, node.nodeValue + next.nodeValue);
+    }
+    command.remove(next.parentNode, next);
+  }
+
+  // Loop instead of map to allow sibling list changes during recursion.
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    range = coalesce(command, child, range);
+  }
   return range;
 }
 
