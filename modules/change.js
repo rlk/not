@@ -7,9 +7,9 @@ import { Point } from "./point.js";
 import {
   findCommonAncestorElement,
   findNamedAncestor,
+  monolithicTags,
   nodeToString,
   siblingNodes,
-  monolithicTags,
 } from "./document.js";
 
 export const exportForTesting = { coalesce, separate };
@@ -48,19 +48,15 @@ function similar(a, b) {
     !monolithicTags.has(a.nodeName);
 }
 
-
-// Return true if `a` is an empty or empty-looking Element.
+// Return true if `a` may be removed due to being empty.
 function empty(a) {
   if (a && a.nodeType === 1) {
     if (monolithicTags.has(a.nodeName)) {
       return false;
     }
-    if (a.hasChildNodes() === false) {
+    if ([...a.childNodes].every((e) => e.nodeValue === "")) {
       return true;
     }
-    // if (a.textContent.trim() === "") {
-    //   return true;
-    // }
   }
   return false;
 }
@@ -148,46 +144,6 @@ function coalesce(command, node, range) {
   return range;
 }
 
-/*
-// Coalesces any similar nodes, among `node`, its next siblings, and children.
-function coalesce(command, node, range) {
-  while (similar(node, node.nextSibling)) {
-    const next = node.nextSibling;
-    if (node.nodeType === 1) {
-      if (range.at.container === next) {
-        range = range.withAt(range.at.withContainer(node));
-      }
-      if (range.to.container === next) {
-        range = range.withTo(range.to.withContainer(node));
-      }
-      Array.from(next.childNodes).map((child) => {
-        command.remove(next, child);
-        command.append(node, child);
-      });
-    }
-    if (node.nodeType === 3) {
-      if (range.at.container === next) {
-        range = range.withAt(
-          Point.of(range.at.reference + node.nodeValue.length, node),
-        );
-      }
-      if (range.to.container === next) {
-        range = range.withTo(
-          Point.of(range.to.reference + node.nodeValue.length, node),
-        );
-      }
-      command.assign(node, node.nodeValue + next.nodeValue);
-    }
-    command.remove(next.parentNode, next);
-  }
-
-  // Loop instead of map to allow sibling list changes during recursion.
-  for (let child = node.firstChild; child; child = child.nextSibling) {
-    range = coalesce(command, child, range);
-  }
-  return range;
-}
-*/
 // Splits a single element node at both the start and end of a range within it,
 // replacing it with as many as three new element nodes.
 //
