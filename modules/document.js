@@ -45,6 +45,20 @@ export const selectableTags = new Set([
   "LI",
 ]);
 
+export const monolithicTags = new Set([
+  "ARTICLE",
+  "BODY",
+  "BR",
+  "HEAD",
+  "HTML",
+  "HR",
+  "IMG",
+  "LI",
+  "MAIN",
+  "OUTPUT",
+  "P",
+]);
+
 export const durableAttribs = new Set([
   "href",
   "target",

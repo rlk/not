@@ -6,7 +6,7 @@ import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { exportForTesting } from "./change.js";
 import { Command } from "./command.js";
-import { nodeToString, parseDocument, setParser } from "./document.js";
+import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { Range, toEqualRange } from "./range.js";
 
@@ -85,8 +85,8 @@ describe("coalesce with empty before", () =>
   testCoalesce({
     assumeHTML: "JAN <b></b><b>FEB</b> MAR",
     expectHTML: "JAN <b>FEB</b> MAR",
-    assumeRange: Range.at("b").toNext().toNext(),
-    expectRange: Range.at("b").toNext(),
+    assumeRange: Range.at("b").toNext(),
+    expectRange: Range.at("b").atText(0),
     node: (document) => document.body,
   }));
 
@@ -95,37 +95,36 @@ describe("coalesce with empty after", () =>
     assumeHTML: "JAN <b>FEB</b><b></b> MAR",
     expectHTML: "JAN <b>FEB</b> MAR",
     assumeRange: Range.at("b").toNext().toNext(),
-    expectRange: Range.at("b").toNext(),
+    expectRange: Range.at("b").atText(0).to("body").toText(4, 2),
     node: (document) => document.body,
   }));
 
-// describe("empty", () =>
-//   testCoalesce({
-//     assumeHTML: "<b></b>",
-//     expectHTML: "",
-//     node: (document) => document.body,
-//   }));
+describe("empty at start", () =>
+  testCoalesce({
+    assumeHTML: "<b></b> FEB MAR",
+    expectHTML: " FEB MAR",
+    assumeRange: Range.at("b"),
+    expectRange: Range.at("body").atText(0),
+    node: (document) => document.body,
+  }));
 
-// describe("empty at start", () =>
-//   testCoalesce({
-//     assumeHTML: "<b></b> FEB MAR",
-//     expectHTML: " FEB MAR",
-//     node: (document) => document.body,
-//   }));
+describe("empty in middle", () =>
+  testCoalesce({
+    assumeHTML: "JAN <b></b> MAR",
+    expectHTML: "JAN  MAR",
+    assumeRange: Range.at("b"),
+    expectRange: Range.at("body").atText(4),
+    node: (document) => document.body,
+  }));
 
-// describe("empty in middle", () =>
-//   testCoalesce({
-//     assumeHTML: "JAN <b></b> MAR",
-//     expectHTML: "JAN  MAR",
-//     node: (document) => document.body,
-//   }));
-
-// describe("empty at end", () =>
-//   testCoalesce({
-//     assumeHTML: "JAN FEB <b></b>",
-//     expectHTML: "JAN FEB ",
-//     node: (document) => document.body,
-//   }));
+describe("empty at end", () =>
+  testCoalesce({
+    assumeHTML: "JAN FEB <b></b>",
+    expectHTML: "JAN FEB ",
+    assumeRange: Range.at("b"),
+    expectRange: Range.at("body").atText(8),
+    node: (document) => document.body,
+  }));
 
 describe("coalesce with selection start in a removed text node", () =>
   testCoalesce({

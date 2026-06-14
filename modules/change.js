@@ -9,6 +9,7 @@ import {
   findNamedAncestor,
   nodeToString,
   siblingNodes,
+  monolithicTags,
 } from "./document.js";
 
 export const exportForTesting = { coalesce, separate };
@@ -44,19 +45,22 @@ function purge(command, node, name) {
 // Returns true if `a` and `b` may be coalesced.
 function similar(a, b) {
   return a && b && a.nodeName === b.nodeName &&
-    !["BR", "HR", "IMG", "LI", "P"].includes(a.nodeName);
+    !monolithicTags.has(a.nodeName);
 }
 
-/*
+
 // Return true if `a` is an empty or empty-looking Element.
 function empty(a) {
-  if (a?.nodeType === 1) {
+  if (a && a.nodeType === 1) {
+    if (monolithicTags.has(a.nodeName)) {
+      return false;
+    }
     if (a.hasChildNodes() === false) {
       return true;
     }
-    if (a.textContent.trim() === "") {
-      return true;
-    }
+    // if (a.textContent.trim() === "") {
+    //   return true;
+    // }
   }
   return false;
 }
@@ -96,18 +100,21 @@ function coalesceNext(command, node, range) {
   return range;
 }
 
+// Eliminate an empty node while working to preserve the selection range.
 function coalesceEmpty(command, node, range) {
-  console.log("EMPTY", nodeToString(node));
-  if (range.at.container === node) {
-    range = range.withAt(Point.of(node.nextElementSibling));
+  if (range.at.reference === node) {
+    range = range.withAt(Point.of(node.nextSibling, node.parentNode));
   }
-  if (range.to.container === node) {
-    range = range.withTo(Point.of(node.nextElementSibling));
+  if (range.to.reference === node) {
+    range = range.withTo(Point.of(node.nextSibling, node.parentNode));
   }
 
   command.remove(node.parentNode, node);
 
-  return range;
+  return Range.of(
+    Point.atLeaf(range.at.reference, range.at.container),
+    Point.atLeaf(range.to.reference, range.to.container),
+  );
 }
 
 // Coalesces any similar nodes, among `node`, its next siblings, and children.
@@ -140,8 +147,8 @@ function coalesce(command, node, range) {
 
   return range;
 }
-*/
 
+/*
 // Coalesces any similar nodes, among `node`, its next siblings, and children.
 function coalesce(command, node, range) {
   while (similar(node, node.nextSibling)) {
@@ -180,7 +187,7 @@ function coalesce(command, node, range) {
   }
   return range;
 }
-
+*/
 // Splits a single element node at both the start and end of a range within it,
 // replacing it with as many as three new element nodes.
 //
