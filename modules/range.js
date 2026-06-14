@@ -155,7 +155,7 @@ export class Range {
       return this;
     }
 
-    // Move the `at` of the range the to of the sibling list.
+    // Move the `at` of the range to the end of the sibling list.
     atEnd() {
       const func = this.func;
       this.func = function (document) {

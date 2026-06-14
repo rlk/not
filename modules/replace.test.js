@@ -86,7 +86,7 @@ describe("replacing a point at the start of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "!!!<br><br><img><img><hr><hr>",
     assumeRange: Range.at("br"),
-    expectRange: Range.at("br"),
+    expectRange: Range.at("body").atText(0, 0).toText(3, 0),
   }));
 
 describe("replacing a point in the middle of an element with text", () =>
@@ -95,7 +95,7 @@ describe("replacing a point in the middle of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br>!!!<img><img><hr><hr>",
     assumeRange: Range.at("img"),
-    expectRange: Range.at("img"),
+    expectRange: Range.at("body").atText(0, 2).toText(3, 2),
   }));
 
 describe("replacing a point at the end of an element with text", () =>
@@ -104,7 +104,7 @@ describe("replacing a point at the end of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><hr><hr>!!!",
     assumeRange: Range.at("hr").atEnd(),
-    expectRange: Range.at("hr").atEnd(),
+    expectRange: Range.at("body").atText(0, 6).toText(3, 6),
   }));
 
 describe("replacing a point at the start of a text node with an element", () =>
@@ -113,7 +113,7 @@ describe("replacing a point at the start of a text node with an element", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "<u>!!!</u>JAN FEB MAR",
     assumeRange: Range.at("body").atText(0),
-    expectRange: Range.at("u").atText(0).to("body").toText(0, 1),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a point in the middle of a text node with an element", () =>
@@ -122,7 +122,7 @@ describe("replacing a point in the middle of a text node with an element", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN <u>!!!</u>FEB MAR",
     assumeRange: Range.at("body").atText(4),
-    expectRange: Range.at("u").atText(0).to("body").toText(0, 2),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a point at the end of a text node with an element", () =>
@@ -140,7 +140,7 @@ describe("replacing a point at the start of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<u>!!!</u><br><br><img><img><hr><hr>",
     assumeRange: Range.at("br"),
-    expectRange: Range.at("br"),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a point in the middle of an element with an element", () =>
@@ -149,7 +149,7 @@ describe("replacing a point in the middle of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><u>!!!</u><img><img><hr><hr>",
     assumeRange: Range.at("img"),
-    expectRange: Range.at("img"),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a point at the end of an element with an element", () =>
@@ -158,7 +158,7 @@ describe("replacing a point at the end of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><hr><hr><u>!!!</u>",
     assumeRange: Range.at("hr").atEnd(),
-    expectRange: Range.at("hr").atEnd(),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range at the start of a text node with text", () =>
@@ -194,7 +194,7 @@ describe("replacing a range at the start of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "!!!<img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
-    expectRange: Range.at("br").to("img"),
+    expectRange: Range.at("body").atText(0, 0).toText(3, 0),
   }));
 
 describe("replacing a range in the middle of an element with text", () =>
@@ -203,7 +203,7 @@ describe("replacing a range in the middle of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br>!!!<hr><hr>",
     assumeRange: Range.at("img").to("hr"),
-    expectRange: Range.at("img").to("hr"),
+    expectRange: Range.at("body").atText(0, 2).toText(3, 2),
   }));
 
 describe("replacing a range at the end of an element with text", () =>
@@ -212,7 +212,7 @@ describe("replacing a range at the end of an element with text", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img>!!!",
     assumeRange: Range.at("hr").toEnd(),
-    expectRange: Range.at("hr").toEnd(),
+    expectRange: Range.at("body").atText(0, 4).toText(3, 4),
   }));
 
 describe("replacing a range across 2 text nodes with text", () =>
@@ -221,7 +221,7 @@ describe("replacing a range across 2 text nodes with text", () =>
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b>!!!<i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
-    expectRange: Range.at("b").atText(1).to("i").toText(2),
+    expectRange: Range.at("body").atText(0, 2).toText(3, 2),
   }));
 
 describe("replacing a range at the start of a text node with an element", () =>
@@ -230,7 +230,7 @@ describe("replacing a range at the start of a text node with an element", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "<u>!!!</u> FEB MAR",
     assumeRange: Range.at("body").atText(0).toText(3),
-    expectRange: Range.at("body").atText(0).toText(3),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range in the middle of a text node with an element", () =>
@@ -239,7 +239,7 @@ describe("replacing a range in the middle of a text node with an element", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN <u>!!!</u> MAR",
     assumeRange: Range.at("body").atText(4).toText(7),
-    expectRange: Range.at("body").atText(4).toText(7),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range at the end of a text node with an element", () =>
@@ -248,7 +248,7 @@ describe("replacing a range at the end of a text node with an element", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB <u>!!!</u>",
     assumeRange: Range.at("body").atText(8).toText(11),
-    expectRange: Range.at("body").atText(8).toText(11),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range at the start of an element with an element", () =>
@@ -257,7 +257,7 @@ describe("replacing a range at the start of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<u>!!!</u><img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
-    expectRange: Range.at("br").to("img"),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range in the middle of an element with an element", () =>
@@ -266,7 +266,7 @@ describe("replacing a range in the middle of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><u>!!!</u><hr><hr>",
     assumeRange: Range.at("img").to("hr"),
-    expectRange: Range.at("img").to("hr"),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range at the end of an element with an element", () =>
@@ -275,7 +275,7 @@ describe("replacing a range at the end of an element with an element", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><u>!!!</u>",
     assumeRange: Range.at("hr").toEnd(),
-    expectRange: Range.at("hr").toEnd(),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing a range across 2 text nodes with an element", () =>
@@ -284,7 +284,7 @@ describe("replacing a range across 2 text nodes with an element", () =>
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b><u>!!!</u><i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
-    expectRange: Range.at("b").atText(1).to("i").toText(2),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing with collapse at the start of an element", () =>
@@ -293,7 +293,7 @@ describe("replacing with collapse at the start of an element", () =>
     assumeHTML: "<u>JAN FEB</u>",
     expectHTML: "<u>!!!JAN FEB</u>",
     assumeRange: Range.at("u"),
-    expectRange: Range.at("u"),
+    expectRange: Range.at("u").atText(0).toText(3),
   }));
 
 describe("replacing with collapse in the end of an element", () =>
@@ -302,7 +302,7 @@ describe("replacing with collapse in the end of an element", () =>
     assumeHTML: "<u>JAN FEB</u>",
     expectHTML: "<u>JAN FEB!!!</u>",
     assumeRange: Range.at("u").atEnd(),
-    expectRange: Range.at("u").atEnd(),
+    expectRange: Range.at("u").atText(7).toText(10),
   }));
 
 describe("replacing a range at the start of a text node with nothing", () =>
@@ -311,7 +311,7 @@ describe("replacing a range at the start of a text node with nothing", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: " FEB MAR",
     assumeRange: Range.at("body").atText(0).toText(3),
-    expectRange: Range.at("body").atText(0).toText(3),
+    expectRange: Range.at("body").atText(0),
   }));
 
 describe("replacing a range in the middle of a text node with nothing", () =>
@@ -320,7 +320,7 @@ describe("replacing a range in the middle of a text node with nothing", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN  MAR",
     assumeRange: Range.at("body").atText(4).toText(7),
-    expectRange: Range.at("body").atText(4).toText(7),
+    expectRange: Range.at("body").atText(4),
   }));
 
 describe("replacing a range at the end of a text node with nothing", () =>
@@ -329,16 +329,16 @@ describe("replacing a range at the end of a text node with nothing", () =>
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB ",
     assumeRange: Range.at("body").atText(8).toText(11),
-    expectRange: Range.at("body").atText(8).toText(11),
+    expectRange: Range.at("body").atText(8),
   }));
 
-describe("replacing a range at the start of an element with nothing", () =>
+  describe("replacing a range at the start of an element with nothing", () =>
   testReplace({
     node: null,
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
-    expectRange: Range.at("br").to("img"),
+    expectRange: Range.at("img"),
   }));
 
 describe("replacing a range in the middle of an element with nothing", () =>
@@ -347,7 +347,7 @@ describe("replacing a range in the middle of an element with nothing", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><hr><hr>",
     assumeRange: Range.at("img").to("hr"),
-    expectRange: Range.at("img").to("hr"),
+    expectRange: Range.at("hr"),
   }));
 
 describe("replacing a range at the end of an element with nothing", () =>
@@ -356,7 +356,7 @@ describe("replacing a range at the end of an element with nothing", () =>
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img>",
     assumeRange: Range.at("hr").toEnd(),
-    expectRange: Range.at("hr").toEnd(),
+    expectRange: Range.at("img").atEnd(),
   }));
 
 describe("replacing a range across 2 text nodes with nothing", () =>
@@ -365,7 +365,7 @@ describe("replacing a range across 2 text nodes with nothing", () =>
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b><i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
-    expectRange: Range.at("b").atText(1).to("i").toText(2),
+    expectRange: Range.at("i"),
   }));
 
 describe("replacing a range equalling an element with nothing", () =>
@@ -374,5 +374,5 @@ describe("replacing a range equalling an element with nothing", () =>
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <i>MAR</i> APR",
     assumeRange: Range.at("b").atText(0).to("b").toText(3),
-    expectRange: Range.at("b").atText(0).to("b").toText(3),
+    expectRange: Range.at("i").atText(0),
   }));

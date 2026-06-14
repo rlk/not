@@ -88,6 +88,30 @@ export class Point {
     return Point.of(reference, container);
   }
 
+  static atLast(container) {
+    if (container.nodeType === 1) {
+      if (container.hasChildNodes()) {
+        return Point.atLast(container.lastChild);
+      } else {
+        return Point.of(container, container.parentNode);
+      }
+    } else {
+      return Point.of(container.nodeValue.length, container);
+    }
+  }
+
+  static atFirst(container) {
+    if (container.nodeType === 1) {
+      if (container.hasChildNodes()) {
+        return Point.atFirst(container.firstChild);
+      } else {
+        return Point.of(container, container.parentNode);
+      }
+    } else {
+      return Point.of(0, container);
+    }
+  }
+
   withReference(reference) {
     return Point.of(reference, this.container);
   }
@@ -151,7 +175,7 @@ export class Point {
   }
 
   toString(i = "") {
-    const s = (x) => x?.outerHTML || x?.nodeValue || x;
+    const s = (x) => x?.outerHTML ?? x?.nodeValue ?? x;
     const c = s(this.container);
     const r = s(this.reference);
     return `${i}reference: ${r}\n${i}container: ${c}\n`;

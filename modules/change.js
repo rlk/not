@@ -98,10 +98,10 @@ function coalesceNext(command, node, range) {
 
 // Eliminate an empty node while working to preserve the selection range.
 function coalesceEmpty(command, node, range) {
-  if (range.at.reference === node) {
+  if (range.at.reference === node || node.contains(range.at.container)) {
     range = range.withAt(Point.of(node.nextSibling, node.parentNode));
   }
-  if (range.to.reference === node) {
+  if (range.to.reference === node || node.contains(range.to.container)) {
     range = range.withTo(Point.of(node.nextSibling, node.parentNode));
   }
 
@@ -136,10 +136,6 @@ function coalesce(command, node, range) {
   for (let child = node.firstChild; child; child = child.nextSibling) {
     range = coalesce(command, child, range);
   }
-
-  // if (empty(node)) {
-  //   range = coalesceEmpty(command, node, range);
-  // }
 
   return range;
 }
@@ -268,18 +264,29 @@ function separate(document, command, base, range) {
 function modify(document, command, range, base, action) {
   range = separate(document, command, base, range);
 
-  const next = range.to.reference;
-  const prev = range.at.reference
-    ? range.at.reference.previousSibling
-    : range.at.container.lastChild;
+  // const next = range.to.reference;
+  // const prev = range.at.reference
+  //   ? range.at.reference.previousSibling
+  //   : range.at.container.lastChild;
 
-  action(range);
+  range = action(range);
 
-  const result = Range.of(
-    Point.atLeaf(prev ? prev.nextSibling : base.firstChild, base),
-    Point.atLeaf(next, base),
-  );
-  return coalesce(command, range.at.container, result);
+  // range = Range.of(
+  //   Point.of(prev ? prev.nextSibling : base.firstChild, base),
+  //   Point.of(next, base),
+  // );
+
+  range = coalesce(command, base, range);
+
+  // console.log("PREV", prev?.outerHTML)
+  // console.log("NEXT", next?.outerHTML)
+
+  // const result = Range.of(
+  //   Point.atLeaf(prev ? prev.nextSibling : base.firstChild, base),
+  //   Point.atLeaf(next, base),
+  // );
+  // return coalesce(command, range.at.container, result);
+  return range;
 }
 
 // Replaces the contents of `range` with `nodes`.
@@ -300,7 +307,7 @@ function replaceTextNode(command, range, ...nodes) {
     range.at,
     range.to.withReference(range.to.reference - cut + b.length),
   );
-  return coalesce(command, range.at.toElement().parentElement, result);
+  return coalesce(command, result.at.toElement().parentElement, result);
 }
 
 // Replaces the contents of `range` with `nodes`.
@@ -317,6 +324,7 @@ function replaceElement(document, command, range, ...nodes) {
       range.to.container,
     ),
     (range) => {
+      const last = range.to.reference;
       const parent = range.at.container;
       const children = Array.from(range.siblingNodes());
 
@@ -326,6 +334,15 @@ function replaceElement(document, command, range, ...nodes) {
       children.map((child) => {
         command.remove(parent, child);
       });
+
+      if (nodes.length > 0) {
+        return Range.of(
+          Point.atFirst(nodes.at(0)),
+          Point.atLast(nodes.at(-1)),
+        );
+      } else {
+        return Range.of(Point.of(last, parent));
+      }
     },
   );
 }
@@ -374,6 +391,8 @@ export function capture(document, command, range, name, selector) {
         children.forEach((child) => {
           purge(command, child, name);
         });
+
+        return range; // TODO: return the leaf range.
       }
     },
   );
@@ -402,6 +421,8 @@ export function release(document, command, range, name) {
       children.forEach((child) => {
         purge(command, child, name);
       });
+
+      return range; // TODO: return the leaf range.
     },
   );
 }
