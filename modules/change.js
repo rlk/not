@@ -392,8 +392,12 @@ export function capture(document, command, range, name, selector) {
           purge(command, child, name);
         });
 
-        return range; // TODO: return the leaf range.
+        return Range.of(
+          Point.atFirst(target),
+          Point.atLast(target),
+        );
       }
+      return range;
     },
   );
 }

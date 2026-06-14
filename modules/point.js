@@ -11,6 +11,9 @@
 // If `container` is a Text Node, then `reference` is an offset in its string.
 // If the reference has no parent then `container` is `null`.
 //
+
+import { nodeToString } from "./document.js";
+
 export class Point {
   constructor(reference, container) {
     if (container) {
@@ -18,7 +21,12 @@ export class Point {
         throw new TypeError("Point container must be Element or Text node");
       }
       if (container.nodeType === 1 && typeof reference !== "object") {
-        throw new TypeError("Element container must have Element reference");
+        throw new TypeError("Element container must have Node reference");
+      }
+      if (container.nodeType === 1 && reference && reference.parentNode !== container) {
+        console.log("reference", nodeToString(reference))
+        console.log("container", nodeToString(container))
+        throw new TypeError(`Node reference must have parent as container`);
       }
       if (container.nodeType === 3 && typeof reference !== "number") {
         throw new TypeError("Text container must have number reference");
@@ -93,7 +101,7 @@ export class Point {
       if (container.hasChildNodes()) {
         return Point.atLast(container.lastChild);
       } else {
-        return Point.of(container, container.parentNode);
+        return Point.of(container.nextSibling, container.parentNode);
       }
     } else {
       return Point.of(container.nodeValue.length, container);
