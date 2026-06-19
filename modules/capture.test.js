@@ -44,15 +44,15 @@ function testCapture(
   });
 }
 
-// describe("capture with an empty range", () =>
-//   testCapture({
-//     assumeHTML: "JAN FEB MAR",
-//     expectHTML: "JAN FEB MAR",
-//     selector: undefined,
-//     name: "U",
-//     assumeRange: Range.at("body").atText(3),
-//     expectRange: Range.at("body").atText(3),
-//   }));
+describe("capture with an empty range", () =>
+  testCapture({
+    assumeHTML: "JAN FEB MAR",
+    expectHTML: "JAN FEB MAR",
+    selector: undefined,
+    name: "U",
+    assumeRange: Range.at("body").atText(3),
+    expectRange: Range.at("body").atText(3),
+  }));
 
   describe("capture within 1 text node at start", () =>
   testCapture({

@@ -367,7 +367,7 @@ export function replace(document, command, range, ...nodes) {
 //
 // Returns the range covering the new element.
 export function capture(document, command, range, name, selector) {
-  return modify(
+  return range.isEmpty() ? range : modify(
     document,
     command,
     range,
@@ -409,7 +409,7 @@ export function capture(document, command, range, name, selector) {
 //
 // Returns the range covering the released nodes.
 export function release(document, command, range, name) {
-  return modify(
+  return range.isEmpty() ? range : modify(
     document,
     command,
     range,
@@ -421,12 +421,20 @@ export function release(document, command, range, name) {
     ),
     (range) => {
       const children = Array.from(range.siblingNodes());
+      if (children.length > 0) {
+        const result = Range.of(
+          Point.atFirst(children.at(0)),
+          Point.atLast(children.at(-1)),
+        );
 
-      children.forEach((child) => {
-        purge(command, child, name);
-      });
+        children.forEach((child) => {
+          purge(command, child, name);
+        });
 
-      return range; // TODO: return the leaf range.
+        return result;
+      } else {
+        return range;
+      }
     },
   );
 }
