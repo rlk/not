@@ -65,16 +65,16 @@ function coalesceNext(command, node, range) {
   const next = node.nextSibling;
 
   if (node.nodeType === 1) {
+    Array.from(next.childNodes).map((child) => {
+      command.remove(next, child);
+      command.append(node, child);
+    });
     if (range.at.container === next) {
       range = range.withAt(range.at.withContainer(node));
     }
     if (range.to.container === next) {
       range = range.withTo(range.to.withContainer(node));
     }
-    Array.from(next.childNodes).map((child) => {
-      command.remove(next, child);
-      command.append(node, child);
-    });
   }
 
   if (node.nodeType === 3) {
