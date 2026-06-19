@@ -24,8 +24,6 @@ export class Point {
         throw new TypeError("Element container must have Node reference");
       }
       if (container.nodeType === 1 && reference && reference.parentNode !== container) {
-        console.log("reference", nodeToString(reference))
-        console.log("container", nodeToString(container))
         throw new TypeError(`Node reference must have parent as container`);
       }
       if (container.nodeType === 3 && typeof reference !== "number") {

@@ -44,8 +44,9 @@ describe("Point", () => {
 
   it("of throws", () => {
     expect(() => Point.of(0, 1)).toThrow(/container must be Element or Text/);
-    expect(() => Point.of(1, b)).toThrow(/Element.*must have Element/);
-    expect(() => Point.of(i, jan)).toThrow(/Text.*must have number/);
+    expect(() => Point.of(1, b)).toThrow(/Element container.*must have Node/);
+    expect(() => Point.of(i, jan)).toThrow(/Text container.*must have number/);
+    expect(() => Point.of(feb, i)).toThrow(/Node reference.*must have parent/);
     expect(() => Point.of(1, 0)).toThrow(/Containerless.*must be Element/);
   });
 
@@ -89,11 +90,11 @@ describe("Point", () => {
   });
 
   it("withContainer changes the container", () => {
-    expect(Point.of(i, b).withContainer(u)).toEqual(Point.of(i, u));
+    expect(Point.of(1, jan).withContainer(feb)).toEqual(Point.of(1, feb));
   });
 
   it("withReference changes the reference", () => {
-    expect(Point.of(i, b).withReference(u)).toEqual(Point.of(u, b));
+    expect(Point.of(1, jan).withReference(2)).toEqual(Point.of(2, jan));
   });
 
   it("toContainer returns the container", () => {
@@ -164,7 +165,8 @@ describe("Point", () => {
 
   it("toEqualPoint matches not point", () => {
     expect(Point.of(i, b)).not.toEqualPoint(Point.of(u, b));
-    expect(Point.of(i, b)).not.toEqualPoint(Point.of(i, u));
+    expect(Point.of(0, jan)).not.toEqualPoint(Point.of(1, jan));
+    expect(Point.of(0, jan)).not.toEqualPoint(Point.of(0, feb));
   });
 
   it("toEqualPoint reports no match", () => {
