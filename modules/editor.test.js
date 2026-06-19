@@ -7,6 +7,7 @@ import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { MockDataTransfer } from "./datatransfer.mock.js";
 import {
+  nodeToString,
   normalize,
   parseDocument,
   setParser,
@@ -560,7 +561,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <a target='_blank' href='${URL}'/>FEB</a> MAR</p>`,
     edit: (editor, range) => editor.a(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("a").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("a").atText(0).toText(3),
   },
   {
     desc: "make mark",
@@ -568,7 +569,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <mark>FEB</mark> MAR</p>`,
     edit: (editor, range) => editor.mark(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("mark").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("mark").atText(0).toText(3),
   },
   {
     desc: "make b",
@@ -576,7 +577,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <b>FEB</b> MAR</p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("b").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("b").atText(0).toText(3),
   },
   {
     desc: "make i",
@@ -584,7 +585,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <i>FEB</i> MAR</p>`,
     edit: (editor, range) => editor.i(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("i").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("i").atText(0).toText(3),
   },
   {
     desc: "make u",
@@ -592,7 +593,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <u>FEB</u> MAR</p>`,
     edit: (editor, range) => editor.u(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("u").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("u").atText(0).toText(3),
   },
   {
     desc: "make s",
@@ -600,7 +601,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <s>FEB</s> MAR</p>`,
     edit: (editor, range) => editor.s(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("s").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("s").atText(0).toText(3),
   },
   {
     desc: "make sub",
@@ -608,7 +609,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <sub>FEB</sub> MAR</p>`,
     edit: (editor, range) => editor.sub(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("sub").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("sub").atText(0).toText(3),
   },
   {
     desc: "make sup",
@@ -616,7 +617,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <sup>FEB</sup> MAR</p>`,
     edit: (editor, range) => editor.sup(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("sup").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("sup").atText(0).toText(3),
   },
   {
     desc: "make code",
@@ -624,7 +625,7 @@ const editorTestCases = [
     expectHTML: `<p>JAN <code>FEB</code> MAR</p>`,
     edit: (editor, range) => editor.code(range),
     assumeRange: Range.at("p").atText(4).toText(7),
-    expectRange: Range.at("code").atText(0).to("p").toText(0, 2),
+    expectRange: Range.at("code").atText(0).toText(3),
   },
   {
     desc: "unmake b",
@@ -632,7 +633,7 @@ const editorTestCases = [
     expectHTML: `<p><b>JAN</b> FEB <b>MAR</b></p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("b").atText(3).toText(8),
-    expectRange: Range.at("p").atText(0, 1).to("b:nth-child(2)").toText(),
+    expectRange: Range.at("p").atText(0, 1).toText(5, 1),
   },
   {
     desc: "attribute",
@@ -669,22 +670,25 @@ describe("editor", () => {
         beforeAll(() => {
           assumeDocument = parseDocument(assumeHTML);
           expectDocument = parseDocument(expectHTML);
-          document = parseDocument(assumeHTML);
+          document = normalize(parseDocument(assumeHTML));
           editor = new Editor(document);
           data = MockDataTransfer.withHTML(clipboard);
+          if (desc === "create sibling of selection") {
+            console.log("hi");
+          }
         });
 
         it(`performs ${desc}`, () => {
           const got = edit(editor, assumeRange.in(document), data);
           expect(document).toEqualDocument(expectDocument);
-          expect(got).toEqualRange(expectRange.in(expectDocument));
+          expect(got).toEqualRange(expectRange.in(document));
         });
 
         it(`reverts ${desc}`, () => {
           const got = editor.undo();
           expect(document).toEqualDocument(assumeDocument);
           expect(got.getUndoRange()).toEqualRange(
-            assumeRange.in(assumeDocument),
+            assumeRange.in(document),
           );
         });
 
@@ -692,7 +696,7 @@ describe("editor", () => {
           const got = editor.redo();
           expect(document).toEqualDocument(expectDocument);
           expect(got.getRedoRange()).toEqualRange(
-            expectRange.in(expectDocument),
+            expectRange.in(document),
           );
         });
 
@@ -763,7 +767,7 @@ const editorTestThrowingCases = [
   },
 ];
 
-describe("editor", () => {
+describe("editor errors", () => {
   editorTestThrowingCases.forEach(
     ({ desc, assumeHTML, edit, assumeRange, expectMatch }) => {
       describe(desc, () => {

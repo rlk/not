@@ -433,7 +433,7 @@ export class Editor {
   a(range, mode) {
     range = this.#style(range, mode, "A");
 
-    const a = range.at.container.parentElement;
+    const a = range.at.toElement();
     if (a.tagName === "A") {
       a.setAttribute("target", "_blank");
       a.setAttribute("href", "http://www.example.com");
@@ -446,7 +446,7 @@ export class Editor {
   output(range, mode) {
     range = this.#style(range, mode, "OUTPUT");
 
-    const output = range.at.container.parentElement;
+    const output = range.at.container.toElement();
     if (output.tagName === "OUTPUT") {
       output.setAttribute("data-expr", output.textContent);
     }
