@@ -321,11 +321,13 @@ export class Editor {
 
   // Bindable function to either capture or release a `range` of text.
   #style(range, mode, name) {
-    return this.#push(Command.create(range, mode, (c) => {
-      return findNamedAncestor(range.at.container, name)
-        ? release(this.document, c, range, name)
-        : capture(this.document, c, range, name);
-    }));
+    return range.isEmpty()
+      ? range
+      : this.#push(Command.create(range, mode, (c) => {
+        return findNamedAncestor(range.at.container, name)
+          ? release(this.document, c, range, name)
+          : capture(this.document, c, range, name);
+      }));
   }
 
   // Bindable function to create a child block.
