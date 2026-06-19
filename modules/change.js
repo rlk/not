@@ -438,25 +438,3 @@ export function release(document, command, range, name) {
     },
   );
 }
-
-// Creates a new `name` element and moves the contents of `element` into it.
-//
-// Returns the range covering the new element.
-export function rename(document, command, element, name) {
-  const target = document.createElement(name);
-  const parent = element.parentNode;
-  const children = Array.from(element.childNodes);
-
-  for (const attribute of element.attributes) {
-    target.setAttribute(attribute.name, attribute.value);
-  }
-
-  command.insert(parent, target, element);
-  children.forEach((child) => {
-    command.remove(element, child);
-    command.append(target, child);
-  });
-  command.remove(parent, element);
-
-  return Range.over(target);
-}
