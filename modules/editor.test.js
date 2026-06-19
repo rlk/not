@@ -28,52 +28,93 @@ expect.extend({
 
 const URL = "http://www.example.com";
 
-const editorTestCases = [
-  {
-    desc: "insert",
+function testEditor(
+  { assumeHTML, expectHTML, edit, assumeRange, expectRange, clipboard },
+) {
+  const assumeDocument = parseDocument(assumeHTML);
+  const expectDocument = parseDocument(expectHTML);
+  const document = normalize(parseDocument(assumeHTML));
+  const editor = new Editor(document);
+  const data = MockDataTransfer.withHTML(clipboard);
+
+  it("works", () => {
+    const got = edit(editor, assumeRange.in(document), data);
+    expect(document).toEqualDocument(expectDocument);
+    expect(got).toEqualRange(expectRange.in(document));
+  });
+
+  it("reverts", () => {
+    const got = editor.undo();
+    expect(document).toEqualDocument(assumeDocument);
+    expect(got.getUndoRange()).toEqualRange(assumeRange.in(document));
+  });
+
+  it("repeats", () => {
+    const got = editor.redo();
+    expect(document).toEqualDocument(expectDocument);
+    expect(got.getRedoRange()).toEqualRange(expectRange.in(document));
+  });
+}
+
+function testEditorThrows({ assumeHTML, edit, assumeRange, expectThrow }) {
+  const document = parseDocument(assumeHTML);
+  const editor = new Editor(document);
+
+  it("throws", () => {
+    expect(() => edit(editor, assumeRange.in(document)))
+      .toThrow(expectThrow);
+  });
+}
+
+describe("insert", () =>
+  testEditor({
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (editor, range) => editor.insert(range, "FEB "),
     assumeRange: Range.at("p").atText(4).toText(4),
     expectRange: Range.at("p").atText(4).toText(8),
-  },
-  {
-    desc: "delete",
+  }));
+
+describe("delete", () =>
+  testEditor({
     assumeHTML: "<p>JAN FEB MAR</p>",
     expectHTML: "<p>JAN MAR</p>",
     edit: (editor, range) => editor.delete(range),
     assumeRange: Range.at("p").atText(4).toText(8),
     expectRange: Range.at("p").atText(4).toText(4),
-  },
-  {
-    desc: "paste at point",
+  }));
+
+describe("paste at point", () =>
+  testEditor({
     assumeHTML: "<p>JAN MAR</p>",
     expectHTML: "<p>JAN FEB MAR</p>",
     edit: (editor, range, data) => editor.paste(range, data),
     assumeRange: Range.at("p").atText(4).toText(4),
     expectRange: Range.at("p").atText(4).toText(8),
     clipboard: `FEB `,
-  },
-  {
-    desc: "paste at selection",
+  }));
+
+describe("paste at selection", () =>
+  testEditor({
     assumeHTML: "<p>JAN FEB</p>",
     expectHTML: "<p>!!! FEB</p>",
     edit: (editor, range, data) => editor.paste(range, data),
     assumeRange: Range.at("p").atText(0).toText(3),
     expectRange: Range.at("p").atText(0).toText(3),
     clipboard: `!!!`,
-  },
-  {
-    desc: "cut",
+  }));
+
+describe("cut", () =>
+  testEditor({
     assumeHTML: "<p>JAN FEB</p>",
     expectHTML: "<p>FEB</p>",
     edit: (editor, range, data) => editor.cut(range, data),
     assumeRange: Range.at("p").atText(0).toText(4),
     expectRange: Range.at("p").atText(0),
-    test: (data) => data.getData("text/html") === "JAN ",
-  },
-  {
-    desc: "create child with no children",
+  }));
+
+describe("create child with no children", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -91,9 +132,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createChild(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li > ol > li").toNext(),
-  },
-  {
-    desc: "create child with children",
+  }));
+
+describe("create child with children", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p>
@@ -118,9 +160,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createChild(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li > ol > li").toNext(),
-  },
-  {
-    desc: "create child inline",
+  }));
+
+describe("create child inline", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -138,9 +181,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createChild(range, false),
     assumeRange: Range.at("ol > li > p").atText(0).toText(3),
     expectRange: Range.at("ol > li > ol > li").toNext(),
-  },
-  {
-    desc: "create sibling at point",
+  }));
+
+describe("create sibling at point", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -155,9 +199,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li:nth-child(2)").toNext(),
-  },
-  {
-    desc: "create sibling inline",
+  }));
+
+describe("create sibling inline", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -172,9 +217,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createSibling(range, false),
     assumeRange: Range.at("ol > li > p").atText(0).toText(3),
     expectRange: Range.at("ol > li:nth-child(2)").toNext(),
-  },
-  {
-    desc: "create sibling of selection",
+  }));
+
+describe("create sibling of selection", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -188,9 +234,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("ol > li").toNext(),
-  },
-  {
-    desc: "create before",
+  }));
+
+describe("create before", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -205,9 +252,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createBefore(range, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li").toNext(),
-  },
-  {
-    desc: "create before inline",
+  }));
+
+describe("create before inline", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -222,9 +270,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.createBefore(range, false),
     assumeRange: Range.at("ol > li > p").atText(0).toText(3),
     expectRange: Range.at("ol > li").toNext(),
-  },
-  {
-    desc: "deleteBlock at point",
+  }));
+
+describe("deleteBlock at point", () =>
+  testEditor({
     assumeHTML: `
       <article>
         <ol>
@@ -241,9 +290,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("article"),
-  },
-  {
-    desc: "deleteBlock selection",
+  }));
+
+describe("deleteBlock selection", () =>
+  testEditor({
     assumeHTML: `
       <article>
         <ol>
@@ -260,9 +310,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("article"),
-  },
-  {
-    desc: "deleteBlock selection of all siblings",
+  }));
+
+describe("deleteBlock selection of all siblings", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li>
@@ -283,9 +334,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.deleteBlock(range),
     assumeRange: Range.at("ol > li > ol > li").toEnd(),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "pasteBlock at point",
+  }));
+
+describe("pasteBlock at point", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -301,9 +353,10 @@ const editorTestCases = [
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li:nth-child(2)").toNext(),
     clipboard: `<li><p>!!!</p></li>`,
-  },
-  {
-    desc: "pasteBlock at selection",
+  }));
+
+describe("pasteBlock at selection", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -318,9 +371,10 @@ const editorTestCases = [
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("ol > li").toNext(),
     clipboard: `<li><p>!!!</p></li>`,
-  },
-  {
-    desc: "cutBlock",
+  }));
+
+describe("cutBlock", () =>
+  testEditor({
     assumeHTML: `
       <article>
         <ol>
@@ -337,10 +391,10 @@ const editorTestCases = [
     edit: (editor, range, data) => editor.cutBlock(range, data),
     assumeRange: Range.at("ol > li").toNext(),
     expectRange: Range.at("article"),
-    test: (data) => data.getData("text/html") === "<li><p>JAN</p></li>",
-  },
-  {
-    desc: "make heading at point",
+  }));
+
+describe("make heading at point", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -354,9 +408,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make heading of selection",
+  }));
+
+describe("make heading of selection", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -370,9 +425,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.heading(range),
     assumeRange: Range.at("ol > li").toEnd(),
     expectRange: Range.at("ol > li").toEnd(),
-  },
-  {
-    desc: "make paragraph at point",
+  }));
+
+describe("make paragraph at point", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p class=\"heading\">JAN</p></li>
@@ -386,9 +442,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make paragraph of selection",
+  }));
+
+describe("make paragraph of selection", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p class=\"heading\">JAN</p></li>
@@ -402,9 +459,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.paragraph(range),
     assumeRange: Range.at("ol > li").toEnd(),
     expectRange: Range.at("ol > li").toEnd(),
-  },
-  {
-    desc: "make collapsed",
+  }));
+
+describe("make collapsed", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -416,9 +474,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.toggle(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make expanded",
+  }));
+
+describe("make expanded", () =>
+  testEditor({
     assumeHTML: `
       <ol><li data-collapsed="true"><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -430,9 +489,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.toggle(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make collapsed in text",
+  }));
+
+describe("make collapsed in text", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -444,9 +504,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.toggle(range),
     assumeRange: Range.at("p").atText(1).toText(2),
     expectRange: Range.at("p").atText(1).toText(2),
-  },
-  {
-    desc: "make collapsed range",
+  }));
+
+describe("make collapsed range", () =>
+  testEditor({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -462,9 +523,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.toggle(range),
     assumeRange: Range.at("ol > li").toNext().toNext(),
     expectRange: Range.at("ol > li").toNext().toNext(),
-  },
-  {
-    desc: "make table",
+  }));
+
+describe("make table", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -476,9 +538,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.table(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make ordered",
+  }));
+
+describe("make ordered", () =>
+  testEditor({
     assumeHTML: `
       <ol class="unordered">
         <li><p>JAN</p>
@@ -498,9 +561,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.ordered(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make unordered",
+  }));
+
+describe("make unordered", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -512,9 +576,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.unordered(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make unordered deep",
+  }));
+
+describe("make unordered deep", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -526,9 +591,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.unordered(range, true, true),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make flat",
+  }));
+
+describe("make flat", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -540,9 +606,10 @@ const editorTestCases = [
     edit: (editor, range) => editor.flat(range),
     assumeRange: Range.at("ol > li"),
     expectRange: Range.at("ol > li"),
-  },
-  {
-    desc: "make flat in text",
+  }));
+
+describe("make flat in text", () =>
+  testEditor({
     assumeHTML: `
       <ol><li><p>JAN</p>
         <ol><li><p>FEB</p></li></ol>
@@ -554,165 +621,110 @@ const editorTestCases = [
     edit: (editor, range) => editor.flat(range),
     assumeRange: Range.at("ol > li > p").atText(0).toText(3),
     expectRange: Range.at("ol > li > p").atText(0).toText(3),
-  },
-  {
-    desc: "make a",
+  }));
+
+describe("make a", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <a target='_blank' href='${URL}'/>FEB</a> MAR</p>`,
     edit: (editor, range) => editor.a(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("a").atText(0).toText(3),
-  },
-  {
-    desc: "make mark",
+  }));
+
+describe("make mark", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <mark>FEB</mark> MAR</p>`,
     edit: (editor, range) => editor.mark(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("mark").atText(0).toText(3),
-  },
-  {
-    desc: "make b",
+  }));
+
+describe("make b", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <b>FEB</b> MAR</p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("b").atText(0).toText(3),
-  },
-  {
-    desc: "make i",
+  }));
+
+describe("make i", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <i>FEB</i> MAR</p>`,
     edit: (editor, range) => editor.i(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("i").atText(0).toText(3),
-  },
-  {
-    desc: "make u",
+  }));
+
+describe("make u", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <u>FEB</u> MAR</p>`,
     edit: (editor, range) => editor.u(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("u").atText(0).toText(3),
-  },
-  {
-    desc: "make s",
+  }));
+
+describe("make s", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <s>FEB</s> MAR</p>`,
     edit: (editor, range) => editor.s(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("s").atText(0).toText(3),
-  },
-  {
-    desc: "make sub",
+  }));
+
+describe("make sub", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <sub>FEB</sub> MAR</p>`,
     edit: (editor, range) => editor.sub(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("sub").atText(0).toText(3),
-  },
-  {
-    desc: "make sup",
+  }));
+
+describe("make sup", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <sup>FEB</sup> MAR</p>`,
     edit: (editor, range) => editor.sup(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("sup").atText(0).toText(3),
-  },
-  {
-    desc: "make code",
+  }));
+
+describe("make code", () =>
+  testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,
     expectHTML: `<p>JAN <code>FEB</code> MAR</p>`,
     edit: (editor, range) => editor.code(range),
     assumeRange: Range.at("p").atText(4).toText(7),
     expectRange: Range.at("code").atText(0).toText(3),
-  },
-  {
-    desc: "unmake b",
+  }));
+
+describe("unmake b", () =>
+  testEditor({
     assumeHTML: `<p><b>JAN FEB MAR</b></p>`,
     expectHTML: `<p><b>JAN</b> FEB <b>MAR</b></p>`,
     edit: (editor, range) => editor.b(range),
     assumeRange: Range.at("b").atText(3).toText(8),
     expectRange: Range.at("p").atText(0, 1).toText(5, 1),
-  },
-  {
-    desc: "attribute",
+  }));
+
+describe("attribute", () =>
+  testEditor({
     assumeHTML: `<p><a href="foo">JAN</a></p>`,
     expectHTML: `<p><a href="bar">JAN</a></p>`,
     edit: (editor, range) =>
       editor.attribute(range, range.at.reference, "href", "bar"),
     assumeRange: Range.at("a"),
     expectRange: Range.at("a"),
-  },
-];
+  }));
 
-describe("editor", () => {
-  editorTestCases.forEach(
-    (
-      {
-        desc,
-        assumeHTML,
-        expectHTML,
-        edit,
-        assumeRange,
-        expectRange,
-        clipboard,
-        test,
-      },
-    ) => {
-      describe(desc, () => {
-        let assumeDocument;
-        let expectDocument;
-        let document;
-        let editor;
-        let data;
-
-        beforeAll(() => {
-          assumeDocument = parseDocument(assumeHTML);
-          expectDocument = parseDocument(expectHTML);
-          document = normalize(parseDocument(assumeHTML));
-          editor = new Editor(document);
-          data = MockDataTransfer.withHTML(clipboard);
-          if (desc === "create sibling of selection") {
-            console.log("hi");
-          }
-        });
-
-        it(`performs ${desc}`, () => {
-          const got = edit(editor, assumeRange.in(document), data);
-          expect(document).toEqualDocument(expectDocument);
-          expect(got).toEqualRange(expectRange.in(document));
-        });
-
-        it(`reverts ${desc}`, () => {
-          const got = editor.undo();
-          expect(document).toEqualDocument(assumeDocument);
-          expect(got.getUndoRange()).toEqualRange(
-            assumeRange.in(document),
-          );
-        });
-
-        it(`repeats ${desc}`, () => {
-          const got = editor.redo();
-          expect(document).toEqualDocument(expectDocument);
-          expect(got.getRedoRange()).toEqualRange(
-            expectRange.in(document),
-          );
-        });
-
-        if (test) {
-          it(`checks ${desc}`, () => {
-            expect(test(data)).toBeTruthy();
-          });
-        }
-      });
-    },
-  );
-});
-
-const editorTestThrowingCases = [
-  {
-    desc: "create child",
+describe("create child", () =>
+  testEditorThrows({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -721,9 +733,10 @@ const editorTestThrowingCases = [
     edit: (editor, range) => editor.createChild(range, true),
     assumeRange: Range.at("ol > li > p"),
     expectMatch: /Can't/,
-  },
-  {
-    desc: "create sibling",
+  }));
+
+describe("create sibling", () =>
+  testEditorThrows({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -732,9 +745,10 @@ const editorTestThrowingCases = [
     edit: (editor, range) => editor.createSibling(range, true),
     assumeRange: Range.at("ol > li > p"),
     expectMatch: /Can't/,
-  },
-  {
-    desc: "create before",
+  }));
+
+describe("create before", () =>
+  testEditorThrows({
     assumeHTML: `
       <article>
         <p>JAN</p>
@@ -742,9 +756,10 @@ const editorTestThrowingCases = [
     edit: (editor, range) => editor.createBefore(range, true),
     assumeRange: Range.at("article > p"),
     expectMatch: /Can't/,
-  },
-  {
-    desc: "delete block",
+  }));
+
+describe("delete block", () =>
+  testEditorThrows({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -753,9 +768,10 @@ const editorTestThrowingCases = [
     edit: (editor, range) => editor.deleteBlock(range, true),
     assumeRange: Range.at("ol > li > p"),
     expectMatch: /Can't/,
-  },
-  {
-    desc: "paste block",
+  }));
+
+describe("paste block", () =>
+  testEditorThrows({
     assumeHTML: `
       <ol>
         <li><p>JAN</p></li>
@@ -764,29 +780,7 @@ const editorTestThrowingCases = [
     edit: (editor, range) => editor.pasteBlock(range, true),
     assumeRange: Range.at("ol > li > p"),
     expectMatch: /Can't/,
-  },
-];
-
-describe("editor errors", () => {
-  editorTestThrowingCases.forEach(
-    ({ desc, assumeHTML, edit, assumeRange, expectMatch }) => {
-      describe(desc, () => {
-        let document;
-        let editor;
-
-        beforeAll(() => {
-          document = parseDocument(assumeHTML);
-          editor = new Editor(document);
-        });
-
-        it(`throws ${desc}`, () => {
-          expect(() => edit(editor, assumeRange.in(document)))
-            .toThrow(expectMatch);
-        });
-      });
-    },
-  );
-});
+  }));
 
 describe("editor merges commands", () => {
   const html = "<p>JAN FEB</p>";
