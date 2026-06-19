@@ -29,10 +29,7 @@ function testReplace(
   const range = assumeRange.in(document);
   const command = Command.createInline(
     range,
-    (command) =>
-      node
-        ? replace(document, command, range, node(document))
-        : replace(document, command, range),
+    (command) => replace(document, command, range, ...node(document)),
   );
 
   it("works", () => {
@@ -55,7 +52,7 @@ function testReplace(
 
 describe("replacing a point at the start of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "!!!JAN FEB MAR",
     assumeRange: Range.at("body").atText(0),
@@ -64,16 +61,28 @@ describe("replacing a point at the start of a text node with text", () =>
 
 describe("replacing a point in the middle of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN !!!FEB MAR",
     assumeRange: Range.at("body").atText(4),
     expectRange: Range.at("body").atText(4).toText(7),
   }));
 
+describe("replacing a point in the middle of a text node with texts", () =>
+  testReplace({
+    node: (document) => [
+      document.createTextNode("!!!"),
+      document.createTextNode("???"),
+    ],
+    assumeHTML: "JAN FEB MAR",
+    expectHTML: "JAN !!!???FEB MAR",
+    assumeRange: Range.at("body").atText(4),
+    expectRange: Range.at("body").atText(4).toText(10),
+  }));
+
 describe("replacing a point at the end of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB MAR!!!",
     assumeRange: Range.at("body").atText(11),
@@ -82,7 +91,7 @@ describe("replacing a point at the end of a text node with text", () =>
 
 describe("replacing a point at the start of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "!!!<br><br><img><img><hr><hr>",
     assumeRange: Range.at("br"),
@@ -91,16 +100,28 @@ describe("replacing a point at the start of an element with text", () =>
 
 describe("replacing a point in the middle of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br>!!!<img><img><hr><hr>",
     assumeRange: Range.at("img"),
     expectRange: Range.at("body").atText(0, 2).toText(3, 2),
   }));
 
+describe("replacing a point in the middle of an element with texts", () =>
+  testReplace({
+    node: (document) => [
+      document.createTextNode("!!!"),
+      document.createTextNode("???"),
+    ],
+    assumeHTML: "<br><br><img><img><hr><hr>",
+    expectHTML: "<br><br>!!!???<img><img><hr><hr>",
+    assumeRange: Range.at("img"),
+    expectRange: Range.at("body").atText(0, 2).toText(6, 2),
+  }));
+
 describe("replacing a point at the end of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><hr><hr>!!!",
     assumeRange: Range.at("hr").atEnd(),
@@ -109,7 +130,7 @@ describe("replacing a point at the end of an element with text", () =>
 
 describe("replacing a point at the start of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "<u>!!!</u>JAN FEB MAR",
     assumeRange: Range.at("body").atText(0),
@@ -118,16 +139,28 @@ describe("replacing a point at the start of a text node with an element", () =>
 
 describe("replacing a point in the middle of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN <u>!!!</u>FEB MAR",
     assumeRange: Range.at("body").atText(4),
     expectRange: Range.at("u").atText(0).toText(3),
   }));
 
+describe("replacing a point in the middle of a text node with elements", () =>
+  testReplace({
+    node: (document) => [
+      createTextElement(document, "U", "!!!"),
+      createTextElement(document, "I", "???"),
+    ],
+    assumeHTML: "JAN FEB MAR",
+    expectHTML: "JAN <u>!!!</u><i>???</i>FEB MAR",
+    assumeRange: Range.at("body").atText(4),
+    expectRange: Range.at("u").atText(0).to("i").toText(3),
+  }));
+
 describe("replacing a point at the end of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB MAR<u>!!!</u>",
     assumeRange: Range.at("body").atText(11),
@@ -136,7 +169,7 @@ describe("replacing a point at the end of a text node with an element", () =>
 
 describe("replacing a point at the start of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<u>!!!</u><br><br><img><img><hr><hr>",
     assumeRange: Range.at("br"),
@@ -145,16 +178,28 @@ describe("replacing a point at the start of an element with an element", () =>
 
 describe("replacing a point in the middle of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><u>!!!</u><img><img><hr><hr>",
     assumeRange: Range.at("img"),
     expectRange: Range.at("u").atText(0).toText(3),
   }));
 
+describe("replacing a point in the middle of an element with elements", () =>
+  testReplace({
+    node: (document) => [
+      createTextElement(document, "U", "!!!"),
+      createTextElement(document, "i", "???"),
+    ],
+    assumeHTML: "<br><br><img><img><hr><hr>",
+    expectHTML: "<br><br><u>!!!</u><i>???</i><img><img><hr><hr>",
+    assumeRange: Range.at("img"),
+    expectRange: Range.at("u").atText(0).to("i").toText(3),
+  }));
+
 describe("replacing a point at the end of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><hr><hr><u>!!!</u>",
     assumeRange: Range.at("hr").atEnd(),
@@ -163,7 +208,7 @@ describe("replacing a point at the end of an element with an element", () =>
 
 describe("replacing a range at the start of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "!!! FEB MAR",
     assumeRange: Range.at("body").atText(0).toText(3),
@@ -172,16 +217,28 @@ describe("replacing a range at the start of a text node with text", () =>
 
 describe("replacing a range in the middle of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN !!! MAR",
     assumeRange: Range.at("body").atText(4).toText(7),
     expectRange: Range.at("body").atText(4).toText(7),
   }));
 
+describe("replacing a range in the middle of a text node with texts", () =>
+  testReplace({
+    node: (document) => [
+      document.createTextNode("!!!"),
+      document.createTextNode("???"),
+    ],
+    assumeHTML: "JAN FEB MAR",
+    expectHTML: "JAN !!!??? MAR",
+    assumeRange: Range.at("body").atText(4).toText(7),
+    expectRange: Range.at("body").atText(4).toText(10),
+  }));
+
 describe("replacing a range at the end of a text node with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB !!!",
     assumeRange: Range.at("body").atText(8).toText(11),
@@ -190,7 +247,7 @@ describe("replacing a range at the end of a text node with text", () =>
 
 describe("replacing a range at the start of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "!!!<img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
@@ -199,16 +256,28 @@ describe("replacing a range at the start of an element with text", () =>
 
 describe("replacing a range in the middle of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br>!!!<hr><hr>",
     assumeRange: Range.at("img").to("hr"),
     expectRange: Range.at("body").atText(0, 2).toText(3, 2),
   }));
 
+describe("replacing a range in the middle of an element with texts", () =>
+  testReplace({
+    node: (document) => [
+      document.createTextNode("!!!"),
+      document.createTextNode("???"),
+    ],
+    assumeHTML: "<br><br><img><img><hr><hr>",
+    expectHTML: "<br><br>!!!???<hr><hr>",
+    assumeRange: Range.at("img").to("hr"),
+    expectRange: Range.at("body").atText(0, 2).toText(6, 2),
+  }));
+
 describe("replacing a range at the end of an element with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img>!!!",
     assumeRange: Range.at("hr").toEnd(),
@@ -217,7 +286,7 @@ describe("replacing a range at the end of an element with text", () =>
 
 describe("replacing a range across 2 text nodes with text", () =>
   testReplace({
-    node: (document) => document.createTextNode("!!!"),
+    node: (document) => [document.createTextNode("!!!")],
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b>!!!<i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
@@ -226,7 +295,7 @@ describe("replacing a range across 2 text nodes with text", () =>
 
 describe("replacing a range at the start of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "<u>!!!</u> FEB MAR",
     assumeRange: Range.at("body").atText(0).toText(3),
@@ -235,16 +304,28 @@ describe("replacing a range at the start of a text node with an element", () =>
 
 describe("replacing a range in the middle of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN <u>!!!</u> MAR",
     assumeRange: Range.at("body").atText(4).toText(7),
     expectRange: Range.at("u").atText(0).toText(3),
   }));
 
+describe("replacing a range in the middle of a text node with elements", () =>
+  testReplace({
+    node: (document) => [
+      createTextElement(document, "U", "!!!"),
+      createTextElement(document, "I", "???"),
+    ],
+    assumeHTML: "JAN FEB MAR",
+    expectHTML: "JAN <u>!!!</u><i>???</i> MAR",
+    assumeRange: Range.at("body").atText(4).toText(7),
+    expectRange: Range.at("u").atText(0).to("i").toText(3),
+  }));
+
 describe("replacing a range at the end of a text node with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB <u>!!!</u>",
     assumeRange: Range.at("body").atText(8).toText(11),
@@ -253,7 +334,7 @@ describe("replacing a range at the end of a text node with an element", () =>
 
 describe("replacing a range at the start of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<u>!!!</u><img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
@@ -262,16 +343,28 @@ describe("replacing a range at the start of an element with an element", () =>
 
 describe("replacing a range in the middle of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><u>!!!</u><hr><hr>",
     assumeRange: Range.at("img").to("hr"),
     expectRange: Range.at("u").atText(0).toText(3),
   }));
 
+describe("replacing a range in the middle of an element with elements", () =>
+  testReplace({
+    node: (document) => [
+      createTextElement(document, "U", "!!!"),
+      createTextElement(document, "I", "???"),
+    ],
+    assumeHTML: "<br><br><img><img><hr><hr>",
+    expectHTML: "<br><br><u>!!!</u><i>???</i><hr><hr>",
+    assumeRange: Range.at("img").to("hr"),
+    expectRange: Range.at("u").atText(0).to("i").toText(3),
+  }));
+
 describe("replacing a range at the end of an element with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img><u>!!!</u>",
     assumeRange: Range.at("hr").toEnd(),
@@ -280,7 +373,7 @@ describe("replacing a range at the end of an element with an element", () =>
 
 describe("replacing a range across 2 text nodes with an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b><u>!!!</u><i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
@@ -289,7 +382,7 @@ describe("replacing a range across 2 text nodes with an element", () =>
 
 describe("replacing with collapse at the start of an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<u>JAN FEB</u>",
     expectHTML: "<u>!!!JAN FEB</u>",
     assumeRange: Range.at("u"),
@@ -298,7 +391,7 @@ describe("replacing with collapse at the start of an element", () =>
 
 describe("replacing with collapse in the end of an element", () =>
   testReplace({
-    node: (document) => createTextElement(document, "U", "!!!"),
+    node: (document) => [createTextElement(document, "U", "!!!")],
     assumeHTML: "<u>JAN FEB</u>",
     expectHTML: "<u>JAN FEB!!!</u>",
     assumeRange: Range.at("u").atEnd(),
@@ -307,7 +400,7 @@ describe("replacing with collapse in the end of an element", () =>
 
 describe("replacing a range at the start of a text node with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "JAN FEB MAR",
     expectHTML: " FEB MAR",
     assumeRange: Range.at("body").atText(0).toText(3),
@@ -316,7 +409,7 @@ describe("replacing a range at the start of a text node with nothing", () =>
 
 describe("replacing a range in the middle of a text node with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN  MAR",
     assumeRange: Range.at("body").atText(4).toText(7),
@@ -325,16 +418,16 @@ describe("replacing a range in the middle of a text node with nothing", () =>
 
 describe("replacing a range at the end of a text node with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "JAN FEB MAR",
     expectHTML: "JAN FEB ",
     assumeRange: Range.at("body").atText(8).toText(11),
     expectRange: Range.at("body").atText(8),
   }));
 
-  describe("replacing a range at the start of an element with nothing", () =>
+describe("replacing a range at the start of an element with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<img><img><hr><hr>",
     assumeRange: Range.at("br").to("img"),
@@ -343,7 +436,7 @@ describe("replacing a range at the end of a text node with nothing", () =>
 
 describe("replacing a range in the middle of an element with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><hr><hr>",
     assumeRange: Range.at("img").to("hr"),
@@ -352,7 +445,7 @@ describe("replacing a range in the middle of an element with nothing", () =>
 
 describe("replacing a range at the end of an element with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "<br><br><img><img><hr><hr>",
     expectHTML: "<br><br><img><img>",
     assumeRange: Range.at("hr").toEnd(),
@@ -361,7 +454,7 @@ describe("replacing a range at the end of an element with nothing", () =>
 
 describe("replacing a range across 2 text nodes with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <b>F</b><i>R</i> APR",
     assumeRange: Range.at("b").atText(1).to("i").toText(2),
@@ -370,7 +463,7 @@ describe("replacing a range across 2 text nodes with nothing", () =>
 
 describe("replacing a range equalling an element with nothing", () =>
   testReplace({
-    node: null,
+    node: (_) => [],
     assumeHTML: "JAN <b>FEB</b><i>MAR</i> APR",
     expectHTML: "JAN <i>MAR</i> APR",
     assumeRange: Range.at("b").atText(0).to("b").toText(3),
