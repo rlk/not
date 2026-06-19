@@ -208,7 +208,7 @@ export class Range {
         }
         return Range.of(
           range.at,
-          Point.of(range.to.reference.nextElementSibling, range.to.container),
+          Point.of(range.to.reference.nextSibling, range.to.container),
         );
       };
       return this;

@@ -3,124 +3,142 @@
 // This file is licensed under the MIT License; see LICENSE for details.
 
 import { expect } from "@std/expect";
-import { beforeAll, describe, it } from "@std/testing/bdd";
+import { describe, it } from "@std/testing/bdd";
 import { release } from "./change.js";
 import { Command } from "./command.js";
 import { parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
-import { Range } from "./range.js";
+import { Range, toEqualRange } from "./range.js";
 
 setParser(new MockDOMParser());
 
-const releaseTestCases = [
-  {
-    desc: "with an empty range",
-    html: "JAN <b>FEB</b> MAR",
-    want: "JAN <b>FEB</b> MAR",
-    name: "B",
-    selection: Range.at("b").atText(2),
-  },
-  {
-    desc: "with an inner range",
-    html: "JAN <b>FEB</b> MAR",
-    want: "JAN FEB MAR",
-    name: "B",
-    selection: Range.at("b").atText(0).toText(3),
-  },
-  {
-    desc: "with an outer range",
-    html: "JAN <b>FEB</b> MAR",
-    want: "JAN FEB MAR",
-    name: "B",
-    selection: Range.at("body").atText(4).to("body").toText(0, 2),
-  },
-  {
-    desc: "with a parent range",
-    html: "JAN <b>FEB</b> MAR",
-    want: "JAN FEB MAR",
-    name: "B",
-    selection: Range.at("body > b").toNext(),
-  },
-  {
-    desc: "with a styling element at the start",
-    html: "<b>JAN FEB MAR</b>",
-    want: "JAN <b>FEB MAR</b>",
-    name: "B",
-    selection: Range.at("b").atText(0).toText(4),
-  },
-  {
-    desc: "with a styling element in the middle",
-    html: "<b>JAN FEB MAR</b>",
-    want: "<b>JAN</b> FEB <b>MAR</b>",
-    name: "B",
-    selection: Range.at("b").atText(3).toText(8),
-  },
-  {
-    desc: "with a styling element at the end",
-    html: "<b>JAN FEB MAR</b>",
-    want: "<b>JAN FEB</b> MAR",
-    name: "B",
-    selection: Range.at("b").atText(7).toText(11),
-  },
-  {
-    desc: "spanning the start of a styling element",
-    html: "JAN <b>FEB MAR</b>",
-    want: "JAN FEB <b>MAR</b>",
-    name: "B",
-    selection: Range.at("body").atText(0).to("b").toText(4),
-  },
-  {
-    desc: "spanning the end of a styling element",
-    html: "<b>JAN FEB</b> MAR",
-    want: "<b>JAN</b> FEB MAR",
-    name: "B",
-    selection: Range.at("b").atText(3).to("body").toText(4, 1),
-  },
-  {
-    desc: "with an outer nested styling",
-    html: "<b><i>JAN FEB</i></b> <b><u>MAR APR</u></b>",
-    want: "<b><i>JAN </i></b><i>FEB</i> <u>MAR</u><b><u> APR</u></b>",
-    name: "B",
-    selection: Range.at("i").atText(4).to("u").toText(3),
-  },
-  {
-    desc: "with an inner nested styling",
-    html: "<i><b>JAN FEB</b></i> <u><b>MAR APR</b></u>",
-    want: "<i><b>JAN </b>FEB</i> <u>MAR<b> APR</b></u>",
-    name: "B",
-    selection: Range.at("i > b").atText(4).to("u > b").toText(3),
-  },
-];
-
-describe("release", () => {
-  releaseTestCases.forEach(({ desc, html, want, selection, name }) => {
-    describe(desc, () => {
-      let document;
-      let range;
-      let command;
-
-      beforeAll(() => {
-        document = parseDocument(html);
-        range = selection.in(document);
-        command = Command.createInline(
-          range,
-          (command) => release(document, command, range, name),
-        );
-      });
-
-      it(`works ${desc}`, () => {
-        expect(document.body.innerHTML).toEqual(want);
-      });
-
-      it(`reverts ${desc}`, () => {
-        command.undo();
-        expect(document.body.innerHTML).toEqual(html);
-      });
-
-      it(`repeats ${desc}`, () => {
-        command.do();
-        expect(document.body.innerHTML).toEqual(want);
-      });
-    });
-  });
+expect.extend({
+  toEqualRange,
 });
+
+function testRelease(
+  { assumeHTML, expectHTML, name, assumeRange, expectRange },
+) {
+  const document = parseDocument(assumeHTML);
+  const range = assumeRange.in(document);
+  const command = Command.createInline(
+    range,
+    (command) => release(document, command, range, name),
+  );
+
+  it("works", () => {
+    expect(document.body.innerHTML).toEqual(expectHTML);
+    expect(command.getRedoRange()).toEqualRange(expectRange.in(document));
+  });
+
+  it("reverts", () => {
+    command.undo();
+    expect(document.body.innerHTML).toEqual(assumeHTML);
+    expect(command.getUndoRange()).toEqualRange(assumeRange.in(document));
+  });
+
+  it("repeats", () => {
+    command.do();
+    expect(document.body.innerHTML).toEqual(expectHTML);
+    expect(command.getRedoRange()).toEqualRange(expectRange.in(document));
+  });
+}
+
+describe("with an empty range", () =>
+  testRelease({
+    assumeHTML: "JAN <b>FEB</b> MAR",
+    expectHTML: "JAN <b>FEB</b> MAR",
+    name: "B",
+    assumeRange: Range.at("b").atText(2),
+    expectRange: Range.at("b").atText(2),
+  }));
+
+describe("with an inner range", () =>
+  testRelease({
+    assumeHTML: "JAN <b>FEB</b> MAR",
+    expectHTML: "JAN FEB MAR",
+    name: "B",
+    assumeRange: Range.at("b").atText(0).toText(3),
+    expectRange: Range.at("body").atText(4).toText(7),
+  }));
+
+describe("with an outer range", () =>
+  testRelease({
+    assumeHTML: "JAN <b>FEB</b> MAR",
+    expectHTML: "JAN FEB MAR",
+    name: "B",
+    assumeRange: Range.at("body").atText(4).to("body").toText(0, 2),
+    expectRange: Range.at("body").atText(4).toText(7),
+  }));
+
+describe("with a parent range", () =>
+  testRelease({
+    assumeHTML: "JAN <b>FEB</b> MAR",
+    expectHTML: "JAN FEB MAR",
+    name: "B",
+    assumeRange: Range.at("body > b").toNext(),
+    expectRange: Range.at("body").atText(4).toText(7),
+  }));
+
+describe("with a styling element at the start", () =>
+  testRelease({
+    assumeHTML: "<b>JAN FEB MAR</b>",
+    expectHTML: "JAN <b>FEB MAR</b>",
+    name: "B",
+    assumeRange: Range.at("b").atText(0).toText(4),
+    expectRange: Range.at("body").atText(0).toText(4),
+  }));
+
+describe("with a styling element in the middle", () =>
+  testRelease({
+    assumeHTML: "<b>JAN FEB MAR</b>",
+    expectHTML: "<b>JAN</b> FEB <b>MAR</b>",
+    name: "B",
+    assumeRange: Range.at("b").atText(3).toText(8),
+    expectRange: Range.at("body").atText(0, 1).toText(5, 1),
+  }));
+
+describe("with a styling element at the end", () =>
+  testRelease({
+    assumeHTML: "<b>JAN FEB MAR</b>",
+    expectHTML: "<b>JAN FEB</b> MAR",
+    name: "B",
+    assumeRange: Range.at("b").atText(7).toText(11),
+    expectRange: Range.at("body").atText(0, 1).toText(4, 1),
+  }));
+
+describe("spanning the start of a styling element", () =>
+  testRelease({
+    assumeHTML: "JAN <b>FEB MAR</b>",
+    expectHTML: "JAN FEB <b>MAR</b>",
+    name: "B",
+    assumeRange: Range.at("body").atText(0).to("b").toText(4),
+    expectRange: Range.at("body").atText(0).toText(8),
+  }));
+
+describe("spanning the end of a styling element", () =>
+  testRelease({
+    assumeHTML: "<b>JAN FEB</b> MAR",
+    expectHTML: "<b>JAN</b> FEB MAR",
+    name: "B",
+    assumeRange: Range.at("b").atText(3).to("body").toText(4, 1),
+    expectRange: Range.at("body").atText(0, 1).toText(8, 1),
+  }));
+
+describe("with an outer nested styling", () =>
+  testRelease({
+    assumeHTML: "<b><i>JAN FEB</i></b> <b><u>MAR APR</u></b>",
+    expectHTML: "<b><i>JAN </i></b><i>FEB</i> <u>MAR</u><b><u> APR</u></b>",
+    name: "B",
+    assumeRange: Range.at("i").atText(4).to("u").toText(3),
+    expectRange: Range.at("body > i").atText(0).to("body > u").toText(3),
+  }));
+
+describe("with an inner nested styling", () =>
+  testRelease({
+    assumeHTML: "<i><b>JAN FEB</b></i> <u><b>MAR APR</b></u>",
+    expectHTML: "<i><b>JAN </b>FEB</i> <u>MAR<b> APR</b></u>",
+    name: "B",
+    assumeRange: Range.at("i > b").atText(4).to("u > b").toText(3),
+    expectRange: Range.at("i").atText(0, 1).to("u").toText(3),
+  }));

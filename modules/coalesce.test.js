@@ -95,7 +95,7 @@ describe("coalesce with empty after", () =>
     assumeHTML: "JAN <b>FEB</b><b></b> MAR",
     expectHTML: "JAN <b>FEB</b> MAR",
     assumeRange: Range.at("b").toNext().toNext(),
-    expectRange: Range.at("b").atText(0).to("body").toText(4, 2),
+    expectRange: Range.at("b").atText(0).to("body").toText(0, 2),
     node: (document) => document.body,
   }));
 
