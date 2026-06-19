@@ -4,7 +4,7 @@
 
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
-import { parseDocument, setParser } from "./document.js";
+import { normalizeHTML, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
 import { editableSelector } from "./document.js";
 import { Range, toEqualRange } from "./range.js";
@@ -53,7 +53,7 @@ describe("Selection in list", () => {
   let scrollOptions;
 
   beforeEach(() => {
-    document = parseDocument(html);
+    document = parseDocument(normalizeHTML(html));
     selection = new Selection(document);
     scrollOptions = undefined;
 
@@ -146,7 +146,7 @@ describe("Selection in list", () => {
       Range.at("#aa").in(document),
     );
   });
-  /*
+
   it("enters an editable with text range", () => {
     const editable = document.querySelector("#aa > p");
     const range = Range.at("#aa > p").atText(0).toText(2).in(document);
@@ -155,7 +155,7 @@ describe("Selection in list", () => {
 
     expect(selection.getInlineRange()).toEqual(range);
   });
-  */
+
   it("scrolls", () => {
     selection.scrollTo(document.querySelector("#aa"));
     expect(scrollOptions.block).toBe("nearest");
