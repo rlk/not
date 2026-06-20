@@ -259,8 +259,7 @@ describe("tools.attribute", () => {
     output = document.querySelector("#_3");
     footer = document.querySelector("FOOTER");
 
-    output.htmlFor.add("_1");
-    output.htmlFor.add("_2");
+    output.htmlFor.value = "_1 _2";
   });
 
   it("initializes", () => {
