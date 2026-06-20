@@ -41,6 +41,11 @@ export class Point {
     Object.freeze(this);
   }
 
+  // Returns a new Point with the same content as `this`.
+  copy() {
+    return new Point(this.reference, this.container);
+  }
+
   // Returns a new point at the same position in a different text node.
   transpose(target) {
     if (this.container.nodeType !== 3) {
@@ -50,11 +55,6 @@ export class Point {
       throw new TypeError("Point transpose must target a text node");
     }
     return new Point(Math.min(this.reference, target.nodeValue.length), target);
-  }
-
-  // Returns a new Point with the same content as `this`.
-  copy() {
-    return new Point(this.reference, this.container);
   }
 
   // Creates a Point at `reference` and infers `container` if necessary.

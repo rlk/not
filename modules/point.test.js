@@ -32,6 +32,23 @@ describe("Point", () => {
     feb = u.firstChild;
   });
 
+  it("copies", () => {
+    expect(Point.of(i, b).copy().container).toBe(b);
+    expect(Point.of(i, b).copy().reference).toBe(i);
+  });
+
+  it("transposes", () => {
+    expect(Point.of(0, jan).transpose(feb).container).toBe(feb);
+    expect(Point.of(0, jan).transpose(feb).reference).toBe(0);
+    expect(Point.of(4, jan).transpose(feb).container).toBe(feb);
+    expect(Point.of(4, jan).transpose(feb).reference).toBe(3);
+  });
+
+  it("transpose throws", () => {
+    expect(() => Point.of(i, b).transpose(feb)).toThrow(/a text container/);
+    expect(() => Point.of(0, jan).transpose(b)).toThrow(/a text node/);
+  });
+
   it("of creates a Point out of one node", () => {
     expect(Point.of(i).container).toBe(b);
     expect(Point.of(i).reference).toBe(i);
@@ -48,11 +65,6 @@ describe("Point", () => {
     expect(() => Point.of(i, jan)).toThrow(/Text container.*must have number/);
     expect(() => Point.of(feb, i)).toThrow(/Node reference.*must have parent/);
     expect(() => Point.of(1, 0)).toThrow(/Containerless.*must be Element/);
-  });
-
-  it("copies", () => {
-    expect(Point.of(i, b).copy().container).toBe(b);
-    expect(Point.of(i, b).copy().reference).toBe(i);
   });
 
   it("atLeaf goes left", () => {
