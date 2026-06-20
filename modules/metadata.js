@@ -76,8 +76,8 @@ export class Metadata {
       document.querySelectorAll(selector)?.forEach((element) => {
         element.textContent.match(this.regex)?.forEach((word) => {
           const lower = word.toLowerCase();
-          const score = map.get(lower);
-          map.set(lower, (score || 0) + value || 1);
+          const score = map.get(lower) || 0;
+          map.set(lower, score + value);
         });
       });
     }
