@@ -1587,5 +1587,29 @@ describe("controller", () => {
       expect(logs.some((l) => l.match(/INLINE at.*red/))).toBe(true);
       expect(logs.some((l) => l.match(/INLINE to.*red/))).toBe(true);
     });
+
+    it("enables logging when verbose is true", async () => {
+      using logger = spy(console, "log");
+
+      controller.verbose = true;
+
+      await handle(keydown("ArrowDown"));
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/EVENT keydown/))).toBe(true);
+      expect(logs.some((l) => l.match(/STATE keydown/))).toBe(true);
+    });
+
+    it("disables logging when verbose is false", async () => {
+      using logger = spy(console, "log");
+
+      controller.verbose = false;
+
+      await handle(keydown("ArrowDown"));
+
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/EVENT keydown/))).toBe(false);
+      expect(logs.some((l) => l.match(/STATE keydown/))).toBe(false);
+    });
   });
 });
