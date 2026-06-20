@@ -5,6 +5,7 @@
 import { expect } from "@std/expect";
 import { beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
+import { Calculator } from "./calculator.js";
 import { Data } from "./data.js";
 import { emptyArticle, parseDocument, setParser } from "./document.js";
 import { MockDOMParser } from "./document.mock.js";
@@ -26,9 +27,9 @@ describe("tools.search", () => {
 
   const put = async (title) => {
     const data = emptyArticle(title);
-    const meta = await Metadata.of(data)
+    const meta = await Metadata.of(data);
     return storage.put(meta, data);
-  }
+  };
 
   beforeEach(() => {
     document = parseDocument(indexHTML);
@@ -228,18 +229,27 @@ describe("tools.attribute", () => {
   let data;
   let selection;
   let editor;
+  let calculator;
   let tools;
   let anchor;
+  let output;
   let footer;
 
   beforeEach(() => {
-    document = parseDocument(indexHTML);
+    const html = indexHTML.replace(
+      `<p>Text</p>`,
+      `<p><output data-expr="2 + 2">4</output>` +
+        `<a href="http://www.example.com">Link</a><p>`,
+    );
+    document = parseDocument(html);
     storage = new MockStorage();
     data = new Data(document, storage, (_) => true);
     selection = new MockSelection();
+    calculator = new Calculator(document);
     editor = new MockEditor();
-    tools = new Tools(document, storage, data, selection, editor);
+    tools = new Tools(document, storage, data, selection, editor, calculator);
     anchor = document.querySelector("P > A");
+    output = document.querySelector("P > OUTPUT");
     footer = document.querySelector("FOOTER");
   });
 
@@ -265,13 +275,44 @@ describe("tools.attribute", () => {
     )).toBeTruthy();
   });
 
-  it("sets a value", () => {
-    tools.attribute.enter(Range.over(anchor), () => {});
+  it("sets an anchor value (element selection)", () => {
+    const range = Range.over(anchor);
+    tools.attribute.enter(range, () => {});
 
     tools.attribute.inputElement.value = "!!!";
     tools.attribute.handleEvent(makeEvent("submit"));
 
     expect(anchor.getAttribute("href")).toBe("!!!");
+  });
+
+  it("sets an anchor value (text selection)", () => {
+    const range = Range.at("P > A").atText(0).toText(1).in(document);
+    tools.attribute.enter(range, () => {});
+
+    tools.attribute.inputElement.value = "!!!";
+    tools.attribute.handleEvent(makeEvent("submit"));
+
+    expect(anchor.getAttribute("href")).toBe("!!!");
+  });
+
+  it("sets an output value (element selection)", () => {
+    const range = Range.over(output);
+    tools.attribute.enter(range, () => {});
+
+    tools.attribute.inputElement.value = "1 + 1";
+    tools.attribute.handleEvent(makeEvent("submit"));
+
+    expect(output.getAttribute("data-expr")).toBe("1 + 1");
+  });
+
+  it("sets an output value (text selection)", () => {
+    const range = Range.at("P > OUTPUT").atText(0).toText(1).in(document);
+    tools.attribute.enter(range, () => {});
+
+    tools.attribute.inputElement.value = "1 + 1";
+    tools.attribute.handleEvent(makeEvent("submit"));
+
+    expect(output.getAttribute("data-expr")).toBe("1 + 1");
   });
 
   it("submits on Enter", () => {

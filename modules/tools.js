@@ -255,7 +255,10 @@ class Attribute extends Tool {
         this.editor.attribute(this.range, this.element, "data-expr", value);
 
         this.calculator.update(new Set([this.element]));
-        this.range = this.range.transpose(this.element.firstChild);
+
+        if (this.range.isInText()) {
+          this.range = this.range.transpose(this.element.firstChild);
+        }
       }
     }
     this.inputElement.classList.remove("dirty");
@@ -276,7 +279,7 @@ class Attribute extends Tool {
     if (element.htmlFor) {
       element.htmlFor.values().forEach((id) => {
         this.document.getElementById(id)?.classList.add("referenced");
-      })
+      });
     }
   }
 
@@ -285,7 +288,7 @@ class Attribute extends Tool {
 
     this.document.querySelectorAll(".referenced").forEach((element) => {
       element.classList.remove("referenced");
-    })
+    });
   }
 
   enter(range, pop) {
