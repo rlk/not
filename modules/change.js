@@ -353,26 +353,23 @@ export function capture(document, command, range, name, selector) {
         range.to.container,
       ),
     (range) => {
-      if (!range.isEmpty()) {
-        const children = Array.from(range.siblingNodes());
-        const parent = range.at.container;
-        const target = document.createElement(name);
+      const children = Array.from(range.siblingNodes());
+      const parent = range.at.container;
+      const target = document.createElement(name);
 
-        command.insert(parent, target, range.to.reference);
-        children.forEach((child) => {
-          command.remove(parent, child);
-          command.append(target, child);
-        });
-        children.forEach((child) => {
-          purge(command, child, name);
-        });
+      command.insert(parent, target, range.to.reference);
+      children.forEach((child) => {
+        command.remove(parent, child);
+        command.append(target, child);
+      });
+      children.forEach((child) => {
+        purge(command, child, name);
+      });
 
-        return Range.of(
-          Point.atFirst(target),
-          Point.atLast(target),
-        );
-      }
-      return range;
+      return Range.of(
+        Point.atFirst(target),
+        Point.atLast(target),
+      );
     },
   );
 }
@@ -396,20 +393,16 @@ export function release(document, command, range, name) {
     ),
     (range) => {
       const children = Array.from(range.siblingNodes());
-      if (children.length > 0) {
-        const result = Range.of(
-          Point.atFirst(children.at(0)),
-          Point.atLast(children.at(-1)),
-        );
+      const result = Range.of(
+        Point.atFirst(children.at(0)),
+        Point.atLast(children.at(-1)),
+      );
 
-        children.forEach((child) => {
-          purge(command, child, name);
-        });
+      children.forEach((child) => {
+        purge(command, child, name);
+      });
 
-        return result;
-      } else {
-        return range;
-      }
+      return result;
     },
   );
 }
