@@ -631,6 +631,15 @@ describe("make a", () =>
     expectRange: Range.at("a").atText(0).toText(3),
   }));
 
+describe("make output", () =>
+  testEditor({
+    assumeHTML: `<p>JAN FEB MAR</p>`,
+    expectHTML: `<p>JAN <output data-expr="FEB">FEB</output> MAR</p>`,
+    edit: (editor, range) => editor.output(range),
+    assumeRange: Range.at("p").atText(4).toText(7),
+    expectRange: Range.at("output").atText(0).toText(3),
+  }));
+
 describe("make mark", () =>
   testEditor({
     assumeHTML: `<p>JAN FEB MAR</p>`,

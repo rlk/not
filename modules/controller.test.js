@@ -324,7 +324,7 @@ describe("controller", () => {
       await handle(keydown("m", { metaKey: true }));
       await handle(keydown("Enter"));
       expect(normalize(document.body).outerHTML).toMatch(
-        /<ol><li><p>alpha <output.*>bravo<.output> charlie<.p><.li><.ol>/,
+        /<ol><li><p>alpha <output.*bravo.*.output> charlie<.p><.li><.ol>/,
       );
     });
 

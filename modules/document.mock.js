@@ -45,11 +45,11 @@ export class MockDOMParser {
     const createElementOrig = document.createElement;
     document.createElement = (localName) => {
       const element = createElementOrig(localName);
-      if (localName === "p") {
+      if (element.tagName === "P") {
         element.focus = () => this.focusElement(element);
         element.blur = () => this.blurElement(element);
       }
-      if (localName === "output") {
+      if (element.tagName === "OUTPUT") {
         element.htmlFor = new MockDOMTokenList();
       }
       element.click = () => this.clickElement(element);
