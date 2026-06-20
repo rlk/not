@@ -446,7 +446,7 @@ export class Editor {
   output(range, mode) {
     range = this.#style(range, mode, "OUTPUT");
 
-    const output = range.at.container.toElement();
+    const output = range.at.toElement();
     if (output.tagName === "OUTPUT") {
       output.setAttribute("data-expr", output.textContent);
     }
