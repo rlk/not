@@ -232,14 +232,18 @@ describe("tools.attribute", () => {
   let calculator;
   let tools;
   let anchor;
+  let input1;
+  let input2;
   let output;
   let footer;
 
   beforeEach(() => {
     const html = indexHTML.replace(
       `<p>Text</p>`,
-      `<p><output data-expr="2 + 2">4</output>` +
-        `<a href="http://www.example.com">Link</a><p>`,
+      `<p><a href="http://www.example.com">Link</a>` +
+        `<output id="_1" data-expr="a = 2">2</output>` +
+        `<output id="_2" data-expr="b = 3">3</output>` +
+        `<output id="_3" data-expr="a + b">5</output></p>`,
     );
     document = parseDocument(html);
     storage = new MockStorage();
@@ -248,9 +252,15 @@ describe("tools.attribute", () => {
     calculator = new Calculator(document);
     editor = new MockEditor();
     tools = new Tools(document, storage, data, selection, editor, calculator);
+
     anchor = document.querySelector("P > A");
-    output = document.querySelector("P > OUTPUT");
+    input1 = document.querySelector("#_1");
+    input2 = document.querySelector("#_2");
+    output = document.querySelector("#_3");
     footer = document.querySelector("FOOTER");
+
+    output.htmlFor.add("_1");
+    output.htmlFor.add("_2");
   });
 
   it("initializes", () => {
@@ -306,7 +316,7 @@ describe("tools.attribute", () => {
   });
 
   it("sets an output value (text selection)", () => {
-    const range = Range.at("P > OUTPUT").atText(0).toText(1).in(document);
+    const range = Range.at("#_3").atText(0).toText(1).in(document);
     tools.attribute.enter(range, () => {});
 
     tools.attribute.inputElement.value = "1 + 1";
@@ -337,7 +347,7 @@ describe("tools.attribute", () => {
     assertSpyCalls(leaveSpy, 1);
   });
 
-  it("shows and hides", () => {
+  it("shows and hides for anchor", () => {
     expect(tools.attribute.inputElement.value).toBe(undefined);
 
     expect(footer.hidden).toBe(undefined);
@@ -347,6 +357,24 @@ describe("tools.attribute", () => {
     expect(footer.hidden).toBe(true);
 
     expect(tools.attribute.inputElement.value).toBe("http://www.example.com");
+  });
+
+  it("shows and hides for output", () => {
+    expect(tools.attribute.inputElement.value).toBe(undefined);
+    expect(footer.hidden).toBe(undefined);
+
+    tools.attribute.showEditor(Range.over(output));
+    expect(footer.hidden).toBe(false);
+    expect(input1.classList.contains("referenced")).toBe(true);
+    expect(input2.classList.contains("referenced")).toBe(true);
+
+    tools.attribute.hideEditor();
+    expect(footer.hidden).toBe(true);
+    expect(input1.classList.contains("referenced")).toBe(false);
+    expect(input2.classList.contains("referenced")).toBe(false);
+
+    expect(tools.attribute.inputElement.value).toBe("a + b");
+
   });
 
   it("tracks dirt with submit", () => {
