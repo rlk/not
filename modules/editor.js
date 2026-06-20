@@ -216,16 +216,6 @@ export class Editor {
       ));
   }
 
-  // Return an array of editable Elements indicated by the given range.
-  #editables(range) {
-    return (range.isEmpty() || range.isInText())
-      ? Array.of(range.at.toElement().closest(editableSelector))
-      : Array.from(siblings(
-        range.at.toElement().closest(editableSelector),
-        range.to.toElement().closest(editableSelector),
-      ));
-  }
-
   // Toggle the collapsed / expanded state of selectable elements in a range.
   #toggleList(range, mode) {
     const elements = this.#selectables(range);

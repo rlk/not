@@ -7,7 +7,6 @@ import { beforeAll, beforeEach, describe, it } from "@std/testing/bdd";
 import { assertSpyCalls, spy } from "@std/testing/mock";
 import { MockDataTransfer } from "./datatransfer.mock.js";
 import {
-  nodeToString,
   normalize,
   parseDocument,
   setParser,
@@ -818,6 +817,30 @@ describe("editor merges commands", () => {
     expect(command.getRedoRange()).toEqualRange(
       Range.of(Point.of(7, text), Point.of(15, text)),
     );
+  });
+});
+
+describe("editor does not command", () => {
+  it("empty style", () => {
+    const html = "<p>JAN FEB</p>";
+    const document = parseDocument(html);
+    const editor = new Editor(document);
+    const text = document.body.firstChild.firstChild;
+
+    editor.b(Range.at(Point.of(4, text)));
+    expect(document.body.innerHTML).toEqual(html);
+    expect(editor.undo()).toBeUndefined();
+  });
+
+  it("empty unstyle", () => {
+    const html = "<p><b>JAN</b> FEB</p>";
+    const document = parseDocument(html);
+    const editor = new Editor(document);
+    const text = document.body.firstChild.firstChild.firstChild;
+
+    editor.b(Range.at(Point.of(4, text)));
+    expect(document.body.innerHTML).toEqual(html);
+    expect(editor.undo()).toBeUndefined();
   });
 });
 
