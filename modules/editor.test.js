@@ -844,7 +844,7 @@ describe("editor does not command", () => {
   });
 });
 
-describe("editor doesn't merge commands", () => {
+describe("editor does not merge commands", () => {
   const html = "<p>JAN FEB</p>";
   let document;
   let editor;
@@ -883,7 +883,7 @@ describe("editor doesn't merge commands", () => {
   });
 });
 
-describe("editor alert", () => {
+describe("alert", () => {
   const html = "<p></p>";
   let document;
   let editor;
@@ -916,7 +916,7 @@ describe("editor alert", () => {
   });
 });
 
-describe("editor moves", () => {
+describe("block moves", () => {
   const html = `
     <article id="A"><p>A</p>
       <ol>
