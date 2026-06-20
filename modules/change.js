@@ -8,7 +8,6 @@ import {
   findCommonAncestorElement,
   findNamedAncestor,
   monolithicTags,
-  nodeToString,
   siblingNodes,
 } from "./document.js";
 
@@ -115,17 +114,13 @@ function coalesceEmpty(command, node, range) {
 
 // Coalesces any similar nodes, among `node`, its next siblings, and children.
 //
-// Coalesce siblings before children because joining child lists might reveal
-// more opportunities to coalesce.
+// Delete empties first, coalesce siblings next, and process children last. This
+// order maximizes opportunities to coalesce.
 function coalesce(command, node, range) {
-  let curr = node.firstChild;
-  while (curr) {
-    const next = curr.nextSibling;
-    if (empty(curr)) {
-      range = coalesceEmpty(command, curr, range);
-    }
-    curr = next;
-  }
+  // Remove any empty child nodes.
+  range = Array.from(node.childNodes).reduce((range, child) => {
+    return empty(child) ? coalesceEmpty(command, child, range) : range;
+  }, range);
 
   // Merge the current node with its sibling.
   while (similar(node, node.nextSibling)) {
@@ -262,31 +257,11 @@ function separate(document, command, base, range) {
 //
 // Returns the range covering the modification.
 function modify(document, command, range, base, action) {
-  range = separate(document, command, base, range);
-
-  // const next = range.to.reference;
-  // const prev = range.at.reference
-  //   ? range.at.reference.previousSibling
-  //   : range.at.container.lastChild;
-
-  range = action(range);
-
-  // range = Range.of(
-  //   Point.of(prev ? prev.nextSibling : base.firstChild, base),
-  //   Point.of(next, base),
-  // );
-
-  range = coalesce(command, base, range);
-
-  // console.log("PREV", prev?.outerHTML)
-  // console.log("NEXT", next?.outerHTML)
-
-  // const result = Range.of(
-  //   Point.atLeaf(prev ? prev.nextSibling : base.firstChild, base),
-  //   Point.atLeaf(next, base),
-  // );
-  // return coalesce(command, range.at.container, result);
-  return range;
+  return coalesce(
+    command,
+    base,
+    action(separate(document, command, base, range)),
+  );
 }
 
 // Replaces the contents of `range` with `nodes`.
