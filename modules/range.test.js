@@ -21,6 +21,8 @@ describe("Range", () => {
   let b;
   let i;
   let u;
+  let jan;
+  let feb;
   let x;
   let y;
   let z;
@@ -33,6 +35,8 @@ describe("Range", () => {
     x = Point.of(i, b);
     y = Point.of(u, b);
     z = Point.of(null, b)
+    jan = i.firstChild;
+    feb = u.firstChild;
   });
 
   it("from creates a Range from two Points", () => {
@@ -57,6 +61,12 @@ describe("Range", () => {
     expect(Range.of(x, x).expand().to).toEqual(y);
     expect(Range.of(x, y).expand().at).toEqual(x);
     expect(Range.of(x, y).expand().to).toEqual(y);
+  });
+
+  it("transposes", () => {
+    const r = Range.of(Point.of(0, jan), Point.of(3, jan));
+    const s = Range.of(Point.of(0, feb), Point.of(3, feb));
+    expect(r.transpose(feb)).toEqual(s);
   });
 
   it("of creates a Range of one Point", () => {
