@@ -17,16 +17,18 @@ import { nodeToString } from "./document.js";
 export class Point {
   constructor(reference, container) {
     if (container) {
-      if (container.nodeType !== 1 && container.nodeType !== 3) {
+      const nodeType = container.nodeType;
+
+      if (nodeType !== 1 && nodeType !== 3) {
         throw new TypeError("Point container must be Element or Text node");
       }
-      if (container.nodeType === 1 && typeof reference !== "object") {
+      if (nodeType === 1 && typeof reference !== "object") {
         throw new TypeError("Element container must have Node reference");
       }
-      if (container.nodeType === 1 && reference && reference.parentNode !== container) {
+      if (nodeType === 1 && reference && reference.parentNode !== container) {
         throw new TypeError(`Node reference must have parent as container`);
       }
-      if (container.nodeType === 3 && typeof reference !== "number") {
+      if (nodeType === 3 && typeof reference !== "number") {
         throw new TypeError("Text container must have number reference");
       }
     } else {
