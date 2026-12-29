@@ -42,6 +42,7 @@ async function importExamples() {
   await importFetch("../etc/constitution.html");
   await importFetch("../etc/gatsby.html");
   await importFetch("../etc/keys.html");
+  await importFetch("../etc/not.html");
   await importFetch("../etc/table.html");
   await importFetch("../etc/test.html");
 }

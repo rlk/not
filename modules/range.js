@@ -139,7 +139,7 @@ export class Range {
       return this;
     }
 
-    // Move the `at` of the range to include the next sibling.
+    // Move the `at` of the range to the next sibling.
     atNext() {
       const func = this.func;
       this.func = function (document) {
