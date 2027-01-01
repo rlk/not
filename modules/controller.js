@@ -11,6 +11,8 @@ import {
 } from "./document.js";
 import { Drag } from "./drag.js";
 import { addMenuItem, addMenuRule, createMenu } from "./menu.js";
+import { NodeRange } from "./noderange.js";
+import { TextRange } from "./textrange.js";
 
 const contenteditable = "plaintext-only";
 
@@ -39,7 +41,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = false;
+    this.verbose = true;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -918,21 +920,6 @@ export class Controller {
   }
 
   logState(event) {
-    const iatr = this.selection.getInlineRange()?.at.reference;
-    const iatc = this.selection.getInlineRange()?.at.container;
-
-    const batc = this.selection.getBlockRange()?.at.container;
-    const batr = this.selection.getBlockRange()?.at.reference;
-
-    const itor = this.selection.getInlineRange()?.to.reference;
-    const itoc = this.selection.getInlineRange()?.to.container;
-
-    const btor = this.selection.getBlockRange()?.to.reference;
-    const btoc = this.selection.getBlockRange()?.to.container;
-
-    const iok = typeof iatr === "number" || iatr?.isConnected;
-    const bok = typeof batr === "number" || batr?.isConnected;
-
     const err = "margin-left: 1em; color: red";
     const aok = "margin-left: 1em; color: green";
 
@@ -945,10 +932,21 @@ export class Controller {
       this.document.activeElement,
     );
 
-    console.log("%cINLINE at:", iok ? aok : err, iatr, iatc);
-    console.log("%cINLINE to:", iok ? aok : err, itor, itoc);
-    console.log("%cBLOCK at:", bok ? aok : err, batr, batc);
-    console.log("%cBLOCK to:", bok ? aok : err, btor, btoc);
+    try {
+      const range = TextRange.fromSelection(this.document);
+      const css = range.node.isConnected ? aok : err;
+
+      console.log("%cINLINE at:", css, range.at, range.node);
+      console.log("%cINLINE to:", css, range.to, range.node);
+    } catch (_) { /* no log */ }
+
+    try {
+      const range = this.selection.getNodeRange();
+      const css = range.atNode.isConnected ? aok : err;
+
+      console.log("%cBLOCK at:", css, range.atNext, range.atNode);
+      console.log("%cBLOCK to:", css, range.toNext, range.toNode);
+    } catch (_) { /* no log */ }
 
     console.groupEnd();
   }

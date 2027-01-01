@@ -4,6 +4,7 @@
 
 import { Point } from "./point.js";
 import { Range } from "./range.js";
+import { NodeRange } from "./noderange.js";
 import {
   editableSelector,
   isSelectable,
@@ -337,6 +338,30 @@ export class Selection {
         Point.of(this.next, this.first.parentNode),
       );
     }
+  }
+
+  // Sets the block selection from the given NodeRange.
+  setNodeRange(range) {
+    if (range.atNode !== range.toNode) {
+      throw new Error("selection range must have a common container");
+    }
+
+    this.#clearClasses();
+    this.first = range.atNext;
+    this.next = range.toNext;
+    this.#setClasses();
+
+    this.scrollTo(this.first);
+  }
+
+  // Returns the current block selection as a NodeRange.
+  getNodeRange() {
+    return NodeRange.of(
+      this.first.parentNode,
+      this.first,
+      this.first.parentNode,
+      this.next,
+    );
   }
 
   // Returns a DOM Range from the given Point.
