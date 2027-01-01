@@ -350,7 +350,7 @@ describe("tools.attribute", () => {
     expect(tools.attribute.inputElement.value).toBe(undefined);
 
     expect(footer.hidden).toBe(undefined);
-    tools.attribute.showEditor(Range.over(anchor));
+    tools.attribute.showEditor(anchor);
     expect(footer.hidden).toBe(false);
     tools.attribute.hideEditor();
     expect(footer.hidden).toBe(true);
@@ -362,7 +362,7 @@ describe("tools.attribute", () => {
     expect(tools.attribute.inputElement.value).toBe(undefined);
     expect(footer.hidden).toBe(undefined);
 
-    tools.attribute.showEditor(Range.over(output));
+    tools.attribute.showEditor(output);
     expect(footer.hidden).toBe(false);
     expect(input1.classList.contains("referenced")).toBe(true);
     expect(input2.classList.contains("referenced")).toBe(true);

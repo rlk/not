@@ -269,9 +269,7 @@ class Attribute extends Tool {
     this.inputElement.classList.remove("dirty");
   }
 
-  showEditor(range) {
-    const element = range.at.toElement();
-
+  showEditor(element) {
     this.footerElement.hidden = false;
     this.inputElement.value = //
       element.getAttribute("href") ?? element.getAttribute("data-expr");

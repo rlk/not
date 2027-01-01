@@ -5,6 +5,7 @@
 import { Point } from "./point.js";
 import { Range } from "./range.js";
 import { NodeRange } from "./noderange.js";
+import { TextRange } from "./textrange.js";
 import {
   editableSelector,
   isSelectable,

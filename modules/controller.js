@@ -555,7 +555,7 @@ export class Controller {
     } else {
       this.selection.setInlineRange(
         this.editor
-          .paste(this.selection.getInlineRange(), event.clipboardData),
+          .paste(this.selection.getTextRange().toRange(), event.clipboardData),
       );
     }
   }
@@ -570,7 +570,7 @@ export class Controller {
     } else {
       this.selection.setInlineRange(
         this.editor
-          .copy(this.selection.getInlineRange(), event.clipboardData),
+          .copy(this.selection.getTextRange().toRange(), event.clipboardData),
       );
     }
   }
@@ -586,7 +586,7 @@ export class Controller {
     } else {
       this.selection.setInlineRange(
         this.editor
-          .cut(this.selection.getInlineRange(), event.clipboardData),
+          .cut(this.selection.getTextRange().toRange(), event.clipboardData),
       );
     }
   }
@@ -598,7 +598,7 @@ export class Controller {
 
   compositionstart(_) {
     this.compositionSession = true;
-    this.compositionRange = this.selection.getInlineRange();
+    this.compositionRange = this.selection.getTextRange().toRange();
     this.compositionValue = this.compositionRange.to.container.nodeValue;
   }
 
@@ -627,13 +627,13 @@ export class Controller {
       case "insertText": {
         const data = event.data;
         this.selection.setInlinePoint(
-          this.editor.insert(this.selection.getInlineRange(), data).to,
+          this.editor.insert(this.selection.getTextRange().toRange(), data).to,
         );
         break;
       }
       case "deleteContent": {
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
@@ -642,7 +642,7 @@ export class Controller {
           documentSelection.modify("extend", "backward", "character");
         }
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
@@ -651,21 +651,21 @@ export class Controller {
           documentSelection.modify("extend", "forward", "character");
         }
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
       case "deleteWordBackward": {
         documentSelection.modify("extend", "backward", "word");
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
       case "deleteWordForward": {
         documentSelection.modify("extend", "forward", "word");
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
@@ -673,7 +673,7 @@ export class Controller {
       case "deleteSoftLineBackward": {
         documentSelection.modify("extend", "backward", "lineboundary");
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
@@ -681,7 +681,7 @@ export class Controller {
       case "deleteSoftLineForward": {
         documentSelection.modify("extend", "forward", "lineboundary");
         this.selection.setInlineRange(
-          this.editor.delete(this.selection.getInlineRange()),
+          this.editor.delete(this.selection.getTextRange().toRange()),
         );
         break;
       }
@@ -804,8 +804,7 @@ export class Controller {
   }
 
   selectionchange(_) {
-    const range = this.selection.getInlineRange();
-    const element = range?.at.toElement();
+    const element = this.selection.getTextRange()?.toRange()?.at.toElement();
 
     if (element) {
       if (this.mode) {
@@ -814,7 +813,7 @@ export class Controller {
         }
       } else {
         if (element.tagName === "A" || element.tagName === "OUTPUT") {
-          this.tools.attribute.showEditor(range);
+          this.tools.attribute.showEditor(element);
         } else {
           this.tools.attribute.hideEditor();
         }
@@ -895,7 +894,7 @@ export class Controller {
       } else {
         const func = this.bindings.getInline(key, modifiers);
         if (func) {
-          const before = this.selection.getInlineRange();
+          const before = this.selection.getTextRange().toRange();
           const after = await func(before, this.mode);
           this.selection.setInlineRange(after);
           return true;

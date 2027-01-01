@@ -2,6 +2,9 @@
 //
 // This file is licensed under the MIT License; see LICENSE for details.
 
+import { Point } from "./point.js";
+import { Range } from "./range.js";
+
 export class NodeRange {
   constructor(atNode, atNext, toNode, toNext) {
     if (atNode?.nodeType !== 1) {
