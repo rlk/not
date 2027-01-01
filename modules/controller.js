@@ -41,7 +41,7 @@ export class Controller {
 
     this.mode = true;
     this.modifiers = 0;
-    this.verbose = true;
+    this.verbose = false;
 
     this.drag = undefined;
     this.clientX = undefined;
@@ -548,7 +548,7 @@ export class Controller {
     if (this.mode) {
       this.selection.setBlockRange(
         this.editor
-          .pasteBlock(this.selection.getBlockRange(), event.clipboardData)
+          .pasteBlock(this.selection.getNodeRange()?.toRange(), event.clipboardData)
           ?.collapse(),
       );
       this.checkPoint();
@@ -565,7 +565,7 @@ export class Controller {
     if (this.mode) {
       this.selection.setBlockRange(
         this.editor
-          .copyBlock(this.selection.getBlockRange(), event.clipboardData),
+          .copyBlock(this.selection.getNodeRange()?.toRange(), event.clipboardData),
       );
     } else {
       this.selection.setInlineRange(
@@ -580,7 +580,7 @@ export class Controller {
     if (this.mode) {
       this.selection.setBlockRange(
         this.editor
-          .cutBlock(this.selection.getBlockRange(), event.clipboardData),
+          .cutBlock(this.selection.getNodeRange()?.toRange(), event.clipboardData),
       );
       this.checkPoint();
     } else {
@@ -886,7 +886,7 @@ export class Controller {
       if (this.mode) {
         const func = this.bindings.getBlock(key, modifiers);
         if (func) {
-          const before = this.selection.getBlockRange();
+          const before = this.selection.getNodeRange()?.toRange();
           const after = await func(before, this.mode);
           this.selection.setBlockRange(after);
           return true;

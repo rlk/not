@@ -47,8 +47,8 @@ export class NodeRange {
   // Returns a Range object of this NodeRange [TBD].
   toRange() {
     return new Range(
-      new Point(this.atNode, this.atNext),
-      new Point(this.toNode, this.toNext),
+      new Point(this.atNext, this.atNode),
+      new Point(this.toNext, this.toNode),
     );
   }
 

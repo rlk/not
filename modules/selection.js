@@ -357,7 +357,7 @@ export class Selection {
 
   // Returns the current node selection as a NodeRange.
   getNodeRange() {
-    return NodeRange.of(
+    return new NodeRange(
       this.first.parentNode,
       this.first,
       this.first.parentNode,
