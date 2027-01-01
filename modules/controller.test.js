@@ -1532,65 +1532,67 @@ describe("controller", () => {
       expect(logs.some((l) => l.match(/mode: INLINE/))).toBe(true);
     });
 
-    // TODO: logState no longer calls getBlockRange.
-    // it("logs block ok", () => {
-    //   using logger = spy(console, "log");
+    it("logs block ok", () => {
+      using logger = spy(console, "log");
 
-    //   selection.getBlockRange = () => ({
-    //     at: { reference: good, container: good },
-    //     to: { reference: good, container: good },
-    //   });
-    //   controller.logState({ type: "test" });
+      selection.getNodeRange = () => ({
+        atNode: good,
+        atNext: good,
+        toNode: good,
+        toNext: good,
+      });
+      controller.logState({ type: "test" });
 
-    //   const logs = logger.calls.map((c) => c.args.join(" "));
-    //   expect(logs.some((l) => l.match(/BLOCK at.*green/))).toBe(true);
-    //   expect(logs.some((l) => l.match(/BLOCK to.*green/))).toBe(true);
-    // });
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/BLOCK at.*green/))).toBe(true);
+      expect(logs.some((l) => l.match(/BLOCK to.*green/))).toBe(true);
+    });
 
-    // TODO: logState no longer calls getInlineRange.
-    // it("logs inline ok", () => {
-    //   using logger = spy(console, "log");
+    it("logs inline ok", () => {
+      using logger = spy(console, "log");
 
-    //   selection.getInlineRange = () => ({
-    //     at: { reference: 0, container: good },
-    //     to: { reference: 0, container: good },
-    //   });
-    //   controller.logState({ type: "test" });
+      selection.getTextRange = () => ({
+        node: good,
+        at: 0,
+        to: 0,
+      });
+      controller.logState({ type: "test" });
 
-    //   const logs = logger.calls.map((c) => c.args.join(" "));
-    //   expect(logs.some((l) => l.match(/INLINE at.*green/))).toBe(true);
-    //   expect(logs.some((l) => l.match(/INLINE to.*green/))).toBe(true);
-    // });
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/INLINE at.*green/))).toBe(true);
+      expect(logs.some((l) => l.match(/INLINE to.*green/))).toBe(true);
+    });
 
-    // TODO: logState no longer calls getBlockRange.
-    // it("logs block error", () => {
-    //   using logger = spy(console, "log");
+    it("logs block error", () => {
+      using logger = spy(console, "log");
 
-    //   selection.getBlockRange = () => ({
-    //     at: { reference: bad, container: bad },
-    //     to: { reference: bad, container: bad },
-    //   });
-    //   controller.logState({ type: "test" });
+      selection.getNodeRange = () => ({
+        atNode: bad,
+        atNext: bad,
+        toNode: bad,
+        toNext: bad,
+      });
+      controller.logState({ type: "test" });
 
-    //   const logs = logger.calls.map((c) => c.args.join(" "));
-    //   expect(logs.some((l) => l.match(/BLOCK at.*red/))).toBe(true);
-    //   expect(logs.some((l) => l.match(/BLOCK to.*red/))).toBe(true);
-    // });
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/BLOCK at.*red/))).toBe(true);
+      expect(logs.some((l) => l.match(/BLOCK to.*red/))).toBe(true);
+    });
 
-    // TODO: logState no longer calls getInlineRange.
-    // it("logs inline error", () => {
-    //   using logger = spy(console, "log");
+    it("logs inline error", () => {
+      using logger = spy(console, "log");
 
-    //   selection.getInlineRange = () => ({
-    //     at: { reference: "x", container: bad },
-    //     to: { reference: "x", container: bad },
-    //   });
-    //   controller.logState({ type: "test" });
+      selection.getTextRange = () => ({
+        node: bad,
+        at: 0,
+        to: 0,
+      });
+      controller.logState({ type: "test" });
 
-    //   const logs = logger.calls.map((c) => c.args.join(" "));
-    //   expect(logs.some((l) => l.match(/INLINE at.*red/))).toBe(true);
-    //   expect(logs.some((l) => l.match(/INLINE to.*red/))).toBe(true);
-    // });
+      const logs = logger.calls.map((c) => c.args.join(" "));
+      expect(logs.some((l) => l.match(/INLINE at.*red/))).toBe(true);
+      expect(logs.some((l) => l.match(/INLINE to.*red/))).toBe(true);
+    });
 
     it("enables logging when verbose is true", async () => {
       using logger = spy(console, "log");

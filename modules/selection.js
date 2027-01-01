@@ -340,7 +340,7 @@ export class Selection {
     }
   }
 
-  // Sets the block selection from the given NodeRange.
+  // Sets the node selection from the given NodeRange.
   setNodeRange(range) {
     if (range.atNode !== range.toNode) {
       throw new Error("selection range must have a common container");
@@ -354,7 +354,7 @@ export class Selection {
     this.scrollTo(this.first);
   }
 
-  // Returns the current block selection as a NodeRange.
+  // Returns the current node selection as a NodeRange.
   getNodeRange() {
     return NodeRange.of(
       this.first.parentNode,
@@ -362,6 +362,16 @@ export class Selection {
       this.first.parentNode,
       this.next,
     );
+  }
+
+  // Sets the text selection from the given TextRange.
+  setTextRange(range) {
+    range.toSelection(this.document);
+  }
+
+  // Returns the current selection as a TextRange.
+  getTextRange() {
+    return TextRange.fromSelection(this.document);
   }
 
   // Returns a DOM Range from the given Point.

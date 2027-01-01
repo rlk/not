@@ -933,7 +933,7 @@ export class Controller {
     );
 
     try {
-      const range = TextRange.fromSelection(this.document);
+      const range = this.selection.getTextRange();
       const css = range.node.isConnected ? aok : err;
 
       console.log("%cINLINE at:", css, range.at, range.node);
