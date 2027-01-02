@@ -6,20 +6,24 @@ import { Point } from "./point.js";
 import { Range } from "./range.js";
 
 export class TextRange {
-  constructor(node, at, to) {
-    if (node?.nodeType !== 3) {
-      throw new TypeError("TextRange node must be a Text");
+  constructor(atNode, atOffset, toNode, toOffset) {
+    if (atNode?.nodeType !== 3) {
+      throw new TypeError("TextRange at node must be a Text");
     }
-    if (typeof at !== "number") {
+    if (toNode?.nodeType !== 3) {
+      throw new TypeError("TextRange to node must be a Text");
+    }
+    if (typeof atOffset !== "number") {
       throw new TypeError("TextRange at offset must be a number");
     }
-    if (typeof to !== "number") {
+    if (typeof toOffset !== "number") {
       throw new TypeError("TextRange to offset must be a number");
     }
 
-    this.node = node;
-    this.at = at;
-    this.to = to;
+    this.atNode = atNode;
+    this.toNode = toNode;
+    this.atOffset = atOffset;
+    this.toOffset = toOffset;
 
     Object.freeze(this);
   }
@@ -29,6 +33,7 @@ export class TextRange {
     return new TextRange(
       range.at.container,
       range.at.reference,
+      range.to.container,
       range.to.reference,
     );
   }
@@ -36,8 +41,8 @@ export class TextRange {
   // Returns a Range object of this TextRange [TBD].
   toRange() {
     return new Range(
-      Point.fromContainerOffset(this.node, this.at),
-      Point.fromContainerOffset(this.node, this.to),
+      Point.fromContainerOffset(this.atNode, this.atOffset),
+      Point.fromContainerOffset(this.toNode, this.toOffset),
     );
   }
 
@@ -49,6 +54,7 @@ export class TextRange {
       return new TextRange(
         range.startContainer,
         range.startOffset,
+        range.endContainer,
         range.endOffset,
       );
     }
@@ -58,8 +64,8 @@ export class TextRange {
   toSelection(document) {
     const range = document.createRange();
 
-    range.setStart(this.node, this.at);
-    range.setEnd(this.node, this.to);
+    range.setStart(this.atNode, this.atOffset);
+    range.setEnd(this.toNode, this.toOffset);
 
     const selection = document.getSelection();
 

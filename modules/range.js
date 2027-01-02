@@ -148,8 +148,8 @@ export class Range {
           throw new Error(`atNext with no sibling`);
         }
         return Range.of(
-          Point.of(range.to.reference.nextElementSibling, range.to.container),
-          Point.of(range.to.reference.nextElementSibling, range.to.container),
+          Point.of(range.at.reference.nextElementSibling, range.at.container),
+          Point.of(range.at.reference.nextElementSibling, range.at.container),
         );
       };
       return this;
